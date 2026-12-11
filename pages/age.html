@@ -1,0 +1,54 @@
+<section class="tool">
+  <div class="row"><label>生年月日 <input type="date" id="birth" value="2000-01-01"></label></div>
+  <div class="row"><label>基準日 <input type="date" id="on"></label> <span class="small">（ふだんは今日のままで大丈夫です）</span></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<h2>満年齢と数え年の違い</h2>
+<ul>
+  <li><strong>満年齢</strong>：生まれたときを0歳とし、誕生日ごとに1歳ずつ増やします。ふだん使う年齢です。</li>
+  <li><strong>数え年</strong>：生まれたときを1歳とし、元日（1月1日）ごとに1歳ずつ増やします。七五三や厄年で使われることがあります。</li>
+</ul>
+
+<h2>早生まれと学年</h2>
+<p>日本の学校の学年は4月2日生まれから翌年4月1日生まれまでで1学年です。1月1日〜4月1日生まれを「早生まれ」といい、同じ年の4月2日以降に生まれた人より1つ上の学年になります。</p>
+<p>4月1日生まれが早生まれになるのは、法律上は誕生日の前日の終わりに1歳年をとる、とされているためです。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>入力した生年月日は保存されますか？</dt>
+  <dd>いいえ。計算はブラウザの中だけで行い、どこにも送信・保存しません。</dd>
+  <dt>大学の卒業年は？</dt>
+  <dd>浪人や留年がない場合の目安として、4年制大学の卒業年を表示しています。</dd>
+</dl>
+
+<script type="module">
+import { parseISODate, age, kazoeAge, eto, elementaryEntryYear, daysBetween, weekday } from '{{base}}assets/js/lib/dates.js';
+import { toWareki } from '{{base}}assets/js/lib/wareki.js';
+import { $, todayISO, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+$('#on').value = todayISO();
+function run() {
+  const b = parseISODate($('#birth').value), o = parseISODate($('#on').value);
+  if (b === null || o === null) return showError(out, '日付を選んでください。');
+  if (b > o) return showError(out, '生年月日が基準日より後になっています。');
+  const bd = new Date(b), y = bd.getUTCFullYear(), m = bd.getUTCMonth() + 1, d = bd.getUTCDate();
+  const w = toWareki(y, m, d);
+  const e = eto(y);
+  const entry = elementaryEntryYear(b);
+  const early = m < 4 || (m === 4 && d === 1);
+  out.innerHTML = `<span class="big">満${age(b, o)}歳</span>（数え年 ${kazoeAge(b, o)}歳）<br>` +
+    `生まれた日：${y}年${m}月${d}日（${weekday(b)}）${w ? `／${w.label}` : ''}<br>` +
+    `干支：${e.kanshi}（${e.animal}年）<br>` +
+    `生まれてから ${daysBetween(b, o).toLocaleString()}日目${early ? '<br>早生まれです' : ''}` +
+    `<div class="table-wrap" style="margin-top:8px"><table><tbody>` +
+    `<tr><th>小学校 入学</th><td>${entry}年4月</td></tr>` +
+    `<tr><th>中学校 入学</th><td>${entry + 6}年4月</td></tr>` +
+    `<tr><th>高校 入学</th><td>${entry + 9}年4月</td></tr>` +
+    `<tr><th>大学 入学</th><td>${entry + 12}年4月</td></tr>` +
+    `<tr><th>大学 卒業（4年制）</th><td>${entry + 16}年3月</td></tr>` +
+    `</tbody></table></div>`;
+}
+['#birth', '#on'].forEach((s) => $(s).addEventListener('input', run));
+run();
+</script>

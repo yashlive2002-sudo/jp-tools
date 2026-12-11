@@ -1,0 +1,64 @@
+// _site を /jp-tools/ 配下で配信し、実際のブラウザで各ページを開いて動作を確かめる。
+// 使い方: node scripts/smoke.mjs [スクリーンショットの保存先フォルダ]
+import http from 'node:http';
+import { readFileSync, existsSync, statSync, mkdirSync } from 'node:fs';
+import { join, extname, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+import { site, tools } from '../site.config.mjs';
+
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+const root = join(dirname(fileURLToPath(import.meta.url)), '..', '_site');
+const basePath = new URL(site.baseUrl + '/').pathname.replace(/\/+$/, '/');
+const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.xml': 'application/xml', '.txt': 'text/plain' };
+const shots = process.argv[2];
+if (shots) mkdirSync(shots, { recursive: true });
+
+const server = http.createServer((req, res) => {
+  let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  if (!p.startsWith(basePath)) { res.writeHead(404).end(); return; }
+  p = join(root, p.slice(basePath.length));
+  if (existsSync(p) && statSync(p).isDirectory()) p = join(p, 'index.html');
+  if (!existsSync(p)) { res.writeHead(404).end('404'); return; }
+  res.writeHead(200, { 'content-type': types[extname(p)] || 'application/octet-stream' }).end(readFileSync(p));
+}).listen(0);
+const origin = `http://127.0.0.1:${server.address().port}${basePath}`;
+
+// ページごとの操作と、結果に含まれるべき文字列。
+const scenarios = {
+  '': async () => {},
+  wareki: async (pg) => { await pg.fill('#sy', '2019'); await pg.fill('#sm', '5'); await pg.fill('#sd', '1'); return '令和元年5月1日'; },
+  days: async (pg) => { await pg.fill('#a', '2026-01-01'); await pg.fill('#b', '2026-12-31'); return '364日'; },
+  age: async (pg) => { await pg.fill('#birth', '2000-04-02'); await pg.fill('#on', '2026-04-02'); return '満26歳'; },
+  mojisu: async (pg) => { await pg.fill('#text', 'あいう えお'); return null; },
+  warikan: async (pg) => { await pg.fill('#total', '10000'); await pg.fill('#people', '3'); return '3,400円'; },
+  about: async () => {},
+  privacy: async () => {},
+};
+
+const browser = await chromium.launch();
+const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+let failed = 0;
+for (const slug of Object.keys(scenarios).concat(tools.map((t) => t.slug).filter((s) => !(s in scenarios)))) {
+  const pg = await ctx.newPage();
+  const errs = [];
+  pg.on('pageerror', (e) => errs.push(e.message));
+  pg.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
+  await pg.goto(origin + (slug ? `${slug}/` : ''), { waitUntil: 'networkidle' });
+  const expect = scenarios[slug] ? await scenarios[slug](pg) : null;
+  if (slug === 'mojisu' && (await pg.textContent('#nosp')) !== '5') errs.push('文字数が5にならない');
+  if (expect) {
+    const txt = await pg.textContent('#out');
+    if (!txt.includes(expect)) errs.push(`結果に「${expect}」がない: ${txt.slice(0, 80)}`);
+  }
+  const overflow = await pg.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+  if (overflow) errs.push('横にはみ出している（スマホ幅）');
+  if (shots) await pg.screenshot({ path: join(shots, `${slug || 'top'}.png`), fullPage: false });
+  console.log(`${errs.length ? '✗' : '✓'} /${slug}${errs.length ? '  ' + errs.join(' | ') : ''}`);
+  failed += errs.length ? 1 : 0;
+  await pg.close();
+}
+await browser.close();
+server.close();
+process.exit(failed ? 1 : 0);

@@ -1,0 +1,68 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" data-tab="between">日付から日付まで</button>
+    <button type="button" data-tab="add">○日後・○日前</button>
+  </div>
+  <div data-panel="between">
+    <div class="row"><label>開始日 <input type="date" id="a"></label></div>
+    <div class="row"><label>終了日 <input type="date" id="b"></label></div>
+    <div class="row"><label><input type="checkbox" id="inc"> 開始日も1日目として数える（初日を含める）</label></div>
+  </div>
+  <div data-panel="add">
+    <div class="row"><label>基準日 <input type="date" id="c"></label></div>
+    <div class="row">
+      <label><input type="number" id="n" inputmode="numeric" value="100"> 日</label>
+      <select id="dir" aria-label="後か前か"><option value="1">後</option><option value="-1">前</option></select>
+    </div>
+  </div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<h2>使い方</h2>
+<ul>
+  <li><strong>日付から日付まで</strong>：2つの日付の間が何日あるかを出します。週や月に直した目安も出ます。</li>
+  <li><strong>○日後・○日前</strong>：基準日から指定した日数だけ進めた（戻した）日付と曜日を出します。</li>
+</ul>
+
+<h2>「初日を含める」とは</h2>
+<p>例えば1月1日から1月3日までは、差は2日ですが、1日・2日・3日と数えると3日間です。</p>
+<ul>
+  <li>宿泊数や経過日数のように「間の日数」を知りたいとき：含めない</li>
+  <li>イベントの開催日数や、「交際○日目」のように1日目から数えたいとき：含める</li>
+</ul>
+<p>法律上の期限（民法の期間計算）は、原則として初日を含めません。ただし手続きによって決まりが違うので、大切な期限は窓口で確認してください。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>うるう年は考慮されますか？</dt>
+  <dd>はい。2月29日がある年も正しく数えます。</dd>
+  <dt>営業日（土日祝を除く日数）は計算できますか？</dt>
+  <dd>今は暦の日数だけです。営業日の計算は今後追加する予定です。</dd>
+</dl>
+
+<script type="module">
+import { parseISODate, daysBetween, addDays, formatISO, weekday } from '{{base}}assets/js/lib/dates.js';
+import { $, num, tabs, todayISO, showError } from '{{base}}assets/js/ui.js';
+tabs($('#tool'));
+const out = $('#out');
+const fmt = (t) => { const s = formatISO(t); return `${Number(s.slice(0, 4))}年${Number(s.slice(5, 7))}月${Number(s.slice(8))}日（${weekday(t)}）`; };
+$('#a').value = todayISO(); $('#c').value = todayISO();
+function between() {
+  const a = parseISODate($('#a').value), b = parseISODate($('#b').value);
+  if (a === null || b === null) { out.textContent = '2つの日付を選ぶと、ここに日数が出ます。'; return; }
+  const d = daysBetween(a, b, $('#inc').checked);
+  const abs = Math.abs(d);
+  out.innerHTML = `<span class="big">${d < 0 ? '−' : ''}${abs.toLocaleString()}日</span><br>` +
+    `${fmt(a)} → ${fmt(b)}<br>約${(abs / 7).toFixed(1)}週間 ／ 約${(abs / 30.4375).toFixed(1)}か月 ／ 約${(abs / 365.2425).toFixed(2)}年`;
+}
+function add() {
+  const c = parseISODate($('#c').value), n = num($('#n').value);
+  if (c === null || !Number.isInteger(n)) return showError(out, '基準日と日数（整数）を入れてください。');
+  const t = addDays(c, n * Number($('#dir').value));
+  out.innerHTML = `<span class="big">${fmt(t)}</span><br>${fmt(c)}の${n}日${$('#dir').value === '1' ? '後' : '前'}`;
+}
+['#a', '#b', '#inc'].forEach((s) => $(s).addEventListener('input', between));
+['#c', '#n', '#dir'].forEach((s) => $(s).addEventListener('input', add));
+document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => (b.dataset.tab === 'add' ? add() : between())));
+between();
+</script>

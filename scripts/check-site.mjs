@@ -1,0 +1,59 @@
+// _site/ の書き出し結果を確かめる：必須のメタ情報、内部リンク切れ、ツール一覧とページの対応。
+import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { site, tools } from '../site.config.mjs';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const out = join(root, '_site');
+const basePath = new URL(site.baseUrl.endsWith('/') ? site.baseUrl : site.baseUrl + '/').pathname;
+const errors = [];
+
+function walk(dir) {
+  return readdirSync(dir).flatMap((f) => {
+    const p = join(dir, f);
+    return statSync(p).isDirectory() ? walk(p) : [p];
+  });
+}
+const htmlFiles = walk(out).filter((f) => f.endsWith('.html'));
+const titles = new Map(), descs = new Map();
+
+for (const f of htmlFiles) {
+  const html = readFileSync(f, 'utf8');
+  const rel = f.slice(out.length);
+  const title = /<title>([^<]*)<\/title>/.exec(html)?.[1];
+  const desc = /<meta name="description" content="([^"]*)"/.exec(html)?.[1];
+  if (!title) errors.push(`${rel}: <title> がない`);
+  if (!desc) errors.push(`${rel}: description がない`);
+  if (!rel.endsWith('404.html')) {
+    if (titles.has(title)) errors.push(`${rel}: title が ${titles.get(title)} と重複`);
+    if (descs.has(desc)) errors.push(`${rel}: description が ${descs.get(desc)} と重複`);
+    titles.set(title, rel); descs.set(desc, rel);
+  }
+  if ((html.match(/<h1[\s>]/g) || []).length !== 1) errors.push(`${rel}: h1 は1つにする`);
+  if (/\{\{|<!--gen:/.test(html)) errors.push(`${rel}: 置き換えられていないテンプレートが残っている`);
+  for (const m of html.matchAll(/(?:href|src)="([^"#?]+)/g)) {
+    const url = m[1];
+    if (/^(https?:|mailto:|data:)/.test(url)) continue;
+    if (!url.startsWith(basePath)) { errors.push(`${rel}: サイト外を指す相対リンク ${url}`); continue; }
+    const p = join(out, url.slice(basePath.length));
+    const target = url.endsWith('/') ? join(p, 'index.html') : p;
+    if (!existsSync(target)) errors.push(`${rel}: リンク切れ ${url}`);
+  }
+  for (const m of html.matchAll(/from '([^']+)'/g)) {
+    const p = join(out, m[1].slice(basePath.length));
+    if (!existsSync(p)) errors.push(`${rel}: import 先がない ${m[1]}`);
+  }
+}
+for (const t of tools) {
+  if (!existsSync(join(out, t.slug, 'index.html'))) errors.push(`ツール ${t.slug} のページがない`);
+  if (t.description.length < 50 || t.description.length > 140) errors.push(`ツール ${t.slug}: description は50〜140字に（今 ${t.description.length}字）`);
+}
+const sitemap = readFileSync(join(out, 'sitemap.xml'), 'utf8');
+for (const t of tools) if (!sitemap.includes(`/${t.slug}/`)) errors.push(`sitemap に ${t.slug} がない`);
+
+if (errors.length) {
+  console.error(errors.map((e) => `✗ ${e}`).join('\n'));
+  process.exit(1);
+}
+console.log(`✓ ${htmlFiles.length} pages OK`);

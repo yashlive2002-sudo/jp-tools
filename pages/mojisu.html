@@ -1,0 +1,52 @@
+<section class="tool">
+  <label for="text" class="small">ここに文章を貼り付けてください（入力内容は送信されません）</label>
+  <textarea id="text" placeholder="ここに文章を入力"></textarea>
+  <div class="row"><button type="button" class="secondary" id="clear">消す</button></div>
+  <div class="stats" aria-live="polite">
+    <div>文字数<b id="total">0</b></div>
+    <div>改行を除く<b id="nonl">0</b></div>
+    <div>空白・改行を除く<b id="nosp">0</b></div>
+    <div>行数<b id="lines">0</b></div>
+    <div>段落数<b id="paras">0</b></div>
+    <div>原稿用紙（400字）<b id="genko">0枚</b></div>
+    <div>バイト数（UTF-8）<b id="bytes">0</b></div>
+  </div>
+</section>
+
+<h2>どの数字を見ればいい？</h2>
+<ul>
+  <li><strong>レポート・作文の「○○字以内」</strong>：多くの場合は「空白・改行を除く」文字数で数えます。指定があればそれに従ってください。</li>
+  <li><strong>原稿用紙の枚数</strong>：20字×20行で、改行したときの残りのマスも使ったものとして数えた目安です。句読点のぶら下げなどは考えていません。</li>
+  <li><strong>X（旧Twitter）</strong>：全角は1文字を2、半角は1として数えるなど独自の数え方があるため、ここでの数とは違うことがあります。</li>
+</ul>
+
+<h2>数え方のルール</h2>
+<ul>
+  <li>絵文字や「が」のような濁点つきの文字は、見た目のとおり1文字として数えます。</li>
+  <li>全角スペース・半角スペース・タブは「空白」として扱います。</li>
+  <li>段落は、空行で区切られたまとまりの数です。</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>入力した文章はどこかに保存されますか？</dt>
+  <dd>いいえ。数えるのはブラウザの中だけで、文章は送信も保存もしません。</dd>
+</dl>
+
+<script type="module">
+import { countText } from '{{base}}assets/js/lib/mojisu.js';
+import { $ } from '{{base}}assets/js/ui.js';
+const ta = $('#text');
+function run() {
+  const r = countText(ta.value);
+  $('#total').textContent = r.total.toLocaleString();
+  $('#nonl').textContent = r.withoutNewlines.toLocaleString();
+  $('#nosp').textContent = r.withoutSpaces.toLocaleString();
+  $('#lines').textContent = r.lines.toLocaleString();
+  $('#paras').textContent = r.paragraphs.toLocaleString();
+  $('#genko').textContent = `${r.genkoPages}枚`;
+  $('#bytes').textContent = r.utf8Bytes.toLocaleString();
+}
+ta.addEventListener('input', run);
+$('#clear').addEventListener('click', () => { ta.value = ''; run(); ta.focus(); });
+</script>

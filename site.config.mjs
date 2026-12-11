@@ -1,0 +1,61 @@
+// サイト全体の設定とツールの一覧。ツールを足すときは tools に1件足し、pages/<slug>.html を作る。
+export const site = {
+  name: 'くらしの計算ツール',
+  tagline: '登録不要・入力はブラウザの中だけで計算する、無料の便利ツール集',
+  // 公開URL。GitHub Pages の場合は https://<ユーザー名>.github.io/jp-tools
+  // 独自ドメインにしたらここを書き換える。
+  baseUrl: 'https://yashlive2002-sudo.github.io/jp-tools',
+  // Google AdSense のパブリッシャーID（例: ca-pub-1234567890123456）。空なら広告を出さない。
+  adsenseClient: '',
+  // Google Search Console の所有権確認コード。空なら出さない。
+  googleSiteVerification: '',
+};
+
+export const categories = [
+  { id: 'date', name: '日付・年齢' },
+  { id: 'text', name: '文章' },
+  { id: 'money', name: 'お金' },
+];
+
+export const tools = [
+  {
+    slug: 'wareki',
+    category: 'date',
+    title: '和暦・西暦 変換',
+    h1: '和暦⇔西暦 変換ツール（令和・平成・昭和・大正・明治）',
+    description: '西暦を和暦に、和暦を西暦に変換します。改元の年（平成31年と令和元年など）も日付まで正確に判定。早見表つき。',
+    updated: '2026-12-11',
+  },
+  {
+    slug: 'days',
+    category: 'date',
+    title: '日数計算',
+    h1: '日数計算ツール（日付から日付まで何日・何日後）',
+    description: '2つの日付の間が何日かを計算します。「今日から100日後は何日？」のような日付の足し算・引き算や、曜日もわかります。',
+    updated: '2026-12-11',
+  },
+  {
+    slug: 'age',
+    category: 'date',
+    title: '年齢計算',
+    h1: '年齢計算ツール（満年齢・数え年・干支・入学年）',
+    description: '生年月日から満年齢・数え年・干支、小学校から大学までの入学年・卒業年を計算します。早生まれの判定にも対応しています。',
+    updated: '2026-12-11',
+  },
+  {
+    slug: 'mojisu',
+    category: 'text',
+    title: '文字数カウント',
+    h1: '文字数カウント（スペース・改行を除く文字数／原稿用紙換算）',
+    description: '文章の文字数をその場で数えます。スペースや改行を除いた文字数、行数、バイト数、400字詰め原稿用紙の枚数も表示。',
+    updated: '2026-12-11',
+  },
+  {
+    slug: 'warikan',
+    category: 'money',
+    title: '割り勘計算',
+    h1: '割り勘計算ツール（端数の切り上げ・幹事負担・傾斜配分）',
+    description: '飲み会や旅行の割り勘を計算します。100円単位の切り上げ、幹事が端数を払う方式、上司は多めといった傾斜配分にも対応。',
+    updated: '2026-12-11',
+  },
+];

@@ -1,0 +1,79 @@
+<section class="tool" id="tool">
+  <div class="row"><label>合計金額 <input type="number" id="total" inputmode="numeric" value="25000"> 円</label></div>
+  <div class="row">
+    <label>端数の単位
+      <select id="unit"><option value="1">1円</option><option value="10">10円</option><option value="100" selected>100円</option><option value="500">500円</option><option value="1000">1000円</option></select>
+    </label>
+  </div>
+  <div class="tabs" role="tablist">
+    <button type="button" data-tab="even">みんな同じ額</button>
+    <button type="button" data-tab="weighted">多め・少なめをつける</button>
+  </div>
+  <div data-panel="even">
+    <div class="row"><label>人数 <input type="number" id="people" inputmode="numeric" value="6" min="1"> 人</label></div>
+  </div>
+  <div data-panel="weighted">
+    <p class="small">比率は「普通の人＝1」として、多めなら1.5や2、少なめなら0.5などにします。</p>
+    <div id="groups"></div>
+    <button type="button" class="secondary" id="addg">グループを追加</button>
+  </div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<h2>2つの払い方</h2>
+<ul>
+  <li><strong>切り上げて集める</strong>：1人あたりを端数の単位で切り上げ、全員同じ額を払います。集めすぎた分は幹事が返すか、次回に回します。</li>
+  <li><strong>幹事が端数を払う</strong>：1人あたりを切り捨てた額を参加者が払い、足りない分は幹事が払います。</li>
+</ul>
+
+<h2>傾斜配分の例</h2>
+<p>合計25,000円を、上司2人は比率2、ほかの4人は比率1で分けると、上司は1人6,300円、ほかは1人3,200円（100円単位で切り上げ）になります。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>入力した金額は送信されますか？</dt>
+  <dd>いいえ。計算はすべてブラウザの中で行います。</dd>
+</dl>
+
+<script type="module">
+import { splitRoundUp, splitOrganizerPaysRest, splitWeighted } from '{{base}}assets/js/lib/warikan.js';
+import { $, num, tabs, yen, showError, esc } from '{{base}}assets/js/ui.js';
+tabs($('#tool'));
+const out = $('#out');
+let mode = 'even';
+const groupsEl = $('#groups');
+function addGroup(name, count, weight) {
+  const row = document.createElement('div');
+  row.className = 'row';
+  row.innerHTML = `<input type="text" class="gname" value="${esc(name)}" aria-label="グループ名" style="width:7em">` +
+    `<label><input type="number" class="gcount" inputmode="numeric" value="${count}" min="1" style="width:5em"> 人</label>` +
+    `<label>比率 <input type="number" class="gweight" inputmode="decimal" value="${weight}" step="0.1" min="0" style="width:5em"></label>`;
+  groupsEl.append(row);
+  row.addEventListener('input', run);
+}
+addGroup('上司', 2, 2);
+addGroup('その他', 4, 1);
+$('#addg').addEventListener('click', () => { addGroup(`グループ${groupsEl.children.length + 1}`, 1, 1); run(); });
+function run() {
+  const total = num($('#total').value), unit = Number($('#unit').value);
+  try {
+    if (mode === 'even') {
+      const people = num($('#people').value);
+      const a = splitRoundUp(total, people, unit), b = splitOrganizerPaysRest(total, people, unit);
+      out.innerHTML = `<span class="big">1人 ${yen(a.each)}</span>（切り上げて集める）<br>` +
+        `集まる額 ${yen(a.collected)}（${yen(a.surplus)} 多い）<br><br>` +
+        `幹事が端数を払う場合：参加者 ${yen(b.each)}、幹事 ${yen(b.organizer)}`;
+    } else {
+      const groups = [...groupsEl.children].map((r) => ({
+        name: r.querySelector('.gname').value, count: num(r.querySelector('.gcount').value), weight: num(r.querySelector('.gweight').value),
+      })).filter((g) => g.count > 0);
+      const w = splitWeighted(total, groups, unit);
+      out.innerHTML = w.rows.map((r) => `${esc(r.name)}：<span class="big">1人 ${yen(r.each)}</span> × ${r.count}人`).join('<br>') +
+        `<br>集まる額 ${yen(w.collected)}（${yen(w.surplus)} 多い）`;
+    }
+  } catch (e) { showError(out, e.message); }
+}
+document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.tab; run(); }));
+['#total', '#unit', '#people'].forEach((s) => $(s).addEventListener('input', run));
+run();
+</script>

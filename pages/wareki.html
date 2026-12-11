@@ -1,0 +1,92 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" data-tab="s2w">西暦 → 和暦</button>
+    <button type="button" data-tab="w2s">和暦 → 西暦</button>
+  </div>
+  <div data-panel="s2w">
+    <div class="row">
+      <label>西暦 <input type="number" id="sy" inputmode="numeric" min="1868" max="2200" placeholder="2026"> 年</label>
+      <label><input type="number" id="sm" inputmode="numeric" min="1" max="12" placeholder="月" style="width:5em"> 月</label>
+      <label><input type="number" id="sd" inputmode="numeric" min="1" max="31" placeholder="日" style="width:5em"> 日</label>
+    </div>
+    <p class="small">月日は空でもかまいません（年だけで変換します）。</p>
+  </div>
+  <div data-panel="w2s">
+    <div class="row">
+      <select id="era" aria-label="元号">
+        <option>令和</option><option>平成</option><option>昭和</option><option>大正</option><option>明治</option>
+      </select>
+      <label><input type="number" id="wy" inputmode="numeric" min="1" max="99" placeholder="年" style="width:5em"> 年</label>
+      <label><input type="number" id="wm" inputmode="numeric" min="1" max="12" placeholder="月" style="width:5em"> 月</label>
+      <label><input type="number" id="wd" inputmode="numeric" min="1" max="31" placeholder="日" style="width:5em"> 日</label>
+    </div>
+    <p class="small">「元年」は 1 と入力してください。</p>
+  </div>
+  <div class="result" id="out" aria-live="polite">年を入力すると、ここに結果が出ます。</div>
+</section>
+
+<h2>元号の期間</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>元号</th><th>始まり</th><th>終わり</th></tr></thead>
+<tbody>
+<tr><td>令和</td><td>2019年（令和元年）5月1日</td><td>—</td></tr>
+<tr><td>平成</td><td>1989年（平成元年）1月8日</td><td>2019年（平成31年）4月30日</td></tr>
+<tr><td>昭和</td><td>1926年（昭和元年）12月25日</td><td>1989年（昭和64年）1月7日</td></tr>
+<tr><td>大正</td><td>1912年（大正元年）7月30日</td><td>1926年（大正15年）12月24日</td></tr>
+<tr><td>明治</td><td>1868年（明治元年）1月25日※</td><td>1912年（明治45年）7月29日</td></tr>
+</tbody></table></div>
+<p class="small">※明治への改元は1868年10月23日（旧暦9月8日）ですが、その年の初め（旧暦1月1日＝新暦1月25日）にさかのぼって明治元年とされました。</p>
+
+<h2>西暦・和暦 早見表（1926年〜）</h2>
+<p>改元があった年は、元号が2つ並んでいます。例えば1989年は、1月7日までが昭和64年、1月8日からが平成元年です。</p>
+<!--gen:wareki-table-->
+
+<h2>計算のしかた</h2>
+<p>和暦の年は「西暦 − 元号が始まった年 ＋ 1」で求められます。覚えやすい数字は次のとおりです。</p>
+<ul>
+  <li>令和：西暦 − 2018（2026年 → 令和8年）</li>
+  <li>平成：西暦 − 1988（2000年 → 平成12年）</li>
+  <li>昭和：西暦 − 1925（1970年 → 昭和45年）</li>
+  <li>大正：西暦 − 1911（1920年 → 大正9年）</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>平成31年と令和元年は、どちらを書けばいいですか？</dt>
+  <dd>2019年4月30日までは平成31年、5月1日からは令和元年です。書類では、その日付の時点の元号を使います。</dd>
+  <dt>「元年」と「1年」は同じですか？</dt>
+  <dd>同じ意味です。公的な書類では「元年」と書くのが一般的ですが、「1年」と書いても誤りではありません。</dd>
+  <dt>入力した内容は送信されますか？</dt>
+  <dd>いいえ。計算はすべてお使いのブラウザの中で行い、入力内容はどこにも送られません。</dd>
+</dl>
+
+<script type="module">
+import { toWareki, erasOfYear, toSeireki } from '{{base}}assets/js/lib/wareki.js';
+import { $, num, tabs, showError, esc } from '{{base}}assets/js/ui.js';
+tabs($('#tool'));
+const out = $('#out');
+function s2w() {
+  const y = num($('#sy').value), m = num($('#sm').value), d = num($('#sd').value);
+  if (!Number.isInteger(y)) return;
+  if (Number.isInteger(m) && Number.isInteger(d)) {
+    const w = toWareki(y, m, d);
+    if (!w) return showError(out, '明治より前の日付か、存在しない日付です。');
+    out.innerHTML = `<span class="big">${esc(w.label)}</span><br>${y}年${m}月${d}日`;
+  } else {
+    const list = erasOfYear(y);
+    if (!list.length) return showError(out, '明治（1868年）以降の年を入力してください。');
+    out.innerHTML = `<span class="big">${list.map((e) => esc(e.label)).join(' / ')}</span>` +
+      (list.length > 1 ? '<br>この年は改元の年です。月日も入れると、どちらかを判定します。' : '');
+  }
+}
+function w2s() {
+  const era = $('#era').value, y = num($('#wy').value), m = num($('#wm').value), d = num($('#wd').value);
+  if (!Number.isInteger(y)) return;
+  const hasDate = Number.isInteger(m) && Number.isInteger(d);
+  const r = hasDate ? toSeireki(era, y, m, d) : toSeireki(era, y);
+  if (!r) return showError(out, `${era}${y === 1 ? '元' : y}年${hasDate ? `${m}月${d}日` : ''}は、${era}の期間にありません。`);
+  out.innerHTML = `<span class="big">${r.year}年${hasDate ? `${m}月${d}日` : ''}</span>`;
+}
+['#sy', '#sm', '#sd'].forEach((s) => $(s).addEventListener('input', s2w));
+['#era', '#wy', '#wm', '#wd'].forEach((s) => $(s).addEventListener('input', w2s));
+</script>

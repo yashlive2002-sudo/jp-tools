@@ -1,0 +1,167 @@
+// pages/ の本文と site.config.mjs から _site/ に静的サイトを書き出す。依存パッケージなし。
+import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, existsSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { site, categories, tools } from '../site.config.mjs';
+import { generators } from './generators.mjs';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const out = join(root, '_site');
+const base = new URL(site.baseUrl.endsWith('/') ? site.baseUrl : site.baseUrl + '/');
+const basePath = base.pathname; // 例: /jp-tools/
+
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const abs = (p) => new URL(p.replace(/^\//, ''), base).href;
+const rel = (p) => basePath + p.replace(/^\//, '');
+
+function layout({ path, title, description, body, jsonLd = [], scripts = '' }) {
+  const fullTitle = path === '' ? `${site.name}｜${site.tagline}` : `${title}｜${site.name}`;
+  const ads = site.adsenseClient
+    ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${esc(site.adsenseClient)}" crossorigin="anonymous"></script>`
+    : '';
+  const verify = site.googleSiteVerification
+    ? `<meta name="google-site-verification" content="${esc(site.googleSiteVerification)}">`
+    : '';
+  const ld = jsonLd.map((o) => `<script type="application/ld+json">${JSON.stringify(o)}</script>`).join('\n');
+  const nav = categories
+    .map((c) => {
+      const items = tools.filter((t) => t.category === c.id)
+        .map((t) => `<li><a href="${rel(`${t.slug}/`)}">${esc(t.title)}</a></li>`).join('');
+      return `<div><h2>${esc(c.name)}</h2><ul>${items}</ul></div>`;
+    }).join('');
+  return `<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(fullTitle)}</title>
+<meta name="description" content="${esc(description)}">
+<link rel="canonical" href="${abs(path)}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="${esc(fullTitle)}">
+<meta property="og:description" content="${esc(description)}">
+<meta property="og:url" content="${abs(path)}">
+<meta property="og:site_name" content="${esc(site.name)}">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#1f6f5c">
+<link rel="icon" href="${rel('assets/favicon.svg')}" type="image/svg+xml">
+<link rel="stylesheet" href="${rel('assets/style.css')}">
+${verify}
+${ads}
+${ld}
+</head>
+<body>
+<header class="site-header"><a class="logo" href="${rel('')}">${esc(site.name)}</a></header>
+<main>
+${body}
+</main>
+<footer class="site-footer">
+<nav class="footer-nav">${nav}</nav>
+<p><a href="${rel('about/')}">このサイトについて</a> ・ <a href="${rel('privacy/')}">プライバシーポリシー</a></p>
+<p class="small">計算結果は目安です。大切な手続きでは、必ず公式の情報でご確認ください。</p>
+</footer>
+${scripts}
+</body>
+</html>
+`;
+}
+
+function write(path, html) {
+  const dir = join(out, path);
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, 'index.html'), html);
+}
+
+/** pages/<name>.html を本文と <script> に分ける。 */
+function readPage(name) {
+  const src = readFileSync(join(root, 'pages', `${name}.html`), 'utf8');
+  const scripts = [...src.matchAll(/<script\b[\s\S]*?<\/script>/g)].map((m) => m[0]).join('\n');
+  const body = src.replace(/<script\b[\s\S]*?<\/script>/g, '').trim();
+  // <!--gen:名前--> をビルド時に生成したHTMLで置き換える（scripts/generators.mjs）。
+  const filled = body.replace(/<!--gen:([\w-]+)-->/g, (_, k) => {
+    if (!generators[k]) throw new Error(`unknown generator: ${k} in pages/${name}.html`);
+    return generators[k]();
+  });
+  return { body: filled.replaceAll('{{base}}', basePath), scripts: scripts.replaceAll('{{base}}', basePath) };
+}
+
+rmSync(out, { recursive: true, force: true });
+mkdirSync(out, { recursive: true });
+cpSync(join(root, 'assets'), join(out, 'assets'), { recursive: true });
+
+const orgLd = { '@context': 'https://schema.org', '@type': 'WebSite', name: site.name, url: abs('') };
+
+// トップページ
+const cards = categories.map((c) => {
+  const items = tools.filter((t) => t.category === c.id).map((t) =>
+    `<li class="card"><a href="${rel(`${t.slug}/`)}"><strong>${esc(t.title)}</strong><span>${esc(t.description)}</span></a></li>`).join('');
+  return items ? `<section><h2>${esc(c.name)}</h2><ul class="cards">${items}</ul></section>` : '';
+}).join('');
+write('', layout({
+  path: '',
+  title: site.name,
+  description: `${site.tagline}。${tools.map((t) => t.title).join('・')}など。`,
+  body: `<h1>${esc(site.name)}</h1><p class="lead">${esc(site.tagline)}。</p>${cards}`,
+  jsonLd: [orgLd],
+}));
+
+// ツールページ
+for (const t of tools) {
+  const { body, scripts } = readPage(t.slug);
+  const cat = categories.find((c) => c.id === t.category);
+  const related = tools.filter((x) => x.slug !== t.slug && x.category === t.category)
+    .concat(tools.filter((x) => x.category !== t.category)).slice(0, 4)
+    .map((x) => `<li><a href="${rel(`${x.slug}/`)}">${esc(x.title)}</a></li>`).join('');
+  write(t.slug, layout({
+    path: `${t.slug}/`,
+    title: t.title,
+    description: t.description,
+    body: `<nav class="crumbs"><a href="${rel('')}">トップ</a> › ${esc(cat.name)}</nav>
+<h1>${esc(t.h1)}</h1>
+<p class="lead">${esc(t.description)}</p>
+${body}
+<aside class="related"><h2>ほかのツール</h2><ul>${related}</ul></aside>
+<p class="small updated">最終更新: ${esc(t.updated)}</p>`,
+    jsonLd: [
+      { '@context': 'https://schema.org', '@type': 'WebApplication', name: t.title, url: abs(`${t.slug}/`),
+        applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any', inLanguage: 'ja',
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'JPY' }, description: t.description },
+      { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'トップ', item: abs('') },
+        { '@type': 'ListItem', position: 2, name: t.title, item: abs(`${t.slug}/`) } ] },
+    ],
+    scripts,
+  }));
+}
+
+// 固定ページ
+for (const [slug, title, description] of [
+  ['about', 'このサイトについて', `${site.name}の運営方針と、計算の考え方について。`],
+  ['privacy', 'プライバシーポリシー', `${site.name}のプライバシーポリシー（入力データの扱い、広告とCookieについて）。`],
+]) {
+  const { body, scripts } = readPage(slug);
+  write(slug, layout({ path: `${slug}/`, title, description, body: `<h1>${esc(title)}</h1>${body}`, scripts }));
+}
+
+// 404
+writeFileSync(join(out, '404.html'), layout({
+  path: '404.html', title: 'ページが見つかりません', description: 'お探しのページは見つかりませんでした。',
+  body: `<h1>ページが見つかりません</h1><p><a href="${rel('')}">トップページへ戻る</a></p>`,
+}));
+
+// sitemap / robots / ads.txt
+const urls = ['', ...tools.map((t) => `${t.slug}/`), 'about/', 'privacy/'];
+const lastmod = (u) => tools.find((t) => `${t.slug}/` === u)?.updated;
+writeFileSync(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.map((u) => `  <url><loc>${abs(u)}</loc>${lastmod(u) ? `<lastmod>${lastmod(u)}</lastmod>` : ''}</url>`).join('\n')}
+</urlset>
+`);
+writeFileSync(join(out, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${abs('sitemap.xml')}\n`);
+if (site.adsenseClient) {
+  writeFileSync(join(out, 'ads.txt'), `google.com, ${site.adsenseClient.replace(/^ca-/, '')}, DIRECT, f08c47fec0942fa0\n`);
+}
+writeFileSync(join(out, '.nojekyll'), '');
+if (existsSync(join(root, 'CNAME'))) cpSync(join(root, 'CNAME'), join(out, 'CNAME'));
+
+console.log(`built ${urls.length} pages → _site/`);
