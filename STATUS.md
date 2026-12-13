@@ -16,7 +16,7 @@
 | 収益 | 0円 |
 
 ## あなたへのお願い
-1. **Google Search Console に登録**：https://search.google.com/search-console で「URLプレフィックス」に https://yashlive2002-sudo.github.io/jp-tools/ を入れ、「HTMLタグ」の確認コード（content="..." の中身）を教えてください。`site.config.mjs` に入れて sitemap を送れるようにします
+1. **Google Search Console**：確認コードはサイトに入れました（2026-12-13）。Search Console で「確認」を押し、通ったら左メニュー「サイトマップ」に `sitemap.xml` を入れて送信してください
 2. （任意）夜間セッションのネットワーク設定で `www8.cao.go.jp`（内閣府）と `eco.mtk.nao.ac.jp`（国立天文台）を許可すると、祝日などの公式データを直接確認できます
 
 ## 直近の作業

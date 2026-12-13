@@ -8,7 +8,7 @@ export const site = {
   // Google AdSense のパブリッシャーID（例: ca-pub-1234567890123456）。空なら広告を出さない。
   adsenseClient: '',
   // Google Search Console の所有権確認コード。空なら出さない。
-  googleSiteVerification: '',
+  googleSiteVerification: 'pRoA9iLH0QkDjEA9iJnrALtpQn5ZOvZf1YnQyvikvHk',
 };
 
 export const categories = [
