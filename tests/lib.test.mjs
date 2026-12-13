@@ -127,3 +127,55 @@ test('○営業日後・前', () => {
   assert.equal(addBusinessDays(p('2027-12-20'), 20).outOfRange, true);
   assert.throws(() => addBusinessDays(p('2026-12-14'), 1.5));
 });
+
+import { KENPO_RATES_R8, kenpoGrade, nenkinGrade, halfPremium, koyoPremium, gensenTax, calcTedori } from '../assets/js/lib/tedori.js';
+
+test('手取り: 標準報酬月額と保険料（協会けんぽ 令和8年度保険料額表と一致）', () => {
+  assert.equal(Object.keys(KENPO_RATES_R8).length, 47);
+  assert.deepEqual(kenpoGrade(62999), { grade: 1, standard: 58000 });
+  assert.deepEqual(kenpoGrade(63000), { grade: 2, standard: 68000 });
+  assert.deepEqual(kenpoGrade(2000000), { grade: 50, standard: 1390000 });
+  assert.deepEqual(nenkinGrade(50000), { grade: 1, standard: 88000 });
+  assert.deepEqual(nenkinGrade(635000), { grade: 32, standard: 650000 });
+  assert.deepEqual(nenkinGrade(1000000), { grade: 32, standard: 650000 });
+  // 東京支部: 1等級 2,856.5円 → 50銭以下は切り捨て、50等級(介護あり) 79,716.5円 → 79,716円
+  assert.equal(halfPremium(58000, 985), 2856);
+  assert.equal(halfPremium(1390000, 985 + 162), 79716);
+  assert.equal(halfPremium(300000, 985), 14775);
+  assert.equal(halfPremium(300000, 23), 345); // 子ども・子育て支援金
+  assert.equal(halfPremium(410000, 1830), 37515); // 厚生年金 24等級
+  assert.equal(halfPremium(98000, 1013), 4964); // 大阪 5等級 4,963.7円 → 切り上げ
+});
+
+test('手取り: 雇用保険（令和8年度 一般 5/1000）', () => {
+  assert.equal(koyoPremium(300000, 5), 1500);
+  assert.equal(koyoPremium(250100, 5), 1250); // 1,250.5円 → 切り捨て
+  assert.equal(koyoPremium(250101, 5), 1251); // 1,250.505円 → 切り上げ
+});
+
+test('手取り: 源泉所得税（国税庁 電算機計算の特例の計算例）', () => {
+  assert.equal(gensenTax(175000, 2, 2026), 210);
+  assert.equal(gensenTax(446000, 8, 2026), 940);
+  assert.equal(gensenTax(775200, 3, 2026), 59470);
+  assert.equal(gensenTax(177000, 2, 2027), 110);
+  assert.equal(gensenTax(446000, 8, 2027), 770);
+  assert.equal(gensenTax(775200, 3, 2027), 58790);
+  assert.equal(gensenTax(100000, 0, 2026), 0);
+});
+
+test('手取り: 月給30万円・東京・40歳未満・扶養なし', () => {
+  const r = calcTedori({ pay: 300000, pref: '東京都', age: 'under40', year: 2026 });
+  assert.equal(r.kenko, 14775);
+  assert.equal(r.shienkin, 345);
+  assert.equal(r.nenkinPremium, 27450);
+  assert.equal(r.koyo, 1500);
+  assert.equal(r.shotoku, 6340);
+  assert.equal(r.tedori, 249590);
+  const r40 = calcTedori({ pay: 300000, pref: '東京都', age: '40to64', year: 2026 });
+  assert.equal(r40.kenko, 17205);
+  const r70 = calcTedori({ pay: 300000, pref: '東京都', age: '70over', year: 2026 });
+  assert.equal(r70.nenkinPremium, 0);
+  const c = calcTedori({ pay: 300000, commute: 10000, pref: '東京都', age: 'under40', year: 2026, juminzei: 12000 });
+  assert.equal(c.taxable, 245930);
+  assert.equal(c.jumin, 12000);
+});

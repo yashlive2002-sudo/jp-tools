@@ -1,0 +1,140 @@
+<section class="tool" id="tool">
+  <div class="row"><label>額面の月給（総支給額） <input type="number" id="pay" inputmode="numeric" value="300000" min="0"> 円</label></div>
+  <div class="row"><label>うち通勤手当（非課税分） <input type="number" id="commute" inputmode="numeric" value="0" min="0"> 円</label></div>
+  <div class="row">
+    <label>勤務先の都道府県
+      <select id="pref"><!--gen:pref-options--></select>
+    </label>
+  </div>
+  <div class="row">
+    <label>年齢
+      <select id="age">
+        <option value="under40">39歳以下</option>
+        <option value="40to64">40〜64歳（介護保険料あり）</option>
+        <option value="65to69">65〜69歳</option>
+        <option value="70over">70〜74歳（厚生年金なし）</option>
+      </select>
+    </label>
+  </div>
+  <div class="row"><label>扶養している家族の数 <input type="number" id="dep" inputmode="numeric" value="0" min="0" max="20"> 人</label></div>
+  <p class="small">所得税の「源泉控除対象配偶者」と「源泉控除対象親族（16歳以上の扶養親族など）」の合計です。16歳未満の子どもは数えません。</p>
+  <div class="row">
+    <label>雇用保険
+      <select id="koyo">
+        <option value="general">一般の事業</option>
+        <option value="agri">農林水産・清酒製造の事業</option>
+        <option value="construction">建設の事業</option>
+      </select>
+    </label>
+  </div>
+  <div class="row">
+    <label>所得税の年分
+      <select id="year"><option value="2026">2026年（令和8年）分</option><option value="2027">2027年（令和9年）分</option></select>
+    </label>
+  </div>
+  <div class="row"><label>住民税（月額） <input type="number" id="jumin" inputmode="numeric" value="0" min="0"> 円</label></div>
+  <p class="small">住民税は前の年の所得で決まるため、月給からは計算できません。5〜6月に会社から渡される「住民税の決定通知書」の月額を入れてください。働き始めて1年目は、ふつう0円です。</p>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<h2>使い方</h2>
+<ul>
+  <li><strong>額面の月給</strong>：基本給に残業代や各種手当を足した、給与明細の「総支給額」を入れます。通勤手当も含めます。</li>
+  <li><strong>通勤手当（非課税分）</strong>：社会保険料と雇用保険料は通勤手当を含めた額にかかりますが、所得税は非課税の通勤手当を除いた額にかかります。電車・バス通勤なら、ふつうは通勤手当の全額が非課税です。</li>
+  <li><strong>勤務先の都道府県</strong>：協会けんぽの健康保険料率は、会社（事業所）のある都道府県で決まります。住んでいる場所ではありません。</li>
+  <li>結果は、健康保険・子ども・子育て支援金・厚生年金・雇用保険・所得税・住民税の内訳つきで表示します。</li>
+</ul>
+
+<h2>計算の例</h2>
+<p>東京都の会社で月給30万円（通勤手当なし）、39歳以下、扶養なし、2026年分の場合：</p>
+<div class="table-wrap"><table>
+  <tbody>
+    <tr><th>健康保険料</th><td>300,000円 × 9.85% ÷ 2 ＝ 14,775円</td></tr>
+    <tr><th>子ども・子育て支援金</th><td>300,000円 × 0.23% ÷ 2 ＝ 345円</td></tr>
+    <tr><th>厚生年金保険料</th><td>300,000円 × 18.3% ÷ 2 ＝ 27,450円</td></tr>
+    <tr><th>雇用保険料</th><td>300,000円 × 5/1,000 ＝ 1,500円</td></tr>
+    <tr><th>所得税</th><td>6,340円</td></tr>
+    <tr><th>手取り</th><td><strong>249,590円</strong>（住民税がある場合は、さらにその分が引かれます）</td></tr>
+  </tbody>
+</table></div>
+<p>所得税は、社会保険料を引いた255,930円から、給与所得控除83,446円と基礎控除48,334円を引いた124,150円に5.105%を掛け、10円未満を四捨五入して6,340円です。</p>
+
+<h2>給料から引かれるもの</h2>
+<h3>社会保険料（健康保険・厚生年金）</h3>
+<p>月給そのものではなく、月給を区切りのよい金額に当てはめた<strong>標準報酬月額</strong>に料率を掛けます。例えば月給29万円〜31万円未満の人は、標準報酬月額30万円です。会社と本人で半分ずつ負担するので、給料から引かれるのは料率の半分です。</p>
+<ul>
+  <li><strong>健康保険料</strong>：協会けんぽの場合、都道府県ごとに料率が違います（下の表）。健康保険組合に入っている会社は、組合ごとの料率です。</li>
+  <li><strong>介護保険料</strong>：40歳から64歳までの人は、全国一律の1.62%が健康保険料に上乗せされます。</li>
+  <li><strong>子ども・子育て支援金</strong>：2026年4月分（5月に納める分）から始まった制度で、全国一律0.23%です。健康保険料と一緒に引かれます。</li>
+  <li><strong>厚生年金保険料</strong>：18.3%で全国共通です。標準報酬月額は8万8千円から65万円までで、月給が63万5千円以上なら上限の65万円で計算します。70歳からは払いません。</li>
+</ul>
+<p>標準報酬月額は、ふつう<strong>4月〜6月の給料の平均</strong>で決まり、その年の9月から1年間使います。残業が多い月や昇給した月の給料だけで計算すると、実際の明細と違うことがあります。</p>
+
+<h3>雇用保険料</h3>
+<p>標準報酬月額ではなく、その月に支払われた給料（通勤手当を含む）に料率を掛けます。2026年度（2026年4月〜2027年3月）の本人負担は、一般の事業で<strong>5/1,000</strong>（0.5%）、農林水産・清酒製造の事業と建設の事業で6/1,000です。</p>
+
+<h3>所得税（源泉徴収）</h3>
+<p>社会保険料を引いたあとの金額から、扶養している家族の数に応じて税額が決まります。このツールは、国税庁が示している「月額表の甲欄を適用する給与等に対する税額の電算機計算の特例」の方法で計算しています。会社が税額表（月額表）で計算している場合は、数十円ほど違うことがありますが、差は年末調整で精算されます。</p>
+<p>2027年分からは基礎控除などの改正で税額表が変わり、同じ月給でも所得税が少し下がります。「所得税の年分」で切り替えられます。なお、2026年中の毎月の源泉徴収は改正前の税額表のままで、改正の効果は2026年12月の年末調整でまとめて反映されます。</p>
+
+<h3>住民税</h3>
+<p>前の年（1月〜12月）の所得をもとに市区町村が計算し、6月から翌年5月までの12回に分けて給料から引かれます。月給から正確に計算することはできないので、通知書の金額を入れてください。</p>
+
+<h2>協会けんぽの健康保険料率（令和8年度・都道府県別）</h2>
+<p>2026年3月分（4月に納める分）からの料率です。給料から引かれるのは、この半分です。</p>
+<!--gen:kenpo-rate-table-->
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>手取りは額面の何割くらいですか？</dt>
+  <dd>扶養がなく住民税がかからない1年目なら、額面のおよそ8割強です。2年目からは住民税が引かれるので、さらに数％下がります。上の例（月給30万円）では、住民税なしで約83%です。</dd>
+  <dt>健康保険組合に入っていますが使えますか？</dt>
+  <dd>このツールは協会けんぽの料率で計算します。健康保険組合は料率や会社と本人の負担割合が組合ごとに違うため、健康保険料の部分は給与明細や組合の案内で確認してください。厚生年金・雇用保険・所得税の計算は同じです。</dd>
+  <dt>ボーナス（賞与）の手取りも計算できますか？</dt>
+  <dd>今は月給だけに対応しています。賞与は社会保険料のかかり方（標準賞与額）と所得税の計算方法が月給と違います。</dd>
+  <dt>65歳以上の介護保険料はどうなりますか？</dt>
+  <dd>65歳からは給料から介護保険料は引かれず、原則として年金から天引きされます（市区町村が決める額です）。このツールでは65歳以上を選ぶと介護保険料を含めません。</dd>
+  <dt>アルバイト・パートや副業の給料も計算できますか？</dt>
+  <dd>社会保険に入っていない場合は健康保険と厚生年金がかかりません。また、扶養控除等申告書を出していない勤務先（副業先など）の給料は、所得税を「乙欄」で計算するため、このツールの結果とは違います。</dd>
+  <dt>入力した金額はどこかに送られますか？</dt>
+  <dd>いいえ。計算はすべてお使いのブラウザの中で行い、外部には送りません。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>全国健康保険協会（協会けんぽ）「令和8年度保険料率」「令和8年度保険料額表」（令和8年3月分から。子ども・子育て支援金は令和8年4月分から） <a href="https://www.kyoukaikenpo.or.jp/about/business/insurance_rate/rate_prefectures/r08" rel="noopener">協会けんぽのページ</a></li>
+  <li>日本年金機構「厚生年金保険料額表（令和8年度版）」 <a href="https://www.nenkin.go.jp/service/kounen/hokenryo/ryogaku/ryogakuhyo/20200825.html" rel="noopener">日本年金機構のページ</a></li>
+  <li>厚生労働省「令和8年度 雇用保険料率のご案内」 <a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000108634.html" rel="noopener">厚生労働省のページ</a></li>
+  <li>国税庁「月額表の甲欄を適用する給与等に対する税額の電算機計算の特例について」（令和8年分・令和9年分）、「令和8年4月 源泉所得税の改正のあらまし」 <a href="https://www.nta.go.jp/publication/pamph/01.htm#a-03" rel="noopener">国税庁のページ</a></li>
+</ul>
+<p class="small">料率は2026年度（令和8年度）のものです（2026年12月時点で確認）。計算結果は目安で、会社の端数処理や標準報酬月額の決まり方によって、実際の給与明細と数円〜数十円違うことがあります。</p>
+
+<script type="module">
+import { calcTedori } from '{{base}}assets/js/lib/tedori.js';
+import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+$('#pref').value = '東京都';
+if (new Date().getFullYear() >= 2027) $('#year').value = '2027';
+const pct = (bp) => `${(bp / 100).toFixed(2)}%`;
+function run() {
+  const pay = num($('#pay').value), commute = num($('#commute').value || '0'), dep = num($('#dep').value || '0'), jumin = num($('#jumin').value || '0');
+  if (!Number.isFinite(pay) || pay <= 0) { out.textContent = '額面の月給を入れると、ここに手取りが出ます。'; return; }
+  if (pay > 10000000) return showError(out, '月給は1,000万円以下で入れてください。');
+  if (!Number.isFinite(commute) || commute < 0 || commute > pay) return showError(out, '通勤手当は0円以上、月給以下で入れてください。');
+  if (!Number.isInteger(dep) || dep < 0 || dep > 20) return showError(out, '扶養している家族の数は0〜20の整数で入れてください。');
+  if (!Number.isFinite(jumin) || jumin < 0) return showError(out, '住民税は0円以上で入れてください。');
+  const r = calcTedori({ pay, commute, pref: $('#pref').value, age: $('#age').value, koyo: $('#koyo').value, dependents: dep, year: Number($('#year').value), juminzei: jumin });
+  const row = (k, v, note = '') => `<tr><th>${k}</th><td>${yen(v)}${note ? `<br><span class="small">${note}</span>` : ''}</td></tr>`;
+  out.innerHTML = `<span class="big">手取り ${yen(r.tedori)}</span><br>額面 ${yen(pay)} から ${yen(r.total)} 引かれます（手取りは額面の${Math.floor((r.tedori / pay) * 1000) / 10}%）` +
+    `<div class="table-wrap"><table><tbody>` +
+    row(r.kenpo.withKaigo ? '健康保険料（介護保険料を含む）' : '健康保険料', r.kenko, `標準報酬月額 ${yen(r.kenpo.standard)}（${r.kenpo.grade}等級）× ${pct(r.kenpo.rate)} ÷ 2`) +
+    row('子ども・子育て支援金', r.shienkin, '× 0.23% ÷ 2') +
+    row('厚生年金保険料', r.nenkinPremium, r.nenkin.applies ? `標準報酬月額 ${yen(r.nenkin.standard)}（${r.nenkin.grade}等級）× 18.3% ÷ 2` : '70歳以上はかかりません') +
+    row('雇用保険料', r.koyo) +
+    row('所得税', r.shotoku, `課税対象 ${yen(r.taxable)}・扶養 ${dep}人`) +
+    row('住民税', r.jumin) +
+    `</tbody></table></div>`;
+}
+['#pay', '#commute', '#pref', '#age', '#dep', '#koyo', '#year', '#jumin'].forEach((s) => $(s).addEventListener('input', run));
+run();
+</script>

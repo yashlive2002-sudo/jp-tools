@@ -59,6 +59,14 @@ export const tools = [
     updated: '2026-12-11',
   },
   {
+    slug: 'tedori',
+    category: 'money',
+    title: '給料の手取り計算',
+    h1: '給料の手取り計算ツール（月給から社会保険料・税金を引いた額）',
+    description: '月給（額面）から手取り額を計算します。協会けんぽの都道府県別料率（2026年度）、厚生年金、雇用保険、子ども・子育て支援金、所得税（2026年分・2027年分）の内訳つき。',
+    updated: '2026-12-14',
+  },
+  {
     slug: 'warikan',
     category: 'money',
     title: '割り勘計算',

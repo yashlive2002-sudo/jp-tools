@@ -34,6 +34,8 @@ const scenarios = {
   'eigyobi#add': async (pg) => { await pg.click('[data-tab="add"]'); await pg.fill('#c', '2026-09-18'); await pg.fill('#n', '1'); return '2026年9月24日（木）'; },
   age: async (pg) => { await pg.fill('#birth', '2000-04-02'); await pg.fill('#on', '2026-04-02'); return '満26歳'; },
   mojisu: async (pg) => { await pg.fill('#text', 'あいう えお'); return null; },
+  tedori: async (pg) => { await pg.fill('#pay', '300000'); await pg.selectOption('#pref', '東京都'); await pg.selectOption('#year', '2026'); return '手取り 249,590円'; },
+  'tedori#40': async (pg) => { await pg.fill('#pay', '300000'); await pg.selectOption('#age', '40to64'); await pg.selectOption('#year', '2026'); await pg.fill('#jumin', '10000'); return '17,205円'; },
   warikan: async (pg) => { await pg.fill('#total', '10000'); await pg.fill('#people', '3'); return '3,400円'; },
   about: async () => {},
   privacy: async () => {},

@@ -2,6 +2,9 @@
 import { erasOfYear } from '../assets/js/lib/wareki.js';
 import { eto, parseISODate, weekday } from '../assets/js/lib/dates.js';
 import { HOLIDAYS } from '../assets/js/lib/holidays.js';
+import { KENPO_RATES_R8, KAIGO_RATE, SHIENKIN_RATE } from '../assets/js/lib/tedori.js';
+
+const pct = (bp) => `${(bp / 100).toFixed(2)}%`;
 
 const buildYear = () => new Date().getFullYear();
 
@@ -22,6 +25,13 @@ export const generators = {
       return `<tr><td>${y}年${m}月${d}日（${weekday(parseISODate(iso))}）</td><td>${name}</td></tr>`;
     }).join('\n');
     return `<div class="table-wrap"><table><thead><tr><th>日付</th><th>祝日・休日</th></tr></thead><tbody>\n${rows}\n</tbody></table></div>`;
+  },
+  'pref-options': () => Object.keys(KENPO_RATES_R8).map((p) => `<option>${p}</option>`).join(''),
+  'kenpo-rate-table': () => {
+    const rows = Object.entries(KENPO_RATES_R8).map(([p, r]) =>
+      `<tr><td>${p}</td><td>${pct(r)}</td><td>${pct(r + KAIGO_RATE)}</td></tr>`).join('\n');
+    return `<div class="table-wrap"><table><thead><tr><th>都道府県</th><th>健康保険料率</th><th>40〜64歳（介護保険料を含む）</th></tr></thead><tbody>\n${rows}\n</tbody></table></div>` +
+      `<p class="small">このほかに子ども・子育て支援金（全国一律${pct(SHIENKIN_RATE)}）がかかります。</p>`;
   },
   'build-year': () => String(buildYear()),
 };
