@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { toWareki, toSeireki, erasOfYear } from '../assets/js/lib/wareki.js';
 import { parseISODate, daysBetween, addDays, formatISO, weekday, age, kazoeAge, eto, elementaryEntryYear } from '../assets/js/lib/dates.js';
 import { countText, genkoPages } from '../assets/js/lib/mojisu.js';
+import { HOLIDAYS, HOLIDAY_YEARS, holidaysByRule, holidayName, countBusinessDays, addBusinessDays, isBusinessDay, closedReason } from '../assets/js/lib/holidays.js';
 import { splitRoundUp, splitOrganizerPaysRest, splitWeighted } from '../assets/js/lib/warikan.js';
 
 test('和暦: 改元日の前後', () => {
@@ -65,4 +66,64 @@ test('割り勘', () => {
   assert.equal(w.rows[1].each, 2500);
   assert.equal(w.surplus, 0);
   assert.throws(() => splitRoundUp(1000, 0));
+});
+
+test('祝日: データが祝日法のルール（振替休日・国民の休日）と一致する', () => {
+  for (let y = HOLIDAY_YEARS.from; y <= HOLIDAY_YEARS.to; y++) {
+    const fromData = Object.fromEntries(Object.entries(HOLIDAYS).filter(([k]) => k.startsWith(`${y}-`)));
+    assert.deepEqual(holidaysByRule(y), fromData, `${y}年`);
+  }
+  assert.equal(Object.keys(HOLIDAYS).filter((k) => k.startsWith('2026')).length, 18);
+  assert.equal(Object.keys(HOLIDAYS).filter((k) => k.startsWith('2027')).length, 17);
+  // 2026年: 憲法記念日が日曜 → 5/4・5/5 が祝日なので振替は 5/6（水）
+  assert.equal(holidayName(parseISODate('2026-05-06')), '休日（振替休日）');
+  // 2026年: 敬老の日(9/21)と秋分の日(9/23)に挟まれた 9/22 は国民の休日
+  assert.equal(holidayName(parseISODate('2026-09-22')), '休日（国民の休日）');
+  // 2027年: 春分の日(3/21)が日曜 → 3/22 が振替休日
+  assert.equal(holidayName(parseISODate('2027-03-22')), '休日（振替休日）');
+  assert.equal(holidayName(parseISODate('2026-12-14')), null);
+  assert.equal(holidaysByRule(2028), null);
+});
+
+test('営業日の数え方', () => {
+  const p = parseISODate;
+  // 2026年5月: 31日のうち土日10日・祝日平日4日（4/29は4月。5/4,5/5,5/6 と 5/3は日曜）
+  const may = countBusinessDays(p('2026-05-01'), p('2026-05-31'));
+  assert.equal(may.calendar, 31);
+  assert.equal(may.business, 18);
+  assert.equal(may.outOfRange, false);
+  // 土曜を営業日にする
+  assert.equal(countBusinessDays(p('2026-05-01'), p('2026-05-31'), { saturday: false }).business, 23);
+  // 祝日を数えない（土日だけ休み）
+  assert.equal(countBusinessDays(p('2026-05-01'), p('2026-05-31'), { holidays: false }).business, 21);
+  // 開始日を含めない
+  assert.equal(countBusinessDays(p('2026-12-14'), p('2026-12-18'), { includeStart: false }).business, 4);
+  // 逆順でも同じ
+  assert.equal(countBusinessDays(p('2026-12-18'), p('2026-12-14')).business, 5);
+  // 年末年始（12/29〜1/3）を休みにする
+  const ny = countBusinessDays(p('2026-12-28'), p('2027-01-05'), { nenmatsu: true });
+  assert.equal(ny.business, 3); // 12/28(月), 1/4(月), 1/5(火)
+  assert.equal(countBusinessDays(p('2026-12-28'), p('2027-01-05')).business, 6);
+  // データのない年
+  assert.equal(countBusinessDays(p('2027-12-30'), p('2028-01-05')).outOfRange, true);
+  assert.equal(countBusinessDays(p('2027-12-30'), p('2028-01-05'), { holidays: false }).outOfRange, false);
+});
+
+test('○営業日後・前', () => {
+  const p = parseISODate, f = (r) => formatISO(r.date);
+  // 2026/5/1(金) の1営業日後は、土日・5/4〜5/6を飛ばして 5/7(木)
+  assert.equal(f(addBusinessDays(p('2026-05-01'), 1)), '2026-05-07');
+  assert.equal(f(addBusinessDays(p('2026-05-07'), -1)), '2026-05-01');
+  // 2026/9/18(金) の1営業日後は、シルバーウィーク(9/19〜9/23)明けの 9/24(木)
+  assert.equal(f(addBusinessDays(p('2026-09-18'), 1)), '2026-09-24');
+  assert.equal(f(addBusinessDays(p('2026-12-14'), 10)), '2026-12-28');
+  assert.equal(f(addBusinessDays(p('2026-12-25'), 3, { nenmatsu: true })), '2027-01-05'); // 12/28, 1/4, 1/5
+  // 0営業日: 休みなら次の営業日
+  assert.equal(f(addBusinessDays(p('2026-05-03'), 0)), '2026-05-07');
+  assert.equal(f(addBusinessDays(p('2026-12-14'), 0)), '2026-12-14');
+  assert.equal(isBusinessDay(p('2026-12-12')), false);
+  assert.equal(isBusinessDay(p('2026-12-12'), { saturday: false }), true);
+  assert.equal(closedReason(p('2026-05-03')), '憲法記念日');
+  assert.equal(addBusinessDays(p('2027-12-20'), 20).outOfRange, true);
+  assert.throws(() => addBusinessDays(p('2026-12-14'), 1.5));
 });

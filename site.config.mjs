@@ -35,6 +35,14 @@ export const tools = [
     updated: '2026-12-11',
   },
   {
+    slug: 'eigyobi',
+    category: 'date',
+    title: '営業日計算',
+    h1: '営業日計算ツール（土日祝を除く日数・○営業日後）',
+    description: '期間内の営業日数（土日・祝日を除いた日数）と、○営業日後・○営業日前の日付を計算します。2026〜2027年の祝日・振替休日に対応。土曜営業や年末年始休みも選べます。',
+    updated: '2026-12-13',
+  },
+  {
     slug: 'age',
     category: 'date',
     title: '年齢計算',
