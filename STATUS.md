@@ -1,29 +1,30 @@
 # 📊 いまの状況（スマホで見る用）
 
-最終更新: 2026-12-12（初期版を push）
+最終更新: 2026-12-13（営業日計算を追加）
 
 ## ひとことで
-初期版を GitHub に置きました。ツール5個。Pages を有効にすれば公開されます。
+ツール6個。営業日計算（祝日対応）を追加したPRがマージ待ちです。Pages のデプロイは 12/12 に成功しています。
 
 ## 数字
 | 項目 | 今 |
 |---|---|
-| ツール数 | 5 |
-| ページ数 | 8 |
-| テスト | 6件 すべて成功 |
-| 公開 | Pages の有効化待ち（下の「あなたへのお願い」1） |
+| ツール数 | 6 |
+| ページ数 | 9 |
+| テスト | 9件 すべて成功 |
+| 公開 | GitHub Pages（12/12 デプロイ成功） |
 | 検索からの訪問 | 計測前 |
 | 収益 | 0円 |
 
 ## あなたへのお願い
-1. **GitHub Pages を有効にする**：ブラウザで jp-tools → Settings → Pages → Build and deployment の Source を「GitHub Actions」にする。その後 Actions タブで「Deploy to GitHub Pages」を Re-run すると公開されます
-2. （公開後）Google Search Console に登録 — 手順は公開後のレポートで案内します
+1. **Google Search Console に登録**：https://search.google.com/search-console で「URLプレフィックス」に https://yashlive2002-sudo.github.io/jp-tools/ を入れ、「HTMLタグ」の確認コード（content="..." の中身）を教えてください。`site.config.mjs` に入れて sitemap を送れるようにします
+2. （任意）夜間セッションのネットワーク設定で `www8.cao.go.jp`（内閣府）と `eco.mtk.nao.ac.jp`（国立天文台）を許可すると、祝日などの公式データを直接確認できます
 
 ## 直近の作業
+- 2026-12-13 営業日計算（2026〜2027年の祝日・振替休日・国民の休日、年末年始オプション）
 - 2026-12-11 初期版（和暦・日数・年齢・文字数・割り勘）
 
 ## 次にやること
-- 営業日計算（祝日対応）
+- 給料の手取り計算（会社員・月給）
 
 ## Muse への引き継ぎ
 `handoff/to-muse.md` を参照。

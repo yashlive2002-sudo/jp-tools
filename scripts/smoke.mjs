@@ -30,6 +30,8 @@ const scenarios = {
   '': async () => {},
   wareki: async (pg) => { await pg.fill('#sy', '2019'); await pg.fill('#sm', '5'); await pg.fill('#sd', '1'); return '令和元年5月1日'; },
   days: async (pg) => { await pg.fill('#a', '2026-01-01'); await pg.fill('#b', '2026-12-31'); return '364日'; },
+  eigyobi: async (pg) => { await pg.fill('#a', '2026-05-01'); await pg.fill('#b', '2026-05-31'); return '18営業日'; },
+  'eigyobi#add': async (pg) => { await pg.click('[data-tab="add"]'); await pg.fill('#c', '2026-09-18'); await pg.fill('#n', '1'); return '2026年9月24日（木）'; },
   age: async (pg) => { await pg.fill('#birth', '2000-04-02'); await pg.fill('#on', '2026-04-02'); return '満26歳'; },
   mojisu: async (pg) => { await pg.fill('#text', 'あいう えお'); return null; },
   warikan: async (pg) => { await pg.fill('#total', '10000'); await pg.fill('#people', '3'); return '3,400円'; },
@@ -45,7 +47,7 @@ for (const slug of Object.keys(scenarios).concat(tools.map((t) => t.slug).filter
   const errs = [];
   pg.on('pageerror', (e) => errs.push(e.message));
   pg.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
-  await pg.goto(origin + (slug ? `${slug}/` : ''), { waitUntil: 'networkidle' });
+  await pg.goto(origin + (slug ? `${slug.split('#')[0]}/` : ''), { waitUntil: 'networkidle' });
   const expect = scenarios[slug] ? await scenarios[slug](pg) : null;
   if (slug === 'mojisu' && (await pg.textContent('#nosp')) !== '5') errs.push('文字数が5にならない');
   if (expect) {
@@ -54,7 +56,7 @@ for (const slug of Object.keys(scenarios).concat(tools.map((t) => t.slug).filter
   }
   const overflow = await pg.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
   if (overflow) errs.push('横にはみ出している（スマホ幅）');
-  if (shots) await pg.screenshot({ path: join(shots, `${slug || 'top'}.png`), fullPage: false });
+  if (shots) await pg.screenshot({ path: join(shots, `${(slug || 'top').replace('#', '-')}.png`), fullPage: false });
   console.log(`${errs.length ? '✗' : '✓'} /${slug}${errs.length ? '  ' + errs.join(' | ') : ''}`);
   failed += errs.length ? 1 : 0;
   await pg.close();

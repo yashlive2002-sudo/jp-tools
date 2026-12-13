@@ -1,0 +1,119 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" data-tab="between">期間の営業日数</button>
+    <button type="button" data-tab="add">○営業日後・前</button>
+  </div>
+  <div data-panel="between">
+    <div class="row"><label>開始日 <input type="date" id="a"></label></div>
+    <div class="row"><label>終了日 <input type="date" id="b"></label></div>
+    <div class="row"><label><input type="checkbox" id="inc" checked> 開始日も数える（両端を含める）</label></div>
+  </div>
+  <div data-panel="add">
+    <div class="row"><label>基準日 <input type="date" id="c"></label></div>
+    <div class="row">
+      <label><input type="number" id="n" inputmode="numeric" value="5" min="0"> 営業日</label>
+      <select id="dir" aria-label="後か前か"><option value="1">後</option><option value="-1">前</option></select>
+    </div>
+  </div>
+  <fieldset class="row">
+    <legend>休みにする日</legend>
+    <label><input type="checkbox" id="sat" checked> 土曜日</label>
+    <label><input type="checkbox" id="hol" checked> 祝日・振替休日</label>
+    <label><input type="checkbox" id="nen"> 年末年始（12/29〜1/3）</label>
+  </fieldset>
+  <p class="small">日曜日は常に休みとして数えます。</p>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<h2>使い方</h2>
+<ul>
+  <li><strong>期間の営業日数</strong>：開始日から終了日までに、土日・祝日を除いた日（営業日）が何日あるかを出します。休みになった日の一覧も確認できます。</li>
+  <li><strong>○営業日後・前</strong>：基準日から数えて○営業日目の日付を出します。基準日そのものは数えず、翌営業日を「1営業日後」とします。</li>
+  <li>土曜も営業する会社や、年末年始が休みの会社・役所に合わせて、休みにする日を選べます。</li>
+</ul>
+
+<h2>計算の例</h2>
+<ul>
+  <li>2026年5月1日〜5月31日：31日のうち、土日が10日、平日の祝日・休日が3日（5月4日・5日・6日）なので、<strong>18営業日</strong>です。</li>
+  <li>2026年9月18日（金）の1営業日後：9月19日から23日までが土日と祝日・休日の5連休なので、<strong>9月24日（木）</strong>です。</li>
+  <li>2026年12月25日（金）の3営業日後（年末年始休みあり）：12月28日（月）、1月4日（月）、1月5日（火）と数えて、<strong>2027年1月5日（火）</strong>です。</li>
+</ul>
+
+<h2>「○営業日以内」の数え方</h2>
+<p>「3営業日以内に発送」「5営業日以内に返金」のような表示は、ふつう<strong>受付日（注文日）の翌営業日を1日目</strong>として数えます。このツールの「○営業日後」も同じ数え方です。ただし、受付時刻の締め切り（例：15時以降の注文は翌営業日の受付）や、会社独自の休業日があると結果が変わるため、最終的にはそれぞれの会社の案内を確認してください。</p>
+
+<h2>振替休日と国民の休日</h2>
+<p>祝日の決まりは「国民の祝日に関する法律」（祝日法）で定められています。</p>
+<ul>
+  <li><strong>振替休日</strong>（第3条第2項）：祝日が日曜日に当たるときは、その日のあとで最も近い「祝日でない日」が休日になります。2026年は5月3日（憲法記念日）が日曜日で、5月4日・5日も祝日のため、振替休日は<strong>5月6日（水）</strong>になります。</li>
+  <li><strong>国民の休日</strong>（第3条第3項）：前の日と次の日が祝日の平日は休日になります。2026年は敬老の日（9月21日）と秋分の日（9月23日）にはさまれた<strong>9月22日（火）</strong>が休日になり、土曜から5連休になります。</li>
+  <li><strong>春分の日・秋分の日</strong>：法律には日付が書かれておらず、国立天文台が計算した「暦要項」が前の年の2月に官報で公表されて決まります。</li>
+</ul>
+
+<h2>2026年・2027年の祝日・休日一覧</h2>
+<p>このツールが休みとして数える祝日・休日です。</p>
+<!--gen:holiday-table-->
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>2028年以降の日付も計算できますか？</dt>
+  <dd>土日の計算はできますが、祝日は2027年までしか入っていません。2028年の春分の日・秋分の日は2027年2月に公表されるため、公表後にデータを追加します。範囲外の日付を含むときは、結果に注意書きが出ます。</dd>
+  <dt>お盆休みや会社の創立記念日は除けますか？</dt>
+  <dd>今は土曜・祝日・年末年始の3種類だけ選べます。会社独自の休みがある場合は、出た営業日数からその日数を引いてください。</dd>
+  <dt>年末年始の「12月29日〜1月3日」はどこから来ていますか？</dt>
+  <dd>国の役所の休日を定めた「行政機関の休日に関する法律」第1条の範囲です。銀行や会社によって年末年始の休みは異なります（例えば多くの銀行は12月31日〜1月3日が休み）。</dd>
+  <dt>日曜日を営業日にできますか？</dt>
+  <dd>このツールでは日曜日は常に休みとして数えます。</dd>
+  <dt>入力した日付はどこかに送られますか？</dt>
+  <dd>いいえ。計算はすべてお使いのブラウザの中で行い、外部には送りません。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>内閣府「国民の祝日について」（令和8年・令和9年の祝日一覧） <a href="https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html" rel="noopener">内閣府のページ</a></li>
+  <li>国立天文台「暦要項」（2026年版は令和7年2月、2027年版は令和8年2月に公表。春分の日・秋分の日の日付）</li>
+  <li>国民の祝日に関する法律（昭和23年法律第178号）第2条・第3条、行政機関の休日に関する法律（昭和63年法律第91号）第1条（e-Gov法令検索）</li>
+</ul>
+<p class="small">祝日データは2026年・2027年分です（2026年12月時点）。</p>
+
+<script type="module">
+import { parseISODate, formatISO, weekday } from '{{base}}assets/js/lib/dates.js';
+import { countBusinessDays, addBusinessDays, HOLIDAY_YEARS } from '{{base}}assets/js/lib/holidays.js';
+import { $, num, tabs, todayISO, showError, esc } from '{{base}}assets/js/ui.js';
+tabs($('#tool'));
+const out = $('#out');
+const fmtISO = (s) => `${Number(s.slice(0, 4))}年${Number(s.slice(5, 7))}月${Number(s.slice(8))}日（${weekday(parseISODate(s))}）`;
+const fmt = (t) => fmtISO(formatISO(t));
+const opts = () => ({ saturday: $('#sat').checked, holidays: $('#hol').checked, nenmatsu: $('#nen').checked });
+const rangeNote = `<br><span class="error">※祝日データは${HOLIDAY_YEARS.from}〜${HOLIDAY_YEARS.to}年分だけです。範囲外の年の祝日は休みとして数えていません。</span>`;
+let mode = 'between';
+$('#a').value = todayISO(); $('#c').value = todayISO();
+function between() {
+  const a = parseISODate($('#a').value), b = parseISODate($('#b').value);
+  if (a === null || b === null) { out.textContent = '開始日と終了日を選ぶと、ここに営業日数が出ます。'; return; }
+  if (Math.abs(b - a) > 3650 * 86400000) return showError(out, '期間は10年以内にしてください。');
+  const r = countBusinessDays(a, b, { ...opts(), includeStart: $('#inc').checked });
+  const isWeekend = (c) => ['土', '日'].includes(weekday(parseISODate(c.date)));
+  const weekend = r.closed.filter(isWeekend).length;
+  const list = r.closed.filter((c) => c.reason !== '土曜' && c.reason !== '日曜');
+  out.innerHTML = `<span class="big">${r.business.toLocaleString()}営業日</span><br>` +
+    `${fmt(a <= b ? a : b)} 〜 ${fmt(a <= b ? b : a)}（暦の上では${r.calendar.toLocaleString()}日）<br>` +
+    `休み: ${r.closed.length.toLocaleString()}日（うち土日 ${weekend.toLocaleString()}日、平日の祝日など ${(r.closed.length - weekend).toLocaleString()}日）` +
+    (list.length && list.length <= 40 ? `<br><span class="small">${list.map((c) => `${esc(fmtISO(c.date))} ${esc(c.reason)}`).join('<br>')}</span>` : '') +
+    (r.outOfRange ? rangeNote : '');
+}
+function add() {
+  const c = parseISODate($('#c').value), n = num($('#n').value);
+  if (c === null || !Number.isInteger(n) || n < 0) return showError(out, '基準日と営業日数（0以上の整数）を入れてください。');
+  if (n > 2000) return showError(out, '営業日数は2000以下にしてください。');
+  const dir = Number($('#dir').value);
+  const r = addBusinessDays(c, n * dir, opts());
+  out.innerHTML = `<span class="big">${fmt(r.date)}</span><br>${fmt(c)}の${n}営業日${dir === 1 ? '後' : '前'}` +
+    (n === 0 ? '<br><span class="small">0営業日は、基準日が休みならその次の営業日を表示します。</span>' : '') +
+    (r.outOfRange ? rangeNote : '');
+}
+const run = () => (mode === 'add' ? add() : between());
+['#a', '#b', '#inc', '#c', '#n', '#dir', '#sat', '#hol', '#nen'].forEach((s) => $(s).addEventListener('input', run));
+document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.tab; run(); }));
+run();
+</script>

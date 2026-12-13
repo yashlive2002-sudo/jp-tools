@@ -14,6 +14,7 @@ h3{font-size:1rem;margin:1.4em 0 .3em}
 .crumbs{font-size:.85rem;color:var(--muted)}
 .tool{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:16px 0}
 .tool fieldset{border:0;padding:0;margin:0 0 12px}
+.tool fieldset.row legend{width:100%}
 .tool legend{font-weight:700;margin-bottom:6px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
 label{font-size:.95rem}
