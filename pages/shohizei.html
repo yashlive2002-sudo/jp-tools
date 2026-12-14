@@ -1,0 +1,173 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" data-tab="excl">税抜→税込</button>
+    <button type="button" data-tab="incl">税込→税抜</button>
+    <button type="button" data-tab="mix">8%と10%の合計</button>
+  </div>
+  <div data-panel="excl">
+    <div class="row"><label>税抜価格 <input type="number" id="excl" inputmode="numeric" value="1000" min="0"> 円</label></div>
+  </div>
+  <div data-panel="incl">
+    <div class="row"><label>税込価格 <input type="number" id="incl" inputmode="numeric" value="1100" min="0"> 円</label></div>
+  </div>
+  <div data-panel="excl incl" id="rate-row">
+    <div class="row">
+      <label>税率
+        <select id="rate"><option value="10">10%（標準税率）</option><option value="8">8%（軽減税率：飲食料品・新聞）</option><option value="1">1%（2027年4月〜の飲食料品・予定）</option></select>
+      </label>
+    </div>
+  </div>
+  <div data-panel="mix">
+    <p class="small">レシートや請求書の明細を入れてください。税率ごとに合計してから、1回だけ端数処理します。</p>
+    <div class="row">
+      <label>明細の金額は
+        <select id="basis"><option value="excl">税抜</option><option value="incl">税込</option></select>
+      </label>
+    </div>
+    <div id="lines"></div>
+    <button type="button" class="secondary" id="addl">明細を追加</button>
+  </div>
+  <div class="row">
+    <label>1円未満の端数
+      <select id="mode"><option value="floor">切り捨て</option><option value="round">四捨五入</option><option value="ceil">切り上げ</option></select>
+    </label>
+  </div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<h2>使い方</h2>
+<ul>
+  <li><strong>税抜→税込</strong>：本体価格（税抜価格）から、消費税額と支払う金額（税込価格）を出します。</li>
+  <li><strong>税込→税抜</strong>：支払った金額から、本体価格と、そのうちの消費税額を出します。値札を「税込○円ちょうど」にしたいときの税抜価格もわかります。</li>
+  <li><strong>8%と10%の合計</strong>：食料品と日用品を一緒に買ったときのように、税率が混ざった買い物や請求書の合計と、税率ごとの消費税額を出します。</li>
+  <li><strong>1円未満の端数</strong>：消費税額に1円未満の端数が出たときの処理です。切り捨てにしているお店や会社が多いですが、どれを使うかは事業者が決められます。</li>
+</ul>
+
+<h2>消費税の税率（2026年12月時点）</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>区分</th><th>税率</th><th>主な対象</th></tr></thead>
+  <tbody>
+    <tr><td>標準税率</td><td>10%（国7.8%＋地方2.2%）</td><td>下の軽減税率の対象以外。外食・お酒・日用品・電気代・サービスなど</td></tr>
+    <tr><td>軽減税率</td><td>8%（国6.24%＋地方1.76%）</td><td>飲食料品（お酒と外食を除く）、週2回以上発行される新聞の定期購読</td></tr>
+  </tbody>
+</table></div>
+<p>2019年（令和元年）10月1日から、この2つの税率です。消費税はお店や会社が国に納める税金ですが、買う人が値段に含めて負担しています。</p>
+<h3>軽減税率（8%）になるもの・ならないもの</h3>
+<ul>
+  <li><strong>8%</strong>：スーパーやコンビニで買う食べ物・飲み物、テイクアウト、出前・宅配、ペットボトルの水、定期購読の新聞</li>
+  <li><strong>10%</strong>：お酒（酒税法の酒類。本みりんなども含む）、店内での飲食（外食）、ケータリング、医薬品・医薬部外品、駅やコンビニで1部ずつ買う新聞</li>
+</ul>
+<p>同じお弁当でも、持ち帰りなら8%、お店のテーブルで食べるなら10%です。おもちゃ付きのお菓子のような商品は、税抜1万円以下で食品の価格が3分の2以上なら全体が8%になります。</p>
+
+<h3>2027年4月から、飲食料品は1%になる予定です</h3>
+<p>2026年9月15日に閣議決定された大綱で、<strong>2027年（令和9年）4月1日から2029年（令和11年）3月31日までの2年間</strong>、飲食料品の消費税率を<strong>1%</strong>（国0.78%＋地方0.22%）に下げる案が示されました。国税庁は、法案が国会で可決・成立した場合の内容として案内しています（2026年12月に確認）。</p>
+<ul>
+  <li>1%になる飲食料品の範囲は、今の8%の範囲と同じです。外食やお酒は10%のままです</li>
+  <li>新聞の定期購読は8%のまま、そのほかは10%のままです</li>
+  <li>値札の貼り替えが間に合わない場合などは、2027年2月1日〜5月31日の間、8%または1%で計算した税込価格の表示が認められる特例が予定されています</li>
+</ul>
+<p>このツールでは税率に「1%」も選べます。法律が成立していない段階の予定の税率なので、最新の情報は国税庁の特設サイトで確認してください。</p>
+
+<h2>計算のしかた</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>計算</th><th>10%の場合</th><th>8%の場合</th></tr></thead>
+  <tbody>
+    <tr><td>税込価格</td><td>税抜価格 × 1.1</td><td>税抜価格 × 1.08</td></tr>
+    <tr><td>税抜価格</td><td>税込価格 ÷ 1.1</td><td>税込価格 ÷ 1.08</td></tr>
+    <tr><td>税込価格に含まれる消費税額</td><td>税込価格 × 10/110</td><td>税込価格 × 8/108</td></tr>
+  </tbody>
+</table></div>
+<p>割り切れないときは、消費税額の1円未満を端数処理します。このツールの「税込→税抜」は、インボイス（適格請求書）と同じく、先に消費税額（税込価格 × 10/110）を端数処理し、税込価格から引いた残りを税抜価格にしています。</p>
+
+<h2>計算の例</h2>
+<ul>
+  <li><strong>税抜980円の食品（8%）</strong>：980円 × 8% ＝ 78.4円 → 切り捨てで消費税78円、税込1,058円</li>
+  <li><strong>税込1,000円の商品（10%）</strong>：1,000円 × 10/110 ＝ 90.90…円 → 切り捨てで消費税90円、税抜910円。四捨五入・切り上げなら消費税91円、税抜909円</li>
+  <li><strong>税抜1,000円の日用品（10%）と、税抜500円・298円の食品（8%）</strong>：10%分の消費税は100円、8%分は798円 × 8% ＝ 63.84円 → 63円。合計は税抜1,798円＋消費税163円＝<strong>1,961円</strong></li>
+</ul>
+
+<h2>端数処理のルール</h2>
+<p>消費税額の1円未満の端数を、切り捨て・四捨五入・切り上げのどれにするかは、法律で決まっておらず、事業者が決めてかまいません。ただし、インボイス（適格請求書）では、<strong>1枚の請求書について、税率ごとに1回だけ</strong>端数処理をします。商品や明細の1行ごとに端数処理をして足し合わせるのは認められていません。</p>
+<p>国税庁の例では、10%の明細が5,106円と8,359円の請求書の場合、1行ずつ切り捨てると510円＋835円＝1,345円ですが、正しくは合計13,465円に10%を掛けて切り捨てた<strong>1,346円</strong>です。このツールの「8%と10%の合計」は、この方法で計算しています。</p>
+
+<h3>「税込○円ちょうど」にならない税抜価格がある</h3>
+<p>消費税を切り捨てで計算する場合、税込価格が1,000円ちょうどになる税抜価格はありません。税抜909円だと税込999円（消費税90円）、税抜910円だと税込1,001円（消費税91円）になるからです。「税込→税抜」タブでは、税込価格ちょうどになる税抜価格がない場合、すぐ下とすぐ上の価格を表示します。</p>
+
+<h2>税込・税抜の早見表</h2>
+<p>消費税額の1円未満は切り捨てています。</p>
+<!--gen:shohizei-table-->
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>お店の値札は税込と税抜のどちらで書くのですか？</dt>
+  <dd>消費者に向けてあらかじめ価格を表示する場合は、税込価格を表示する「総額表示」が義務になっています。「11,000円（税込）」「11,000円（税抜価格10,000円）」「10,000円（税込価格11,000円）」のように、税込価格がわかる書き方なら税抜価格を一緒に書いてもかまいません。</dd>
+  <dt>税込価格を1.1で割ると割り切れません。どうすればいいですか？</dt>
+  <dd>税込価格から消費税額を出すときは「税込価格 × 10/110」で計算し、1円未満を端数処理します。税抜価格は、税込価格から消費税額を引いた額にすると、税抜価格＋消費税額＝税込価格がぴったり合います。</dd>
+  <dt>レシートの消費税額と、このツールの結果が1円違います。</dt>
+  <dd>お店の端数処理（切り捨て・四捨五入・切り上げ）の違いか、割引の計算のしかたの違いが考えられます。「1円未満の端数」を切り替えて比べてみてください。</dd>
+  <dt>テイクアウトと店内飲食で値段が違うのはなぜですか？</dt>
+  <dd>テイクアウトは飲食料品の販売なので8%、店内での飲食は外食なので10%だからです。お店によっては、どちらでも同じ税込価格にするため、税抜価格を変えているところもあります。</dd>
+  <dt>入力した金額はどこかに送られますか？</dt>
+  <dd>いいえ。計算はすべてお使いのブラウザの中で行い、外部には送りません。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>国税庁 タックスアンサー No.6303「消費税および地方消費税の税率」、No.6102「消費税の軽減税率制度」、No.6902「『総額表示』の義務付け」（いずれも令和8年4月1日現在法令等） <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shohi/6303.htm" rel="noopener">国税庁のページ</a></li>
+  <li>国税庁「インボイス記載事項チェックシート」「マンガでわかるインボイス記載事項」（端数処理は1インボイス当たり税率ごとに1回） <a href="https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/invoice_about.htm" rel="noopener">国税庁のページ</a></li>
+  <li>国税庁・財務省「飲食料品に係る2年間の消費税率引下げについて」（令和8年9月。法案が可決・成立した場合の内容） <a href="https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/zeiritsuhikisage.htm" rel="noopener">国税庁 消費税率引下げ特設サイト</a></li>
+</ul>
+<p class="small">2026年12月時点で確認した内容です。どの商品が軽減税率の対象になるかの判断や、事業の消費税申告は、国税庁の資料や税務署・税理士に確認してください。</p>
+
+<script type="module">
+import { fromExcluded, fromIncluded, excludedPricesFor, invoiceTotals, ROUNDING } from '{{base}}assets/js/lib/shohizei.js';
+import { $, num, tabs, yen, showError } from '{{base}}assets/js/ui.js';
+tabs($('#tool'));
+const out = $('#out');
+let tab = 'excl';
+const linesEl = $('#lines');
+function addLine(amount, rate) {
+  const row = document.createElement('div');
+  row.className = 'row';
+  row.innerHTML = `<label><input type="number" class="lamount" inputmode="numeric" value="${amount}" min="0" style="width:7em"> 円</label>` +
+    `<select class="lrate" aria-label="税率"><option value="10">10%</option><option value="8">8%</option><option value="1">1%（予定）</option></select>` +
+    `<button type="button" class="secondary ldel" aria-label="この明細を消す">×</button>`;
+  row.querySelector('.lrate').value = String(rate);
+  row.querySelector('.ldel').addEventListener('click', () => { row.remove(); run(); });
+  row.addEventListener('input', run);
+  linesEl.append(row);
+}
+addLine(1000, 10); addLine(500, 8); addLine(298, 8);
+$('#addl').addEventListener('click', () => { addLine('', 8); run(); });
+const planned = (rate) => rate === 1 ? '<br><span class="small">1%は2027年4月からの予定の税率です（法律の成立が前提）。</span>' : '';
+function run() {
+  const mode = $('#mode').value, rate = Number($('#rate').value), how = `消費税額の1円未満を${ROUNDING[mode]}`;
+  try {
+    if (tab === 'excl') {
+      const v = num($('#excl').value);
+      if (!Number.isFinite(v)) { out.textContent = '税抜価格を入れると、ここに税込価格が出ます。'; return; }
+      const r = fromExcluded(v, rate, mode);
+      out.innerHTML = `<span class="big">税込 ${yen(r.incl)}</span><br>税抜 ${yen(r.excl)} ＋ 消費税 ${yen(r.tax)}（${rate}%、${how}）` + planned(rate);
+    } else if (tab === 'incl') {
+      const v = num($('#incl').value);
+      if (!Number.isFinite(v)) { out.textContent = '税込価格を入れると、ここに税抜価格が出ます。'; return; }
+      const r = fromIncluded(v, rate, mode), p = excludedPricesFor(v, rate, mode);
+      let price = p.exact.length
+        ? `税抜 ${p.exact.map(yen).join('・')} に${rate}%をかけると、ちょうど税込 ${yen(v)} になります。`
+        : `税込 ${yen(v)} ちょうどになる税抜価格はありません（${p.below ? `税抜 ${yen(p.below.excl)} → 税込 ${yen(p.below.incl)}、` : ''}税抜 ${yen(p.above.excl)} → 税込 ${yen(p.above.incl)}）。`;
+      out.innerHTML = `<span class="big">税抜 ${yen(r.excl)}</span><br>うち消費税 ${yen(r.tax)}（${rate}%、${how}）<br><br><span class="small">値札を決めるとき：${price}</span>` + planned(rate);
+    } else {
+      const lines = [...linesEl.children].map((row) => ({ amount: num(row.querySelector('.lamount').value), rate: Number(row.querySelector('.lrate').value) }))
+        .filter((l) => Number.isFinite(l.amount));
+      if (!lines.length) { out.textContent = '明細の金額を入れると、ここに合計が出ます。'; return; }
+      const t = invoiceTotals(lines, $('#basis').value, mode);
+      const rows = t.groups.map((g) => `<tr><th>${g.rate}%対象</th><td>税抜 ${yen(g.excl)}<br>消費税 ${yen(g.tax)}<br>税込 ${yen(g.incl)}</td></tr>`).join('');
+      out.innerHTML = `<span class="big">合計 ${yen(t.incl)}</span><br>税抜 ${yen(t.excl)} ＋ 消費税 ${yen(t.tax)}（税率ごとに${how}）` +
+        `<div class="table-wrap"><table><tbody>${rows}</tbody></table></div>` + (t.groups.some((g) => g.rate === 1) ? planned(1) : '');
+    }
+  } catch (e) { showError(out, e.message); }
+}
+document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { tab = b.dataset.tab; run(); }));
+['#excl', '#incl', '#rate', '#mode', '#basis'].forEach((s) => $(s).addEventListener('input', run));
+run();
+</script>

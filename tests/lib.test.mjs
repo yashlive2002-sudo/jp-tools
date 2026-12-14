@@ -4,6 +4,7 @@ import { toWareki, toSeireki, erasOfYear } from '../assets/js/lib/wareki.js';
 import { parseISODate, daysBetween, addDays, formatISO, weekday, age, kazoeAge, eto, elementaryEntryYear } from '../assets/js/lib/dates.js';
 import { countText, genkoPages } from '../assets/js/lib/mojisu.js';
 import { HOLIDAYS, HOLIDAY_YEARS, holidaysByRule, holidayName, countBusinessDays, addBusinessDays, isBusinessDay, closedReason } from '../assets/js/lib/holidays.js';
+import { divRound, fromExcluded, fromIncluded, excludedPricesFor, invoiceTotals, splitNationalLocal } from '../assets/js/lib/shohizei.js';
 import { splitRoundUp, splitOrganizerPaysRest, splitWeighted } from '../assets/js/lib/warikan.js';
 
 test('和暦: 改元日の前後', () => {
@@ -178,4 +179,62 @@ test('手取り: 月給30万円・東京・40歳未満・扶養なし', () => {
   const c = calcTedori({ pay: 300000, commute: 10000, pref: '東京都', age: 'under40', year: 2026, juminzei: 12000 });
   assert.equal(c.taxable, 245930);
   assert.equal(c.jumin, 12000);
+});
+
+test('消費税: 税抜→税込と端数処理', () => {
+  assert.deepEqual(fromExcluded(1000, 10), { excl: 1000, tax: 100, incl: 1100 });
+  assert.deepEqual(fromExcluded(98, 8, 'floor'), { excl: 98, tax: 7, incl: 105 }); // 7.84円
+  assert.equal(fromExcluded(98, 8, 'round').tax, 8);
+  assert.equal(fromExcluded(98, 8, 'ceil').tax, 8);
+  assert.equal(fromExcluded(105, 10, 'round').tax, 11); // 10.5円は四捨五入で11円
+  assert.equal(fromExcluded(104, 10, 'round').tax, 10);
+  assert.equal(fromExcluded(1000, 1).incl, 1010);
+  assert.equal(divRound(0, 7, 'ceil'), 0);
+  // 大きな金額でも小数の誤差が出ない（0.1 × 3 のような誤差）
+  assert.equal(fromExcluded(999999999999, 10, 'floor').tax, 99999999999);
+  assert.throws(() => fromExcluded(1.5, 10));
+  assert.throws(() => fromExcluded(-1, 10));
+  assert.throws(() => fromExcluded(100, 10, 'bad'));
+});
+
+test('消費税: 税込→税抜（消費税額を先に端数処理）', () => {
+  assert.deepEqual(fromIncluded(1100, 10), { excl: 1000, tax: 100, incl: 1100 });
+  assert.deepEqual(fromIncluded(1080, 8), { excl: 1000, tax: 80, incl: 1080 });
+  // 1,000円 × 10/110 = 90.90…円
+  assert.deepEqual(fromIncluded(1000, 10, 'floor'), { excl: 910, tax: 90, incl: 1000 });
+  assert.deepEqual(fromIncluded(1000, 10, 'round'), { excl: 909, tax: 91, incl: 1000 });
+  assert.equal(fromIncluded(1000, 10, 'ceil').tax, 91);
+  assert.deepEqual(fromIncluded(1010, 1), { excl: 1000, tax: 10, incl: 1010 });
+});
+
+test('消費税: 税込ちょうどになる税抜価格', () => {
+  // 切り捨てだと税込1,000円ちょうどになる税抜価格はない（909円→999円、910円→1,001円）
+  const r = excludedPricesFor(1000, 10, 'floor');
+  assert.deepEqual(r.exact, []);
+  assert.equal(r.below.excl, 909); assert.equal(r.below.incl, 999);
+  assert.equal(r.above.excl, 910); assert.equal(r.above.incl, 1001);
+  assert.deepEqual(excludedPricesFor(1100, 10, 'floor').exact, [1000]);
+  assert.deepEqual(excludedPricesFor(108, 8, 'floor').exact, [100]);
+  // 四捨五入なら 909円 + 90.9円 → 1,000円
+  assert.deepEqual(excludedPricesFor(1000, 10, 'round').exact, [909]);
+  // すべての税込額で、見つけた税抜価格は本当にその税込額になる
+  for (const mode of ['floor', 'round', 'ceil']) for (const rate of [10, 8, 1]) for (let incl = 0; incl <= 3000; incl++) {
+    const x = excludedPricesFor(incl, rate, mode);
+    for (const p of x.exact) assert.equal(fromExcluded(p, rate, mode).incl, incl);
+    if (!x.exact.length) { assert.ok(x.below === null || x.below.incl < incl); assert.ok(x.above.incl > incl); }
+  }
+});
+
+test('消費税: 税率ごとに1回だけ端数処理（インボイス）', () => {
+  // 国税庁のチェックシートの例：5,106円と8,359円（10%）→ 消費税額は合計で1回の端数処理で1,346円
+  const a = invoiceTotals([{ amount: 5106, rate: 10 }, { amount: 8359, rate: 10 }], 'excl', 'floor');
+  assert.equal(a.tax, 1346);
+  assert.equal(a.incl, 14811);
+  const b = invoiceTotals([{ amount: 1000, rate: 10 }, { amount: 500, rate: 8 }, { amount: 298, rate: 8 }], 'excl', 'floor');
+  assert.deepEqual(b.groups.map((g) => [g.rate, g.excl, g.tax]), [[10, 1000, 100], [8, 798, 63]]);
+  assert.deepEqual([b.excl, b.tax, b.incl], [1798, 163, 1961]);
+  const c = invoiceTotals([{ amount: 1100, rate: 10 }, { amount: 1080, rate: 8 }], 'incl', 'floor');
+  assert.deepEqual([c.excl, c.tax, c.incl], [2000, 180, 2180]);
+  assert.deepEqual(splitNationalLocal(10), { national: 7.8, local: 2.2 });
+  assert.deepEqual(splitNationalLocal(8), { national: 6.24, local: 1.76 });
 });

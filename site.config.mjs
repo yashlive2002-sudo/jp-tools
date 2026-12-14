@@ -67,6 +67,14 @@ export const tools = [
     updated: '2026-12-14',
   },
   {
+    slug: 'shohizei',
+    category: 'money',
+    title: '消費税計算',
+    h1: '消費税計算ツール（税込⇔税抜・8%と10%・端数処理）',
+    description: '税抜価格から税込価格、税込価格から税抜価格と消費税額を計算します。10%・8%（軽減税率）に対応し、端数の切り捨て・四捨五入・切り上げを選べます。8%と10%が混ざった合計もインボイスと同じ方法で計算。',
+    updated: '2026-12-15',
+  },
+  {
     slug: 'warikan',
     category: 'money',
     title: '割り勘計算',

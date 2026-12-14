@@ -8,12 +8,12 @@ export function todayISO() {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 export function showError(el, msg) { el.innerHTML = `<span class="error">${esc(msg)}</span>`; }
-/** タブ切り替え。[data-tab] ボタンと [data-panel] を対応させる。 */
+/** タブ切り替え。[data-tab] ボタンと [data-panel] を対応させる。data-panel="a b" なら a と b の両方で表示。 */
 export function tabs(root) {
   const btns = [...root.querySelectorAll('[data-tab]')];
   const select = (name) => {
     btns.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
-    root.querySelectorAll('[data-panel]').forEach((p) => { p.hidden = p.dataset.panel !== name; });
+    root.querySelectorAll('[data-panel]').forEach((p) => { p.hidden = !p.dataset.panel.split(' ').includes(name); });
   };
   btns.forEach((b) => b.addEventListener('click', () => select(b.dataset.tab)));
   select(btns[0].dataset.tab);
