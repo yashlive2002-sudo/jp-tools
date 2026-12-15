@@ -1,0 +1,150 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" data-tab="hourly">時給から</button>
+    <button type="button" data-tab="monthly">月給から</button>
+    <button type="button" data-tab="annual">年収から</button>
+  </div>
+  <div data-panel="hourly">
+    <div class="row"><label>時給 <input type="number" id="hourly" inputmode="numeric" value="1200" min="0"> 円</label></div>
+  </div>
+  <div data-panel="monthly">
+    <div class="row"><label>月給 <input type="number" id="monthly" inputmode="numeric" value="250000" min="0"> 円</label></div>
+    <p class="small">基本給と毎月の手当の合計（残業代・通勤手当は除く）。</p>
+  </div>
+  <div data-panel="annual">
+    <div class="row"><label>年収（額面） <input type="number" id="annual" inputmode="numeric" value="4000000" min="0"> 円</label></div>
+  </div>
+  <div class="row"><label>1日の労働時間 <input type="number" id="hpd" inputmode="decimal" value="8" min="0.5" max="24" step="0.5"> 時間</label></div>
+  <div class="row">
+    <label>労働日数 <input type="number" id="days" inputmode="numeric" value="20" min="0"></label>
+    <select id="unit" aria-label="労働日数の単位">
+      <option value="month">日／月</option>
+      <option value="week">日／週</option>
+      <option value="year">日／年</option>
+      <option value="holidays">年間休日（日）</option>
+    </select>
+  </div>
+  <p class="small">求人票に「年間休日120日」とあれば、単位を「年間休日」にして120と入れます（365日−120日＝年245日働く計算）。「週5日」なら単位を「日／週」にして5です。</p>
+  <div class="row"><label>賞与の年額 <input type="number" id="bonus" inputmode="numeric" value="0" min="0"> 円</label></div>
+  <div class="row">
+    <label>最低賃金を確かめる都道府県
+      <select id="pref"><!--gen:minwage-options--></select>
+    </label>
+  </div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<h2>使い方</h2>
+<ol>
+  <li>「時給から」「月給から」「年収から」のうち、わかっている金額のタブを選んで入れます。</li>
+  <li>1日の労働時間と労働日数を入れます。労働日数は「月に何日」「週に何日」「年に何日」「年間休日」のどれでも入れられます。</li>
+  <li>ボーナスがあれば年額を入れます。年収には含めますが、時給の換算には含めません（下の「計算のしかた」を参照）。</li>
+  <li>働く場所の都道府県を選ぶと、時給に直した額が最低賃金以上かどうかも表示します。</li>
+</ol>
+
+<h2>計算のしかた</h2>
+<p>時給と月給の換算には「1か月平均の労働時間」を使います。月によって日数や祝日の数が違うため、1年間の労働時間を12で割って平均します。</p>
+<ul>
+  <li>1か月平均の労働時間 ＝ 1日の労働時間 × 年間の労働日数 ÷ 12</li>
+  <li>月給 ＝ 時給 × 1か月平均の労働時間</li>
+  <li>時給 ＝ 月給 ÷ 1か月平均の労働時間</li>
+  <li>年収 ＝ 月給 × 12 ＋ 賞与</li>
+</ul>
+<p>これは厚生労働省が示している「月給制の人が最低賃金以上かどうかを確かめる方法」（月給 ÷ 1か月平均所定労働時間）と同じ考え方です。労働日数を「日／週」で入れた場合は、1年を52週として年間の日数に直します。</p>
+
+<h2>計算の例</h2>
+<h3>時給1,200円で1日8時間・月20日働く</h3>
+<p>1か月の労働時間は8時間×20日＝160時間なので、月給は1,200円×160時間＝<strong>192,000円</strong>、年収は192,000円×12＝<strong>2,304,000円</strong>です。</p>
+<h3>月給25万円・年間休日120日・1日8時間</h3>
+<p>年間の労働日数は365日−120日＝245日、1か月平均の労働時間は8時間×245日÷12＝約163.3時間です。時給に直すと250,000円÷163.3時間＝<strong>約1,530円</strong>になります。</p>
+<h3>年収400万円で、賞与が月給の4か月分</h3>
+<p>年収を「12か月分＋4か月分＝16か月分」で割ると、月給は400万円÷16＝<strong>25万円</strong>、賞与は年100万円です。このツールでは年収に4000000、賞与に1000000と入れると月給250,000円になります。</p>
+<h3>厚生労働省の例：月給18万円・年250日・1日8時間</h3>
+<p>(180,000円×12か月)÷(250日×8時間)＝<strong>1,080円</strong>。単位を「日／年」にして250と入れると同じ結果になります。</p>
+
+<h2>時給・月給・年収の早見表</h2>
+<p>1日8時間・月20日（月160時間）働き、賞与がない場合です。</p>
+<!--gen:jikyu-table-->
+<h3>年収から月給を出す早見表</h3>
+<p>1日8時間・月20日の場合。賞与ありは「月給の4か月分を年2回に分けて受け取る」（年収を16で割ると月給）として計算しています。</p>
+<!--gen:nenshu-table-->
+
+<h2>最低賃金と比べるときの注意</h2>
+<p>最低賃金と比べる賃金は「毎月支払われる基本的な賃金」です。次のものは含めずに計算します。</p>
+<ul>
+  <li>賞与など1か月を超える期間ごとに支払われる賃金、結婚手当など臨時の賃金</li>
+  <li>残業代（時間外割増賃金）、休日出勤の割増賃金、深夜割増賃金</li>
+  <li>精皆勤手当、通勤手当、家族手当</li>
+</ul>
+<p>そのため、このツールで最低賃金と比べるときは、月給欄に「基本給＋上のどれにも当たらない手当（職務手当など）」を入れてください。賞与は自動で除いて比べます。また、ここで比べるのは都道府県ごとの「地域別最低賃金」です。業種によっては、これより高い「特定最低賃金」が決まっていることがあります。</p>
+
+<h2>都道府県別の最低賃金（2026年度・令和8年度）</h2>
+<p>2026年の改定で、全国加重平均は1,177円（前の年度から56円の引き上げ）になりました。発効日は都道府県ごとに違い、発効日より前は改定前の額が適用されます。ツールは今日の日付で、どちらの額が適用されるかを判定します。</p>
+<!--gen:minwage-table-->
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>1か月の労働時間がわからないときは？</dt>
+  <dd>正社員でよくある「1日8時間・週5日」なら、労働日数を「日／週」で5と入れてください（月平均約173時間）。求人票の「年間休日」がわかれば、そちらで入れるほうが会社の実際に近くなります。なお、労働基準法の上限（1日8時間・週40時間）いっぱいに働く場合、1か月平均はおよそ173.8時間です。</dd>
+  <dt>年収と手取りは違いますか？</dt>
+  <dd>違います。このツールの年収は額面（税金や社会保険料を引く前）です。毎月の手取りは<a href="{{base}}tedori/">給料の手取り計算</a>で確かめられます。</dd>
+  <dt>残業代は入れられますか？</dt>
+  <dd>このツールは所定の労働時間（残業なし）で換算します。残業代は時給の1.25倍以上（時間外労働の割増）になるので、残業込みの月給を時給に直すと実際より高い時給に見えます。最低賃金と比べるときも残業代は除きます。</dd>
+  <dt>パート・アルバイトで日によって時間が違う場合は？</dt>
+  <dd>1週間の合計時間がわかるなら、1日の労働時間に「週の合計時間÷週の日数」を入れると平均で換算できます。</dd>
+  <dt>最低賃金を下回っていたらどうすればいいですか？</dt>
+  <dd>まず、比べる賃金から通勤手当や残業代などを除けているかを見直してください。それでも下回る場合は、勤務先の都道府県労働局や労働基準監督署に相談できます。</dd>
+  <dt>入力した金額はどこかに送られますか？</dt>
+  <dd>いいえ。計算はすべてお使いのブラウザの中で行い、外部には送りません。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>厚生労働省「令和8年度 地域別最低賃金 全国一覧」 <a href="https://www.mhlw.go.jp/seisakunitsuite/bunya/koyou_roudou/roudoukijun/minimumichiran/" rel="noopener">厚生労働省のページ</a></li>
+  <li>厚生労働省「最低賃金額以上かどうかを確認する方法」 <a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/roudoukijun/chingin/newpage_43899.html" rel="noopener">厚生労働省のページ</a></li>
+  <li>厚生労働省「最低賃金の対象となる賃金」 <a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/roudoukijun/chingin/newpage_43898.html" rel="noopener">厚生労働省のページ</a></li>
+</ul>
+<p class="small">最低賃金は2026年度（令和8年度）の額です（2026年12月時点で確認）。換算結果は目安です。会社によって月の所定労働時間の決め方が違うため、給与明細の時間単価とは少し違うことがあります。</p>
+
+<script type="module">
+import { workHours, convertPay, floor1, checkMinimumWage, MIN_WAGE_FISCAL } from '{{base}}assets/js/lib/jikyu.js';
+import { $, num, yen, showError, todayISO, tabs } from '{{base}}assets/js/ui.js';
+tabs($('#tool'));
+const out = $('#out');
+$('#pref').value = '東京都';
+let mode = 'hourly';
+const fmtH = (n) => `${floor1(n).toLocaleString('ja-JP', { maximumFractionDigits: 1 })}円`;
+const fmtT = (n) => `${(Math.round(n * 10) / 10).toLocaleString('ja-JP', { maximumFractionDigits: 1 })}時間`;
+const md = (iso) => { const [y, m, d] = iso.split('-').map(Number); return `${y}年${m}月${d}日`; };
+function run() {
+  const amount = num($(`#${mode}`).value), bonus = num($('#bonus').value || '0');
+  if (!Number.isFinite(amount) || amount <= 0) { out.textContent = '金額を入れると、ここに換算結果が出ます。'; return; }
+  if (amount > 1e10) return showError(out, '金額が大きすぎます。');
+  try {
+    const h = workHours(num($('#hpd').value), num($('#days').value), $('#unit').value);
+    const r = convertPay(mode, amount, h, bonus);
+    const main = { hourly: `月給 ${yen(r.monthly)}`, monthly: `時給 ${fmtH(r.hourly)}`, annual: `月給 ${yen(r.monthly)}` }[mode];
+    const lines = [
+      `<span class="big">${main}</span>`,
+      `時給 ${fmtH(r.hourly)} ／ 日給 ${yen(r.daily)}`,
+      `月給 ${yen(r.monthly)} ／ 年収 ${yen(r.annual)}${bonus > 0 ? `（うち賞与 ${yen(bonus)}）` : ''}`,
+      `<span class="small">1か月平均 ${fmtT(h.monthHours)}（年 ${Math.round(h.daysPerYear * 10) / 10}日・${fmtT(h.yearHours)}）で計算</span>`,
+    ];
+    const pref = $('#pref').value;
+    const c = checkMinimumWage(r.hourly, pref, todayISO());
+    const when = c.revised ? `${md(c.from)}から` : `${md(c.from)}に${c.next.toLocaleString('ja-JP')}円へ引き上げ予定`;
+    lines.push(c.ok
+      ? `${pref}の最低賃金 ${c.amount.toLocaleString('ja-JP')}円（${when}）<strong>以上</strong>です。`
+      : `<strong class="error">${pref}の最低賃金 ${c.amount.toLocaleString('ja-JP')}円（${when}）を下回っています</strong>（1時間あたり ${(Math.ceil(-c.diff * 10) / 10).toLocaleString('ja-JP', { maximumFractionDigits: 1 })}円 不足）。通勤手当・残業代などを除いた額で比べているか確かめてください。`);
+    lines.push(`<span class="small">最低賃金は${MIN_WAGE_FISCAL}の地域別最低賃金。賞与は除いて比べています。</span>`);
+    out.innerHTML = lines.join('<br>');
+  } catch (e) { showError(out, e.message); }
+}
+document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.tab; run(); }));
+['#hourly', '#monthly', '#annual', '#hpd', '#days', '#unit', '#bonus', '#pref'].forEach((s) => $(s).addEventListener('input', run));
+$('#unit').addEventListener('change', () => {
+  const d = { month: 20, week: 5, year: 245, holidays: 120 }[$('#unit').value];
+  $('#days').value = d; run();
+});
+run();
+</script>

@@ -238,3 +238,49 @@ test('消費税: 税率ごとに1回だけ端数処理（インボイス）', ()
   assert.deepEqual(splitNationalLocal(10), { national: 7.8, local: 2.2 });
   assert.deepEqual(splitNationalLocal(8), { national: 6.24, local: 1.76 });
 });
+
+import { workHours, convertPay, floor1, minimumWage, checkMinimumWage, MIN_WAGE_R8 } from '../assets/js/lib/jikyu.js';
+
+test('時給・月給・年収: 厚労省の計算例（年250日・1日8時間）', () => {
+  const h = workHours(8, 250, 'year');
+  assert.equal(h.yearHours, 2000);
+  assert.ok(Math.abs(h.monthHours - 166.6667) < 1e-3);
+  // (180,000円×12)÷(250日×8時間)＝1,080円
+  const r = convertPay('monthly', 180000, h);
+  assert.ok(Math.abs(r.hourly - 1080) < 1e-9);
+  assert.equal(r.annual, 2160000);
+  // (25,000円×12)÷2000時間＝150円
+  assert.ok(Math.abs(convertPay('monthly', 25000, h).hourly - 150) < 1e-9);
+});
+
+test('時給・月給・年収: 単位と賞与', () => {
+  assert.equal(workHours(8, 20, 'month').monthHours, 160);
+  assert.equal(workHours(8, 5, 'week').daysPerYear, 260);
+  assert.equal(workHours(8, 120, 'holidays').daysPerYear, 245);
+  const h = workHours(8, 20, 'month');
+  const a = convertPay('hourly', 1200, h);
+  assert.equal(a.monthly, 192000);
+  assert.equal(a.daily, 9600);
+  assert.equal(a.annual, 2304000);
+  const b = convertPay('annual', 4000000, h, 400000);
+  assert.equal(b.monthly, 300000);
+  assert.equal(b.hourly, 1875);
+  assert.equal(b.annual, 4000000);
+  assert.equal(convertPay('monthly', 300000, h, 600000).annual, 4200000);
+  assert.throws(() => convertPay('annual', 100, h, 200));
+  assert.throws(() => workHours(8, 400, 'year'));
+  assert.throws(() => workHours(0, 20, 'month'));
+  assert.equal(floor1(1279.99), 1279.9);
+  assert.equal(floor1(1080), 1080);
+});
+
+test('最低賃金: 令和8年度・発効日で切り替え', () => {
+  assert.equal(Object.keys(MIN_WAGE_R8).length, 47);
+  assert.deepEqual(minimumWage('東京都', '2026-10-01'), { amount: 1280, from: '2026-10-01', revised: true });
+  assert.equal(minimumWage('東京都', '2026-09-30').amount, 1226);
+  assert.equal(minimumWage('沖縄県', '2026-12-01').amount, 1023);
+  assert.equal(minimumWage('沖縄県', '2026-12-02').amount, 1086);
+  assert.equal(checkMinimumWage(1279.9, '東京都', '2026-12-16').ok, false);
+  assert.equal(checkMinimumWage(1280, '東京都', '2026-12-16').ok, true);
+  assert.throws(() => minimumWage('東京', '2026-12-16'));
+});
