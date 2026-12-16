@@ -67,6 +67,14 @@ export const tools = [
     updated: '2026-12-14',
   },
   {
+    slug: 'jikyu',
+    category: 'money',
+    title: '時給・月給・年収 換算',
+    h1: '時給⇔月給⇔年収 換算ツール（最低賃金チェックつき）',
+    description: '時給から月給・年収、月給や年収から時給を計算します。1日の労働時間・月の出勤日数・年間休日・賞与に対応。2026年度（令和8年度）の都道府県別最低賃金を下回っていないかも確かめられます。',
+    updated: '2026-12-16',
+  },
+  {
     slug: 'shohizei',
     category: 'money',
     title: '消費税計算',
