@@ -1,0 +1,175 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" data-tab="ratio">何%？</button>
+    <button type="button" data-tab="of">○%はいくつ？</button>
+    <button type="button" data-tab="off">割引</button>
+    <button type="button" data-tab="orig">元の値段</button>
+    <button type="button" data-tab="change">増減率</button>
+  </div>
+  <div data-panel="ratio">
+    <div class="row"><label><input type="number" id="part" inputmode="decimal" value="30" style="width:8em"> は</label></div>
+    <div class="row"><label><input type="number" id="whole" inputmode="decimal" value="120" style="width:8em"> の何%？</label></div>
+  </div>
+  <div data-panel="of">
+    <div class="row"><label><input type="number" id="base" inputmode="decimal" value="2500" style="width:8em"> の</label></div>
+    <div class="row"><label><input type="number" id="pct" inputmode="decimal" value="8" style="width:6em"> %はいくつ？</label></div>
+  </div>
+  <div data-panel="off">
+    <div class="row"><label>もとの価格 <input type="number" id="price" inputmode="numeric" value="1980" min="0"> 円</label></div>
+  </div>
+  <div data-panel="orig">
+    <div class="row"><label>割引後の価格 <input type="number" id="after" inputmode="numeric" value="1683" min="0"> 円</label></div>
+  </div>
+  <div data-panel="off orig">
+    <div class="row">
+      <label>割引 <input type="number" id="rate1" inputmode="decimal" value="15" min="0" max="100" step="any" style="width:6em"></label>
+      <select id="unit" aria-label="割引の単位"><option value="pct">%引き</option><option value="wari">割引</option></select>
+    </div>
+    <div data-panel="off"><div class="row"><label>さらに <input type="number" id="rate2" inputmode="decimal" placeholder="なし" min="0" max="100" step="any" style="width:6em"></label><span class="small">（2段階目の割引。空ならなし）</span></div></div>
+    <div class="row">
+      <label>1円未満の端数
+        <select id="mode"><option value="floor">切り捨て</option><option value="round">四捨五入</option><option value="ceil">切り上げ</option></select>
+      </label>
+    </div>
+  </div>
+  <div data-panel="change">
+    <div class="row"><label>前 <input type="number" id="from" inputmode="decimal" value="80" style="width:8em"></label></div>
+    <div class="row"><label>後 <input type="number" id="to" inputmode="decimal" value="100" style="width:8em"></label></div>
+  </div>
+  <div data-panel="ratio of change"><div class="row">
+    <label>小数点以下
+      <select id="digits"><option value="0">0桁</option><option value="1">1桁</option><option value="2" selected>2桁</option><option value="3">3桁</option></select>
+    </label><span class="small">（四捨五入して表示）</span>
+  </div></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<h2>使い方</h2>
+<ul>
+  <li><strong>何%？</strong>：「30は120の何%？」のように、ある数がもとにする数のどれだけの割合かを出します（答えは25%）。テストの正答率、予算の消化率、達成率などに。</li>
+  <li><strong>○%はいくつ？</strong>：「2,500円の8%はいくら？」のように、もとにする数の○%にあたる数を出します（答えは200円）。</li>
+  <li><strong>割引</strong>：「1,980円の15%引き」の値段と値引き額を出します。「2割引のさらに1割引」のような2段階の割引にも対応しています。</li>
+  <li><strong>元の値段</strong>：「15%引きで1,683円だった。元はいくら？」のように、割引後の価格から割引前の価格を逆算します。</li>
+  <li><strong>増減率</strong>：「80から100に増えたら何%増？」のように、前と後の数から増えた・減った割合と倍率を出します。</li>
+</ul>
+
+<h2>パーセントの計算式</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>知りたいこと</th><th>計算式</th><th>例</th></tr></thead>
+  <tbody>
+    <tr><td>AはBの何%か</td><td>A ÷ B × 100</td><td>30 ÷ 120 × 100 ＝ 25%</td></tr>
+    <tr><td>Bの○%はいくつか</td><td>B × ○ ÷ 100</td><td>2,500 × 8 ÷ 100 ＝ 200</td></tr>
+    <tr><td>○%引きの値段</td><td>価格 × (100 − ○) ÷ 100</td><td>1,980円 × 85 ÷ 100 ＝ 1,683円</td></tr>
+    <tr><td>○%引き前の値段</td><td>割引後 ÷ (100 − ○) × 100</td><td>1,683円 ÷ 85 × 100 ＝ 1,980円</td></tr>
+    <tr><td>増減率</td><td>(後 − 前) ÷ 前 × 100</td><td>(100 − 80) ÷ 80 × 100 ＝ 25%増</td></tr>
+  </tbody>
+</table></div>
+<p>「もとにする数」（全体・割引前・前の数）で割るのがポイントです。どれを「もと」にするかを取り違えると、答えが変わります。</p>
+
+<h2>割・分・厘（歩合）とパーセント</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>歩合</th><th>パーセント</th><th>小数</th></tr></thead>
+  <tbody>
+    <tr><td>1割</td><td>10%</td><td>0.1</td></tr>
+    <tr><td>1分</td><td>1%</td><td>0.01</td></tr>
+    <tr><td>1厘</td><td>0.1%</td><td>0.001</td></tr>
+  </tbody>
+</table></div>
+<p>「3割引」は30%引き、野球の打率「3割2分5厘」は0.325（32.5%）です。注意したいのは、<strong>歩合の「1分」は1%</strong>で、10%ではないことです。「何%？」の結果には歩合もあわせて表示します。</p>
+
+<h2>計算の例</h2>
+<ul>
+  <li><strong>テストの正答率</strong>：50問中38問正解なら、38 ÷ 50 × 100 ＝ <strong>76%</strong></li>
+  <li><strong>セールの値段</strong>：1,999円の15%引きは 1,999 × 0.85 ＝ 1,699.15円。1円未満を切り捨てると<strong>1,699円</strong>、切り上げると1,700円です</li>
+  <li><strong>2段階の割引</strong>：10,000円の「2割引のさらに1割引」は、10,000円 → 8,000円 → <strong>7,200円</strong>。あわせて28%引きで、30%引き（7,000円）にはなりません</li>
+  <li><strong>前年比</strong>：売上が前年の80万円から100万円になったら、(100 − 80) ÷ 80 × 100 ＝ <strong>25%増</strong>（前年比125%）。逆に100万円から80万円なら<strong>20%減</strong>です</li>
+</ul>
+
+<h2>割引の早見表</h2>
+<p>割引後の価格です。1円未満は切り捨てています。</p>
+<!--gen:waribiki-table-->
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>「20%引きのさらに10%引き」は30%引きと同じですか？</dt>
+  <dd>いいえ。2回目の10%引きは、20%引きした後の価格にかかるので、全体では28%引きです（100 × 0.8 × 0.9 ＝ 72）。割引率をそのまま足すと、実際より安く見積もってしまいます。</dd>
+  <dt>20%増えた後に20%減ると、元に戻りますか？</dt>
+  <dd>戻りません。100が20%増えると120、その120が20%減ると96です。減るときは、増えた後の大きい数（120）を「もと」にして20%を計算するためです。元の100に戻すには、120から約16.67%減らす必要があります。</dd>
+  <dt>「%」と「ポイント」はどう違いますか？</dt>
+  <dd>割合どうしの差は「ポイント」で表します。たとえば支持率が40%から50%になったとき、差は「10ポイント上昇」です。これを増減率で表すと (50 − 40) ÷ 40 × 100 ＝ 「25%上昇」になります。ニュースで「%」と「ポイント」が使い分けられているのはこのためです。</dd>
+  <dt>前年比と増減率の違いは何ですか？</dt>
+  <dd>前年比は「今年 ÷ 前年 × 100」で、前年と同じなら100%です。増減率は「(今年 − 前年) ÷ 前年 × 100」で、同じなら0%です。前年比125%は、増減率でいうと25%増です。このツールの「増減率」タブでは、両方を表示します。</dd>
+  <dt>割引後の値段が1円単位でお店と合いません。</dt>
+  <dd>1円未満の端数を切り捨てるか、四捨五入するか、切り上げるかはお店によって違います。「1円未満の端数」を切り替えて比べてみてください。また、税抜価格を割引してから消費税をかけるお店と、税込価格を割引するお店があり、端数の出方が変わることがあります。消費税の計算は<a href="{{base}}shohizei/">消費税計算ツール</a>で確かめられます。</dd>
+  <dt>「元の値段」で候補が2つ出るのはなぜですか？</dt>
+  <dd>端数処理をすると、違う値段から同じ割引後の価格になることがあるからです。たとえば1,000円の20%引きは800円、1,001円の20%引きは800.8円で、切り捨てるとどちらも800円になります。</dd>
+  <dt>入力した数はどこかに送られますか？</dt>
+  <dd>いいえ。計算はすべてお使いのブラウザの中で行い、外部には送りません。</dd>
+</dl>
+
+<p class="small">関連ツール：<a href="{{base}}shohizei/">消費税計算</a> ・ <a href="{{base}}warikan/">割り勘計算</a> ・ <a href="{{base}}jikyu/">時給・月給・年収 換算</a></p>
+
+<script type="module">
+import { ratio, percentOf, chainDiscount, originalPrice, changeRate, toBuai, roundTo, ROUNDING } from '{{base}}assets/js/lib/percent.js';
+import { $, num, tabs, yen, showError } from '{{base}}assets/js/ui.js';
+tabs($('#tool'));
+const out = $('#out');
+let tab = 'ratio';
+const fmt = (x) => {
+  const d = Number($('#digits').value), r = roundTo(x, d);
+  const s = r.toLocaleString('ja-JP', { maximumFractionDigits: d });
+  return r !== x ? `約${s}` : s;
+};
+const rateOf = (id) => {
+  const v = num($(id).value);
+  return $('#unit').value === 'wari' ? roundTo(v * 10, 6) : v;
+};
+const rateLabel = (p) => $('#unit').value === 'wari' ? `${roundTo(p / 10, 4)}割引` : `${p}%引き`;
+function run() {
+  const mode = $('#mode').value;
+  try {
+    if (tab === 'ratio') {
+      const a = num($('#part').value), b = num($('#whole').value);
+      if (!Number.isFinite(a) || !Number.isFinite(b)) { out.textContent = '2つの数を入れると、ここに割合が出ます。'; return; }
+      const p = ratio(a, b);
+      let buai = '';
+      if (p >= 0) { const w = toBuai(p); buai = `<br>歩合では ${w.exact ? '' : '約'}${w.text}`; }
+      out.innerHTML = `<span class="big">${fmt(p)}%</span><br>${a.toLocaleString('ja-JP')} ÷ ${b.toLocaleString('ja-JP')} × 100（小数では ${fmt(p / 100)}）${buai}`;
+    } else if (tab === 'of') {
+      const b = num($('#base').value), p = num($('#pct').value);
+      if (!Number.isFinite(b) || !Number.isFinite(p)) { out.textContent = '数とパーセントを入れると、ここに答えが出ます。'; return; }
+      const v = percentOf(b, p);
+      out.innerHTML = `<span class="big">${fmt(v)}</span><br>${b.toLocaleString('ja-JP')} × ${p} ÷ 100<br>${p}%を足すと ${fmt(b + v)}、引くと ${fmt(b - v)}`;
+    } else if (tab === 'off') {
+      const price = num($('#price').value), r1 = rateOf('#rate1');
+      if (!Number.isFinite(price) || !Number.isFinite(r1)) { out.textContent = '価格と割引率を入れると、ここに割引後の価格が出ます。'; return; }
+      const r2 = $('#rate2').value === '' ? null : rateOf('#rate2');
+      const c = chainDiscount(price, r2 === null ? [r1] : [r1, r2], mode);
+      let html = `<span class="big">${yen(c.after)}</span><br>${yen(price)} の ${rateLabel(r1)}${r2 === null ? '' : `、さらに ${rateLabel(r2)}`}（値引き ${yen(c.off)}）`;
+      if (r2 !== null) html += `<br>1段目で ${yen(c.steps[0].after)}。あわせて ${roundTo(c.combined, 4)}%引きです（${roundTo(r1 + r2, 6)}%引きではありません）`;
+      out.innerHTML = html + `<br><span class="small">1円未満は段階ごとに${ROUNDING[mode]}</span>`;
+    } else if (tab === 'orig') {
+      const after = num($('#after').value), r1 = rateOf('#rate1');
+      if (!Number.isFinite(after) || !Number.isFinite(r1)) { out.textContent = '割引後の価格と割引率を入れると、ここに元の価格が出ます。'; return; }
+      const o = originalPrice(after, r1, mode);
+      const exactTxt = Number.isInteger(o.exact) ? yen(o.exact) : `${roundTo(o.exact, 2).toLocaleString('ja-JP')}円`;
+      const head = o.candidates.length ? o.candidates.map(yen).join(' または ') : `約${exactTxt}`;
+      const note = o.candidates.length
+        ? `${o.candidates.map(yen).join('・')} を ${rateLabel(r1)}にして1円未満を${ROUNDING[mode]}と ${yen(after)} になります。`
+        : `${rateLabel(r1)}にして1円未満を${ROUNDING[mode]}と、ちょうど ${yen(after)} になる整数の価格はありません。`;
+      out.innerHTML = `<span class="big">${head}</span><br>${yen(after)} ÷ (100 − ${r1}) × 100 ＝ ${exactTxt}<br><span class="small">${note}</span>`;
+    } else {
+      const a = num($('#from').value), b = num($('#to').value);
+      if (!Number.isFinite(a) || !Number.isFinite(b)) { out.textContent = '前と後の数を入れると、ここに増減率が出ます。'; return; }
+      const c = changeRate(a, b);
+      const word = c.rate > 0 ? '増' : c.rate < 0 ? '減' : '（変化なし）';
+      out.innerHTML = `<span class="big">${c.rate === 0 ? '0%' : `${fmt(Math.abs(c.rate))}%${word}`}</span><br>` +
+        `差 ${c.diff > 0 ? '+' : ''}${fmt(c.diff)}（(後 − 前) ÷ ${a < 0 ? '|前|' : '前'} × 100）<br>` +
+        `後は前の ${fmt(c.times)}倍（前年比でいうと ${fmt(c.times * 100)}%）`;
+    }
+  } catch (e) { showError(out, e.message); }
+}
+document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { tab = b.dataset.tab; run(); }));
+['#part', '#whole', '#base', '#pct', '#price', '#after', '#rate1', '#rate2', '#unit', '#mode', '#from', '#to', '#digits'].forEach((s) => $(s).addEventListener('input', run));
+run();
+</script>

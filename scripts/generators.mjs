@@ -4,6 +4,7 @@ import { eto, parseISODate, weekday } from '../assets/js/lib/dates.js';
 import { HOLIDAYS } from '../assets/js/lib/holidays.js';
 import { fromExcluded, fromIncluded } from '../assets/js/lib/shohizei.js';
 import { KENPO_RATES_R8, KAIGO_RATE, SHIENKIN_RATE } from '../assets/js/lib/tedori.js';
+import { discount, toBuai } from '../assets/js/lib/percent.js';
 import { MIN_WAGE_R8, MIN_WAGE_AVG_R8, workHours, convertPay } from '../assets/js/lib/jikyu.js';
 
 const pct = (bp) => `${(bp / 100).toFixed(2)}%`;
@@ -11,6 +12,14 @@ const pct = (bp) => `${(bp / 100).toFixed(2)}%`;
 const buildYear = () => new Date().getFullYear();
 
 export const generators = {
+  'waribiki-table': () => {
+    const prices = [500, 980, 1000, 1500, 1980, 2980, 3000, 5000, 9800, 10000, 19800, 30000];
+    const rates = [10, 15, 20, 30, 40, 50];
+    const y = (n) => `${n.toLocaleString('ja-JP')}円`;
+    const head = rates.map((r) => `<th>${r}%引き<br>（${toBuai(r).text}引）</th>`).join('');
+    const rows = prices.map((p) => `<tr><td>${y(p)}</td>${rates.map((r) => `<td>${y(discount(p, r).after)}</td>`).join('')}</tr>`).join('\n');
+    return `<div class="table-wrap"><table><thead><tr><th>もとの価格</th>${head}</tr></thead><tbody>\n${rows}\n</tbody></table></div>`;
+  },
   'wareki-table': () => {
     const cur = buildYear();
     let rows = '';

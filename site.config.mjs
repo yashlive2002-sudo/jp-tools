@@ -15,6 +15,7 @@ export const categories = [
   { id: 'date', name: '日付・年齢' },
   { id: 'text', name: '文章' },
   { id: 'money', name: 'お金' },
+  { id: 'calc', name: '数・割合' },
 ];
 
 export const tools = [
@@ -89,5 +90,13 @@ export const tools = [
     h1: '割り勘計算ツール（端数の切り上げ・幹事負担・傾斜配分）',
     description: '飲み会や旅行の割り勘を計算します。100円単位の切り上げ、幹事が端数を払う方式、上司は多めといった傾斜配分にも対応。',
     updated: '2026-12-11',
+  },
+  {
+    slug: 'percent',
+    category: 'calc',
+    title: 'パーセント計算',
+    h1: 'パーセント計算ツール（割合・○%引き・増減率）',
+    description: '「AはBの何%？」「Bの○%はいくつ？」の割合計算、○%引き・○割引の値段と2段階の割引、割引後の価格から元の値段の逆算、前年比・増減率をまとめて計算。割・分・厘の歩合にも換算します。',
+    updated: '2026-12-17',
   },
 ];
