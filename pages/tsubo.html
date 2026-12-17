@@ -1,0 +1,164 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" data-tab="conv">単位の換算</button>
+    <button type="button" data-tab="rect">縦×横から</button>
+    <button type="button" data-tab="price">坪単価</button>
+  </div>
+  <div data-panel="conv">
+    <div class="row">
+      <label>面積 <input type="number" id="val" inputmode="decimal" value="30" min="0" step="any" style="width:8em"></label>
+      <select id="from" aria-label="入力した面積の単位">
+        <option value="m2">㎡</option><option value="tsubo" selected>坪</option><option value="jo">畳（帖）</option>
+        <option value="a">アール</option><option value="ha">ヘクタール</option><option value="se">畝</option><option value="tan">反</option><option value="cho">町</option>
+      </select>
+    </div>
+  </div>
+  <div data-panel="rect">
+    <div class="row"><label>縦 <input type="number" id="len" inputmode="decimal" value="3.6" min="0" step="any" style="width:6em"> m</label></div>
+    <div class="row"><label>横 <input type="number" id="wid" inputmode="decimal" value="2.7" min="0" step="any" style="width:6em"> m</label></div>
+  </div>
+  <div data-panel="conv rect">
+    <div class="row">
+      <label>畳の大きさ
+        <select id="jo">
+          <option value="koukoku">不動産広告の基準（1.62㎡）</option>
+          <option value="kyoma">京間・本間（191×95.5cm）</option>
+          <option value="chukyo">中京間（182×91cm）</option>
+          <option value="edoma">江戸間・関東間（176×88cm）</option>
+          <option value="danchi">団地間（170×85cm）</option>
+        </select>
+      </label>
+    </div>
+  </div>
+  <div data-panel="price">
+    <div class="row">
+      <label>単価 <input type="number" id="price" inputmode="numeric" value="1000000" min="0" style="width:9em"> 円</label>
+      <select id="punit" aria-label="単価の単位"><option value="tsubo">1坪あたり（坪単価）</option><option value="m2">1㎡あたり</option></select>
+    </div>
+    <div class="row"><label>面積（総額の計算用・空でも可） <input type="number" id="parea" inputmode="decimal" placeholder="例: 30" min="0" step="any" style="width:6em"></label>
+      <select id="pareaunit" aria-label="面積の単位"><option value="tsubo">坪</option><option value="m2">㎡</option></select>
+    </div>
+  </div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<h2>使い方</h2>
+<ul>
+  <li><strong>単位の換算</strong>：面積と単位（㎡・坪・畳・アール・反など）を入れると、ほかの単位に一度に換算します。畳は、選んだ大きさのほか、地域ごとの畳の大きさでの枚数も並べて出します。</li>
+  <li><strong>縦×横から</strong>：部屋や土地の縦と横の長さ（メートル）から、㎡・坪・畳を出します。不動産広告で表示できる畳数の上限もわかります。</li>
+  <li><strong>坪単価</strong>：坪単価から1㎡あたりの単価、または1㎡あたりの単価から坪単価を出します。面積を入れると総額も計算します。</li>
+</ul>
+
+<h2>坪と㎡の換算式</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>知りたいこと</th><th>計算式</th><th>例</th></tr></thead>
+  <tbody>
+    <tr><td>坪 → ㎡</td><td>坪 × 400 ÷ 121（約3.3058を掛ける）</td><td>30坪 × 400 ÷ 121 ＝ 約99.17㎡</td></tr>
+    <tr><td>㎡ → 坪</td><td>㎡ × 0.3025</td><td>100㎡ × 0.3025 ＝ 30.25坪</td></tr>
+    <tr><td>坪単価 → ㎡単価</td><td>坪単価 × 0.3025</td><td>100万円 × 0.3025 ＝ 30万2,500円</td></tr>
+    <tr><td>㎡単価 → 坪単価</td><td>㎡単価 × 400 ÷ 121</td><td>30万円 × 400 ÷ 121 ＝ 約99万1,736円</td></tr>
+  </tbody>
+</table></div>
+<p>1坪は「1間（6尺）四方」の広さです。昔の単位の1尺は10/33メートル（約30.3cm）と決められていたので、1坪 ＝ (6 × 10/33)² ＝ <strong>400/121㎡（約3.305785㎡）</strong>になります。逆に1㎡はちょうど<strong>0.3025坪</strong>です。「坪数 × 3.3」で概算する方法もありますが、100坪なら約0.58㎡の差が出るので、契約や見積もりの確認には正確な式を使いましょう。</p>
+
+<h2>畳の大きさは地域で違う</h2>
+<p>畳1枚の大きさは、地域や建物の造りによって違います。よく使われる大きさの目安は次のとおりです。</p>
+<!--gen:jo-table-->
+<p>同じ「6畳」でも、京間と団地間では約2.3㎡（1畳半ほど）も広さが違います。ただし、これらは一般にいわれる寸法で、実際の畳は部屋に合わせて作るため少しずつ異なります。正確な広さを知りたいときは、図面の㎡の表示を見るか、部屋の内側の縦と横を測って「縦×横から」で計算してください。</p>
+
+<h2>不動産広告の「○畳」は1畳＝1.62㎡以上</h2>
+<p>賃貸や売買の広告で部屋の広さを畳数で書くときは、不動産業界の自主ルール「不動産の表示に関する公正競争規約施行規則」により、<strong>畳1枚あたり1.62㎡以上</strong>の広さがあるという意味で使うことになっています。この1.62㎡は、部屋の壁の厚みの中心線で測った面積（壁心面積）を畳数で割った値です。</p>
+<p>たとえば壁心面積が9.72㎡の洋室なら、9.72 ÷ 1.62 ＝ 6 で「6畳」まで表示できます。10㎡なら 10 ÷ 1.62 ＝ 約6.17 なので「6.1畳」までです。壁の厚みの内側（内法）で測ると、実際に使える床はこれより少し狭くなります。</p>
+
+<h2>坪 → ㎡・畳の早見表</h2>
+<p>畳の枚数は不動産広告の基準（1畳＝1.62㎡）と江戸間（1畳＝1.5488㎡）で計算しています。</p>
+<!--gen:tsubo-table-->
+
+<h2>田畑・山林の単位（反・畝・町）</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>単位</th><th>坪で</th><th>㎡で</th></tr></thead>
+  <tbody>
+    <tr><td>1畝（せ）</td><td>30坪</td><td>約99.17㎡（約1アール）</td></tr>
+    <tr><td>1反（たん）＝10畝</td><td>300坪</td><td>約991.7㎡（約10アール）</td></tr>
+    <tr><td>1町（ちょう）＝10反</td><td>3,000坪</td><td>約9,917㎡（約1ヘクタール）</td></tr>
+  </tbody>
+</table></div>
+<p>1反はおよそ10アール、1町はおよそ1ヘクタールですが、ちょうどではありません（1町は1ヘクタールより約83㎡狭い）。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>1坪は何畳ですか？</dt>
+  <dd>「1坪＝2畳」とよくいわれます。中京間の畳（182×91cm）2枚がほぼ1坪です。不動産広告の基準（1畳＝1.62㎡）では1坪は約2.04畳、江戸間なら約2.13畳、京間なら約1.81畳です。</dd>
+  <dt>「6帖」と「6畳」は違いますか？</dt>
+  <dd>同じ意味です。畳が敷かれていない洋室では「帖」と書くことが多いですが、広さの決まりはどちらも同じです。</dd>
+  <dt>土地の契約書や登記で坪は使えますか？</dt>
+  <dd>計量法では、取引や証明に使える単位が決まっていて、坪はそれに入っていません。そのため、契約書や登記簿の面積は㎡で書かれます。広告やチラシで「約○坪」と書き添えられているのは参考のための併記です。</dd>
+  <dt>マンションの広告の面積と登記簿の面積が違います。</dt>
+  <dd>広告（パンフレット）は壁の厚みの中心から測る「壁心面積」、マンションの登記簿は壁の内側から測る「内法面積」で書かれることが多いためです。内法面積のほうが少し小さくなります。</dd>
+  <dt>建坪と延べ床面積の違いは何ですか？</dt>
+  <dd>建坪は、建物を真上から見たときの面積（建築面積）を坪で表したものです。延べ床面積は、各階の床面積をすべて足したものです。2階建てなら、延べ床面積は建坪より大きくなるのがふつうです。</dd>
+  <dt>入力した数はどこかに送られますか？</dt>
+  <dd>いいえ。計算はすべてお使いのブラウザの中で行い、外部には送りません。</dd>
+</dl>
+
+<p class="small">出典・根拠：1尺＝10/33mは明治時代の度量衡法による定義です。坪が取引・証明に使えないことは計量法第8条（<a href="https://www.meti.go.jp/policy/economy/hyojun/techno_infra/50_qanda.html" rel="noopener">経済産業省「計量法 Q&amp;A」</a>）、畳1枚あたり1.62㎡は「不動産の表示に関する公正競争規約施行規則」（不動産公正取引協議会連合会）によります。畳の寸法は一般的な目安です（2026年12月確認）。</p>
+
+<p class="small">関連ツール：<a href="{{base}}percent/">パーセント計算</a> ・ <a href="{{base}}shohizei/">消費税計算</a> ・ <a href="{{base}}warikan/">割り勘計算</a></p>
+
+<script type="module">
+import { UNITS, JO_TYPES, joM2, convertArea, rectArea, maxAdJo, unitPrice } from '{{base}}assets/js/lib/menseki.js';
+import { roundTo } from '{{base}}assets/js/lib/percent.js';
+import { $, num, tabs, yen, showError } from '{{base}}assets/js/ui.js';
+tabs($('#tool'));
+const out = $('#out');
+let tab = 'conv';
+// 1未満は有効数字が残るように桁を増やす。丸めたら「約」をつける。
+const fmt = (x) => {
+  const d = x !== 0 && Math.abs(x) < 1 ? 4 : 2, r = roundTo(x, d);
+  return (r !== x ? '約' : '') + r.toLocaleString('ja-JP', { maximumFractionDigits: d });
+};
+const joShort = (k) => JO_TYPES[k].name.replace(/（.*$/, '');
+function listHtml(c, skip) {
+  const rows = ['m2', 'tsubo', 'a', 'ha', 'se', 'tan', 'cho'].filter((k) => k !== skip)
+    .map((k) => `<li>${fmt(c[k])} ${UNITS[k].short}</li>`).join('');
+  const jo = Object.keys(JO_TYPES).map((k) => `<li>${fmt(c.jo[k])}畳（${joShort(k)}・1畳 ${joM2(k)}㎡）</li>`).join('');
+  return `<ul>${rows}</ul><p class="small">畳の大きさ別</p><ul>${jo}</ul>`;
+}
+function run() {
+  const jt = $('#jo').value;
+  try {
+    if (tab === 'conv') {
+      const v = num($('#val').value), from = $('#from').value;
+      if (!Number.isFinite(v)) { out.textContent = '面積を入れると、ここにほかの単位での広さが出ます。'; return; }
+      const c = convertArea(v, from, jt);
+      const unitName = from === 'jo' ? `畳（${joShort(jt)}）` : UNITS[from].short;
+      const head = from === 'm2' ? `${fmt(c.tsubo)}坪 ／ ${fmt(c.jo[jt])}畳` : `${fmt(c.m2)}㎡`;
+      out.innerHTML = `<span class="big">${head}</span><br>${v.toLocaleString('ja-JP')}${unitName} は：${listHtml(c, from === 'jo' ? null : from)}`;
+    } else if (tab === 'rect') {
+      const l = num($('#len').value), w = num($('#wid').value);
+      if (!Number.isFinite(l) || !Number.isFinite(w)) { out.textContent = '縦と横の長さを入れると、ここに面積が出ます。'; return; }
+      const m2 = rectArea(l, w), c = convertArea(m2, 'm2');
+      out.innerHTML = `<span class="big">${fmt(m2)}㎡</span><br>${l} m × ${w} m ＝ ${fmt(m2)}㎡ ＝ ${fmt(c.tsubo)}坪 ＝ ${fmt(c.jo[jt])}畳（${joShort(jt)}）<br>` +
+        `不動産広告で表示できるのは ${maxAdJo(m2)}畳まで（壁心で測った場合）` +
+        `<details><summary class="small">ほかの単位・畳の大きさ別</summary>${listHtml(c, 'm2')}</details>`;
+    } else {
+      const p = num($('#price').value), u = $('#punit').value;
+      if (!Number.isFinite(p)) { out.textContent = '単価を入れると、ここに換算した単価が出ます。'; return; }
+      const r = unitPrice(p, u);
+      let html = u === 'tsubo'
+        ? `<span class="big">1㎡あたり ${yen(r.perM2)}</span><br>坪単価 ${yen(p)} × 0.3025${Number.isInteger(r.perM2) ? '' : '（1円未満は四捨五入して表示）'}`
+        : `<span class="big">坪単価 ${yen(r.perTsubo)}</span><br>1㎡あたり ${yen(p)} × 400 ÷ 121${Number.isInteger(r.perTsubo) ? '' : '（1円未満は四捨五入して表示）'}`;
+      const a = num($('#parea').value);
+      if (Number.isFinite(a) && a >= 0) {
+        const au = $('#pareaunit').value, c = convertArea(a, au);
+        const total = au === 'tsubo' ? a * r.perTsubo : a * r.perM2;
+        html += `<br>${a.toLocaleString('ja-JP')}${au === 'tsubo' ? '坪' : '㎡'}（${au === 'tsubo' ? `${fmt(c.m2)}㎡` : `${fmt(c.tsubo)}坪`}）の総額は 約${yen(total)}`;
+      }
+      out.innerHTML = html;
+    }
+  } catch (e) { showError(out, e.message); }
+}
+document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { tab = b.dataset.tab; run(); }));
+['#val', '#from', '#jo', '#len', '#wid', '#price', '#punit', '#parea', '#pareaunit'].forEach((s) => $(s).addEventListener('input', run));
+run();
+</script>

@@ -284,3 +284,117 @@ test('最低賃金: 令和8年度・発効日で切り替え', () => {
   assert.equal(checkMinimumWage(1280, '東京都', '2026-12-16').ok, true);
   assert.throws(() => minimumWage('東京', '2026-12-16'));
 });
+
+import { clean, roundTo, ratio, percentOf, toBasisPoints, discount, chainDiscount, originalPrice, changeRate, applyChange, toBuai } from '../assets/js/lib/percent.js';
+
+test('パーセント: 割合と○%の値（小数の誤差を出さない）', () => {
+  assert.equal(ratio(30, 120), 25);
+  assert.equal(ratio(1, 3), 33.3333333333);
+  assert.equal(roundTo(ratio(1, 3), 2), 33.33);
+  assert.equal(ratio(150, 100), 150);
+  assert.equal(percentOf(3, 10), 0.3); // 3 * 10 / 100 は 0.30000000000000004 になりうる
+  assert.equal(percentOf(0.7, 10), 0.07);
+  assert.equal(percentOf(2500, 8), 200);
+  assert.equal(clean(0.1 + 0.2), 0.3);
+  assert.equal(roundTo(1.005, 2), 1.01);
+  assert.equal(roundTo(-2.5, 0), -3);
+  assert.throws(() => ratio(1, 0));
+});
+
+test('パーセント: 割引と端数処理', () => {
+  assert.deepEqual(discount(1000, 20), { price: 1000, pct: 20, after: 800, off: 200 });
+  assert.equal(discount(1980, 15).after, 1683); // 1683.0
+  assert.equal(discount(1999, 15, 'floor').after, 1699); // 1699.15
+  assert.equal(discount(1999, 15, 'ceil').after, 1700);
+  assert.equal(discount(1990, 25, 'round').after, 1493); // 1492.5 → 1493
+  assert.equal(discount(1990, 25, 'floor').after, 1492);
+  assert.equal(discount(1000, 12.5).after, 875);
+  assert.equal(discount(1000, 100).after, 0);
+  assert.throws(() => toBasisPoints(12.345));
+  assert.throws(() => toBasisPoints(101));
+  assert.throws(() => discount(1000.5, 10));
+});
+
+test('パーセント: 2段階の割引は足し算にならない', () => {
+  const c = chainDiscount(10000, [20, 10]);
+  assert.equal(c.after, 7200);
+  assert.equal(c.combined, 28);
+  assert.deepEqual(c.steps.map((s) => s.after), [8000, 7200]);
+  const d = chainDiscount(999, [30, 30]); // 699.3 → 699 → 489.3 → 489
+  assert.equal(d.after, 489);
+  assert.equal(d.combined, 51);
+});
+
+test('パーセント: 割引後の価格から元の価格', () => {
+  assert.deepEqual(originalPrice(800, 20), { exact: 1000, candidates: [1000, 1001] }); // 1001円の2割引 = 800.8 → 切り捨て800円
+  assert.deepEqual(originalPrice(800, 20, 'round').candidates, [1000]);
+  assert.deepEqual(originalPrice(700, 30, 'ceil').candidates, [999, 1000]); // 999 × 0.7 = 699.3 → 切り上げ700
+  const p = originalPrice(1699, 15, 'floor'); // 1998.82… → 1999 * 0.85 = 1699.15 → 1699
+  assert.equal(roundTo(p.exact, 2), 1998.82);
+  assert.deepEqual(p.candidates, [1999]);
+  for (const x of p.candidates) assert.equal(discount(x, 15, 'floor').after, 1699);
+  assert.throws(() => originalPrice(0, 100));
+});
+
+test('パーセント: 増減率・倍率と歩合', () => {
+  assert.deepEqual(changeRate(80, 100), { rate: 25, times: 1.25, diff: 20 });
+  assert.deepEqual(changeRate(100, 80), { rate: -20, times: 0.8, diff: -20 });
+  assert.equal(changeRate(-100, -50).rate, 50);
+  assert.throws(() => changeRate(0, 10));
+  assert.equal(applyChange(100, 20), 120);
+  assert.equal(applyChange(120, -20), 96); // 2割増しの後に2割引でも元に戻らない
+  assert.deepEqual(toBuai(32.5), { text: '3割2分5厘', exact: true });
+  assert.deepEqual(toBuai(30), { text: '3割', exact: true });
+  assert.deepEqual(toBuai(5), { text: '5分', exact: true });
+  assert.deepEqual(toBuai(33.3333), { text: '3割3分3厘', exact: false });
+  assert.deepEqual(toBuai(0), { text: '0割', exact: true });
+});
+
+import { TSUBO_M2, JO_TYPES, joM2, toM2, fromM2, convertArea, rectArea, maxAdJo, unitPrice } from '../assets/js/lib/menseki.js';
+
+test('面積: 坪と㎡（1坪 = 400/121㎡、1㎡ = 0.3025坪）', () => {
+  assert.equal(Number(TSUBO_M2.toFixed(6)), 3.305785);
+  assert.equal(fromM2(1, 'tsubo'), 0.3025);
+  assert.equal(fromM2(100, 'tsubo'), 30.25);
+  assert.equal(toM2(121, 'tsubo'), 400);
+  assert.equal(toM2(30.25, 'tsubo'), 100);
+  assert.equal(convertArea(37.5, 'tsubo').tsubo, 37.5); // 往復で元に戻る
+  assert.equal(convertArea(6, 'jo', 'edoma').jo.edoma, 6);
+  assert.equal(toM2(1, 'tan'), toM2(300, 'tsubo'));
+  assert.equal(toM2(1, 'cho'), toM2(10, 'tan'));
+  assert.equal(toM2(1, 'se'), toM2(30, 'tsubo'));
+  assert.equal(fromM2(10000, 'ha'), 1);
+  assert.equal(fromM2(10000, 'a'), 100);
+  assert.throws(() => toM2(-1, 'm2'));
+  assert.throws(() => toM2(1, 'shaku'));
+});
+
+test('面積: 畳の種類と換算', () => {
+  assert.equal(joM2('koukoku'), 1.62);
+  assert.equal(joM2('kyoma'), 1.82405);
+  assert.equal(joM2('chukyo'), 1.6562);
+  assert.equal(joM2('edoma'), 1.5488);
+  assert.equal(joM2('danchi'), 1.445);
+  assert.deepEqual(Object.keys(JO_TYPES), ['koukoku', 'kyoma', 'chukyo', 'edoma', 'danchi']);
+  assert.equal(toM2(6, 'jo'), 9.72);
+  assert.equal(toM2(6, 'jo', 'edoma'), 9.2928);
+  assert.equal(fromM2(9.72, 'jo'), 6);
+  const c = convertArea(2, 'jo', 'koukoku');
+  assert.equal(c.m2, 3.24);
+  assert.equal(c.jo.koukoku, 2);
+  assert.equal(Number(c.tsubo.toFixed(3)), 0.98);
+  assert.throws(() => joM2('ryukyu'));
+});
+
+test('面積: 縦×横・広告の畳数・坪単価', () => {
+  assert.equal(rectArea(3.6, 2.7), 9.72);
+  assert.equal(rectArea(0.1, 0.2), 0.02);
+  assert.equal(maxAdJo(9.72), 6);
+  assert.equal(maxAdJo(10), 6.1); // 10 ÷ 1.62 = 6.17…
+  assert.equal(maxAdJo(9.71), 5.9);
+  assert.equal(maxAdJo(0), 0);
+  assert.deepEqual(unitPrice(1000000, 'tsubo'), { perTsubo: 1000000, perM2: 302500 });
+  assert.deepEqual(unitPrice(302500, 'm2'), { perM2: 302500, perTsubo: 1000000 });
+  assert.throws(() => unitPrice(-1, 'm2'));
+  assert.throws(() => rectArea(-1, 2));
+});
