@@ -349,3 +349,52 @@ test('パーセント: 増減率・倍率と歩合', () => {
   assert.deepEqual(toBuai(33.3333), { text: '3割3分3厘', exact: false });
   assert.deepEqual(toBuai(0), { text: '0割', exact: true });
 });
+
+import { TSUBO_M2, JO_TYPES, joM2, toM2, fromM2, convertArea, rectArea, maxAdJo, unitPrice } from '../assets/js/lib/menseki.js';
+
+test('面積: 坪と㎡（1坪 = 400/121㎡、1㎡ = 0.3025坪）', () => {
+  assert.equal(Number(TSUBO_M2.toFixed(6)), 3.305785);
+  assert.equal(fromM2(1, 'tsubo'), 0.3025);
+  assert.equal(fromM2(100, 'tsubo'), 30.25);
+  assert.equal(toM2(121, 'tsubo'), 400);
+  assert.equal(toM2(30.25, 'tsubo'), 100);
+  assert.equal(convertArea(37.5, 'tsubo').tsubo, 37.5); // 往復で元に戻る
+  assert.equal(convertArea(6, 'jo', 'edoma').jo.edoma, 6);
+  assert.equal(toM2(1, 'tan'), toM2(300, 'tsubo'));
+  assert.equal(toM2(1, 'cho'), toM2(10, 'tan'));
+  assert.equal(toM2(1, 'se'), toM2(30, 'tsubo'));
+  assert.equal(fromM2(10000, 'ha'), 1);
+  assert.equal(fromM2(10000, 'a'), 100);
+  assert.throws(() => toM2(-1, 'm2'));
+  assert.throws(() => toM2(1, 'shaku'));
+});
+
+test('面積: 畳の種類と換算', () => {
+  assert.equal(joM2('koukoku'), 1.62);
+  assert.equal(joM2('kyoma'), 1.82405);
+  assert.equal(joM2('chukyo'), 1.6562);
+  assert.equal(joM2('edoma'), 1.5488);
+  assert.equal(joM2('danchi'), 1.445);
+  assert.deepEqual(Object.keys(JO_TYPES), ['koukoku', 'kyoma', 'chukyo', 'edoma', 'danchi']);
+  assert.equal(toM2(6, 'jo'), 9.72);
+  assert.equal(toM2(6, 'jo', 'edoma'), 9.2928);
+  assert.equal(fromM2(9.72, 'jo'), 6);
+  const c = convertArea(2, 'jo', 'koukoku');
+  assert.equal(c.m2, 3.24);
+  assert.equal(c.jo.koukoku, 2);
+  assert.equal(Number(c.tsubo.toFixed(3)), 0.98);
+  assert.throws(() => joM2('ryukyu'));
+});
+
+test('面積: 縦×横・広告の畳数・坪単価', () => {
+  assert.equal(rectArea(3.6, 2.7), 9.72);
+  assert.equal(rectArea(0.1, 0.2), 0.02);
+  assert.equal(maxAdJo(9.72), 6);
+  assert.equal(maxAdJo(10), 6.1); // 10 ÷ 1.62 = 6.17…
+  assert.equal(maxAdJo(9.71), 5.9);
+  assert.equal(maxAdJo(0), 0);
+  assert.deepEqual(unitPrice(1000000, 'tsubo'), { perTsubo: 1000000, perM2: 302500 });
+  assert.deepEqual(unitPrice(302500, 'm2'), { perM2: 302500, perTsubo: 1000000 });
+  assert.throws(() => unitPrice(-1, 'm2'));
+  assert.throws(() => rectArea(-1, 2));
+});

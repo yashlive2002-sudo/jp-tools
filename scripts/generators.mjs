@@ -5,6 +5,7 @@ import { HOLIDAYS } from '../assets/js/lib/holidays.js';
 import { fromExcluded, fromIncluded } from '../assets/js/lib/shohizei.js';
 import { KENPO_RATES_R8, KAIGO_RATE, SHIENKIN_RATE } from '../assets/js/lib/tedori.js';
 import { discount, toBuai } from '../assets/js/lib/percent.js';
+import { JO_TYPES, joM2, convertArea } from '../assets/js/lib/menseki.js';
 import { MIN_WAGE_R8, MIN_WAGE_AVG_R8, workHours, convertPay } from '../assets/js/lib/jikyu.js';
 
 const pct = (bp) => `${(bp / 100).toFixed(2)}%`;
@@ -12,6 +13,23 @@ const pct = (bp) => `${(bp / 100).toFixed(2)}%`;
 const buildYear = () => new Date().getFullYear();
 
 export const generators = {
+  'jo-table': () => {
+    const f = (x) => x.toLocaleString('ja-JP', { maximumFractionDigits: 5 });
+    const rows = Object.entries(JO_TYPES).map(([k, t]) => {
+      const m = joM2(k), c = convertArea(1, 'tsubo');
+      return `<tr><td>${t.name.replace(/（.*$/, '')}</td><td>${t.w ? `${t.w}cm × ${t.d}cm` : '（面積の基準のみ）'}</td><td>${f(m)}㎡</td><td>${f(Number((m * 6).toFixed(2)))}㎡</td><td>約${c.jo[k].toFixed(2)}畳</td></tr>`;
+    }).join('\n');
+    return `<div class="table-wrap"><table><thead><tr><th>種類</th><th>畳1枚の寸法</th><th>1畳の面積</th><th>6畳の面積</th><th>1坪は何畳</th></tr></thead><tbody>\n${rows}\n</tbody></table></div>` +
+      '<p class="small">京間は関西・中国・四国・九州、中京間は東海・北陸など、江戸間は関東・東北・北海道など、団地間は集合住宅で多いといわれますが、地域と畳の種類は一対一ではありません。</p>';
+  },
+  'tsubo-table': () => {
+    const f = (x, d = 2) => x.toLocaleString('ja-JP', { maximumFractionDigits: d });
+    const rows = [1, 2, 3, 5, 10, 15, 20, 25, 30, 35, 40, 50, 60, 80, 100].map((t) => {
+      const c = convertArea(t, 'tsubo');
+      return `<tr><td>${t}坪</td><td>${f(Number(c.m2.toFixed(2)))}㎡</td><td>${f(Number(c.jo.koukoku.toFixed(1)), 1)}畳</td><td>${f(Number(c.jo.edoma.toFixed(1)), 1)}畳</td></tr>`;
+    }).join('\n');
+    return `<div class="table-wrap"><table><thead><tr><th>坪</th><th>㎡（小数点以下2桁）</th><th>畳（1.62㎡）</th><th>畳（江戸間）</th></tr></thead><tbody>\n${rows}\n</tbody></table></div>`;
+  },
   'waribiki-table': () => {
     const prices = [500, 980, 1000, 1500, 1980, 2980, 3000, 5000, 9800, 10000, 19800, 30000];
     const rates = [10, 15, 20, 30, 40, 50];
