@@ -2,6 +2,8 @@
   <div class="tabs" role="tablist">
     <button type="button" data-tab="s2w">西暦 → 和暦</button>
     <button type="button" data-tab="w2s">和暦 → 西暦</button>
+    <button type="button" data-tab="birth">生まれ年から</button>
+    <button type="button" data-tab="grade">学年早見表</button>
   </div>
   <div data-panel="s2w">
     <div class="row">
@@ -22,6 +24,23 @@
     </div>
     <p class="small">「元年」は 1 と入力してください。</p>
   </div>
+  <div data-panel="birth">
+    <div class="row">
+      <select id="bera" aria-label="生まれ年の書き方">
+        <option value="">西暦</option><option>令和</option><option>平成</option><option>昭和</option><option>大正</option>
+      </select>
+      <label><input type="number" id="by" inputmode="numeric" min="1" max="2200" placeholder="年" style="width:6em"> 年</label>
+      <label><input type="number" id="bm" inputmode="numeric" min="1" max="12" placeholder="月" style="width:5em"> 月</label>
+      <label><input type="number" id="bd" inputmode="numeric" min="1" max="31" placeholder="日" style="width:5em"> 日</label>
+    </div>
+    <p class="small">生まれ年だけで、今年の年齢・干支・今年度の学年がわかります。月日も入れると、今日の満年齢と学年を1つに決めます。</p>
+  </div>
+  <div data-panel="grade">
+    <div class="row">
+      <label><input type="number" id="fy" inputmode="numeric" min="1950" max="2200" style="width:6em"> 年度</label>
+    </div>
+    <p class="small">年度は4月1日から翌年3月31日までです。</p>
+  </div>
   <div class="result" id="out" aria-live="polite">年を入力すると、ここに結果が出ます。</div>
 </section>
 
@@ -37,9 +56,18 @@
 </tbody></table></div>
 <p class="small">※明治への改元は1868年10月23日（旧暦9月8日）ですが、その年の初め（旧暦1月1日＝新暦1月25日）にさかのぼって明治元年とされました。</p>
 
-<h2>西暦・和暦 早見表（1926年〜）</h2>
-<p>改元があった年は、元号が2つ並んでいます。例えば1989年は、1月7日までが昭和64年、1月8日からが平成元年です。</p>
+<h2>西暦・和暦・年齢 早見表（1926年〜）</h2>
+<p>生まれ年から、<!--gen:build-year-->年の年齢がわかります。誕生日がまだ来ていなければ「誕生日前」、もう過ぎていれば「誕生日後」の列を見てください。改元があった年は、元号が2つ並んでいます。例えば1989年は、1月7日までが昭和64年、1月8日からが平成元年です。</p>
 <!--gen:wareki-table-->
+
+<h2>学年早見表（<!--gen:build-fy-->年度）</h2>
+<!--gen:gakunen-table-->
+<p class="small">幼稚園の年少・年中・年長は3年保育の場合の一般的な呼び方です。大学は浪人・留年がない場合の目安です。ほかの年度は、上の「学年早見表」タブで年度を変えると表示できます。</p>
+
+<h2>学年が「4月2日生まれから翌年4月1日生まれまで」になる理由</h2>
+<p>小学校には、満6歳になった日の翌日以後の、最初の学年の初め（4月1日）から入学します（学校教育法第17条）。学年は4月1日に始まり、翌年3月31日に終わります（学校教育法施行規則第59条）。</p>
+<p>そして法律では、年齢は誕生日の前日が終わるときに1つ増えます（年齢計算ニ関スル法律、民法第143条）。4月1日生まれの子は3月31日の終わりに6歳になるので、翌日の4月1日に始まる学年で入学します。4月2日生まれの子は4月1日の終わりに6歳になり、その学年はもう始まっているため、翌年の入学です。このため、1月1日〜4月1日生まれは「早生まれ」として、同じ年の4月2日以降に生まれた人より1つ上の学年になります。</p>
+<p class="small">出典：文部科学省「4月1日生まれの児童生徒の学年について」、学校教育法・同施行規則・年齢計算ニ関スル法律（e-Gov法令検索）。</p>
 
 <h2>計算のしかた</h2>
 <p>和暦の年は「西暦 − 元号が始まった年 ＋ 1」で求められます。覚えやすい数字は次のとおりです。</p>
@@ -56,13 +84,21 @@
   <dd>2019年4月30日までは平成31年、5月1日からは令和元年です。書類では、その日付の時点の元号を使います。</dd>
   <dt>「元年」と「1年」は同じですか？</dt>
   <dd>同じ意味です。公的な書類では「元年」と書くのが一般的ですが、「1年」と書いても誤りではありません。</dd>
+  <dt>1990年生まれは、今年何歳ですか？</dt>
+  <dd>今年の誕生日が来ていれば「今年 − 1990」歳、まだなら、それより1つ下です。例えば2026年なら、誕生日後は36歳、誕生日前は35歳です。上の「生まれ年から」タブに入れると、干支や数え年もまとめて出ます。</dd>
+  <dt>同じ年の生まれでも学年が違うのはなぜですか？</dt>
+  <dd>学年は4月2日〜翌年4月1日生まれで区切るためです。例えば2019年生まれのうち、1月1日〜4月1日生まれは2025年度に、4月2日〜12月31日生まれは2026年度に小学校へ入学します。</dd>
+  <dt>履歴書の入学・卒業年を知りたいときは？</dt>
+  <dd>生年月日がわかれば<a href="{{base}}age/">年齢計算</a>で小学校から大学までの入学年・卒業年を出せます。</dd>
   <dt>入力した内容は送信されますか？</dt>
   <dd>いいえ。計算はすべてお使いのブラウザの中で行い、入力内容はどこにも送られません。</dd>
 </dl>
 
 <script type="module">
 import { toWareki, erasOfYear, toSeireki } from '{{base}}assets/js/lib/wareki.js';
-import { $, num, tabs, showError, esc } from '{{base}}assets/js/ui.js';
+import { eto, parseISODate, age } from '{{base}}assets/js/lib/dates.js';
+import { fiscalYear, gradeOf, gradesOfBirthYear, agesInYear, gradeTable } from '{{base}}assets/js/lib/gakunen.js';
+import { $, num, tabs, showError, esc, todayISO } from '{{base}}assets/js/ui.js';
 tabs($('#tool'));
 const out = $('#out');
 function s2w() {
@@ -87,6 +123,53 @@ function w2s() {
   if (!r) return showError(out, `${era}${y === 1 ? '元' : y}年${hasDate ? `${m}月${d}日` : ''}は、${era}の期間にありません。`);
   out.innerHTML = `<span class="big">${r.year}年${hasDate ? `${m}月${d}日` : ''}</span>`;
 }
+const today = parseISODate(todayISO());
+const thisYear = new Date(today).getUTCFullYear(), thisFy = fiscalYear(today);
+function birth() {
+  const era = $('#bera').value, n = num($('#by').value), m = num($('#bm').value), d = num($('#bd').value);
+  if (!Number.isInteger(n)) return;
+  let y = n;
+  if (era) {
+    const r = toSeireki(era, n);
+    if (!r) return showError(out, `${era}${n === 1 ? '元' : n}年は、${era}の期間にありません。`);
+    y = r.year;
+  }
+  if (y < 1868 || y > thisYear) return showError(out, `1868年から${thisYear}年までの生まれ年を入れてください。`);
+  const e = eto(y);
+  const wa = erasOfYear(y).map((x) => x.label).join(' / ');
+  const hasDate = Number.isInteger(m) && Number.isInteger(d);
+  let html;
+  if (hasDate) {
+    const t = parseISODate(`${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`);
+    if (t === null) return showError(out, '存在しない日付です。');
+    if (t > today) return showError(out, '生年月日が今日より後になっています。');
+    const w = toWareki(y, m, d), g = gradeOf(t, thisFy);
+    html = `<span class="big">満${age(t, today)}歳</span>（今日の時点）<br>` +
+      `生まれた日：${y}年${m}月${d}日／${esc(w.label)}<br>` +
+      `干支：${e.kanshi}（${e.animal}年）<br>` +
+      `${thisFy}年度の学年：<strong>${esc(g.label)}</strong>${(m < 4 || (m === 4 && d === 1)) ? '（早生まれ）' : ''}`;
+  } else {
+    const a = agesInYear(y, thisYear), g = gradesOfBirthYear(y, thisFy);
+    html = `<span class="big">${thisYear}年に ${a.after}歳</span>（誕生日前は ${a.before < 0 ? '0' : a.before}歳）<br>` +
+      `${esc(wa)}生まれ／干支：${e.kanshi}（${e.animal}年）／数え年 ${a.kazoe}歳<br>` +
+      `${thisFy}年度の学年：4月2日〜12月31日生まれは<strong>${esc(g.late.label)}</strong>、1月1日〜4月1日生まれは<strong>${esc(g.early.label)}</strong>`;
+  }
+  out.innerHTML = html;
+}
+function grade() {
+  const fy = num($('#fy').value);
+  if (!Number.isInteger(fy) || fy < 1950 || fy > 2200) return showError(out, '1950〜2200の年度を入れてください。');
+  const wa = (p) => toWareki(p.y, p.m, p.d).label;
+  out.innerHTML = `<span class="big">${fy}年度の学年</span>` +
+    `<div class="table-wrap" style="margin-top:8px"><table><thead><tr><th>学年</th><th>生まれた日</th></tr></thead><tbody>` +
+    gradeTable(fy).map((g) => `<tr><th>${esc(g.label)}</th><td>${g.from.y}年4月2日〜${g.to.y}年4月1日<br><span class="small">${esc(wa(g.from))}〜${esc(wa(g.to))}</span></td></tr>`).join('') +
+    `</tbody></table></div>`;
+}
+$('#fy').value = thisFy;
+document.querySelector('[data-tab="grade"]').addEventListener('click', grade);
+document.querySelector('[data-tab="birth"]').addEventListener('click', () => { if ($('#by').value) birth(); });
+['#bera', '#by', '#bm', '#bd'].forEach((s) => $(s).addEventListener('input', birth));
+$('#fy').addEventListener('input', grade);
 ['#sy', '#sm', '#sd'].forEach((s) => $(s).addEventListener('input', s2w));
 ['#era', '#wy', '#wm', '#wd'].forEach((s) => $(s).addEventListener('input', w2s));
 </script>

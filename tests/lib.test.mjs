@@ -398,3 +398,37 @@ test('面積: 縦×横・広告の畳数・坪単価', () => {
   assert.throws(() => unitPrice(-1, 'm2'));
   assert.throws(() => rectArea(-1, 2));
 });
+
+import { fiscalYear, gradeTable, gradeOf, gradesOfBirthYear, agesInYear, birthRange } from '../assets/js/lib/gakunen.js';
+
+test('学年: 年度と生年月日の範囲', () => {
+  assert.equal(fiscalYear(parseISODate('2027-03-31')), 2026);
+  assert.equal(fiscalYear(parseISODate('2027-04-01')), 2027);
+  // 2026年度の小学1年は 2019/4/2〜2020/4/1 生まれ
+  assert.deepEqual(birthRange(2026, 0), { from: { y: 2019, m: 4, d: 2 }, to: { y: 2020, m: 4, d: 1 } });
+  const t = gradeTable(2026);
+  assert.equal(t.length, 3 + 6 + 3 + 3 + 4);
+  assert.equal(t[0].label, '年少（幼稚園）');
+  assert.deepEqual([t[0].from, t[0].to], [{ y: 2022, m: 4, d: 2 }, { y: 2023, m: 4, d: 1 }]);
+  const kou3 = t.find((g) => g.label === '高校3年');
+  assert.deepEqual([kou3.from.y, kou3.to.y], [2008, 2009]);
+  const dai4 = t.find((g) => g.label === '大学4年');
+  assert.deepEqual([dai4.from.y, dai4.to.y], [2004, 2005]);
+  // 表の範囲が切れ目なく続いている
+  for (let i = 1; i < t.length; i++) assert.equal(t[i].to.y, t[i - 1].from.y);
+});
+
+test('学年: 4月1日生まれと4月2日生まれ', () => {
+  assert.equal(gradeOf(parseISODate('2019-04-01'), 2026).label, '小学2年');
+  assert.equal(gradeOf(parseISODate('2019-04-02'), 2026).label, '小学1年');
+  assert.equal(gradeOf(parseISODate('2020-04-01'), 2026).label, '小学1年');
+  assert.equal(gradeOf(parseISODate('2013-04-02'), 2026).label, '中学1年');
+  assert.equal(gradeOf(parseISODate('2014-04-01'), 2026).label, '中学1年');
+  assert.equal(gradeOf(parseISODate('2010-04-02'), 2026).label, '高校1年');
+  assert.equal(gradeOf(parseISODate('2024-01-01'), 2026).label, '幼稚園の年少より前');
+  assert.equal(gradeOf(parseISODate('2000-01-01'), 2026).label, '大学4年より後（社会人など）');
+  const g = gradesOfBirthYear(2012, 2026);
+  assert.equal(g.early.label, '中学3年'); // 2012/1/1〜4/1生まれ
+  assert.equal(g.late.label, '中学2年'); // 2012/4/2〜12/31生まれ
+  assert.deepEqual(agesInYear(1990, 2026), { before: 35, after: 36, kazoe: 37 });
+});

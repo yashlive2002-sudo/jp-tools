@@ -1,6 +1,8 @@
 // ページ内の <!--gen:名前--> に差し込むHTMLを作る。ビルドした年を基準にするので、年が変わっても古くならない。
 import { erasOfYear } from '../assets/js/lib/wareki.js';
 import { eto, parseISODate, weekday } from '../assets/js/lib/dates.js';
+import { fiscalYear, gradeTable } from '../assets/js/lib/gakunen.js';
+import { toWareki } from '../assets/js/lib/wareki.js';
 import { HOLIDAYS } from '../assets/js/lib/holidays.js';
 import { fromExcluded, fromIncluded } from '../assets/js/lib/shohizei.js';
 import { KENPO_RATES_R8, KAIGO_RATE, SHIENKIN_RATE } from '../assets/js/lib/tedori.js';
@@ -11,6 +13,8 @@ import { MIN_WAGE_R8, MIN_WAGE_AVG_R8, workHours, convertPay } from '../assets/j
 const pct = (bp) => `${(bp / 100).toFixed(2)}%`;
 
 const buildYear = () => new Date().getFullYear();
+// 年度の切り替え（4月1日）を日本時間で判定する。
+const jstNow = () => Date.now() + 9 * 3600000;
 
 export const generators = {
   'jo-table': () => {
@@ -44,9 +48,18 @@ export const generators = {
     for (let y = cur + 1; y >= 1926; y--) {
       const w = erasOfYear(y).map((e) => e.label).join(' / ');
       const e = eto(y);
-      rows += `<tr><td>${y}年</td><td>${w}</td><td>${e.branch}（${e.animal}）</td><td>${cur - y >= 0 ? `${cur - y}歳` : '—'}</td></tr>\n`;
+      const a = (n) => (n >= 0 ? `${n}歳` : '—');
+      rows += `<tr><td>${y}年</td><td>${w}</td><td>${e.branch}（${e.animal}）</td><td>${a(cur - y - 1)}</td><td>${a(cur - y)}</td></tr>\n`;
     }
-    return `<div class="table-wrap"><table><thead><tr><th>西暦</th><th>和暦</th><th>干支</th><th>${cur}年の誕生日後の年齢</th></tr></thead><tbody>\n${rows}</tbody></table></div>`;
+    return `<div class="table-wrap"><table><thead><tr><th>生まれ年<br>（西暦）</th><th>和暦</th><th>干支</th><th>${cur}年の<br>誕生日前</th><th>${cur}年の<br>誕生日後</th></tr></thead><tbody>\n${rows}</tbody></table></div>`;
+  },
+  'gakunen-table': () => {
+    const fy = fiscalYear(jstNow());
+    const wa = (p) => toWareki(p.y, p.m, p.d).label;
+    const rows = gradeTable(fy).map((g) =>
+      `<tr><td>${g.label}</td><td>${g.from.y}年4月2日〜<br>${g.to.y}年4月1日</td><td>${wa(g.from)}〜<br>${wa(g.to)}</td></tr>`).join('\n');
+    return `<p>${fy}年度（${fy}年4月〜${fy + 1}年3月）の学年と、生まれた日の範囲です。</p>` +
+      `<div class="table-wrap"><table><thead><tr><th>学年</th><th>生まれた日（西暦）</th><th>和暦</th></tr></thead><tbody>\n${rows}\n</tbody></table></div>`;
   },
   'holiday-table': () => {
     const rows = Object.entries(HOLIDAYS).map(([iso, name]) => {
@@ -101,4 +114,5 @@ export const generators = {
     return `<div class="table-wrap"><table><thead><tr><th>年収（額面）</th><th>賞与なし（12等分）</th><th>賞与あり（月給4か月分）</th></tr></thead><tbody>\n${rows}\n</tbody></table></div>`;
   },
   'build-year': () => String(buildYear()),
+  'build-fy': () => String(fiscalYear(jstNow())),
 };
