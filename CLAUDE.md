@@ -9,6 +9,7 @@
 - `pages/<slug>.html` — 各ページの本文と `<script type="module">`。`{{base}}` はビルドでサイトのパスに置き換わる。`<!--gen:名前-->` は `scripts/generators.mjs` の出力に置き換わる
 - `assets/js/lib/*.js` — 計算ロジック（DOMに触らない純粋関数）。必ず `tests/` にテストを書く
 - `assets/js/ui.js` — 画面の共通部品
+- `scripts/ogp-svg.mjs` — OGP画像のSVG（純粋関数）。`scripts/ogp.mjs` — それをブラウザでPNGにして `assets/ogp/` に保存（CIにはブラウザがないので手元で実行）
 - `scripts/build.mjs` — `_site/` に書き出す。`scripts/check-site.mjs` — メタ情報・リンク切れの検査。`scripts/smoke.mjs` — 実ブラウザでスマホ幅の動作確認
 - 依存パッケージはなし。Node 22 だけで動く
 
@@ -17,6 +18,7 @@
 npm test && npm run check && node scripts/smoke.mjs
 ```
 新しいツールを足したら `scripts/smoke.mjs` の `scenarios` にも操作と期待する結果を足す。
+ツールを足したり title・カテゴリを変えたりしたら `node scripts/ogp.mjs` でOGP画像（`assets/ogp/*.png`）を作り直してコミットする（古いと check が ⚠ で知らせる）。
 
 ## 1晩の進め方
 1. `STATUS.md` と `ROADMAP.md` を読む。前回のPRがまだマージされていなければ、そのブランチに続けて積む（新しいPRで衝突させない）。

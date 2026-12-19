@@ -14,7 +14,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const abs = (p) => new URL(p.replace(/^\//, ''), base).href;
 const rel = (p) => basePath + p.replace(/^\//, '');
 
-function layout({ path, title, description, body, jsonLd = [], scripts = '' }) {
+function layout({ path, title, description, body, jsonLd = [], scripts = '', ogp = 'top' }) {
   const fullTitle = path === '' ? `${site.name}｜${site.tagline}` : `${title}｜${site.name}`;
   const ads = site.adsenseClient
     ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${esc(site.adsenseClient)}" crossorigin="anonymous"></script>`
@@ -42,7 +42,12 @@ function layout({ path, title, description, body, jsonLd = [], scripts = '' }) {
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${abs(path)}">
 <meta property="og:site_name" content="${esc(site.name)}">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="${abs(`assets/ogp/${ogp}.png`)}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${esc(path === '' ? site.name : title)}">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1f6f5c">
 <link rel="icon" href="${rel('assets/favicon.svg')}" type="image/svg+xml">
 <link rel="stylesheet" href="${rel('assets/style.css')}">
@@ -131,6 +136,7 @@ ${body}
         { '@type': 'ListItem', position: 2, name: t.title, item: abs(`${t.slug}/`) } ] },
     ],
     scripts,
+    ogp: t.slug,
   }));
 }
 

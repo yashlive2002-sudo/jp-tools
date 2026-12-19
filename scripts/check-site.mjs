@@ -2,12 +2,13 @@
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { site, tools } from '../site.config.mjs';
+import { site, categories, tools } from '../site.config.mjs';
+import { ogpImages, svgHash } from './ogp-svg.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const out = join(root, '_site');
 const basePath = new URL(site.baseUrl.endsWith('/') ? site.baseUrl : site.baseUrl + '/').pathname;
-const errors = [];
+const errors = [], warnings = [];
 
 function walk(dir) {
   return readdirSync(dir).flatMap((f) => {
@@ -40,6 +41,11 @@ for (const f of htmlFiles) {
     const target = url.endsWith('/') ? join(p, 'index.html') : p;
     if (!existsSync(target)) errors.push(`${rel}: リンク切れ ${url}`);
   }
+  const og = /<meta property="og:image" content="([^"]+)"/.exec(html)?.[1];
+  if (!og) errors.push(`${rel}: og:image がない`);
+  else if (!og.startsWith(site.baseUrl.replace(/\/$/, '') + '/') || !existsSync(join(out, og.slice(site.baseUrl.replace(/\/$/, '').length + 1)))) {
+    errors.push(`${rel}: og:image の画像がない ${og}`);
+  }
   for (const m of html.matchAll(/from '([^']+)'/g)) {
     const p = join(out, m[1].slice(basePath.length));
     if (!existsSync(p)) errors.push(`${rel}: import 先がない ${m[1]}`);
@@ -51,6 +57,14 @@ for (const t of tools) {
 }
 const sitemap = readFileSync(join(out, 'sitemap.xml'), 'utf8');
 for (const t of tools) if (!sitemap.includes(`/${t.slug}/`)) errors.push(`sitemap に ${t.slug} がない`);
+
+// OGP画像が今のタイトル・カテゴリで作られたものか（古ければ node scripts/ogp.mjs で作り直す）
+const manifestPath = join(root, 'assets', 'ogp', 'manifest.json');
+const manifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf8')) : {};
+for (const { name, svg } of ogpImages({ site, categories, tools })) {
+  if (manifest[name] !== svgHash(svg)) warnings.push(`OGP画像 assets/ogp/${name}.png が古いか、ない → node scripts/ogp.mjs を実行してコミット`);
+}
+if (warnings.length) console.warn(warnings.map((w) => `⚠ ${w}`).join('\n'));
 
 if (errors.length) {
   console.error(errors.map((e) => `✗ ${e}`).join('\n'));

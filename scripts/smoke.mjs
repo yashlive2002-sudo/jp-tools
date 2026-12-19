@@ -11,7 +11,7 @@ const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '_site');
 const basePath = new URL(site.baseUrl + '/').pathname.replace(/\/+$/, '/');
-const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.xml': 'application/xml', '.txt': 'text/plain' };
+const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.xml': 'application/xml', '.txt': 'text/plain', '.png': 'image/png', '.json': 'application/json' };
 const shots = process.argv[2];
 if (shots) mkdirSync(shots, { recursive: true });
 
@@ -75,6 +75,9 @@ for (const slug of Object.keys(scenarios).concat(tools.map((t) => t.slug).filter
     const txt = await pg.textContent('#out');
     if (!txt.includes(expect)) errs.push(`結果に「${expect}」がない: ${txt.slice(0, 80)}`);
   }
+  const og = await pg.getAttribute('meta[property="og:image"]', 'content');
+  const ogRes = og && await pg.request.get(og.replace(site.baseUrl.replace(/\/$/, '') + '/', origin));
+  if (!ogRes || !ogRes.ok() || ogRes.headers()['content-type'] !== 'image/png') errs.push(`OGP画像が開けない: ${og}`);
   const overflow = await pg.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
   if (overflow) errs.push('横にはみ出している（スマホ幅）');
   if (shots) await pg.screenshot({ path: join(shots, `${(slug || 'top').replace('#', '-')}.png`), fullPage: false });
