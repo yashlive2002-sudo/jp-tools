@@ -29,6 +29,9 @@ const origin = `http://127.0.0.1:${server.address().port}${basePath}`;
 const scenarios = {
   '': async () => {},
   wareki: async (pg) => { await pg.fill('#sy', '2019'); await pg.fill('#sm', '5'); await pg.fill('#sd', '1'); return '令和元年5月1日'; },
+  'wareki#birth': async (pg) => { await pg.click('[data-tab="birth"]'); await pg.selectOption('#bera', '平成'); await pg.fill('#by', '2'); await pg.fill('#bm', '4'); await pg.fill('#bd', '1'); return '1990年4月1日／平成2年4月1日'; },
+  'wareki#year': async (pg) => { await pg.click('[data-tab="birth"]'); await pg.fill('#by', '2012'); return '4月2日〜12月31日生まれは'; },
+  'wareki#grade': async (pg) => { await pg.click('[data-tab="grade"]'); await pg.fill('#fy', '2026'); return '2019年4月2日〜2020年4月1日'; },
   days: async (pg) => { await pg.fill('#a', '2026-01-01'); await pg.fill('#b', '2026-12-31'); return '364日'; },
   eigyobi: async (pg) => { await pg.fill('#a', '2026-05-01'); await pg.fill('#b', '2026-05-31'); return '18営業日'; },
   'eigyobi#add': async (pg) => { await pg.click('[data-tab="add"]'); await pg.fill('#c', '2026-09-18'); await pg.fill('#n', '1'); return '2026年9月24日（木）'; },
