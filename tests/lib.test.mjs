@@ -432,3 +432,53 @@ test('学年: 4月1日生まれと4月2日生まれ', () => {
   assert.equal(g.late.label, '中学2年'); // 2012/4/2〜12/31生まれ
   assert.deepEqual(agesInYear(1990, 2026), { before: 35, after: 36, kazoe: 37 });
 });
+
+import { LEN_UNITS, convertLength, convertAll, fromShakkan, toShakkan, shakkanText } from '../assets/js/lib/nagasa.js';
+import { SHAKU_M } from '../assets/js/lib/menseki.js';
+
+test('長さ: 尺・寸・間とm（1尺 = 10/33 m、鯨尺1尺 = 25/66 m）', () => {
+  assert.equal(convertLength(1, 'shaku', 'm'), clean(SHAKU_M)); // 面積の定義と同じ
+  assert.equal(convertLength(33, 'shaku', 'm'), 10);
+  assert.equal(convertLength(10, 'm', 'shaku'), 33);
+  assert.equal(convertLength(1, 'm', 'sun'), 33);
+  assert.equal(convertLength(1, 'ken', 'shaku'), 6);
+  assert.equal(convertLength(1, 'jo', 'shaku'), 10);
+  assert.equal(convertLength(1, 'cho', 'ken'), 60);
+  assert.equal(convertLength(1, 'ri', 'cho'), 36);
+  assert.equal(Number(convertLength(1, 'ri', 'km').toFixed(4)), 3.9273);
+  assert.equal(Number(convertLength(1, 'ken', 'cm').toFixed(2)), 181.82);
+  assert.equal(Number(convertLength(1, 'shaku', 'cm').toFixed(2)), 30.3);
+  assert.equal(Number(convertLength(1, 'sun', 'mm').toFixed(2)), 30.3);
+  assert.equal(convertLength(4, 'kshaku', 'shaku'), 5); // 鯨尺は曲尺の1.25倍
+  assert.equal(convertLength(1, 'kshaku', 'ksun'), 10);
+  assert.equal(Number(convertLength(1, 'kshaku', 'cm').toFixed(2)), 37.88);
+  assert.equal(convertLength(1.5, 'km', 'm'), 1500);
+  assert.equal(convertLength(0, 'ri', 'mm'), 0);
+  assert.throws(() => convertLength(-1, 'm', 'cm'));
+  assert.throws(() => convertLength(1, 'feet', 'cm'));
+  const all = convertAll(1, 'ken');
+  assert.deepEqual(Object.keys(all), Object.keys(LEN_UNITS));
+  assert.equal(all.shaku, 6);
+  assert.equal(all.sun, 60);
+  assert.equal(all.bu, 600);
+});
+
+test('長さ: 尺・寸・分の組み合わせと分解', () => {
+  assert.equal(fromShakkan({ shaku: 5, sun: 3 }), clean(530 / 330));
+  assert.equal(fromShakkan({ ken: 1 }), fromShakkan({ shaku: 6 }));
+  assert.equal(fromShakkan({ shaku: 4 }, true), fromShakkan({ shaku: 5 }));
+  assert.equal(fromShakkan({ shaku: 3, sun: 3 }), 1); // 3尺3寸 = 1m
+  assert.throws(() => fromShakkan({ ken: 1 }, true));
+  assert.throws(() => fromShakkan({ sun: -1 }));
+  assert.deepEqual(toShakkan(1.6), { ken: 0, shaku: 5, sun: 2, bu: 8, exact: true, text: '5尺2寸8分' });
+  assert.equal(toShakkan(1).text, '3尺3寸');
+  assert.equal(toShakkan(0.106).text, '3寸5分'); // 柱の3寸5分角 ≒ 10.6cm（0.106m = 34.98分 → 35.0分）
+  assert.equal(toShakkan(0.106).exact, false);
+  assert.equal(toShakkan(3.64, { withKen: true }).text, '2間1.2分');
+  assert.equal(toShakkan(fromShakkan({ ken: 2, shaku: 3 }), { withKen: true }).text, '2間3尺');
+  assert.equal(toShakkan(1.515, { kujira: true }).text, '4尺（鯨尺）'); // 399.96分 → 0.1分単位で四捨五入
+  assert.equal(toShakkan(fromShakkan({ shaku: 4 }, true), { kujira: true }).text, '4尺（鯨尺）');
+  assert.equal(toShakkan(0).text, '0尺');
+  assert.equal(shakkanText({ shaku: 1, bu: 2.5 }), '1尺2.5分');
+  assert.throws(() => toShakkan(1, { kujira: true, withKen: true }));
+});
