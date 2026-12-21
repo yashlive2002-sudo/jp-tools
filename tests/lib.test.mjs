@@ -482,3 +482,41 @@ test('長さ: 尺・寸・分の組み合わせと分解', () => {
   assert.equal(shakkanText({ shaku: 1, bu: 2.5 }), '1尺2.5分');
   assert.throws(() => toShakkan(1, { kujira: true, withKen: true }));
 });
+
+import { kwh, costByWatts, costByAnnualKwh, compareAnnual, unitPriceFromBill } from '../assets/js/lib/denki.js';
+
+test('電気代: W×時間÷1000 = kWh、kWh×単価 = 円', () => {
+  assert.equal(kwh(1000, 1), 1);
+  assert.equal(kwh(1200, 10 / 60), 0.2); // ドライヤー1200Wを10分
+  assert.equal(kwh(0.5, 24), 0.012);
+  assert.throws(() => kwh(-1, 1));
+  const c = costByWatts({ watts: 1200, hoursPerDay: 10 / 60, daysPerMonth: 30, price: 31 });
+  assert.equal(c.hour.kwh, 1.2);
+  assert.equal(c.hour.yen, 37.2);
+  assert.equal(c.day.yen, 6.2);
+  assert.equal(c.month.kwh, 6);
+  assert.equal(c.month.yen, 186);
+  assert.equal(c.year.kwh, 72);
+  assert.equal(c.year.yen, 2232);
+  const led = costByWatts({ watts: 8, hoursPerDay: 5, daysPerMonth: 30, price: 30 });
+  assert.equal(led.month.kwh, 1.2);
+  assert.equal(led.month.yen, 36);
+  assert.throws(() => costByWatts({ watts: 100, hoursPerDay: 25, price: 31 }));
+  assert.throws(() => costByWatts({ watts: 100, hoursPerDay: 1, daysPerMonth: 32, price: 31 }));
+  assert.throws(() => costByWatts({ watts: 100, hoursPerDay: 1, price: 0 }));
+  assert.throws(() => costByWatts({ watts: 100, hoursPerDay: 1, price: NaN }));
+});
+
+test('電気代: 年間消費電力量・買い替え・請求書からの単価', () => {
+  assert.deepEqual(costByAnnualKwh(365, 30), { year: 10950, month: 912.5, day: 30 });
+  const cmp = compareAnnual(500, 300, 31);
+  assert.equal(cmp.before, 15500);
+  assert.equal(cmp.after, 9300);
+  assert.equal(cmp.diff, 6200);
+  assert.equal(cmp.tenYears, 62000);
+  assert.equal(cmp.kwhDiff, 200);
+  assert.equal(compareAnnual(300, 500, 31).diff, -6200);
+  assert.equal(unitPriceFromBill(9300, 300), 31);
+  assert.equal(unitPriceFromBill(10000, 300), clean(10000 / 300));
+  assert.throws(() => unitPriceFromBill(1000, 0));
+});

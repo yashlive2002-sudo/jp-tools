@@ -84,6 +84,14 @@ export const tools = [
     updated: '2026-12-15',
   },
   {
+    slug: 'denki',
+    category: 'money',
+    title: '電気代の計算',
+    h1: '電気代 計算ツール（消費電力W×時間で1時間・1か月・1年）',
+    description: '家電の消費電力（W）と使う時間から、1時間・1日・1か月・1年の電気代を計算します。カタログの年間消費電力量からの計算、買い替え前後の比較、請求書の金額と使用量からご家庭の1kWhあたりの単価を出す機能つき。',
+    updated: '2026-12-22',
+  },
+  {
     slug: 'warikan',
     category: 'money',
     title: '割り勘計算',
