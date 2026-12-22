@@ -611,3 +611,72 @@ test('住宅ローン: 借入額の逆算は返済額の計算と合う', () => 
   assert.equal(burdenRatio(1100000, 5000000), 22);
   assert.throws(() => burdenRatio(1, 0));
 });
+
+import { kyuyoShotoku, kisoKojo, haigushaKojo, shotokuzei, juminzei, bonusPremium, calcNenshu, incomeForTedori } from '../assets/js/lib/nenshu.js';
+
+test('年収の手取り: 給与所得は国税庁の表（令和8年分）と一致', () => {
+  // 「令和8年分 年末調整のしかた」の給与所得控除後の金額の表から
+  for (const [a, b] of [[740999, 0], [741000, 1000], [2190999, 1450999], [2191000, 1451000], [2193000, 1453000], [2196000, 1456000], [2199999, 1456000], [2200000, 1460000],
+    [2203999, 1460000], [2204000, 1462800], [3200000, 2160000], [3599999, 2437200], [3600000, 2440000], [3604000, 2443200], [4999999, 3556800], [5000000, 3560000],
+    [5460000, 3928000], [6599999, 4836800], [6600000, 4840000], [8499999, 6549999], [8500000, 6550000], [20000000, 18050000]]) assert.equal(kyuyoShotoku(a), b, String(a));
+  assert.deepEqual([4890000, 4890001, 6550000, 6550001].map(kisoKojo), [1040000, 670000, 670000, 620000]);
+  assert.deepEqual([9000000, 9000001, 9500001, 10000001].map((n) => haigushaKojo(n)[0]), [380000, 260000, 130000, 0]);
+});
+
+test('年収の手取り: 所得税の速算表', () => {
+  // 国税庁 No.2260 の具体例: 700万円 → 974,000円、付加税 20,454円
+  assert.equal(shotokuzei(7000000), 994400);
+  assert.equal(shotokuzei(0), 0);
+  assert.equal(shotokuzei(1949000), 99400); // 97,450 × 1.021 = 99,496.45
+  // 税率の境目で税額が飛ばない
+  for (const k of [1950000, 3300000, 6950000, 9000000, 18000000]) assert.ok(shotokuzei(k) - shotokuzei(k - 1000) <= 500, String(k));
+});
+
+test('年収の手取り: 住民税の非課税の境目と調整控除', () => {
+  const j = (shotoku, people, kojo = 430000, diff = 50000) => juminzei({ shotoku, people, kojo, diff }).total;
+  assert.equal(j(450000, 0), 0);
+  assert.equal(j(450001, 0), 5000 + 1000); // 課税2万円、調整控除のもとは min(5万円, 2万円)。(1,200−600)＋(800−400)
+  assert.equal(j(1010000, 1), 0);
+  assert.equal(j(1010001, 1), 5000);
+  assert.equal(j(1120000, 1), 5000);
+  // 課税200万円ちょうど: 20万 − 2,500。課税203万円で差10万円: (10万−3万)×5% = 3,500
+  assert.equal(j(2430000, 0), 5000 + 197500);
+  assert.equal(j(2460000, 0, 430000, 100000), 5000 + 119700 + 79800);
+});
+
+test('年収の手取り: 賞与の保険料と上限', () => {
+  const o = { pref: '東京都', age: 'under40' };
+  // 1回50万円×2: 健康保険 24,625、支援金 575、厚生年金 45,750、雇用保険 2,500
+  assert.deepEqual(bonusPremium({ ...o, bonus: 1000000, times: 2 }), { kenko: 49250, shienkin: 1150, nenkin: 91500, koyo: 5000 });
+  // 1,000円未満は切り捨て（雇用保険は切り捨てない）
+  assert.deepEqual(bonusPremium({ ...o, bonus: 500999, times: 1 }), { kenko: 24625, shienkin: 575, nenkin: 45750, koyo: 2505 });
+  const big = bonusPremium({ ...o, bonus: 8000000, times: 2 });
+  assert.equal(big.nenkin, 137250 * 2); // 1回150万円まで
+  assert.equal(big.kenko, 197000 + 85202); // 年度の累計573万円まで: 400万円＋173万円（85,202.5 は50銭以下切り捨て）
+  assert.equal(bonusPremium({ ...o, age: '70over', bonus: 1e6, times: 2 }).nenkin, 0);
+});
+
+test('年収の手取り: ページの例・早見の数字と逆算', () => {
+  const o = { pref: '東京都', age: 'under40' };
+  const r = calcNenshu({ ...o, income: 5000000 });
+  assert.deepEqual([r.kenko, r.shienkin, r.nenkin, r.koyo, r.shakai], [242304, 5652, 450180, 24996, 723132]);
+  assert.deepEqual([r.kazei, r.tax, r.jumin.kazei, r.jumin.total, r.tedori], [1796000, 91600, 2406000, 243000, 3942268]);
+  assert.equal(r.firstYear, r.tedori + 243000);
+  assert.equal(calcNenshu({ ...o, income: 5000000, spouse: true }).tedori - r.tedori, 52400);
+  assert.deepEqual([300, 500, 700, 1000].map((m) => Math.round(calcNenshu({ ...o, income: m * 10000 }).tedori / m / 100)), [80, 79, 76, 73]);
+  for (const target of [2e6, 3e6, 5e6, 9e6]) {
+    const need = incomeForTedori(target, o);
+    assert.ok(calcNenshu({ ...o, income: need }).tedori >= target);
+    assert.ok(calcNenshu({ ...o, income: need - 10000 }).tedori < target);
+  }
+  assert.equal(incomeForTedori(2e7, o), null);
+  // 内訳の合計が年収に一致し、扶養が増えて手取りが減ることはない
+  for (let m = 100; m <= 2000; m += 7) for (const age of ['under40', '40to64', '65to69', '70over']) {
+    const p = { pref: '大阪府', age, income: m * 10000, bonus: m * 2000 };
+    const a = calcNenshu(p), b = calcNenshu({ ...p, spouse: true, student: 1 });
+    assert.equal(a.tedori + a.shakai + a.tax + a.jumin.total, m * 10000);
+    assert.ok(b.tedori >= a.tedori, `${m} ${age}`);
+  }
+  for (const bad of [{ income: 999999 }, { income: 20000001 }, { income: NaN }, { income: 3e6, bonus: 3e6 }, { income: 3e6, bonus: -1 }, { income: 3e6, child: 1.5 }, { income: 3e6, general: NaN }]) assert.throws(() => calcNenshu({ ...o, ...bad }));
+  assert.throws(() => incomeForTedori(NaN, o));
+});
