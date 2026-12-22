@@ -10,6 +10,7 @@ import { discount, toBuai } from '../assets/js/lib/percent.js';
 import { JO_TYPES, joM2, convertArea } from '../assets/js/lib/menseki.js';
 import { convertLength, fromShakkan, toShakkan, shakkanText } from '../assets/js/lib/nagasa.js';
 import { costByWatts } from '../assets/js/lib/denki.js';
+import { annuity, loan } from '../assets/js/lib/loan.js';
 import { MIN_WAGE_R8, MIN_WAGE_AVG_R8, workHours, convertPay } from '../assets/js/lib/jikyu.js';
 
 const pct = (bp) => `${(bp / 100).toFixed(2)}%`;
@@ -19,6 +20,21 @@ const buildYear = () => new Date().getFullYear();
 const jstNow = () => Date.now() + 9 * 3600000;
 
 export const generators = {
+  'loan-table': () => {
+    const terms = [20, 25, 30, 35, 40];
+    const rows = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3, 3.5, 4].map((r) =>
+      `<tr><td>${r}%</td>${terms.map((t) => `<td>${annuity(1e7, r, t * 12).toLocaleString('ja-JP')}</td>`).join('')}</tr>`).join('\n');
+    return `<div class="table-wrap"><table><thead><tr><th>金利</th>${terms.map((t) => `<th>${t}年</th>`).join('')}</tr></thead><tbody>\n${rows}\n</tbody></table></div>` +
+      '<p class="small">単位は円。元利均等・ボーナス払いなし・全期間同じ金利の場合。1円未満は切り捨て。</p>';
+  },
+  'loan-method-table': () => {
+    const y = (n) => `${n.toLocaleString('ja-JP')}円`, m = (n) => `約${Math.round(n / 10000).toLocaleString('ja-JP')}万円`;
+    const rows = [1, 1.5, 2, 3].map((rate) => {
+      const a = loan({ principal: 3e7, rate, months: 420 }), b = loan({ principal: 3e7, rate, months: 420, method: 'gankin' });
+      return `<tr><td>${rate}%</td><td>毎月${y(a.monthly.first)}<br>利息${m(a.interest)}</td><td>1回目${y(b.monthly.first)}→最後${y(b.monthly.last)}<br>利息${m(b.interest)}</td></tr>`;
+    }).join('\n');
+    return `<div class="table-wrap"><table><thead><tr><th>金利</th><th>元利均等</th><th>元金均等</th></tr></thead><tbody>\n${rows}\n</tbody></table></div>`;
+  },
   'denki-table': () => {
     const P = 31;
     const f = (x) => { const d = x < 1 ? 3 : x < 10 ? 1 : 0; return x.toLocaleString('ja-JP', { maximumFractionDigits: d }) + '円'; };

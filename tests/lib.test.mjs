@@ -549,3 +549,65 @@ test('電気代: 年間消費電力量・買い替え・請求書からの単価
   assert.equal(unitPriceFromBill(10000, 300), clean(10000 / 300));
   assert.throws(() => unitPriceFromBill(1000, 0));
 });
+
+import { annuity, schedule, loan, borrowable, burdenRatio } from '../assets/js/lib/loan.js';
+
+test('住宅ローン: 元利均等の返済額と総返済額', () => {
+  assert.equal(annuity(1e7, 1.5, 420), 30618);
+  assert.equal(annuity(1200000, 0, 12), 100000);
+  // 手計算: 120万円・年12%（月1%）・2回 → 1,200,000×0.01×1.0201÷0.0201 = 609,014.9…
+  const s = schedule(1200000, 12, 2);
+  assert.equal(s.first, 609014);
+  assert.equal(s.last, 609015); // 残高 602,986 ＋ 利息 6,029
+  assert.equal(s.interest, 18029);
+  const r = loan({ principal: 3e7, rate: 1.5, months: 420 });
+  assert.equal(r.monthly.first, 91855);
+  assert.equal(r.total, 38579007);
+  assert.equal(r.interest, 8579007);
+  assert.equal(r.years.length, 35);
+  assert.equal(r.years.at(-1).balance, 0);
+  // ページの説明に書いた数字
+  const up = loan({ principal: 3e7, rate: 2.5, months: 420 }), short = loan({ principal: 3e7, rate: 1.5, months: 300 });
+  assert.equal(up.monthly.first - r.monthly.first, 15393);
+  assert.equal(Math.round((up.total - r.total) / 10000), 647);
+  assert.equal(short.monthly.first, 119980);
+  assert.equal(Math.round(short.interest / 10000), 599);
+});
+
+test('住宅ローン: 元金均等・ボーナス払い・端数の月', () => {
+  // 手計算: 120万円・年12%・3回 → 元金40万円ずつ、利息 12,000・8,000・4,000
+  assert.deepEqual((({ first, last, total }) => ({ first, last, total }))(schedule(1200000, 12, 3, 'gankin')), { first: 412000, last: 404000, total: 1224000 });
+  assert.equal(loan({ principal: 3e7, rate: 1.5, months: 420, method: 'gankin' }).monthly.first, 71428 + 37500);
+  const b = loan({ principal: 3e7, rate: 1.5, months: 420, bonus: 6e6 });
+  assert.equal(b.monthly.first, 73484);
+  assert.equal(b.bonus.first, 110487);
+  // 半年単位の期間でも、最後の年の残高が0になり、各年の合計が総返済額と一致する
+  for (const o of [{ months: 366, bonus: 6e6 }, { months: 425, bonus: 0 }, { months: 6, bonus: 1e6 }, { months: 1, bonus: 0 }]) {
+    for (const method of ['ganri', 'gankin']) {
+      const r = loan({ principal: 3e7, rate: 1.234, method, ...o });
+      assert.equal(r.years.at(-1).balance, 0);
+      assert.equal(r.years.reduce((a, y) => a + y.paid, 0), r.total);
+      assert.equal(r.years.reduce((a, y) => a + y.interest, 0), r.interest);
+      assert.equal(r.total - r.interest, 3e7);
+    }
+  }
+  assert.throws(() => loan({ principal: 3e7, rate: 1.5, months: 425, bonus: 6e6 }));
+  assert.throws(() => loan({ principal: 3e7, rate: 1.5, months: 420, bonus: 3e7 }));
+  assert.throws(() => loan({ principal: 3e7, rate: 10.1, months: 420 }));
+  assert.throws(() => loan({ principal: 3e7, rate: NaN, months: 420 }));
+  assert.throws(() => loan({ principal: 3e7, rate: 1, months: 0 }));
+  assert.throws(() => loan({ principal: 3e7, rate: 1, months: 601 }));
+  assert.throws(() => loan({ principal: NaN, rate: 1, months: 12 }));
+});
+
+test('住宅ローン: 借入額の逆算は返済額の計算と合う', () => {
+  assert.equal(borrowable(100000, 1.5, 420), 32660000);
+  assert.equal(borrowable(100000, 0, 420), 42000000);
+  for (let rate = 0; rate <= 10; rate += 0.25) for (const n of [12, 120, 420, 600]) {
+    const p = borrowable(100000, rate, n);
+    assert.ok(annuity(p, rate, n) <= 100000, `${rate}% ${n}`);
+    assert.ok(annuity(p + 10000, rate, n) >= 100000, `${rate}% ${n}`);
+  }
+  assert.equal(burdenRatio(1100000, 5000000), 22);
+  assert.throws(() => burdenRatio(1, 0));
+});
