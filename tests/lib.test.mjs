@@ -4,7 +4,7 @@ import { toWareki, toSeireki, erasOfYear } from '../assets/js/lib/wareki.js';
 import { parseISODate, daysBetween, addDays, formatISO, weekday, age, kazoeAge, eto, elementaryEntryYear } from '../assets/js/lib/dates.js';
 import { countText, genkoPages } from '../assets/js/lib/mojisu.js';
 import { HOLIDAYS, HOLIDAY_YEARS, holidaysByRule, holidayName, countBusinessDays, addBusinessDays, isBusinessDay, closedReason } from '../assets/js/lib/holidays.js';
-import { divRound, fromExcluded, fromIncluded, excludedPricesFor, invoiceTotals, splitNationalLocal } from '../assets/js/lib/shohizei.js';
+import { divRound, fromExcluded, fromIncluded, excludedPricesFor, invoiceTotals, splitNationalLocal, foodRateOn, compareFood } from '../assets/js/lib/shohizei.js';
 import { splitRoundUp, splitOrganizerPaysRest, splitWeighted } from '../assets/js/lib/warikan.js';
 
 test('和暦: 改元日の前後', () => {
@@ -237,6 +237,28 @@ test('消費税: 税率ごとに1回だけ端数処理（インボイス）', ()
   assert.deepEqual([c.excl, c.tax, c.incl], [2000, 180, 2180]);
   assert.deepEqual(splitNationalLocal(10), { national: 7.8, local: 2.2 });
   assert.deepEqual(splitNationalLocal(8), { national: 6.24, local: 1.76 });
+});
+
+test('消費税: 飲食料品1%の期間と、8%→1%の差（令和8年法律第102号）', () => {
+  assert.equal(foodRateOn('2026-12-22'), 8);
+  assert.equal(foodRateOn('2027-03-31'), 8);
+  assert.equal(foodRateOn('2027-04-01'), 1);
+  assert.equal(foodRateOn('2029-03-31'), 1);
+  assert.equal(foodRateOn('2029-04-01'), 8);
+  assert.throws(() => foodRateOn('2019-09-30'));
+  assert.throws(() => foodRateOn(''));
+  // 国税庁Q&A 問1-6の例: 10,800円（8%税込）→ 10,100円（1%税込）
+  const a = compareFood(10800, 'incl');
+  assert.deepEqual([a.excl, a.at8.incl, a.at1.incl, a.diff], [10000, 10800, 10100, 700]);
+  assert.equal(compareFood(50000, 'excl').diff, 3500);
+  // 国税庁Q&A 問2-4の例: 88円×1%＝0.88円 → 切り捨てで0円
+  assert.equal(fromExcluded(88, 1).tax, 0);
+  assert.equal(compareFood(0).diff, 0);
+  // どの端数処理でも、1%のほうが高くなることはない
+  for (const mode of ['floor', 'round', 'ceil']) for (const b of ['incl', 'excl']) for (let n = 0; n <= 3000; n++) assert.ok(compareFood(n, b, mode).diff >= 0);
+  // 国税庁Q&A 問2-1のインボイス例: 1%対象40,000円→400円、10%対象10,000円→1,000円
+  assert.equal(invoiceTotals([{ amount: 40000, rate: 1 }, { amount: 10000, rate: 10 }]).tax, 1400);
+  assert.deepEqual(splitNationalLocal(1), { national: 0.78, local: 0.22 });
 });
 
 import { workHours, convertPay, floor1, minimumWage, checkMinimumWage, MIN_WAGE_R8 } from '../assets/js/lib/jikyu.js';
@@ -483,7 +505,7 @@ test('長さ: 尺・寸・分の組み合わせと分解', () => {
   assert.throws(() => toShakkan(1, { kujira: true, withKen: true }));
 });
 
-import { kwh, costByWatts, costByAnnualKwh, compareAnnual, unitPriceFromBill } from '../assets/js/lib/denki.js';
+import { kwh, costByWatts, costByAnnualKwh, compareAnnual, unitPriceFromBill, yenDigits } from '../assets/js/lib/denki.js';
 
 test('電気代: W×時間÷1000 = kWh、kWh×単価 = 円', () => {
   assert.equal(kwh(1000, 1), 1);
@@ -505,6 +527,13 @@ test('電気代: W×時間÷1000 = kWh、kWh×単価 = 円', () => {
   assert.throws(() => costByWatts({ watts: 100, hoursPerDay: 1, daysPerMonth: 32, price: 31 }));
   assert.throws(() => costByWatts({ watts: 100, hoursPerDay: 1, price: 0 }));
   assert.throws(() => costByWatts({ watts: 100, hoursPerDay: 1, price: NaN }));
+});
+
+test('電気代: 1円未満でも0円と表示しない桁数', () => {
+  assert.equal(yenDigits(0.031), 3);
+  assert.equal(yenDigits(1), 1);
+  assert.equal(yenDigits(99.9), 1);
+  assert.equal(yenDigits(100), 0);
 });
 
 test('電気代: 年間消費電力量・買い替え・請求書からの単価', () => {
