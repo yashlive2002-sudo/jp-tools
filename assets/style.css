@@ -50,3 +50,5 @@ th{background:var(--accent-soft)}
 .footer-nav h2{font-size:.9rem;border:0;margin:0}
 .footer-nav ul{margin:0;padding-left:1.1em;font-size:.9rem}
 .ad-slot{margin:20px 0;min-height:0}
+details{margin:16px 0}
+summary{cursor:pointer;color:var(--accent);font-weight:700;padding:8px 0}

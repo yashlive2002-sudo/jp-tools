@@ -1,0 +1,151 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" data-tab="pay">返済額を計算</button>
+    <button type="button" data-tab="max">借りられる額を逆算</button>
+  </div>
+  <div data-panel="pay">
+    <div class="row">
+      <label>借入額 <input type="number" id="man" inputmode="decimal" value="3000" min="10" step="any" style="width:7em"> 万円</label>
+    </div>
+  </div>
+  <div data-panel="max">
+    <div class="row">
+      <label>毎月返せる額 <input type="number" id="budget" inputmode="numeric" value="100000" min="1000" step="1000"> 円</label>
+    </div>
+  </div>
+  <div data-panel="pay max">
+    <div class="row">
+      <label>金利（年） <input type="number" id="rate" inputmode="decimal" value="1.5" min="0" max="10" step="0.001" style="width:6em"> %</label>
+    </div>
+    <div class="row">
+      <label>返済期間 <input type="number" id="years" inputmode="numeric" value="35" min="0" max="50" style="width:4.5em"> 年</label>
+      <label><input type="number" id="months" inputmode="numeric" placeholder="0" min="0" max="11" style="width:4.5em" aria-label="返済期間の月数"> か月</label>
+    </div>
+  </div>
+  <div data-panel="pay">
+    <div class="row">
+      <label>返済方法 <select id="method"><option value="ganri">元利均等（毎月同じ額）</option><option value="gankin">元金均等（だんだん減る）</option></select></label>
+    </div>
+    <div class="row">
+      <label>うちボーナス払いの分 <input type="number" id="bonus" inputmode="decimal" placeholder="0" min="0" step="any" style="width:6em"> 万円</label>
+    </div>
+    <div class="row">
+      <label>年収（額面・任意） <input type="number" id="income" inputmode="decimal" placeholder="例 500" min="0" step="any" style="width:6em"> 万円</label>
+    </div>
+  </div>
+  <p class="small">金利1.5%は計算例です。借りる予定の金融機関の金利に書き換えてください。</p>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+<div id="detail"></div>
+
+<h2>使い方</h2>
+<ul>
+  <li><strong>返済額を計算</strong>：借入額・金利・返済期間を入れると、毎月の返済額、総返済額、利息の合計を計算します。金利が0.5%・1%高い場合の返済額と、1年ごとの残高もわかります。</li>
+  <li><strong>ボーナス払いの分</strong>：借入額のうち、ボーナス月（6か月ごと）に返す金額を入れます。ボーナス月の「返済額」ではなく、「借入額のうちいくらをボーナス払いにするか」です。</li>
+  <li><strong>借りられる額を逆算</strong>：毎月返せる額から、元利均等返済で借りられる金額の目安を出します。審査に通る額ではなく、返済額から計算した額です。</li>
+</ul>
+
+<h2>毎月の返済額の早見表（借入額1,000万円あたり）</h2>
+<!--gen:loan-table-->
+<p>借入額が3,000万円なら3倍、4,500万円なら4.5倍すると、毎月の返済額のおおよその額になります。</p>
+
+<h2>元利均等と元金均等の違い</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th></th><th>元利均等返済</th><th>元金均等返済</th></tr></thead>
+  <tbody>
+    <tr><th>毎月の返済額</th><td>最後まで同じ（金利が変わらない場合）</td><td>最初がいちばん多く、だんだん減る</td></tr>
+    <tr><th>残高の減り方</th><td>はじめは利息の割合が多く、ゆっくり減る</td><td>毎月同じ額ずつ減る</td></tr>
+    <tr><th>利息の合計</th><td>元金均等より多い</td><td>元利均等より少ない</td></tr>
+    <tr><th>向いている人</th><td>毎月の支出を一定にしたい人</td><td>はじめの返済に余裕があり、利息を減らしたい人</td></tr>
+  </tbody>
+</table></div>
+<p>3,000万円を35年で借りたときの比較です。</p>
+<!--gen:loan-method-table-->
+<p class="small">元金均等を選べない金融機関もあります。</p>
+
+<h2>計算式</h2>
+<ul>
+  <li><strong>元利均等</strong>：毎月の返済額 ＝ 借入額 × 月利 × (1＋月利)<sup>回数</sup> ÷ {(1＋月利)<sup>回数</sup> − 1}</li>
+  <li><strong>元金均等</strong>：毎月の返済額 ＝ 借入額 ÷ 回数 ＋ 残高 × 月利</li>
+  <li>月利 ＝ 年利 ÷ 12、回数 ＝ 返済する月数です。ボーナス払いの分は、年利 ÷ 2 を6か月分の利率として別に計算します。</li>
+</ul>
+<p>たとえば3,000万円を年1.5%・35年（420回）の元利均等で借りると、月利は0.125%、毎月の返済額は<strong>91,855円</strong>です。1回目の利息は 3,000万円 × 0.125% ＝ 37,500円なので、残りの54,355円が元金の返済にあたります。35年間の総返済額は約3,858万円、利息の合計は約858万円です。</p>
+
+<h2>金利と期間で、総返済額はどれくらい変わる？</h2>
+<ul>
+  <li><strong>金利が1%上がると</strong>：3,000万円・35年・元利均等で、1.5%から2.5%になると、毎月の返済額は91,855円から107,248円へ15,393円増え、総返済額は約647万円増えます（最初から最後まで2.5%の場合）。</li>
+  <li><strong>期間を10年短くすると</strong>：同じ3,000万円・1.5%で35年を25年にすると、毎月の返済額は119,980円に増えますが、利息の合計は約858万円から約599万円に減ります。</li>
+</ul>
+
+<h2>変動金利で借りるときの注意</h2>
+<p>このツールは、金利が最後まで変わらないものとして計算します。変動金利では途中で金利が見直されるため、実際の返済額と総返済額は変わります。金利を0.5%や1%高くした結果も見て、返していけるかを確かめておくと安心です。</p>
+<p>変動金利の元利均等返済では、「返済額の見直しは5年ごと」「見直し後の返済額は、それまでの1.25倍まで」と決めている金融機関が多くありますが、この決まりがないところもあります。決まりがあっても利息が減るわけではなく、金利が上がると返済額のうち利息の割合が増え、元金が減りにくくなります。契約前に金融機関の説明書で確認してください。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>銀行の返済予定表と金額が少し違うのはなぜですか？</dt>
+  <dd>1円未満の端数の扱い、借りた日から最初の返済日までの利息の日割り、最初のボーナス月までの月数などが、金融機関や契約によって違うためです。このツールは、毎回の返済額・元金・利息の1円未満を切り捨て、最後の回で残りをすべて返す計算です。</dd>
+  <dt>返済負担率とは何ですか？</dt>
+  <dd>年収（額面）に対する、1年間の返済額の割合です。年収500万円で年間の返済が110万円なら22%です。審査では自動車ローンなど他の借り入れの返済も合わせて見られることが一般的で、上限は金融機関によって違います。このツールの返済負担率は、入力した住宅ローンだけで計算しています。</dd>
+  <dt>ボーナス払いにすると得ですか？</dt>
+  <dd>毎月の返済額は減りますが、利息の合計は同じくらいか、わずかに増えます。3,000万円・1.5%・35年のうち600万円をボーナス払いにすると、毎月は73,484円、ボーナス月はさらに110,487円の返済です。ボーナスが減っても返せる額にとどめるのが安全です。</dd>
+  <dt>住宅ローン控除は計算に入っていますか？</dt>
+  <dd>入っていません。住宅ローン控除は、返済期間が10年以上あることなどの条件を満たすと、年末の残高をもとに計算した金額が所得税から引かれる制度です。住宅の種類や住み始めた年で内容が違うため、国税庁のページ（下の出典）で確認してください。</dd>
+  <dt>住宅ローンのほかにかかるお金はありますか？</dt>
+  <dd>融資手数料・保証料・団体信用生命保険の特約料・火災保険料・登記費用・固定資産税などがかかることがあります。このツールの返済額には含まれていません。</dd>
+  <dt>入力した数はどこかに送られますか？</dt>
+  <dd>いいえ。計算はすべてお使いのブラウザの中で行い、外部には送りません。</dd>
+</dl>
+
+<p class="small">計算の前提：金利は全期間同じ、返済は毎月1回（ボーナス払いは借りてから6か月ごと）、利息は月割りで計算しています。結果は目安です。実際の返済額は、金融機関の試算や返済予定表でご確認ください。</p>
+<p class="small">出典：住宅ローン控除の説明は <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1211-1.htm" rel="noopener">国税庁 タックスアンサー No.1211-1「住宅の新築等をし、令和4年以降に居住の用に供した場合（住宅借入金等特別控除）」</a>（2026年12月確認）。</p>
+
+<p class="small">関連ツール：<a href="{{base}}tedori/">給料の手取り計算</a> ・ <a href="{{base}}jikyu/">時給・月給・年収 換算</a> ・ <a href="{{base}}tsubo/">坪・㎡・畳 換算</a></p>
+
+<script type="module">
+import { loan, borrowable, burdenRatio, MAX_RATE } from '{{base}}assets/js/lib/loan.js';
+import { $, num, tabs, yen, showError } from '{{base}}assets/js/ui.js';
+tabs($('#tool'));
+const out = $('#out'), detail = $('#detail');
+let tab = 'pay';
+const v0 = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
+const manText = (n) => `${Math.round(n / 10000).toLocaleString('ja-JP')}万円`;
+function run() {
+  detail.innerHTML = '';
+  try {
+    const rate = num($('#rate').value);
+    const months = v0('#years') * 12 + v0('#months');
+    if (tab === 'max') {
+      const p = borrowable(num($('#budget').value), rate, months);
+      if (p < 100000) { out.textContent = 'この返済額では、借りられる額が10万円未満になります。'; return; }
+      const r = loan({ principal: p, rate, months });
+      out.innerHTML = `<span class="big">約${(p / 10000).toLocaleString('ja-JP')}万円</span>まで借りられる計算<br>` +
+        `毎月 ${yen(r.monthly.first)}、総返済額 ${yen(r.total)}（うち利息 ${yen(r.interest)}）<br>` +
+        '<span class="small">元利均等・ボーナス払いなし。1万円未満は切り捨て。審査で認められる額とは違います。</span>';
+      return;
+    }
+    const man = num($('#man').value);
+    if (!Number.isFinite(man)) { out.textContent = '借入額を入れると、ここに毎月の返済額が出ます。'; return; }
+    const input = { principal: Math.round(man * 10000), rate, months, method: $('#method').value, bonus: Math.round(v0('#bonus') * 10000) };
+    const r = loan(input);
+    const down = input.method === 'gankin';
+    let html = `<span class="big">毎月 ${yen(r.monthly.first)}</span>${down ? `（1回目。最後の回は${yen(r.monthly.last)}）` : ''}<br>`;
+    if (r.bonus) html += `ボーナス月は、さらに ${yen(r.bonus.first)}${down ? `（1回目。最後の回は${yen(r.bonus.last)}）` : ''}<br>`;
+    html += `総返済額 ${yen(r.total)}（うち利息 ${yen(r.interest)}）`;
+    if ($('#income').value.trim() !== '' && months >= 12) {
+      html += `<br>返済負担率 ${burdenRatio(r.years[0].paid, num($('#income').value) * 10000).toFixed(1)}%（1年目の返済額 ${yen(r.years[0].paid)}）`;
+    }
+    out.innerHTML = html;
+    const ups = [0.5, 1].filter((d) => rate + d <= MAX_RATE).map((d) => {
+      const u = loan({ ...input, rate: rate + d });
+      return `<tr><td>${Number((rate + d).toFixed(3))}%<br>（＋${d}%）</td><td>${yen(u.monthly.first)}<br>（＋${yen(u.monthly.first - r.monthly.first)}）</td><td>＋${manText(u.total - r.total)}</td></tr>`;
+    }).join('');
+    const rows = r.years.map((y) => `<tr><td>${y.year}年目</td><td>${yen(y.paid)}</td><td>${yen(y.interest)}</td><td>${yen(y.balance)}</td></tr>`).join('');
+    detail.innerHTML = (ups ? `<h2>もし金利がもっと高かったら</h2><div class="table-wrap"><table><thead><tr><th>金利</th><th>毎月の返済額${down ? '（1回目）' : ''}</th><th>総返済額</th></tr></thead><tbody>${ups}</tbody></table></div><p class="small">最初から最後までその金利だった場合です。</p>` : '') +
+      `<details><summary>1年ごとの返済額と残高を見る</summary><div class="table-wrap"><table><thead><tr><th>年</th><th>返済額</th><th>うち利息</th><th>残高</th></tr></thead><tbody>${rows}</tbody></table></div><p class="small">「○年目」は、返済を始めてからの年数です。最後の回で端数を調整しています。</p></details>`;
+  } catch (e) { showError(out, e.message); }
+}
+document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { tab = b.dataset.tab; run(); }));
+['#man', '#budget', '#rate', '#years', '#months', '#method', '#bonus', '#income'].forEach((s) => $(s).addEventListener('input', run));
+run();
+</script>
