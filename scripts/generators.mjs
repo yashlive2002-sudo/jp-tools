@@ -11,6 +11,7 @@ import { JO_TYPES, joM2, convertArea } from '../assets/js/lib/menseki.js';
 import { convertLength, fromShakkan, toShakkan, shakkanText } from '../assets/js/lib/nagasa.js';
 import { costByWatts } from '../assets/js/lib/denki.js';
 import { annuity, loan } from '../assets/js/lib/loan.js';
+import { calcNenshu, incomeForTedori } from '../assets/js/lib/nenshu.js';
 import { MIN_WAGE_R8, MIN_WAGE_AVG_R8, workHours, convertPay } from '../assets/js/lib/jikyu.js';
 
 const pct = (bp) => `${(bp / 100).toFixed(2)}%`;
@@ -20,6 +21,24 @@ const buildYear = () => new Date().getFullYear();
 const jstNow = () => Date.now() + 9 * 3600000;
 
 export const generators = {
+  'nenshu-tedori-table': () => {
+    const o = { pref: '東京都', age: 'under40' };
+    const man = (n) => (Math.round(n / 1000) / 10).toLocaleString('ja-JP', { minimumFractionDigits: 1 });
+    const rows = [150, 200, 250, 300, 350, 400, 450, 500, 550, 600, 650, 700, 750, 800, 900, 1000, 1200, 1500, 2000].map((m) => {
+      const income = m * 10000, r = calcNenshu({ ...o, income }), s = calcNenshu({ ...o, income, spouse: true });
+      return `<tr><td>${m.toLocaleString('ja-JP')}</td><td>${man(r.tedori)}</td><td>${man(r.tedori / 12)}</td><td>${Math.round((r.tedori / income) * 100)}%</td><td>${man(s.tedori)}</td></tr>`;
+    }).join('\n');
+    return `<div class="table-wrap"><table><thead><tr><th>年収</th><th>手取り<br>（扶養なし）</th><th>12で<br>割ると</th><th>割合</th><th>手取り<br>（配偶者を扶養）</th></tr></thead><tbody>\n${rows}\n</tbody></table></div>` +
+      '<p class="small">単位は万円。東京都の会社・39歳以下・賞与なし・協会けんぽの場合の目安。住民税を含みます。</p>';
+  },
+  'nenshu-need-table': () => {
+    const rows = [15, 18, 20, 23, 25, 28, 30, 35, 40, 45, 50, 60].map((m) => {
+      const income = incomeForTedori(m * 120000, { pref: '東京都', age: 'under40' });
+      return `<tr><td>${m}万円</td><td>${m * 12}万円</td><td>約${income / 10000}万円</td><td>約${(Math.round(income / 12000) / 10).toFixed(1)}万円</td></tr>`;
+    }).join('\n');
+    return `<div class="table-wrap"><table><thead><tr><th>手取り<br>（月）</th><th>手取り<br>（年）</th><th>必要な年収</th><th>額面の月給</th></tr></thead><tbody>\n${rows}\n</tbody></table></div>` +
+      '<p class="small">東京都の会社・39歳以下・扶養なし・賞与なしの場合の目安。住民税も引いたあとの額です。</p>';
+  },
   'loan-table': () => {
     const terms = [20, 25, 30, 35, 40];
     const rows = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3, 3.5, 4].map((r) =>
