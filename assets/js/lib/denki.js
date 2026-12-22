@@ -53,6 +53,12 @@ export function compareAnnual(beforeKwh, afterKwh, price) {
   return { before: a.year, after: b.year, diff, tenYears: clean(diff * 10), kwhDiff: clean(beforeKwh - afterKwh) };
 }
 
+/** 円の表示に使う小数の桁数。1円未満は第3位、100円未満は第1位まで（待機電力などが「0円」にならないように）。 */
+export function yenDigits(x) {
+  const a = Math.abs(x);
+  return a < 1 ? 3 : a < 100 ? 1 : 0;
+}
+
 /** 請求額（円）と使用量（kWh）から、1kWhあたりの実質単価（基本料金なども含めた平均）。 */
 export function unitPriceFromBill(yen, usedKwh) {
   check(yen, '請求額');

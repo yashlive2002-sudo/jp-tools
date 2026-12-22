@@ -103,15 +103,15 @@
 <p class="small">関連ツール：<a href="{{base}}shohizei/">消費税計算</a> ・ <a href="{{base}}percent/">パーセント計算</a> ・ <a href="{{base}}warikan/">割り勘計算</a></p>
 
 <script type="module">
-import { costByWatts, costByAnnualKwh, compareAnnual, unitPriceFromBill } from '{{base}}assets/js/lib/denki.js';
+import { costByWatts, costByAnnualKwh, compareAnnual, unitPriceFromBill, yenDigits } from '{{base}}assets/js/lib/denki.js';
 import { roundTo } from '{{base}}assets/js/lib/percent.js';
 import { $, num, tabs, showError } from '{{base}}assets/js/ui.js';
 tabs($('#tool'));
 const out = $('#out');
 let tab = 'watt';
-// 円は1円未満が残るときだけ小数第1位まで。丸めたら「約」をつける。
+// 円は100円未満なら小数第1位、1円未満なら第3位まで。丸めたら「約」をつける。
 const yen = (x) => {
-  const d = Math.abs(x) < 100 ? 1 : 0, r = roundTo(x, d);
+  const d = yenDigits(x), r = roundTo(x, d);
   return `${r !== x ? '約' : ''}${r.toLocaleString('ja-JP', { maximumFractionDigits: d })}円`;
 };
 const kw = (x) => `${roundTo(x, 3).toLocaleString('ja-JP', { maximumFractionDigits: 3 })}kWh`;

@@ -4,14 +4,28 @@
 // 出典: 国税庁 タックスアンサー No.6303「消費税および地方消費税の税率」（令和8年4月1日現在法令等）
 //       国税庁「インボイス記載事項チェックシート」「マンガでわかるインボイス記載事項」
 //         （1円未満の端数処理は1インボイス当たり税率ごとに1回。切捨て・四捨五入・切上げのどれでもよい）
-//       国税庁・財務省「飲食料品に係る2年間の消費税率引下げについて」（令和8年9月。法案成立が前提）
+//       国税庁「飲食料品に係る２年間の消費税率引下げについて」「同 Ｑ＆Ａ」（令和8年12月）
+//         （令和8年12月14日成立、令和8年法律第102号。飲食料品は令和9年4月1日〜令和11年3月31日に1%）
 
-/** 選べる税率。planned は、まだ法律が成立していない予定の税率。 */
+/** 選べる税率。 */
 export const RATES = [
   { rate: 10, label: '10%（標準税率）' },
   { rate: 8, label: '8%（軽減税率：飲食料品・新聞）' },
-  { rate: 1, label: '1%（2027年4月〜の飲食料品・予定）', planned: true },
+  { rate: 1, label: '1%（飲食料品：2027年4月〜2029年3月）' },
 ];
+
+/** 飲食料品の税率が1%になる期間（この日を含む）。引き渡した日で判定する。 */
+export const FOOD_1PCT = { from: '2027-04-01', to: '2029-03-31' };
+
+/**
+ * 飲食料品（お酒・外食を除く）の税率。iso は商品を引き渡す日（YYYY-MM-DD）。
+ * 定期便・通信販売の経過的な取扱い（8%のまま）は含まない。軽減税率が始まった2019年10月1日より前は対象外。
+ */
+export function foodRateOn(iso) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) throw new Error('日付を入れてください');
+  if (iso < '2019-10-01') throw new Error('2019年10月1日以後の日付を入れてください');
+  return iso >= FOOD_1PCT.from && iso <= FOOD_1PCT.to ? 1 : 8;
+}
 
 export const ROUNDING = { floor: '切り捨て', round: '四捨五入', ceil: '切り上げ' };
 
@@ -86,6 +100,17 @@ export function invoiceTotals(lines, basis = 'excl', mode = 'floor') {
   });
   const total = (k) => groups.reduce((a, g) => a + g[k], 0);
   return { groups, excl: total('excl'), tax: total('tax'), incl: total('incl') };
+}
+
+/**
+ * 飲食料品の税率が8%から1%になったときの税込価格の差。basis は amount が今の税込（incl）か税抜（excl）か。
+ * 税抜価格が変わらない場合の計算で、実際の値段はお店が決める。
+ */
+export function compareFood(amount, basis = 'incl', mode = 'floor') {
+  if (basis !== 'excl' && basis !== 'incl') throw new Error('税抜・税込の指定が正しくありません');
+  const at8 = basis === 'incl' ? fromIncluded(amount, 8, mode) : fromExcluded(amount, 8, mode);
+  const at1 = fromExcluded(at8.excl, 1, mode);
+  return { excl: at8.excl, at8, at1, diff: at8.incl - at1.incl };
 }
 
 /** 消費税額の内訳（国の消費税と地方消費税）。地方消費税は消費税額の22/78（国税庁 No.6303）。 */
