@@ -1,0 +1,153 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" data-tab="watt">W数から</button>
+    <button type="button" data-tab="year">年間消費電力量から</button>
+    <button type="button" data-tab="bill">請求書から単価</button>
+  </div>
+  <div data-panel="watt">
+    <div class="row">
+      <label>消費電力 <input type="number" id="watts" inputmode="decimal" value="1200" min="0" step="any" style="width:6em"> W</label>
+    </div>
+    <div class="row">
+      <label>1日 <input type="number" id="hours" inputmode="decimal" placeholder="0" min="0" max="24" step="any" style="width:4em"> 時間</label>
+      <label><input type="number" id="mins" inputmode="decimal" value="10" min="0" step="any" style="width:4em"> 分</label>
+    </div>
+    <div class="row">
+      <label>1か月に <input type="number" id="days" inputmode="decimal" value="30" min="0" max="31" step="any" style="width:4em"> 日使う</label>
+    </div>
+  </div>
+  <div data-panel="year">
+    <div class="row">
+      <label>年間消費電力量 <input type="number" id="akwh" inputmode="decimal" value="500" min="0" step="any" style="width:6em"> kWh/年</label>
+    </div>
+    <div class="row">
+      <label>比べる家電（買い替え後など） <input type="number" id="bkwh" inputmode="decimal" placeholder="空欄で比べない" min="0" step="any" style="width:9em"> kWh/年</label>
+    </div>
+  </div>
+  <div data-panel="watt year">
+    <div class="row">
+      <label>電気料金の単価 <input type="number" id="price" inputmode="decimal" value="31" min="0" step="any" style="width:5em"> 円/kWh</label>
+    </div>
+    <p class="small">単価の初期値31円は家電のカタログでよく使われる目安です。ご家庭の単価は「請求書から単価」タブで出せます。</p>
+  </div>
+  <div data-panel="bill">
+    <div class="row">
+      <label>1か月の電気料金（請求額） <input type="number" id="yen" inputmode="numeric" value="9000" min="0" step="any" style="width:7em"> 円</label>
+    </div>
+    <div class="row">
+      <label>その月の使用量 <input type="number" id="used" inputmode="decimal" value="300" min="0" step="any" style="width:6em"> kWh</label>
+    </div>
+  </div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<h2>使い方</h2>
+<ul>
+  <li><strong>W数から</strong>：家電の消費電力（W＝ワット）と、1日に使う時間、1か月に使う日数を入れると、1時間・1日・1か月・1年の電気代を計算します。消費電力は本体のラベルや取扱説明書に書かれています。</li>
+  <li><strong>年間消費電力量から</strong>：冷蔵庫やエアコンのカタログにある「年間消費電力量（kWh/年）」から、1年・1か月・1日の電気代を出します。買い替え後の機種の値も入れると、1年と10年でいくら変わるかがわかります。</li>
+  <li><strong>請求書から単価</strong>：検針票や電力会社のアプリにある「請求額」と「使用量（kWh）」から、ご家庭の1kWhあたりの実際の単価を出します。この単価を使うと、ほかのタブの計算が実際の電気代に近くなります。</li>
+</ul>
+
+<h2>電気代の計算式</h2>
+<p>電気代は次の2段階で計算します。</p>
+<ol>
+  <li><strong>電力量（kWh）＝ 消費電力（W）× 使った時間（時間）÷ 1,000</strong></li>
+  <li><strong>電気代（円）＝ 電力量（kWh）× 1kWhあたりの単価（円）</strong></li>
+</ol>
+<p>たとえば、消費電力1,200Wのドライヤーを1日10分、30日使うと、</p>
+<ul>
+  <li>1日の電力量：1,200W × 10/60時間 ÷ 1,000 ＝ 0.2kWh</li>
+  <li>1か月の電力量：0.2kWh × 30日 ＝ 6kWh</li>
+  <li>1か月の電気代：6kWh × 31円 ＝ <strong>186円</strong>（1年で2,232円）</li>
+</ul>
+<p>「W（ワット）」は使う瞬間の電気の大きさ、「kWh（キロワット時）」は1,000Wを1時間使ったときの電気の量です。電気料金はこのkWhに対してかかります。</p>
+
+<h2>消費電力と電気代の早見表</h2>
+<!--gen:denki-table-->
+
+<h2>単価はいくらで計算すればいい？</h2>
+<p>家電のカタログや店頭の表示では、全国家庭電気製品公正取引協議会が定める「電力料金目安単価」（31円/kWh）で電気代を書いていることが多く、このツールの初期値もその値にしています。ただし、実際の単価は電力会社・料金プラン・使用量・月によって変わります。</p>
+<p>ご家庭の単価を知るには、検針票やアプリで<strong>請求額 ÷ 使用量（kWh）</strong>を計算します（「請求書から単価」タブ）。この値には次のものがすべて含まれた「平均の単価」になります。</p>
+<ul>
+  <li><strong>基本料金</strong>（契約アンペアなどで決まり、使わなくてもかかる部分）</li>
+  <li><strong>電力量料金</strong>（使った量に応じてかかる部分。使用量が多くなると単価が上がる段階制のプランもあります）</li>
+  <li><strong>燃料費調整額</strong>（燃料の価格に応じて毎月変わる部分）</li>
+  <li><strong>再生可能エネルギー発電促進賦課金</strong>（使った量に応じて全国一律でかかる部分）</li>
+</ul>
+<p>基本料金を含むので、使用量が少ない月ほど平均の単価は高く出ます。「家電1台を足したら電気代がいくら増えるか」を正確に知りたいときは、料金表の電力量料金の単価に燃料費調整額と再エネ賦課金の単価を足した値を使うと、より近い目安になります。</p>
+
+<h2>計算結果と実際の電気代がずれる理由</h2>
+<ul>
+  <li><strong>消費電力は最大の値のことが多い</strong>：ラベルの「定格消費電力」は、いちばん電気を使うときの値です。エアコン・電子レンジ・ヒーターなどは、運転の強さによって実際の消費電力が大きく変わり、多くの時間は定格より少ない電力で動いています。</li>
+  <li><strong>エアコンは「期間消費電力量」で</strong>：エアコンのカタログには、決まった条件で1シーズン使ったときの「期間消費電力量（kWh）」が書かれています。季節を通した電気代を知りたいときは、この値を「年間消費電力量から」タブに入れるほうが実態に近くなります（使い方や地域の気候で変わります）。</li>
+  <li><strong>冷蔵庫は「年間消費電力量」で</strong>：冷蔵庫は冷やす・止まるを繰り返すので、W数×24時間では実際より大きく出ます。カタログの年間消費電力量を使ってください。</li>
+  <li><strong>待機電力</strong>：テレビやレコーダーなど、コンセントにつないでいるだけで使う電力もあります。待機時消費電力（W）を入れ、1日の時間を「使っていない時間」にすると計算できます。</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>1Wを1時間使うといくらですか？</dt>
+  <dd>1Wを1時間使うと0.001kWhです。単価31円なら0.031円です。1,000W（1kW）を1時間使うと1kWhで、31円になります。</dd>
+  <dt>100Wの家電を1日8時間、30日使うといくらですか？</dt>
+  <dd>100W × 8時間 × 30日 ÷ 1,000 ＝ 24kWh です。単価31円なら1か月744円、1年で8,928円です。</dd>
+  <dt>アンペア（A）しか書いていない家電は？</dt>
+  <dd>家庭のコンセント（100V）なら、W ＝ A × 100 がおおよその目安です（実際には力率などで少し変わります）。消費電力（W）の表示がある場合はそちらを使ってください。</dd>
+  <dt>電気代の単価は税込ですか？</dt>
+  <dd>請求額から出した単価は、消費税を含んだ金額です。料金表の単価も、家庭向けは税込で書かれていることがほとんどです。</dd>
+  <dt>入力した数はどこかに送られますか？</dt>
+  <dd>いいえ。計算はすべてお使いのブラウザの中で行い、外部には送りません。</dd>
+</dl>
+
+<p class="small">計算方法：電力量（kWh）＝消費電力（W）×時間（h）÷1,000、電気代＝電力量×単価です。1か月の電気代は「1日の電気代×使用日数」、1年は「1か月×12」で計算しています。単価の初期値31円/kWhは、家電の表示で使われる全国家庭電気製品公正取引協議会の電力料金目安単価です（2026年12月確認）。実際の単価は契約している電力会社・料金プランの料金表や検針票でご確認ください。結果は目安です。</p>
+
+<p class="small">関連ツール：<a href="{{base}}shohizei/">消費税計算</a> ・ <a href="{{base}}percent/">パーセント計算</a> ・ <a href="{{base}}warikan/">割り勘計算</a></p>
+
+<script type="module">
+import { costByWatts, costByAnnualKwh, compareAnnual, unitPriceFromBill } from '{{base}}assets/js/lib/denki.js';
+import { roundTo } from '{{base}}assets/js/lib/percent.js';
+import { $, num, tabs, showError } from '{{base}}assets/js/ui.js';
+tabs($('#tool'));
+const out = $('#out');
+let tab = 'watt';
+// 円は1円未満が残るときだけ小数第1位まで。丸めたら「約」をつける。
+const yen = (x) => {
+  const d = Math.abs(x) < 100 ? 1 : 0, r = roundTo(x, d);
+  return `${r !== x ? '約' : ''}${r.toLocaleString('ja-JP', { maximumFractionDigits: d })}円`;
+};
+const kw = (x) => `${roundTo(x, 3).toLocaleString('ja-JP', { maximumFractionDigits: 3 })}kWh`;
+const v0 = (s) => { const v = num($(s).value); return Number.isFinite(v) ? v : 0; };
+function run() {
+  try {
+    if (tab === 'watt') {
+      const watts = num($('#watts').value), price = num($('#price').value);
+      const hoursPerDay = v0('#hours') + v0('#mins') / 60;
+      if (!Number.isFinite(watts)) { out.textContent = '消費電力（W）を入れると、ここに電気代が出ます。'; return; }
+      const c = costByWatts({ watts, hoursPerDay, daysPerMonth: num($('#days').value), price });
+      out.innerHTML = `<span class="big">1か月 ${yen(c.month.yen)}</span>（${kw(c.month.kwh)}）<ul>` +
+        `<li>1時間あたり：${yen(c.hour.yen)}（${kw(c.hour.kwh)}）</li>` +
+        `<li>1日あたり：${yen(c.day.yen)}（${kw(c.day.kwh)}）</li>` +
+        `<li>1年（12か月）：${yen(c.year.yen)}（${kw(c.year.kwh)}）</li></ul>` +
+        `<span class="small">単価 ${price.toLocaleString('ja-JP')}円/kWh で計算。</span>`;
+    } else if (tab === 'year') {
+      const a = num($('#akwh').value), price = num($('#price').value), b = $('#bkwh').value.trim();
+      if (!Number.isFinite(a)) { out.textContent = '年間消費電力量を入れると、ここに電気代が出ます。'; return; }
+      const c = costByAnnualKwh(a, price);
+      let html = `<span class="big">1年 ${yen(c.year)}</span><ul><li>1か月あたり：${yen(c.month)}</li><li>1日あたり：${yen(c.day)}</li></ul>`;
+      if (b !== '') {
+        const cmp = compareAnnual(a, num(b), price);
+        const d = Math.abs(cmp.diff);
+        html += cmp.diff === 0 ? '比べる家電との差はありません。' :
+          `比べる家電は1年 ${yen(cmp.after)}。<br><strong>${cmp.diff > 0 ? '1年で' + yen(d) + '安く' : '1年で' + yen(d) + '高く'}</strong>なります（10年で${yen(Math.abs(cmp.tenYears))}）。`;
+      }
+      out.innerHTML = html + `<br><span class="small">単価 ${price.toLocaleString('ja-JP')}円/kWh で計算。</span>`;
+    } else {
+      const p = unitPriceFromBill(num($('#yen').value), num($('#used').value));
+      out.innerHTML = `<span class="big">1kWhあたり ${roundTo(p, 2).toLocaleString('ja-JP', { maximumFractionDigits: 2 })}円</span><br>` +
+        '<span class="small">基本料金・燃料費調整額・再エネ賦課金を含めた平均の単価です。この値を「W数から」の単価に入れて使えます。</span>';
+    }
+  } catch (e) { showError(out, e.message); }
+}
+document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { tab = b.dataset.tab; run(); }));
+['#watts', '#hours', '#mins', '#days', '#akwh', '#bkwh', '#price', '#yen', '#used'].forEach((s) => $(s).addEventListener('input', run));
+run();
+</script>

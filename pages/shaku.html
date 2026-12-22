@@ -1,0 +1,163 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" data-tab="conv">単位の換算</button>
+    <button type="button" data-tab="combo">尺・寸・分から</button>
+    <button type="button" data-tab="split">cmを尺・寸に</button>
+  </div>
+  <div data-panel="conv">
+    <div class="row">
+      <label>長さ <input type="number" id="val" inputmode="decimal" value="1" min="0" step="any" style="width:8em"></label>
+      <select id="from" aria-label="入力した長さの単位">
+        <option value="shaku" selected>尺</option><option value="sun">寸</option><option value="bu">分</option><option value="ken">間</option>
+        <option value="jo">丈</option><option value="cho">町</option><option value="ri">里</option>
+        <option value="kshaku">尺（鯨尺）</option><option value="ksun">寸（鯨尺）</option>
+        <option value="mm">mm</option><option value="cm">cm</option><option value="m">m</option><option value="km">km</option>
+      </select>
+    </div>
+  </div>
+  <div data-panel="combo">
+    <div class="row">
+      <label><input type="number" id="cken" inputmode="decimal" placeholder="0" min="0" step="any" style="width:4em"> 間</label>
+      <label><input type="number" id="cshaku" inputmode="decimal" value="5" min="0" step="any" style="width:4em"> 尺</label>
+      <label><input type="number" id="csun" inputmode="decimal" value="3" min="0" step="any" style="width:4em"> 寸</label>
+      <label><input type="number" id="cbu" inputmode="decimal" placeholder="0" min="0" step="any" style="width:4em"> 分</label>
+    </div>
+  </div>
+  <div data-panel="split">
+    <div class="row">
+      <label>長さ <input type="number" id="cm" inputmode="decimal" value="160" min="0" step="any" style="width:8em"></label>
+      <select id="cmunit" aria-label="入力した長さの単位"><option value="cm">cm</option><option value="mm">mm</option><option value="m">m</option></select>
+    </div>
+  </div>
+  <div data-panel="combo split">
+    <div class="row">
+      <label>ものさし
+        <select id="kind">
+          <option value="kane">曲尺（かねじゃく・建築や一般）</option>
+          <option value="kujira">鯨尺（くじらじゃく・着物）</option>
+        </select>
+      </label>
+    </div>
+  </div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<h2>使い方</h2>
+<ul>
+  <li><strong>単位の換算</strong>：長さと単位（尺・寸・間・cm など）を入れると、ほかの単位に一度に換算します。</li>
+  <li><strong>尺・寸・分から</strong>：「5尺3寸」「1間2尺」のような組み合わせを入れると、cm・mに直します。着物の寸法なら「ものさし」で鯨尺を選んでください（鯨尺では間は使いません）。</li>
+  <li><strong>cmを尺・寸に</strong>：cm・mm・mで入れた長さを「○尺○寸○分」に分けます。身長や柱の太さ、着物の寸法を昔の単位で知りたいときに使えます。</li>
+</ul>
+
+<h2>尺・寸・間の長さ</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>単位</th><th>関係</th><th>メートル法で</th></tr></thead>
+  <tbody>
+    <tr><td>1分（ぶ）</td><td>1寸の10分の1</td><td>約3.03mm</td></tr>
+    <tr><td>1寸（すん）</td><td>10分</td><td>約3.03cm</td></tr>
+    <tr><td>1尺（しゃく）</td><td>10寸</td><td>10/33m（約30.30cm）</td></tr>
+    <tr><td>1間（けん）</td><td>6尺</td><td>約1.818m</td></tr>
+    <tr><td>1丈（じょう）</td><td>10尺</td><td>約3.030m</td></tr>
+    <tr><td>1町（ちょう）</td><td>60間（360尺）</td><td>約109.1m</td></tr>
+    <tr><td>1里（り）</td><td>36町</td><td>約3.927km</td></tr>
+  </tbody>
+</table></div>
+<p>1尺は、明治時代の度量衡法で<strong>1メートルの33分の10</strong>と決められました。ここから 1m ＝ 3.3尺 ＝ 3尺3寸 ちょうどになり、1尺 ＝ 約30.303cm、1寸 ＝ 約3.0303cm です。「1尺＝30cm」「1寸＝3cm」で概算することも多いですが、1間（6尺）で約1.8cm、1丈（10尺）で約3cmの差が出るので、寸法を合わせる用途では正確な値を使いましょう。</p>
+
+<h2>尺・寸 → cm の早見表（曲尺と鯨尺）</h2>
+<!--gen:shaku-table-->
+
+<h2>cm → 尺・寸・分の早見表</h2>
+<!--gen:cm-shaku-table-->
+
+<h2>曲尺と鯨尺の違い</h2>
+<p>同じ「尺」でも、ものさしの種類で長さが違います。</p>
+<ul>
+  <li><strong>曲尺（かねじゃく）</strong>：大工さんが使うL字型の「さしがね」の目盛り。建築や木材、一般に「尺」というときはこちらで、1尺＝約30.30cmです。</li>
+  <li><strong>鯨尺（くじらじゃく）</strong>：着物や布を測るときに使う尺。曲尺の1尺2寸5分（1.25倍）にあたり、<strong>1尺＝約37.88cm</strong>、1寸＝約3.79cmです。いまでも和裁では身丈・袖丈などを鯨尺で表すことがあります。</li>
+</ul>
+<p>たとえば「着丈4尺」は、鯨尺なら約151.5cm、曲尺なら約121.2cmです。着物の寸法を換算するときは、どちらの尺なのかを確かめてください。</p>
+
+<h2>1間は何cm？ 建物の「間」とモジュール</h2>
+<p>1間は6尺なので、正確には 6 × 10/33 ＝ <strong>約181.8cm</strong> です。ただし、住宅の図面では柱と柱の間隔を「1間＝1,820mm」「半間＝910mm」として設計することが多く（910mmモジュール、尺モジュール）、正確な値とは少しずれます。</p>
+<!--gen:ken-table-->
+<p>また、地域や時代によっては、京間（1間＝6尺5寸、約197cm）のように6尺ではない「間」で建てられた家もあります。古い建物の寸法を調べるときは、実際に測るのが確実です。メートル法で設計する「メーターモジュール」（1マス＝1,000mm）の家もあります。</p>
+
+<h2>身近な尺・寸の例</h2>
+<ul>
+  <li><strong>柱の太さ「3寸5分角」「4寸角」</strong>：木造住宅の柱は、断面が3寸5分（約10.6cm）や4寸（約12.1cm）の正方形のものがよく使われます。木材の流通では105mm角・120mm角と呼ばれます。</li>
+  <li><strong>尺八</strong>：標準的な長さが1尺8寸（約54.5cm）であることが名前の由来です。</li>
+  <li><strong>一寸法師</strong>：一寸は約3cm。手のひらに乗るほどの小ささです。</li>
+  <li><strong>一里塚</strong>：街道に1里（約3.9km）ごとに置かれた目印です。</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>1尺は何cmですか？</dt>
+  <dd>曲尺の1尺は10/33m、約30.30cm（30.303…cm）です。着物で使う鯨尺の1尺は約37.88cmです。</dd>
+  <dt>1寸は何cmですか？</dt>
+  <dd>曲尺の1寸は1尺の10分の1で、約3.03cmです。鯨尺の1寸は約3.79cmです。</dd>
+  <dt>5尺は何cmですか？</dt>
+  <dd>曲尺で約151.5cm（151.515…cm）です。昔の身長の記録で「5尺」と書かれていれば、約1m52cmです。</dd>
+  <dt>1mは何尺ですか？</dt>
+  <dd>ちょうど3.3尺（3尺3寸）です。1尺を1mの33分の10と決めているためです。</dd>
+  <dt>契約書や登記で尺は使えますか？</dt>
+  <dd>計量法では、取引や証明に使える単位が決まっていて、尺や間はそれに入っていません。そのため、契約書や公的な書類の長さはメートル法で書かれます。</dd>
+  <dt>入力した数はどこかに送られますか？</dt>
+  <dd>いいえ。計算はすべてお使いのブラウザの中で行い、外部には送りません。</dd>
+</dl>
+
+<p class="small">出典・根拠：1尺＝10/33m、1間＝6尺、1丈＝10尺、1町＝60間、1里＝36町は明治時代の度量衡法による定義です。鯨尺の1尺は曲尺の1尺2寸5分です。尺が取引・証明に使えないことは計量法第8条（<a href="https://www.meti.go.jp/policy/economy/hyojun/techno_infra/50_qanda.html" rel="noopener">経済産業省「計量法 Q&amp;A」</a>）によります。住宅のモジュールや京間の寸法は一般的な目安です（2026年12月確認）。</p>
+
+<p class="small">関連ツール：<a href="{{base}}tsubo/">坪・㎡・畳 換算</a> ・ <a href="{{base}}wareki/">和暦・西暦 変換</a> ・ <a href="{{base}}percent/">パーセント計算</a></p>
+
+<script type="module">
+import { LEN_UNITS, convertLength, convertAll, fromShakkan, toShakkan } from '{{base}}assets/js/lib/nagasa.js';
+import { roundTo } from '{{base}}assets/js/lib/percent.js';
+import { $, num, tabs, showError } from '{{base}}assets/js/ui.js';
+tabs($('#tool'));
+const out = $('#out');
+let tab = 'conv';
+// 1未満は有効数字が残るように桁を増やす。丸めたら「約」をつける。
+const fmt = (x, d0 = 2) => {
+  const d = x !== 0 && Math.abs(x) < 1 ? 4 : d0, r = roundTo(x, d);
+  return (r !== x ? '約' : '') + r.toLocaleString('ja-JP', { maximumFractionDigits: d });
+};
+const ORDER = ['mm', 'cm', 'm', 'km', 'bu', 'sun', 'shaku', 'ken', 'jo', 'cho', 'ri', 'ksun', 'kshaku'];
+const val = (s) => { const v = num($(s).value); return Number.isFinite(v) ? v : 0; };
+function metric(m) {
+  return `${fmt(m * 100)} cm（${fmt(m, 3)} m）`;
+}
+function run() {
+  const kujira = $('#kind').value === 'kujira';
+  try {
+    if (tab === 'conv') {
+      const v = num($('#val').value), from = $('#from').value;
+      if (!Number.isFinite(v)) { out.textContent = '長さを入れると、ここにほかの単位での長さが出ます。'; return; }
+      const c = convertAll(v, from);
+      const head = ['mm', 'cm', 'm', 'km'].includes(from) ? `${toShakkan(c.m).exact ? '' : '約'}${toShakkan(c.m).text}` : metric(c.m);
+      const rows = ORDER.filter((k) => k !== from).map((k) => `<li>${fmt(c[k])} ${LEN_UNITS[k].short}</li>`).join('');
+      out.innerHTML = `<span class="big">${head}</span><br>${v.toLocaleString('ja-JP')} ${LEN_UNITS[from].short} は：<ul>${rows}</ul>`;
+    } else if (tab === 'combo') {
+      const p = { ken: kujira ? 0 : val('#cken'), shaku: val('#cshaku'), sun: val('#csun'), bu: val('#cbu') };
+      if (kujira && val('#cken')) throw new Error('鯨尺には間を使いません。間の欄を空にしてください');
+      const m = fromShakkan(p, kujira), t = toShakkan(m, { kujira });
+      const other = convertLength(m, 'm', kujira ? 'shaku' : 'kshaku');
+      out.innerHTML = `<span class="big">${metric(m)}</span><br>${t.text} ＝ ${fmt(m * 1000)} mm<br>` +
+        `<span class="small">${kujira ? `曲尺では ${fmt(other)} 尺` : `鯨尺（着物）では ${fmt(other)} 尺`}</span>`;
+    } else {
+      const v = num($('#cm').value), u = $('#cmunit').value;
+      if (!Number.isFinite(v)) { out.textContent = '長さを入れると、ここに尺・寸・分での長さが出ます。'; return; }
+      const m = convertLength(v, u, 'm');
+      const t = toShakkan(m, { kujira });
+      let html = `<span class="big">${t.exact ? '' : '約'}${t.text}</span><br>${v.toLocaleString('ja-JP')} ${u} ＝ ${fmt(convertLength(m, 'm', kujira ? 'kshaku' : 'shaku'), 4)} 尺`;
+      if (!kujira && m >= convertLength(1, 'ken', 'm')) html += `<br>間を使うと ${toShakkan(m, { withKen: true }).text}`;
+      if (!t.exact) html += '<br><span class="small">分は小数第1位まで四捨五入しています。</span>';
+      out.innerHTML = html;
+    }
+  } catch (e) { showError(out, e.message); }
+}
+document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { tab = b.dataset.tab; run(); }));
+['#val', '#from', '#cken', '#cshaku', '#csun', '#cbu', '#cm', '#cmunit', '#kind'].forEach((s) => $(s).addEventListener('input', run));
+run();
+</script>

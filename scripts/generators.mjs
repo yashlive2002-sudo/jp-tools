@@ -8,6 +8,8 @@ import { fromExcluded, fromIncluded } from '../assets/js/lib/shohizei.js';
 import { KENPO_RATES_R8, KAIGO_RATE, SHIENKIN_RATE } from '../assets/js/lib/tedori.js';
 import { discount, toBuai } from '../assets/js/lib/percent.js';
 import { JO_TYPES, joM2, convertArea } from '../assets/js/lib/menseki.js';
+import { convertLength, fromShakkan, toShakkan, shakkanText } from '../assets/js/lib/nagasa.js';
+import { costByWatts } from '../assets/js/lib/denki.js';
 import { MIN_WAGE_R8, MIN_WAGE_AVG_R8, workHours, convertPay } from '../assets/js/lib/jikyu.js';
 
 const pct = (bp) => `${(bp / 100).toFixed(2)}%`;
@@ -17,6 +19,18 @@ const buildYear = () => new Date().getFullYear();
 const jstNow = () => Date.now() + 9 * 3600000;
 
 export const generators = {
+  'denki-table': () => {
+    const P = 31;
+    const f = (x) => (x < 10 ? Number(x.toFixed(1)) : Math.round(x)).toLocaleString('ja-JP', { maximumFractionDigits: 1 }) + '円';
+    const rows = [1, 5, 10, 50, 100, 300, 500, 700, 1000, 1200, 1500].map((w) => {
+      const a = costByWatts({ watts: w, hoursPerDay: 1, daysPerMonth: 30, price: P });
+      const b = costByWatts({ watts: w, hoursPerDay: 8, daysPerMonth: 30, price: P });
+      const c = costByWatts({ watts: w, hoursPerDay: 24, daysPerMonth: 30, price: P });
+      return `<tr><td>${w.toLocaleString('ja-JP')}W</td><td>${f(a.hour.yen)}</td><td>${f(a.month.yen)}</td><td>${f(b.month.yen)}</td><td>${f(c.month.yen)}</td></tr>`;
+    }).join('\n');
+    return `<div class="table-wrap"><table><thead><tr><th>消費電力</th><th>1時間</th><th>1日1時間×30日</th><th>1日8時間×30日</th><th>24時間×30日</th></tr></thead><tbody>\n${rows}\n</tbody></table></div>` +
+      `<p class="small">単価${P}円/kWhで計算し、10円未満は小数第1位、10円以上は1円未満を四捨五入しています。</p>`;
+  },
   'jo-table': () => {
     const f = (x) => x.toLocaleString('ja-JP', { maximumFractionDigits: 5 });
     const rows = Object.entries(JO_TYPES).map(([k, t]) => {
@@ -33,6 +47,31 @@ export const generators = {
       return `<tr><td>${t}坪</td><td>${f(Number(c.m2.toFixed(2)))}㎡</td><td>${f(Number(c.jo.koukoku.toFixed(1)), 1)}畳</td><td>${f(Number(c.jo.edoma.toFixed(1)), 1)}畳</td></tr>`;
     }).join('\n');
     return `<div class="table-wrap"><table><thead><tr><th>坪</th><th>㎡（小数点以下2桁）</th><th>畳（1.62㎡）</th><th>畳（江戸間）</th></tr></thead><tbody>\n${rows}\n</tbody></table></div>`;
+  },
+  'shaku-table': () => {
+    const f = (m, d) => Number((m * 100).toFixed(d)).toLocaleString('ja-JP', { maximumFractionDigits: d });
+    const list = [[0, 0, 1], [0, 1, 0], [0, 2, 0], [0, 3, 0], [0, 3, 5], [0, 4, 0], [0, 5, 0], [1, 0, 0], [1, 5, 0], [2, 0, 0], [3, 0, 0], [4, 0, 0], [5, 0, 0], [6, 0, 0], [8, 0, 0], [10, 0, 0]];
+    const rows = list.map(([shaku, sun, bu]) => {
+      const p = { shaku, sun, bu }, kane = fromShakkan(p), kuji = fromShakkan(p, true);
+      const note = shaku === 6 ? '（1間）' : shaku === 10 ? '（1丈）' : shaku === 3 && !sun ? '（半間）' : '';
+      return `<tr><td>${shakkanText(p)}${note}</td><td>${f(kane, shaku || sun ? 2 : 3)}cm</td><td>${f(kuji, shaku || sun ? 2 : 3)}cm</td></tr>`;
+    }).join('\n');
+    return `<div class="table-wrap"><table><thead><tr><th>尺・寸・分</th><th>曲尺（建築・一般）</th><th>鯨尺（着物）</th></tr></thead><tbody>\n${rows}\n</tbody></table></div>` +
+      '<p class="small">cmは小数点以下2桁（1分は3桁）に四捨五入しています。</p>';
+  },
+  'cm-shaku-table': () => {
+    const rows = [50, 100, 120, 140, 150, 155, 160, 165, 170, 175, 180, 190, 200].map((cm) => {
+      const m = cm / 100, a = toShakkan(m), b = toShakkan(m, { kujira: true });
+      return `<tr><td>${cm}cm</td><td>${a.exact ? '' : '約'}${a.text}</td><td>${b.exact ? '' : '約'}${b.text.replace('（鯨尺）', '')}</td></tr>`;
+    }).join('\n');
+    return `<div class="table-wrap"><table><thead><tr><th>cm</th><th>曲尺</th><th>鯨尺</th></tr></thead><tbody>\n${rows}\n</tbody></table></div>` +
+      '<p class="small">分は小数第1位まで（四捨五入）。「約」がついているものは割り切れない値です。</p>';
+  },
+  'ken-table': () => {
+    const f = (x) => Number(x.toFixed(1)).toLocaleString('ja-JP', { maximumFractionDigits: 1 });
+    const rows = [0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 10].map((k) =>
+      `<tr><td>${k === 0.5 ? '半間' : `${k}間`}</td><td>${k * 6}尺</td><td>${f(convertLength(k, 'ken', 'cm'))}cm</td><td>${(k * 910).toLocaleString('ja-JP')}mm</td></tr>`).join('\n');
+    return `<div class="table-wrap"><table><thead><tr><th>間</th><th>尺</th><th>正確な値（1間＝6尺）</th><th>910mmモジュールの図面</th></tr></thead><tbody>\n${rows}\n</tbody></table></div>`;
   },
   'waribiki-table': () => {
     const prices = [500, 980, 1000, 1500, 1980, 2980, 3000, 5000, 9800, 10000, 19800, 30000];
