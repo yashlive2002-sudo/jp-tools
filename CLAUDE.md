@@ -38,7 +38,8 @@ npm test && npm run check && node scripts/smoke.mjs
 ## してはいけないこと
 - お金の支払い、アカウント作成、外部サービスへの登録、規約への同意（人間の仕事。`STATUS.md` の「あなたへのお願い」に書く）
 - `site.config.mjs` の `adsenseClient` などIDを勝手に入れる
-- main への直接 push、force push、PRの自動マージ（人間がマージする）
+- main への直接 push、force push
+- PRのマージ（人間がマージする）。**例外：2026-12-25 までの集中期間は、オーナーの了承のもと、その回に自分が push したコミットで CI がすべて成功した PR に限り、実行の最後に自分でスカッシュマージする**（手順は定期実行タスクの指示に従う）。12/26 以降はこの例外はなくなる
 - 他人のサイトの文章のコピー
 
 ## 作業報告の書式（reports/YYYY-MM-DD.md と PR本文）
