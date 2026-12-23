@@ -12,6 +12,7 @@ import { convertLength, fromShakkan, toShakkan, shakkanText } from '../assets/js
 import { costByWatts } from '../assets/js/lib/denki.js';
 import { annuity, loan } from '../assets/js/lib/loan.js';
 import { calcNenshu, incomeForTedori } from '../assets/js/lib/nenshu.js';
+import { CHOJU, yakuTable, chojuTable } from '../assets/js/lib/yakudoshi.js';
 import { MIN_WAGE_R8, MIN_WAGE_AVG_R8, workHours, convertPay } from '../assets/js/lib/jikyu.js';
 
 const pct = (bp) => `${(bp / 100).toFixed(2)}%`;
@@ -20,7 +21,22 @@ const buildYear = () => new Date().getFullYear();
 // 年度の切り替え（4月1日）を日本時間で判定する。
 const jstNow = () => Date.now() + 9 * 3600000;
 
+const jstYear = () => new Date(jstNow()).getUTCFullYear();
+const eraShort = (y) => erasOfYear(y).map((e) => e.label).join('<br>');
+
 export const generators = {
+  // 年末に作ったページが年明けも役に立つように、今年と来年の2年分を出す。
+  'yaku-table': () => [jstYear(), jstYear() + 1].map((year) => [['male', '男性'], ['female', '女性']].map(([sex, name]) => {
+    const c = (y) => `<td>${y}年<br><span class="small">${eraShort(y)}<br>${eto(y).animal}</span></td>`;
+    const rows = yakuTable(year, sex).map((r) => `<tr><th>${r.kazoe}歳${r.big ? '<br><span class="small">大厄</span>' : ''}${r.optional ? '<br><span class="small">寺社による</span>' : ''}</th>${c(r.mae)}${c(r.hon)}${c(r.ato)}</tr>`).join('\n');
+    return `<h3>${year}年（${eraShort(year)}）の${name}の厄年</h3><div class="table-wrap"><table><thead><tr><th>本厄の<br>数え年</th><th>前厄の人</th><th>本厄の人</th><th>後厄の人</th></tr></thead><tbody>\n${rows}\n</tbody></table></div>`;
+  }).join('\n')).join('\n'),
+  'choju-table': () => [jstYear(), jstYear() + 1].map((year) => {
+    const c = (y) => `<td>${y}年<br><span class="small">${eraShort(y)}</span></td>`;
+    const rows = chojuTable(year).map((r) => `<tr><th>${r.name}<br><span class="small">${r.kazoe === r.man ? `${r.man}歳` : `数え${r.kazoe}歳・満${r.man}歳`}</span></th>${c(r.byKazoe)}${c(r.byMan)}</tr>`).join('\n');
+    return `<h3>${year}年（${eraShort(year)}）に長寿祝いを迎える人</h3><div class="table-wrap"><table><thead><tr><th>お祝い</th><th>数え年で祝う<br>生まれ年</th><th>満年齢で祝う<br>生まれ年</th></tr></thead><tbody>\n${rows}\n</tbody></table></div>`;
+  }).join('\n'),
+  'choju-why': () => `<ul>\n${CHOJU.map((c) => `<li><strong>${c.name}</strong>（${c.yomi}）：${c.why}</li>`).join('\n')}\n</ul>`,
   'nenshu-tedori-table': () => {
     const o = { pref: '東京都', age: 'under40' };
     const man = (n) => (Math.round(n / 1000) / 10).toLocaleString('ja-JP', { minimumFractionDigits: 1 });
