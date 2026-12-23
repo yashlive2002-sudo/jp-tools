@@ -1,0 +1,117 @@
+<section class="tool" id="tool">
+  <div class="row"><label>いまのローン残高 <input type="number" id="man" inputmode="decimal" value="2500" min="10" step="any" style="width:7em"> 万円</label></div>
+  <div class="row"><label>金利（年） <input type="number" id="rate" inputmode="decimal" value="1.5" min="0" max="10" step="0.001" style="width:6em"> %</label></div>
+  <div class="row">
+    <label>残りの期間 <input type="number" id="years" inputmode="numeric" value="25" min="0" max="50" style="width:4.5em"> 年</label>
+    <label><input type="number" id="months" inputmode="numeric" placeholder="0" min="0" max="11" style="width:4.5em" aria-label="残りの期間の月数"> か月</label>
+  </div>
+  <div class="row"><label>繰上返済する額 <input type="number" id="amount" inputmode="decimal" value="100" min="1" step="any" style="width:7em"> 万円</label></div>
+  <div class="row"><label>返済方法 <select id="method"><option value="ganri">元利均等（毎月同じ額）</option><option value="gankin">元金均等（だんだん減る）</option></select></label></div>
+  <div class="row"><label>手数料（任意） <input type="number" id="fee" inputmode="numeric" placeholder="0" min="0" step="1" style="width:7em"> 円</label></div>
+  <p class="small">はじめの数字は計算例です。残高と残りの期間は、金融機関の返済予定表や残高証明書で確かめられます。</p>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>これから借りる人や、数年後の残高を知りたい人は、<a href="{{base}}loan/">住宅ローン計算</a>の「1年ごとの返済額と残高」を見てください。</p>
+
+<h2>期間短縮型と返済額軽減型の違い</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th></th><th>期間短縮型</th><th>返済額軽減型</th></tr></thead>
+  <tbody>
+    <tr><th>毎月の返済額</th><td>変わらない</td><td>減る</td></tr>
+    <tr><th>返し終わる時期</th><td>早くなる</td><td>変わらない</td></tr>
+    <tr><th>減る利息</th><td>多い</td><td>少ない</td></tr>
+    <tr><th>向いている人</th><td>利息をできるだけ減らしたい人、定年までに返し終えたい人</td><td>教育費などで、毎月の支払いを軽くしたい人</td></tr>
+  </tbody>
+</table></div>
+<p>どちらも、繰上返済したお金はすべて元金の返済にあてられます。違いは、そのあと残りをどう返すかです。期間短縮型は毎月の返済額を変えないので、元金が早く減り、そのぶん利息も多く減ります。</p>
+
+<h2>100万円を繰上返済したときの効果 早見表</h2>
+<h3>金利で比べる（残高2,500万円・残り25年）</h3>
+<!--gen:kuriage-rate-table-->
+<h3>時期で比べる（3,000万円を1.5%・35年で借りた場合）</h3>
+<!--gen:kuriage-time-table-->
+<p>同じ100万円でも、早く返すほど減る利息は多くなります。返したお金にかかるはずだった利息が、残りの期間の分だけなくなるためです。</p>
+
+<h2>計算のしかた</h2>
+<p>残高2,500万円・金利1.5%・残り25年（300回）の元利均等で、100万円を繰上返済する例です。</p>
+<ol>
+  <li>何もしない場合：毎月99,984円、残りの利息の合計は4,995,049円</li>
+  <li><strong>期間短縮型</strong>：残高を2,400万円にして、毎月99,984円のまま返します。286回で終わるので、期間は14か月（1年2か月）短くなります。利息は4,552,597円で、<strong>442,452円</strong>減ります。</li>
+  <li><strong>返済額軽減型</strong>：残高2,400万円を300回で返す額を計算し直します。毎月95,984円になり、4,000円減ります。利息は4,795,281円で、<strong>199,768円</strong>減ります。</li>
+</ol>
+
+<h2>繰上返済の前に確かめること</h2>
+<ul>
+  <li><strong>手元のお金</strong>：繰上返済したお金は、あとから引き出せません。病気や失業、車の買い替え、教育費などに備えるお金を残してから返します。</li>
+  <li><strong>手数料と最低額</strong>：金額や条件は、金融機関と手続きの方法（インターネット・窓口など）で違います。手数料がかかる場合は、上の「手数料」に入れると、差し引いた効果がわかります。</li>
+  <li><strong>ほかの借り入れ</strong>：住宅ローンより金利の高いローンがあれば、同じ額を返すなら、そちらを先に返すほうが利息は多く減ります。</li>
+  <li><strong>住宅ローン控除</strong>：控除を受けている間は、下の2点に注意してください。</li>
+</ul>
+
+<h2>住宅ローン控除を受けている人の注意</h2>
+<h3>返済期間が10年未満になると、控除を受けられなくなる</h3>
+<p>住宅ローン控除は、返済期間が10年以上のローンが対象です。期間短縮型で繰上返済をしたときは、<strong>最初に返済した月から、短くなったあとの最後の返済月まで</strong>の期間で判定します。残りの期間ではなく、すでに返した期間も含めて数えます。10年未満になると、その年から控除を受けられません。</p>
+<p>たとえば、返済を始めて5年たった人が期間を短くして、残りが7年になっても、合わせて12年なので対象のままです。残りが4年になると合わせて9年になり、対象から外れます。</p>
+<h3>年末の残高が減ると、控除額も減ることがある</h3>
+<p>控除額は、12月31日の残高（借入限度額まで）に控除率をかけて計算します。控除率が0.7%の人が年末までに100万円を繰上返済すると、その年の控除は最大で7,000円少なくなります。残高が借入限度額を超えている人や、もともと税金から引ききれていない人は、減らないこともあります。</p>
+<p>一方、100万円にかかる1年間の利息は、金利1.5%なら約15,000円、0.5%なら約5,000円です。金利が控除率より低い人は、控除が終わってから返すほうが有利になることがあります。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>期間短縮型と返済額軽減型は、どちらが得ですか？</dt>
+  <dd>減る利息だけなら、期間短縮型です。ただし、毎月の支払いは軽くなりません。短くした期間をあとで元に戻せるとは限らないので、収入が減る心配があるときは、返済額軽減型のほうが家計に余裕を持てます。</dd>
+  <dt>100万円を1回と、10万円を10回では違いますか？</dt>
+  <dd>早く返した分だけ利息が減るので、はじめに100万円をまとめて返せるなら、そのほうが多く減ります。お金がたまるのを待つ場合は、たまるごとに少しずつ返すほうが、最後にまとめて返すより多く減ります。毎回手数料がかかる場合は、その分を差し引いて比べてください。</dd>
+  <dt>全額を一度に返すと、いくら得ですか？</dt>
+  <dd>結果の表の「何もしない」の利息が、ほぼそのまま減ります。このツールは一部を返す計算なので、全額を返すときの手数料や日割りの利息は、金融機関に確認してください。</dd>
+  <dt>変動金利でも使えますか？</dt>
+  <dd>いまの金利が最後まで続くとした目安になります。金利が上がると、繰上返済で減る利息は計算より多くなり、下がると少なくなります。</dd>
+  <dt>ボーナス払いがある場合は？</dt>
+  <dd>このツールは、毎月払いだけのローンとして計算します。ボーナス払いを併用している場合、短くなる期間や毎月の返済額は実際と違うので、金融機関の試算を使ってください。</dd>
+  <dt>金融機関の試算と少し違うのはなぜですか？</dt>
+  <dd>期間短縮型では、返済予定表の元金の区切りに合わせて繰上返済の額が決まることがあり、指定した額と少し違う場合があります。1円未満の端数、利息の日割り、返済日と繰上返済日のずれでも差が出ます。</dd>
+  <dt>入力した数はどこかに送られますか？</dt>
+  <dd>いいえ。計算はすべてお使いのブラウザの中で行い、外部には送りません。</dd>
+</dl>
+
+<h2>計算の前提と出典</h2>
+<p class="small">毎月の返済日の直後に繰上返済し、金利は最後まで変わらず、利息は月割り、1円未満は切り捨てとして計算した目安です。期間短縮型の最後の回は、残った分だけを払います。実際の額は、金融機関の試算や新しい返済予定表で確認してください。</p>
+<ul class="small">
+  <li>繰上返済と住宅ローン控除：国税庁 質疑応答事例 <a href="https://www.nta.go.jp/law/shitsugi/shotoku/06/10.htm" rel="noopener">繰上返済等をした場合の償還期間</a>（令和8年8月1日現在）</li>
+  <li>住宅ローン控除の条件・控除率：国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1211-1.htm" rel="noopener">No.1211-1</a>（令和8年4月1日現在法令等）</li>
+</ul>
+<p class="small">2026年12月確認。</p>
+
+<p class="small">関連ツール：<a href="{{base}}loan/">住宅ローン計算</a> ・ <a href="{{base}}nenshu/">年収から手取り計算</a> ・ <a href="{{base}}furusato/">ふるさと納税の上限額</a></p>
+
+<script type="module">
+import { prepay } from '{{base}}assets/js/lib/loan.js';
+import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+const v0 = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
+const span = (m) => [Math.floor(m / 12) ? `${Math.floor(m / 12)}年` : '', m % 12 ? `${m % 12}か月` : ''].join('') || '0か月';
+const row = (...c) => `<tr><th>${c[0]}</th>${c.slice(1).map((x) => `<td>${x}</td>`).join('')}</tr>`;
+function run() {
+  try {
+    if ($('#man').value.trim() === '' || $('#amount').value.trim() === '') { out.textContent = '残高と繰上返済する額を入れると、ここに減る利息が出ます。'; return; }
+    const fee = v0('#fee');
+    if (!(fee >= 0)) throw new Error('手数料は0円以上で入れてください');
+    const months = v0('#years') * 12 + v0('#months');
+    const r = prepay({ principal: Math.round(num($('#man').value) * 10000), rate: num($('#rate').value), months, amount: Math.round(num($('#amount').value) * 10000), method: $('#method').value });
+    const first = $('#method').value === 'gankin' ? '（次の回）' : '';
+    const net = (s) => { const d = s - Math.round(fee); return d < 0 ? `${yen(-d)}の損` : `${yen(d)}の得`; };
+    const feeText = (x) => (fee ? `<br>手数料を引くと、${net(x)}です。` : '');
+    out.innerHTML = `<strong>期間短縮型</strong><br><span class="big">利息が${yen(r.kikan.saved)}減る</span><br>` +
+      (r.kikan.shorter ? `返し終わるのが<strong>${span(r.kikan.shorter)}早く</strong>なります。毎月の${first ? '元金' : '返済額'}は変わりません。` : 'この額では、期間は1か月も短くなりません。') + feeText(r.kikan.saved) +
+      `<br><br><strong>返済額軽減型</strong><br><span class="big">利息が${yen(r.gaku.saved)}減る</span><br>毎月の返済額${first}が<strong>${yen(r.gaku.less)}減って</strong>、${yen(r.gaku.first)}になります。` + feeText(r.gaku.saved) +
+      '<div class="table-wrap"><table><thead><tr><th></th><th>残り期間</th><th>残りの利息</th></tr></thead><tbody>' +
+      row('何もしない', span(months), yen(r.base.interest)) +
+      row('期間短縮型', span(r.kikan.months), yen(r.kikan.interest)) +
+      row('返済額軽減型', span(months), yen(r.gaku.interest)) +
+      `</tbody></table></div><span class="small">いまの毎月の返済額${first}は${yen(r.base.first)}として計算しています。</span>`;
+  } catch (e) { showError(out, e.message); }
+}
+document.querySelectorAll('#tool input, #tool select').forEach((el) => el.addEventListener('input', run));
+run();
+</script>

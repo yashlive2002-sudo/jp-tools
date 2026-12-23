@@ -81,3 +81,35 @@ export function burdenRatio(yearlyPay, income) {
   if (!Number.isFinite(income) || income <= 0) throw new Error('年収は0より大きい数で入れてください');
   return (yearlyPay / income) * 100;
 }
+
+/**
+ * 繰上返済の効果。principal は繰上返済をする前の残高、months は残りの返済回数。
+ * 毎月の返済日の直後に amount 円を元金の返済にあてたとみなす（ボーナス払いなし、金利は最後まで同じ）。
+ * - kikan（期間短縮型）: 毎月の返済額（元金均等は毎月の元金）を変えずに、早く返し終える。最後の回は残りだけを払う
+ * - gaku（返済額軽減型）: 残りの回数を変えずに、毎月の返済額を計算し直す
+ */
+export function prepay({ principal, rate, months, amount, method = 'ganri' }) {
+  if (!Number.isInteger(principal) || principal < 100000 || principal > MAX_PRINCIPAL) throw new Error('ローンの残高は10万円〜10億円で入れてください');
+  checkRate(rate); checkMonths(months);
+  if (!Number.isInteger(amount) || amount < 10000) throw new Error('繰上返済する額は1万円以上で入れてください');
+  if (amount >= principal) throw new Error('繰上返済する額は、ローンの残高より少なくしてください');
+  const base = schedule(principal, rate, months, method);
+  const milli = Math.round(rate * 1000), rest = principal - amount;
+  const pay = annuity(principal, milli / 1000, months), fixed = Math.floor(principal / months);
+  let balance = rest, count = 0, interest = 0, last = 0;
+  while (balance > 0) {
+    count++;
+    const i = Math.floor((balance * milli) / 1200000);
+    // 端数の切り捨てで残った分は、もとの最終回までにすべて返す
+    let part = count === months ? balance : Math.min(balance, method === 'ganri' ? pay - i : fixed);
+    // 1円未満の切り捨てが積もっただけの残り（数十円など）のために1か月延ばさず、この回でまとめて返す
+    if (balance - part < Math.min(months, part / 100)) part = balance;
+    balance -= part; interest += i; last = part + i;
+  }
+  const g = schedule(rest, rate, months, method);
+  return {
+    base,
+    kikan: { months: count, shorter: months - count, last, interest, saved: base.interest - interest },
+    gaku: { first: g.first, less: base.first - g.first, interest: g.interest, saved: base.interest - g.interest },
+  };
+}

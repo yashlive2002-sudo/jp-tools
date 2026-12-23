@@ -791,3 +791,32 @@ test('ふるさと納税: 上限までなら自己負担は2,000円、超える�
   assert.equal(furusatoCost(1500, f).cost, 1500);
   assert.throws(() => furusatoCost(NaN, f));
 });
+
+import { prepay } from '../assets/js/lib/loan.js';
+
+test('繰上返済: 手計算とページの例', () => {
+  // 手計算: 120万円・年10%・3回・元金均等から40万円 → 残り80万円を40万円ずつ2回、利息 6,666＋3,333
+  const h = prepay({ principal: 1200000, rate: 10, months: 3, amount: 400000, method: 'gankin' });
+  assert.deepEqual(h.kikan, { months: 2, shorter: 1, last: 403333, interest: 9999, saved: 10000 });
+  const r = prepay({ principal: 2.5e7, rate: 1.5, months: 300, amount: 1e6 });
+  assert.deepEqual([r.base.first, r.base.interest], [99984, 4995049]);
+  assert.deepEqual([r.kikan.months, r.kikan.shorter, r.kikan.interest, r.kikan.saved], [286, 14, 4552597, 442452]);
+  assert.deepEqual(r.gaku, { first: 95984, less: 4000, interest: 4795281, saved: 199768 });
+  // 公式 n = −ln(1 − P r / A) ÷ ln(1 + r) で求めた回数と一致
+  assert.equal(Math.ceil(-Math.log(1 - (2.4e7 * 0.00125) / 99984) / Math.log(1.00125)), r.kikan.months);
+  // 切り捨ての端数だけの月を作らない（元金均等で12か月分ちょうど）
+  assert.equal(prepay({ principal: 2.5e7, rate: 1.5, months: 300, amount: 1e6, method: 'gankin' }).kikan.shorter, 12);
+});
+
+test('繰上返済: 期間短縮型のほうが利息が減り、金利0%では減らない', () => {
+  for (const method of ['ganri', 'gankin']) for (const rate of [0, 0.3, 1.234, 5, 10]) for (const months of [2, 13, 120, 419, 600]) for (const principal of [100000, 2345678, 3e7]) for (const k of [0.1, 0.5, 0.99]) {
+    const r = prepay({ principal, rate, months, amount: Math.floor(principal * k), method });
+    const at = `${method} ${rate}% ${months} ${principal} ${k}`;
+    assert.ok(r.kikan.months >= 1 && r.kikan.months <= months, at);
+    assert.ok(r.gaku.less >= 0 && r.gaku.saved >= 0, at);
+    assert.ok(r.kikan.saved >= r.gaku.saved - months, at);
+    if (rate === 0) assert.deepEqual([r.kikan.saved, r.gaku.saved], [0, 0], at);
+  }
+  const o = { principal: 2.5e7, rate: 1.5, months: 300, amount: 1e6 };
+  for (const bad of [{ amount: 2.5e7 }, { amount: 9999 }, { amount: NaN }, { months: 0 }, { rate: 11 }, { principal: NaN }]) assert.throws(() => prepay({ ...o, ...bad }));
+});
