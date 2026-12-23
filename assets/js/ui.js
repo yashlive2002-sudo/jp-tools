@@ -18,3 +18,15 @@ export function tabs(root) {
   btns.forEach((b) => b.addEventListener('click', () => select(b.dataset.tab)));
   select(btns[0].dataset.tab);
 }
+
+/** 共通の扶養・控除の入力欄（gen:kojo-inputs）を calcNenshu の引数にする。空欄は0。 */
+export const KOJO_IDS = ['#child', '#teen', '#student', '#general', '#spousePay', '#lifeGeneral', '#lifeCare', '#lifePension', '#lifeOldGeneral', '#lifeOldPension', '#kidsElsewhere'];
+export function readKojo() {
+  const v = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
+  return {
+    kidsElsewhere: $('#kidsElsewhere').checked,
+    child: v('#child'), teen: v('#teen'), student: v('#student'), general: v('#general'),
+    spousePay: $('#spousePay').value.trim() === '' ? undefined : Math.round(v('#spousePay') * 10000),
+    life: { general: v('#lifeGeneral'), care: v('#lifeCare'), pension: v('#lifePension'), oldGeneral: v('#lifeOldGeneral'), oldPension: v('#lifeOldPension') },
+  };
+}

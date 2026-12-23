@@ -40,6 +40,22 @@ const eerTable = (sex) => `<div class="table-wrap"><table><thead><tr><th>年齢<
   `<tr><th>${g.label}</th>${g[sex].eer.map((v) => `<td>${v === null ? '—' : v.toLocaleString('ja-JP')}</td>`).join('')}</tr>`).join('\n')}\n</tbody></table></div>`;
 
 export const generators = {
+  // 年収から手取り・ふるさと納税で共通の、扶養と控除の入力欄（読み取りは ui.js の readKojo）
+  'kojo-inputs': () => {
+    const n = (id, label, unit, step = '1') => `<div class="row"><label>${label} <input type="number" id="${id}" inputmode="${step === '1' ? 'numeric' : 'decimal'}" placeholder="0" min="0" step="${step}" style="width:6em"> ${unit}</label></div>`;
+    return ['<p><strong>子ども・親などの扶養</strong>（人数）</p>',
+      n('child', '16歳未満', '人'), n('teen', '16〜18歳', '人'), n('student', '19〜22歳', '人'), n('general', '23〜69歳', '人'),
+      '<p class="small">自分の扶養に入れる人数です。年齢は12月31日時点で、給与だけなら年収136万円以下の家族が対象です。16歳未満の子どもは扶養控除がありませんが、住民税の非課税の判定などに使います。</p>',
+      '<div class="row"><label><input type="checkbox" id="kidsElsewhere"> 23歳未満の子どもは配偶者の扶養に入れている</label></div>',
+      '<p class="small">年収850万円を超える人は、この場合も所得金額調整控除を受けられるのでチェックしてください。</p>',
+      '<p><strong>配偶者の年収が136万円を超える場合</strong>（配偶者特別控除）</p>',
+      n('spousePay', '配偶者の給与年収', '万円', 'any'),
+      '<p class="small">入れると、上の「配偶者を扶養している」のチェックより、この金額を優先して判定します。給与だけの配偶者向けです。</p>',
+      '<p><strong>生命保険料控除</strong>（今年払う保険料の年額）</p>',
+      n('lifeGeneral', '一般の生命保険（新）', '円'), n('lifeCare', '介護医療保険', '円'), n('lifePension', '個人年金保険（新）', '円'),
+      n('lifeOldGeneral', '一般の生命保険（旧）', '円'), n('lifeOldPension', '個人年金保険（旧）', '円'),
+      '<p class="small">新は2012年1月1日以後、旧は2011年12月31日以前に契約した保険です。保険会社の控除証明書で区分を確かめてください。</p>'].join('\n');
+  },
   // 年末に作ったページが年明けも役に立つように、今年と来年の2年分を出す。
   'yaku-table': () => [jstYear(), jstYear() + 1].map((year) => [['male', '男性'], ['female', '女性']].map(([sex, name]) => {
     const c = (y) => `<td>${y}年<br><span class="small">${eraShort(y)}<br>${eto(y).animal}</span></td>`;
@@ -63,7 +79,7 @@ export const generators = {
       '<p class="small">単位は万円。東京都の会社・39歳以下・賞与なし・協会けんぽの場合の目安。住民税を含みます。</p>';
   },
   'furusato-table': () => {
-    const cols = [{}, { spouse: true }, { spouse: true, general: 1 }, { spouse: true, student: 1 }];
+    const cols = [{}, { spouse: true }, { spouse: true, teen: 1 }, { spouse: true, student: 1 }];
     const rows = [300, 350, 400, 450, 500, 550, 600, 650, 700, 750, 800, 900, 1000, 1200, 1500, 2000].map((m) =>
       `<tr><td>${m.toLocaleString('ja-JP')}万円</td>${cols.map((c) => `<td>${furusatoLimit({ pref: '東京都', age: 'under40', income: m * 10000, ...c }).limit.toLocaleString('ja-JP')}</td>`).join('')}</tr>`).join('\n');
     return `<div class="table-wrap"><table><thead><tr><th>年収</th><th>独身・<br>共働き</th><th>配偶者を<br>扶養</th><th>配偶者＋<br>高校生1人</th><th>配偶者＋<br>大学生1人</th></tr></thead><tbody>\n${rows}\n</tbody></table></div>` +
