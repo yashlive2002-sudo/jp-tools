@@ -10,7 +10,7 @@ import { discount, toBuai } from '../assets/js/lib/percent.js';
 import { JO_TYPES, joM2, convertArea } from '../assets/js/lib/menseki.js';
 import { convertLength, fromShakkan, toShakkan, shakkanText } from '../assets/js/lib/nagasa.js';
 import { costByWatts } from '../assets/js/lib/denki.js';
-import { annuity, loan } from '../assets/js/lib/loan.js';
+import { annuity, loan, prepay } from '../assets/js/lib/loan.js';
 import { calcNenshu, incomeForTedori } from '../assets/js/lib/nenshu.js';
 import { furusatoLimit } from '../assets/js/lib/furusato.js';
 import { CHOJU, yakuTable, chojuTable } from '../assets/js/lib/yakudoshi.js';
@@ -25,6 +25,14 @@ const jstNow = () => Date.now() + 9 * 3600000;
 
 const jstYear = () => new Date(jstNow()).getUTCFullYear();
 const eraShort = (y) => erasOfYear(y).map((e) => e.label).join('<br>');
+
+// 繰上返済の早見表。items は [見出し, prepay の結果] の配列。
+const prepayTable = (head, items) => {
+  const y = (n) => `約${(Math.round(n / 1000) / 10).toFixed(1)}万円`;
+  const span = (m) => `${m >= 12 ? `${Math.floor(m / 12)}年` : ''}${m % 12 ? `${m % 12}か月` : ''}`;
+  const rows = items.map(([name, r]) => `<tr><th>${name}</th><td>${y(r.kikan.saved)}<br><span class="small">${span(r.kikan.shorter)}短縮</span></td><td>${y(r.gaku.saved)}<br><span class="small">毎月${r.gaku.less.toLocaleString('ja-JP')}円減</span></td></tr>`).join('\n');
+  return `<div class="table-wrap"><table><thead><tr><th>${head}</th><th>期間短縮型で<br>減る利息</th><th>返済額軽減型で<br>減る利息</th></tr></thead><tbody>\n${rows}\n</tbody></table></div><p class="small">元利均等・ボーナス払いなし・金利が最後まで同じ場合の目安。手数料は含みません。</p>`;
+};
 
 export const generators = {
   // 年末に作ったページが年明けも役に立つように、今年と来年の2年分を出す。
@@ -78,6 +86,11 @@ export const generators = {
       return `<tr><td>${rate}%</td><td>毎月${y(a.monthly.first)}<br>利息${m(a.interest)}</td><td>1回目${y(b.monthly.first)}→最後${y(b.monthly.last)}<br>利息${m(b.interest)}</td></tr>`;
     }).join('\n');
     return `<div class="table-wrap"><table><thead><tr><th>金利</th><th>元利均等</th><th>元金均等</th></tr></thead><tbody>\n${rows}\n</tbody></table></div>`;
+  },
+  'kuriage-rate-table': () => prepayTable('金利', [0.5, 1, 1.5, 2, 2.5, 3].map((rate) => [`${rate}%`, prepay({ principal: 2.5e7, rate, months: 300, amount: 1e6 })])),
+  'kuriage-time-table': () => {
+    const { years } = loan({ principal: 3e7, rate: 1.5, months: 420 });
+    return prepayTable('返す時期', [1, 5, 10, 15, 20, 25, 30].map((y) => [`${y}年後`, prepay({ principal: years[y - 1].balance, rate: 1.5, months: 420 - y * 12, amount: 1e6 })]));
   },
   'denki-table': () => {
     const P = 31;
