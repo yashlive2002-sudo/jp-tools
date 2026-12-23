@@ -48,6 +48,7 @@ const scenarios = {
   'nenshu#bonus': async (pg) => { await pg.fill('#bonus', '100'); return '3,922,844円'; },
   'nenshu#need': async (pg) => { await pg.click('[data-tab="need"]'); await pg.selectOption('#unit', 'year'); await pg.fill('#want', '300'); return '年収 約378万円'; },
   'nenshu#err': async (pg) => { await pg.fill('#man', '2001'); return '100万円〜2,000万円'; },
+  'nenshu#kojo': async (pg) => { await pg.fill('#man', '900'); await pg.click('summary'); await pg.fill('#teen', '1'); await pg.fill('#spousePay', '150'); await pg.fill('#lifeGeneral', '120000'); return '所得金額調整控除 50,000円'; },
   furusato: async (pg) => { await pg.fill('#man', '500'); return '上限の目安 約58,000円'; },
   'furusato#family': async (pg) => { await pg.fill('#man', '700'); await pg.check('#spouse'); await pg.click('summary'); await pg.fill('#student', '1'); return '上限の目安 約75,000円'; },
   'furusato#gift': async (pg) => { await pg.fill('#man', '500'); await pg.fill('#gift', '100000'); return '上限を超えています'; },

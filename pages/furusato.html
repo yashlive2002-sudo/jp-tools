@@ -13,14 +13,11 @@
   </div>
   <div class="row"><label>寄附する額（任意） <input type="number" id="gift" inputmode="numeric" placeholder="例 50000" min="0" step="1000" style="width:7.5em"> 円</label></div>
   <details>
-    <summary>子どもなどの扶養・賞与・そのほかの控除を入れる</summary>
-    <div class="row"><label>16歳未満 <input type="number" id="child" inputmode="numeric" placeholder="0" min="0" max="10" style="width:4.5em"> 人</label></div>
-    <div class="row"><label>19〜22歳 <input type="number" id="student" inputmode="numeric" placeholder="0" min="0" max="10" style="width:4.5em"> 人</label></div>
-    <div class="row"><label>16〜18歳・23〜69歳 <input type="number" id="general" inputmode="numeric" placeholder="0" min="0" max="10" style="width:4.5em"> 人</label></div>
+    <summary>扶養の家族・生命保険料・賞与などを入れる</summary>
+    <!--gen:kojo-inputs-->
     <div class="row"><label>うち賞与（年額） <input type="number" id="bonus" inputmode="decimal" placeholder="0" min="0" step="any" style="width:6em"> 万円</label></div>
     <div class="row"><label>iDeCo・医療費控除など（年額） <input type="number" id="other" inputmode="decimal" placeholder="0" min="0" step="any" style="width:6em"> 万円</label></div>
     <div class="row"><label>勤務先の都道府県 <select id="pref"><!--gen:pref-options--></select></label></div>
-    <p class="small">家族の年齢は12月31日時点です。給与だけなら年収136万円以下の家族が対象です。</p>
   </details>
   <div class="result" id="out" aria-live="polite"></div>
 </section>
@@ -84,7 +81,7 @@
   <dt>住宅ローン控除を受けていても使えますか？</dt>
   <dd>使えますが、このツールの計算には入っていません。住宅ローン控除で所得税がほとんどなくなる人が確定申告をすると、所得税の分を引ききれず、自己負担が増えることがあります。</dd>
   <dt>生命保険料控除がある場合は？</dt>
-  <dd>このツールでは計算していないため、実際の上限は結果より少し低くなります。少なめに寄附してください。iDeCoの掛金と医療費控除は、控除される額を「iDeCo・医療費控除など」に入れられます。</dd>
+  <dd>入力欄を開いて、今年払う保険料の年額を入れると反映します。住民税の控除がある分、所得割額が減り、上限は少し下がります。iDeCoの掛金と医療費控除は、控除される額を「iDeCo・医療費控除など」に入れられます。</dd>
   <dt>専業主婦（主夫）やパートの人の名義で寄附できますか？</dt>
   <dd>寄附はできますが、本人に所得税や住民税の所得割がかかっていなければ、控除は受けられません。控除を受けるのは寄附した本人なので、税金を払っている人の名義で寄附してください。</dd>
   <dt>自営業や年金の人も使えますか？</dt>
@@ -96,10 +93,11 @@
 </dl>
 
 <h2>計算の前提と出典</h2>
-<p class="small">給与以外の所得、株や不動産の売却、所得金額調整控除（年収850万円を超えて23歳未満の扶養親族がいる人など）は計算に入れていません。住民税は標準税率の10%で計算した目安です。正確な上限は、お住まいの市区町村の住民税の窓口で確認してください。</p>
+<p class="small">給与以外の所得、株や不動産の売却、住宅ローン控除、障害者控除・ひとり親控除などは計算に入れていません。配偶者特別控除と生命保険料控除の住民税の額は、自治体の案内をもとにした目安です。住民税は標準税率の10%で計算した目安です。正確な上限は、お住まいの市区町村の住民税の窓口で確認してください。</p>
 <ul class="small">
   <li>控除のしくみ・計算式・手続き：国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1155.htm" rel="noopener">No.1155 ふるさと納税（寄附金控除）</a>（令和8年4月1日現在法令等）</li>
   <li>所得税の税率・基礎控除：国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2260.htm" rel="noopener">No.2260</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1199.htm" rel="noopener">No.1199</a>（令和8年分）</li>
+  <li>配偶者特別控除・生命保険料控除・所得金額調整控除：国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1195.htm" rel="noopener">No.1195</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1140.htm" rel="noopener">No.1140</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1411.htm" rel="noopener">No.1411</a></li>
   <li>特例分の割合の決め方：住民税の課税所得から「所得税と住民税の人的控除の差」と「所得税の基礎控除のうち48万円を超える分」を引いた額で区分を決めます（令和8年度の住民税からの扱い。総務省の通知、<a href="https://www.city.chiyoda.lg.jp/koho/kurashi/zekin/juminze/furusatonozei-seido-shinkoku.html" rel="noopener">千代田区の案内</a>）</li>
   <li>社会保険料と住民税の計算は、<a href="{{base}}nenshu/">年収から手取り計算</a>と同じです。</li>
 </ul>
@@ -109,7 +107,7 @@
 
 <script type="module">
 import { furusatoLimit, furusatoCost } from '{{base}}assets/js/lib/furusato.js';
-import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+import { $, num, yen, showError, readKojo } from '{{base}}assets/js/ui.js';
 $('#pref').value = '東京都';
 const out = $('#out');
 const v0 = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
@@ -120,7 +118,7 @@ function run() {
     if ($('#man').value.trim() === '') { out.textContent = '年収を入れると、ここに上限の目安が出ます。'; return; }
     const f = furusatoLimit({
       income: Math.round(num($('#man').value) * 10000), bonus: Math.round(v0('#bonus') * 10000), other: Math.round(v0('#other') * 10000),
-      pref: $('#pref').value, age: $('#age').value, spouse: $('#spouse').checked, child: v0('#child'), student: v0('#student'), general: v0('#general'),
+      pref: $('#pref').value, age: $('#age').value, spouse: $('#spouse').checked, ...readKojo(),
     });
     if (!f.limit) { out.innerHTML = '<strong>控除を受けられない見込みです</strong><br><span class="small">この条件では、住民税の所得割がかからないためです。寄附した額は、ほぼ全額が自己負担になります。</span>'; return; }
     const typed = $('#gift').value.trim() !== '';

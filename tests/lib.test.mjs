@@ -861,3 +861,56 @@ test('基礎代謝：表の転記が互いに合う（参考表2の成人 ≒ �
     }
   }
 });
+
+import { choseiKojo, haigushaTokubetsu, seimeiKojo } from '../assets/js/lib/kojo.js';
+
+test('所得金額調整控除：850万円超、1,000万円で頭打ち、端数は切り上げ', () => {
+  assert.equal(choseiKojo(8500000, true), 0);
+  assert.equal(choseiKojo(8500001, true), 1);
+  assert.equal(choseiKojo(9000000, true), 50000);
+  assert.equal(choseiKojo(20000000, true), 150000);
+  assert.equal(choseiKojo(20000000, false), 0);
+});
+
+test('配偶者特別控除：配偶者と本人の所得の境目', () => {
+  assert.deepEqual(haigushaTokubetsu(3560000, 620000), [0, 0]);
+  assert.deepEqual(haigushaTokubetsu(3560000, 620001), [380000, 330000]);
+  assert.deepEqual(haigushaTokubetsu(3560000, 960000), [360000, 330000]);
+  assert.deepEqual(haigushaTokubetsu(9000001, 1100000), [180000, 180000]);
+  assert.deepEqual(haigushaTokubetsu(10000000, 1330000), [10000, 10000]);
+  assert.deepEqual(haigushaTokubetsu(10000000, 1330001), [0, 0]);
+  assert.deepEqual(haigushaTokubetsu(10000001, 700000), [0, 0]);
+});
+
+test('生命保険料控除：新旧・23歳未満の扶養・合計の限度', () => {
+  assert.deepEqual(seimeiKojo(), [0, 0]);
+  assert.deepEqual(seimeiKojo({ general: 30000 }), [25000, 21000]);
+  assert.deepEqual(seimeiKojo({ general: 200000 }), [40000, 28000]);
+  assert.deepEqual(seimeiKojo({ general: 200000 }, true), [60000, 28000]);
+  assert.deepEqual(seimeiKojo({ oldGeneral: 200000 }), [50000, 35000]);
+  assert.deepEqual(seimeiKojo({ general: 200000, oldGeneral: 30000 }), [40000, 28000]);
+  assert.deepEqual(seimeiKojo({ general: 200000, care: 200000, pension: 200000 }, true), [120000, 70000]);
+  assert.deepEqual(seimeiKojo({ care: 20001 }), [20001, 16001]);
+  assert.throws(() => seimeiKojo({ care: -1 }));
+});
+
+test('年収の手取り：追加の控除が所得税と住民税に反映される', () => {
+  const o = { pref: '東京都', age: 'under40', income: 5000000 };
+  const base = calcNenshu(o);
+  // 配偶者の給与136万円は配偶者控除と同じ、137万円は配偶者特別控除で所得税の控除は同じ38万円
+  assert.equal(calcNenshu({ ...o, spousePay: 1360000 }).tedori, calcNenshu({ ...o, spouse: true }).tedori);
+  assert.deepEqual(calcNenshu({ ...o, spouse: true, spousePay: 1370000 }).haigusha, [380000, 330000]);
+  assert.equal(calcNenshu({ ...o, spouse: true, spousePay: 3000000 }).tedori, base.tedori);
+  // 生命保険料控除は、課税される所得をその分だけ減らす
+  const l = calcNenshu({ ...o, life: { general: 80000 } });
+  assert.equal(base.kazei - l.kazei, 40000);
+  assert.equal(base.jumin.kazei - l.jumin.kazei, 28000);
+  // 16〜18歳は23〜69歳と控除額が同じで、所得金額調整控除の対象にもなる
+  const h = { ...o, income: 9000000 };
+  assert.equal(calcNenshu({ ...h, teen: 1 }).chosei, 50000);
+  assert.equal(calcNenshu({ ...h, general: 1 }).chosei, 0);
+  assert.equal(calcNenshu({ ...h, general: 1 }).kazei - calcNenshu({ ...h, teen: 1 }).kazei, 50000);
+  const k = calcNenshu({ ...h, kidsElsewhere: true });
+  assert.equal(k.chosei, 50000);
+  assert.equal(calcNenshu(h).kazei - k.kazei, 50000);
+});
