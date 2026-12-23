@@ -1,0 +1,113 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" data-tab="bmi">BMIを計算</button>
+    <button type="button" data-tab="target">BMIから体重を計算</button>
+  </div>
+  <div class="row">
+    <label>身長 <input type="number" id="cm" inputmode="decimal" min="100" max="250" step="0.1" placeholder="例 160" style="width:6.5em"> cm</label>
+  </div>
+  <div data-panel="bmi">
+    <div class="row">
+      <label>体重 <input type="number" id="kg" inputmode="decimal" min="20" max="300" step="0.1" placeholder="例 55" style="width:6.5em"> kg</label>
+    </div>
+    <div class="row">
+      <label>年齢 <select id="age"><option value="18">18〜49歳</option><option value="50">50〜64歳</option><option value="65">65歳以上</option></select></label>
+    </div>
+  </div>
+  <div data-panel="target">
+    <div class="row">
+      <label>目標のBMI <input type="number" id="want" inputmode="decimal" min="10" max="50" step="0.1" value="22" style="width:6em"></label>
+    </div>
+  </div>
+  <div class="result" id="out" aria-live="polite"></div>
+  <p class="small">18歳以上で、妊娠していない人向けです。結果は体格の目安で、病気の診断ではありません。</p>
+</section>
+
+<h2>BMIと標準体重の計算式</h2>
+<ul>
+  <li><strong>BMI</strong> ＝ 体重（kg）÷ 身長（m）÷ 身長（m）</li>
+  <li><strong>標準体重</strong>（適正体重） ＝ 身長（m）× 身長（m）× 22</li>
+</ul>
+<p>身長はcmではなくmで計算します。160cmなら1.6mです。男女とも同じ式を使います。</p>
+
+<h2>BMIの判定（肥満度分類）</h2>
+<!--gen:bmi-class-table-->
+<p>日本肥満学会の分類です。日本では25以上を肥満としますが、WHO（世界保健機関）の基準では30以上が肥満にあたるため、海外のサイトとは判定が違うことがあります。</p>
+
+<h2>年齢別の「目標とするBMI」</h2>
+<!--gen:bmi-target-table-->
+<p>厚生労働省が食事の基準の中で示している範囲で、男女共通です。年齢が上がると下限も上がります。たとえばBMI 20の人は、30代なら範囲内、70代なら範囲より低いことになります。分類の「普通体重」に入っていても、65歳以上の人はこちらの下限も確かめてください。</p>
+
+<h2>身長別の適正体重 早見表</h2>
+<!--gen:bmi-weight-table-->
+<p class="small">範囲は、BMIがその範囲に入る体重を0.1kgきざみで示しています。BMI 22の体重は小数第2位を四捨五入しています。</p>
+
+<h2>計算の例</h2>
+<ul>
+  <li>身長170cm・体重65kg：65 ÷ 1.7 ÷ 1.7 ＝ 22.49… で、BMIは22.5（普通体重）です。標準体重は 1.7 × 1.7 × 22 ＝ 63.58 で、約63.6kgです。</li>
+  <li>身長160cm・体重64kg：64 ÷ 1.6 ÷ 1.6 ＝ 25 ちょうどで、「肥満（1度）」に入ります。63.9kgなら普通体重です。</li>
+</ul>
+
+<h2>BMIだけではわからないこと</h2>
+<p>BMIは身長と体重だけで計算するため、筋肉が多いのか脂肪が多いのか、脂肪がどこについているのかはわかりません。厚生労働省の資料も、BMIは肥満ややせを必ずしも正確に評価できる指標ではないとしています。数字を厳しく守ることにこだわらず、体調や健診の結果と合わせて見てください。</p>
+<p>体重を変えようとしていないのに減り続けるときや、持病がある人が体重を変えたいときは、医師に相談してください。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>標準体重はなぜBMI 22なのですか？</dt>
+  <dd>日本人では、BMIが22くらいの人に病気の合併が最も少ないとされているためです。ただし、22ぴったりを目指す必要はありません。目標とするBMIにも幅があります。</dd>
+  <dt>BMIの計算は男女で違いますか？</dt>
+  <dd>計算式も、このページの分類・目標の範囲も、男女共通です。</dd>
+  <dt>子どもにも使えますか？</dt>
+  <dd>このページの判定は使えません。子どもの体格は成長とともに大きく変わるため、実際の体重を身長などに応じた標準体重と比べる「肥満度」や、成長曲線で見ます。気になるときは学校や小児科に相談してください。</dd>
+  <dt>妊娠中でも使えますか？</dt>
+  <dd>妊娠中の体重には当てはまりません。体重の増え方の目安は、健診を受けている医療機関に確認してください。</dd>
+  <dt>健康診断の結果と0.1違うのはなぜですか？</dt>
+  <dd>小数点以下の処理や、測った身長・体重の端数の違いによるものです。このページは小数第2位を四捨五入して表示し、判定は四捨五入する前の値で行います。表示が判定の境目をまたいでしまうとき（24.96など）は、小数第2位まで表示します。</dd>
+  <dt>入力した身長や体重はどこかに送られますか？</dt>
+  <dd>いいえ。計算はすべてお使いのブラウザの中で行い、外部には送りません。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>目標とするBMI・子どもの体格の見方・BMIの限界：厚生労働省 <a href="https://www.mhlw.go.jp/stf/newpage_44138.html" rel="noopener">「日本人の食事摂取基準（2025年版）」策定検討会報告書</a>（エネルギー、乳児・小児の章）</li>
+  <li>肥満度分類・標準体重：日本肥満学会の分類（厚生労働省の健康情報サイト <a href="https://kennet.mhlw.go.jp/information/information/dictionary/metabolic/ym-002.html" rel="noopener">「BMI」</a>に掲載）</li>
+</ul>
+<p class="small">2026年12月確認。</p>
+
+<p class="small">関連ツール：<a href="{{base}}age/">年齢計算</a> ・ <a href="{{base}}percent/">パーセント計算（増減率）</a> ・ <a href="{{base}}shaku/">尺・寸・間 ⇔ cm・m 換算</a></p>
+
+<script type="module">
+import { calcBmi, weightForBmi } from '{{base}}assets/js/lib/bmi.js';
+import { $, num, tabs, showError } from '{{base}}assets/js/ui.js';
+tabs($('#tool'));
+const out = $('#out');
+const kgText = (n) => `${n.toFixed(1)}kg`;
+let tab = 'bmi';
+function run() {
+  const other = tab === 'bmi' ? '#kg' : '#want';
+  if ($('#cm').value.trim() === '' || $(other).value.trim() === '') {
+    out.textContent = tab === 'bmi' ? '身長と体重を入れると、ここに結果が出ます。' : '身長と目標のBMIを入れると、ここに結果が出ます。';
+    return;
+  }
+  const cm = num($('#cm').value), v = num($(other).value);
+  if (!(cm >= 100 && cm <= 250)) return showError(out, '身長は100〜250cmの範囲で、cmで入れてください。');
+  if (tab === 'target') {
+    if (!(v >= 10 && v <= 50)) return showError(out, '目標のBMIは10〜50の範囲で入れてください。');
+    out.innerHTML = `<span class="big">約${kgText(weightForBmi(cm, v))}</span><br><span class="small">身長${cm}cmでBMI ${(Math.round(v * 10) / 10).toFixed(1)}になる体重</span>`;
+    return;
+  }
+  if (!(v >= 20 && v <= 300)) return showError(out, '体重は20〜300kgの範囲で入れてください。');
+  const r = calcBmi(cm, v, $('#age').value), t = r.target;
+  const d = Math.abs(r.diff).toFixed(1);
+  const diff = d === '0.0' ? 'ほぼ同じ' : `今の体重は${d}kg${r.diff > 0 ? '多い' : '少ない'}`;
+  const state = { in: '範囲内です', below: '範囲より低めです', above: '範囲より高めです' }[t.state];
+  out.innerHTML = `<span class="big">BMI ${r.text}</span>　${r.cls.name}<br>` +
+    `標準体重（BMI 22）：<strong>${kgText(r.standard)}</strong>（${diff}）<br>` +
+    `普通体重の範囲：${kgText(r.normal.min)}〜${kgText(r.normal.max)}<br>` +
+    `${t.label}の目標BMI ${t.text}：<strong>${state}</strong><br><span class="small">体重では${kgText(t.min)}〜${kgText(t.max)}</span>`;
+}
+document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { tab = b.dataset.tab; run(); }));
+document.querySelectorAll('#cm, #kg, #age, #want').forEach((el) => el.addEventListener('input', run));
+run();
+</script>
