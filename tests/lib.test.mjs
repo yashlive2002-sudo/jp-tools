@@ -680,3 +680,35 @@ test('年収の手取り: ページの例・早見の数字と逆算', () => {
   for (const bad of [{ income: 999999 }, { income: 20000001 }, { income: NaN }, { income: 3e6, bonus: 3e6 }, { income: 3e6, bonus: -1 }, { income: 3e6, child: 1.5 }, { income: 3e6, general: NaN }]) assert.throws(() => calcNenshu({ ...o, ...bad }));
   assert.throws(() => incomeForTedori(NaN, o));
 });
+
+import { kazoeIn, yakuOf, yakuSchedule, yakuTable, chojuSchedule, chojuTable, CHOJU } from '../assets/js/lib/yakudoshi.js';
+
+test('厄年: 2027年の本厄と前厄・後厄の生まれ年', () => {
+  assert.deepEqual(yakuTable(2027, 'male').map((r) => [r.mae, r.hon, r.ato]), [[2004, 2003, 2002], [1987, 1986, 1985], [1968, 1967, 1966]]);
+  assert.deepEqual(yakuTable(2027, 'female').map((r) => r.hon), [2009, 1995, 1991, 1967]);
+  assert.deepEqual(yakuSchedule(1986, 'male')[1], { kazoe: 42, big: true, optional: false, mae: 2026, hon: 2027, ato: 2028 });
+});
+
+test('厄年: 判定と、早見表・生まれ年からの一覧が一致する', () => {
+  assert.deepEqual([31, 32, 33, 34, 35, 36, 37, 38, 39].map((k) => yakuOf(k, 'female')?.kind ?? null), [null, '前厄', '本厄', '後厄', null, '前厄', '本厄', '後厄', null]);
+  assert.equal(yakuOf(61, 'female').optional, true);
+  assert.equal(yakuOf(61, 'male').optional, false);
+  for (const sex of ['male', 'female']) for (let y = 1920; y <= 2026; y++) {
+    assert.equal(kazoeIn(y, 2027), kazoeAge(Date.UTC(y, 11, 31), Date.UTC(2027, 0, 1)));
+    const s = yakuOf(kazoeIn(y, 2027), sex);
+    const inSchedule = yakuSchedule(y, sex).find((r) => [r.mae, r.hon, r.ato].includes(2027));
+    const inTable = yakuTable(2027, sex).find((r) => [r.mae, r.hon, r.ato].includes(y));
+    assert.equal(s?.honyaku, inSchedule?.kazoe);
+    assert.equal(s?.honyaku, inTable?.kazoe);
+  }
+});
+
+test('長寿祝い: 還暦は数えでも満でも同じ年、ほかは1年違う', () => {
+  const s = chojuSchedule(1967);
+  assert.deepEqual([s[0].byKazoe, s[0].byMan], [2027, 2027]);
+  assert.equal(eto(1967).kanshi, eto(2027).kanshi);
+  for (const c of s.slice(1)) assert.equal(c.byMan - c.byKazoe, 1);
+  const kiju = chojuSchedule(1950).find((c) => c.name === '喜寿');
+  assert.deepEqual([kiju.byKazoe, kiju.byMan], [2026, 2027]);
+  assert.deepEqual(chojuTable(2027).map((c) => c.byMan), CHOJU.map((c) => 2027 - c.man));
+});
