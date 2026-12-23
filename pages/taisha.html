@@ -1,0 +1,100 @@
+<section class="tool" id="tool">
+  <div class="row"><label>性別 <select id="sex"><option value="female">女性</option><option value="male">男性</option></select></label></div>
+  <div class="row"><label>年齢 <input type="number" id="age" inputmode="numeric" min="18" max="120" step="1" placeholder="例 35" style="width:5.5em"> 歳</label></div>
+  <div class="row"><label>身長 <input type="number" id="cm" inputmode="decimal" min="100" max="250" step="0.1" placeholder="例 160" style="width:6.5em"> cm</label></div>
+  <div class="row"><label>体重 <input type="number" id="kg" inputmode="decimal" min="20" max="300" step="0.1" placeholder="例 55" style="width:6.5em"> kg</label></div>
+  <div class="row"><label>身体活動レベル <select id="level"><option value="low">低い（座っていることが多い）</option><option value="mid" selected>ふつう</option><option value="high">高い（立ち仕事・運動習慣）</option></select></label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+  <p class="small">18歳以上で、妊娠・授乳中でない健康な人向けの目安です。</p>
+</section>
+
+<h2>基礎代謝量と、1日に必要なカロリーの違い</h2>
+<ul>
+  <li><strong>基礎代謝量</strong>：目が覚めている状態で必要な、最小限のエネルギーです。朝、食事の前に、快適な室温で横になって測ります。</li>
+  <li><strong>1日に必要なエネルギー</strong>（推定エネルギー必要量）：基礎代謝に、仕事・家事・移動・運動で使う分を加えた量です。成人では <strong>基礎代謝量 × 身体活動レベル</strong> で求めます。</li>
+</ul>
+
+<h2>身体活動レベルの選び方</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>レベル</th><th>日常生活の内容</th><th>倍率<br>（18〜64歳）</th></tr></thead>
+  <tbody>
+    <tr><th>低い</th><td>生活の大部分が座位で、静的な活動が中心</td><td>1.50</td></tr>
+    <tr><th>ふつう</th><td>座位中心の仕事だが、職場内の移動や立ち仕事・接客、通勤や買い物で歩く、家事、軽いスポーツのいずれかを含む</td><td>1.75</td></tr>
+    <tr><th>高い</th><td>移動や立ち仕事が多い仕事、またはスポーツなど活発な運動習慣がある</td><td>2.00</td></tr>
+  </tbody>
+</table></div>
+<p>65〜74歳は、低い1.50・ふつう1.70・高い1.90です。75歳以上は、低い1.40（自宅にいてほとんど外出しない人）・ふつう1.70（自立している人）の2つで、「高い」の設定はありません。迷うときは、控えめなほうを選んで体重の変化を見てください。</p>
+
+<h2>年齢別・1日に必要なカロリー早見表</h2>
+<p>その年齢の標準的な体格（参照体重）の人の値です。体格が違う人は、上の計算を使ってください。</p>
+<h3>男性（kcal/日）</h3>
+<!--gen:taisha-eer-male-->
+<h3>女性（kcal/日）</h3>
+<!--gen:taisha-eer-female-->
+<p class="small">妊娠中の女性は、妊娠前の量に初期+50、中期+250、後期+450kcal、授乳中は+350kcalを加えます。体格や妊娠中の体重の増え方は、健診を受けている医療機関に確認してください。</p>
+
+<h2>基礎代謝量基準値（年齢別）</h2>
+<p>体重1kgあたりの基礎代謝量の基準値と、参照体重の人の基礎代謝量です。</p>
+<!--gen:taisha-bmr-table-->
+
+<h2>計算式と計算の例</h2>
+<p>18〜79歳は、身長と年齢も使う「国立健康・栄養研究所の式」で計算します。W は体重（kg）、H は身長（cm）、A は年齢です。</p>
+<ul>
+  <li>男性：(0.0481×W ＋ 0.0234×H − 0.0138×A − 0.4235) × 1000 ÷ 4.186</li>
+  <li>女性：(0.0481×W ＋ 0.0234×H − 0.0138×A − 0.9708) × 1000 ÷ 4.186</li>
+</ul>
+<p>30歳の女性、身長158cm・体重50kgなら、基礎代謝量は約1,130kcalです。身体活動レベルが「ふつう」なら、1,127 × 1.75 で、1日に必要なエネルギーは約1,970kcalになります。</p>
+<p>80歳以上は、この式の妥当性が確認されている年齢を超えるため、「基礎代謝量基準値 × 体重」で計算します。</p>
+
+<h2>ダイエットや体重管理に使うときの注意</h2>
+<p>表示される数字は推定です。同じ性別・年齢・体格でも、実際に使うエネルギーには個人差があります。食事の量が合っているかは、<strong>体重やBMIの変化</strong>で確かめるのが基本です。体重が増え続けるなら食べる量が使う量より多く、減り続けるなら少ないと考えられます。</p>
+<p>目標にする体重は、<a href="{{base}}bmi/">BMI・適正体重の計算</a>で年齢別の「目標とするBMI」を確かめてから決めてください。持病がある人、妊娠・授乳中の人、成長期の子どもは、食事を減らす前に医師や管理栄養士に相談してください。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>基礎代謝は年齢とともに下がりますか？</dt>
+  <dd>体重1kgあたりの基準値は、子どものときが高く、大人になるにつれて下がります。上の表では、男性は18〜29歳の23.7から75歳以上の21.5へ、女性は22.1から20.7へと下がります。大人の1日の基礎代謝量は、体重の違いにも左右されます。</dd>
+  <dt>ほかのサイトと計算結果が違うのはなぜですか？</dt>
+  <dd>基礎代謝の推定式は、ハリス・ベネディクトの式など複数あり、式によって結果が変わります。このページは、厚生労働省の資料に載っている国立健康・栄養研究所の式を使っています。結果の下には、基準値×体重で出した値も表示します。</dd>
+  <dt>体脂肪率は使いますか？</dt>
+  <dd>使いません。性別・年齢・身長・体重だけで推定するため、筋肉が多い人や少ない人では、実際の値とずれることがあります。</dd>
+  <dt>18歳未満はどうすればよいですか？</dt>
+  <dd>このページの計算は使わず、上の年齢別の早見表を見てください。子どもには、成長に使うエネルギーも必要です。</dd>
+  <dt>入力した身長や体重はどこかに送られますか？</dt>
+  <dd>いいえ。計算はすべてお使いのブラウザの中で行い、外部には送りません。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>基礎代謝量の推定式・基礎代謝量基準値・身体活動レベル・推定エネルギー必要量：厚生労働省 <a href="https://www.mhlw.go.jp/stf/newpage_44138.html" rel="noopener">「日本人の食事摂取基準（2025年版）」策定検討会報告書</a>「エネルギー」の章（表2〜表5、参考表2）</li>
+</ul>
+<p class="small">食事摂取基準（2025年版）は2025〜2029年度に使う基準です。2026年12月確認。</p>
+
+<p class="small">関連ツール：<a href="{{base}}bmi/">BMI・適正体重の計算</a> ・ <a href="{{base}}age/">年齢計算</a> ・ <a href="{{base}}percent/">パーセント計算</a></p>
+
+<script type="module">
+import { calcEnergy, AGE_GROUPS } from '{{base}}assets/js/lib/taisha.js';
+import { $, num, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+const kcal = (n) => `${(Math.round(n / 10) * 10).toLocaleString('ja-JP')}kcal`;
+function run() {
+  if (['#age', '#cm', '#kg'].some((s) => $(s).value.trim() === '')) { out.textContent = '年齢・身長・体重を入れると、ここに結果が出ます。'; return; }
+  try {
+    const age = num($('#age').value), kg = num($('#kg').value);
+    const r = calcEnergy({ sex: $('#sex').value, age, cm: num($('#cm').value), kg, level: $('#level').value });
+    out.innerHTML = `基礎代謝量<br><span class="big">約${kcal(r.bmr)}</span><br>` +
+      `1日に必要なエネルギー<br><span class="big">約${kcal(r.energy)}</span><br>` +
+      `<span class="small">基礎代謝量 × 身体活動レベル ${r.pal.toFixed(2)}（${r.group.label}）<br>` +
+      (r.useFormula ? `参考：基準値×体重で計算した基礎代謝量は約${kcal(r.byRef)}` : '80歳以上は、基礎代謝量基準値×体重で計算しています') + '</span>';
+  } catch (e) { showError(out, e.message); }
+}
+// 75歳以上には「高い」の設定がないので選べないようにする
+function syncLevel() {
+  const age = num($('#age').value), high = $('#level').querySelector('[value="high"]');
+  high.disabled = age >= AGE_GROUPS.at(-1).min;
+  if (high.disabled && $('#level').value === 'high') $('#level').value = 'mid';
+}
+document.querySelectorAll('#tool input, #tool select').forEach((el) => el.addEventListener('input', () => { syncLevel(); run(); }));
+syncLevel();
+run();
+</script>

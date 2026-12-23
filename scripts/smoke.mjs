@@ -94,6 +94,9 @@ const scenarios = {
   'bmi#65': async (pg) => { await pg.fill('#cm', '160'); await pg.fill('#kg', '51.2'); await pg.selectOption('#age', '65'); return '65歳以上の目標BMI 21.5〜24.9：範囲より低めです'; },
   'bmi#target': async (pg) => { await pg.click('[data-tab="target"]'); await pg.fill('#cm', '160'); return '約56.3kg'; },
   'bmi#err': async (pg) => { await pg.fill('#cm', '1.7'); await pg.fill('#kg', '65'); return '100〜250cm'; },
+  taisha: async (pg) => { await pg.fill('#age', '30'); await pg.fill('#cm', '158'); await pg.fill('#kg', '50'); return '基礎代謝量約1,130kcal1日に必要なエネルギー約1,970kcal'; },
+  'taisha#75': async (pg) => { await pg.selectOption('#level', 'high'); await pg.fill('#age', '80'); await pg.fill('#cm', '150'); await pg.fill('#kg', '50'); return '約1,760kcal基礎代謝量 × 身体活動レベル 1.70（75歳以上）'; },
+  'taisha#child': async (pg) => { await pg.fill('#age', '12'); await pg.fill('#cm', '150'); await pg.fill('#kg', '40'); return '18歳未満は'; },
   about: async () => {},
   privacy: async () => {},
 };
