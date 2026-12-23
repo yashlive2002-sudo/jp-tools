@@ -16,6 +16,7 @@ export const categories = [
   { id: 'text', name: '文章' },
   { id: 'money', name: 'お金' },
   { id: 'calc', name: '数・割合' },
+  { id: 'health', name: '健康' },
 ];
 
 export const tools = [
@@ -146,5 +147,13 @@ export const tools = [
     h1: '尺・寸・間⇔cm・m 換算ツール（鯨尺・丈・里にも対応）',
     description: '尺・寸・分・間・丈・町・里をcm・m・kmに、cmを「○尺○寸○分」に換算します。1尺＝10/33m（約30.3cm）の定義で計算。着物の鯨尺、5尺3寸のような組み合わせ入力、1間の長さや910mmモジュールとの違いも解説。',
     updated: '2026-12-21',
+  },
+  {
+    slug: 'bmi',
+    category: 'health',
+    title: 'BMI・適正体重の計算',
+    h1: 'BMI・適正体重の計算ツール（身長別の標準体重 早見表つき）',
+    description: '身長と体重からBMIと肥満度の判定、標準体重（BMI 22）との差、普通体重の範囲を計算します。18〜49歳・50〜64歳・65歳以上で違う「目標とするBMI」（食事摂取基準2025年版）にも対応。身長140〜190cmの早見表つき。',
+    updated: '2026-12-23',
   },
 ];

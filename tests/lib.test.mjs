@@ -712,3 +712,47 @@ test('長寿祝い: 還暦は数えでも満でも同じ年、ほかは1年違�
   assert.deepEqual([kiju.byKazoe, kiju.byMan], [2026, 2027]);
   assert.deepEqual(chojuTable(2027).map((c) => c.byMan), CHOJU.map((c) => 2027 - c.man));
 });
+
+import { calcBmi, weightRange, weightForBmi, BMI_CLASSES, BMI_TARGETS } from '../assets/js/lib/bmi.js';
+
+test('BMI: 計算例と判定の境目', () => {
+  const r = calcBmi(170, 65);
+  assert.deepEqual([r.text, r.cls.name, r.standard, r.diff], ['22.5', '普通体重', 63.6, 1.4]);
+  assert.deepEqual(r.normal, { min: 53.5, max: 72.2 });
+  // 160cm では 1kg/2.56㎡。ちょうど25・30・35・40は上の区分に入る
+  for (const [kg, name] of [[47.35, '低体重（やせ）'], [47.36, '普通体重'], [63.99, '普通体重'], [64, '肥満（1度）'], [76.79, '肥満（1度）'], [76.8, '肥満（2度）'], [89.6, '肥満（3度）'], [102.39, '肥満（3度）'], [102.4, '肥満（4度）']]) {
+    assert.equal(calcBmi(160, kg).cls.name, name, String(kg));
+  }
+  assert.equal(calcBmi(160, 64).text, '25.0');
+  assert.equal(calcBmi(160, 63.9).text, '24.96'); // 25.0 と表示して「普通体重」と矛盾しないように
+  assert.equal(calcBmi(160, 63.99).text, '24.99');
+});
+
+test('BMI: 年齢別の目標（食事摂取基準2025年版 表1）', () => {
+  assert.deepEqual(Object.values(BMI_TARGETS).map((t) => t.text), ['18.5〜24.9', '20.0〜24.9', '21.5〜24.9']);
+  assert.deepEqual([18, 50, 65].map((a) => calcBmi(160, 51.2, a).target.state), ['in', 'in', 'below']); // BMI 20.0
+  assert.deepEqual([18, 50, 65].map((a) => calcBmi(160, 51.1, a).target.state), ['in', 'below', 'below']);
+  for (const a of [18, 50, 65]) assert.equal(calcBmi(160, 64, a).target.state, 'above');
+});
+
+test('BMI: 体重の範囲・表示・判定が食い違わない', () => {
+  const near = (a, b) => Math.abs(a - b) < 1e-9;
+  for (let c = 1000; c <= 2500; c += 7) {
+    const cm = c / 10;
+    for (const a of [18, 50, 65]) {
+      const { min, max } = weightRange(cm, BMI_TARGETS[a].from10);
+      const st = (kg) => (kg >= 20 ? calcBmi(cm, kg, a).target.state : null);
+      if (min < 20.1) continue;
+      assert.deepEqual([st(min - 0.1), st(min), st(max), st(max + 0.1)], ['below', 'in', 'in', 'above'], `${cm} ${a}`);
+    }
+    for (let kg = 20; kg <= 300; kg += 3.37) {
+      const r = calcBmi(cm, kg);
+      const next = BMI_CLASSES[BMI_CLASSES.indexOf(r.cls) + 1];
+      assert.ok(Number(r.text) * 10 >= r.cls.from10 && (!next || Number(r.text) * 10 < next.from10), `${cm} ${kg} ${r.text}`);
+      assert.ok(Math.abs(Number(r.text) - r.bmi) <= 0.0500001);
+    }
+  }
+  assert.ok(near(weightForBmi(160, 22), 56.3));
+  for (const bad of [[99, 50], [251, 50], [160, 19], [160, 301], [NaN, 50], [160, NaN]]) assert.throws(() => calcBmi(...bad));
+  assert.throws(() => weightForBmi(160, 51));
+});

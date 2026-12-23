@@ -13,6 +13,7 @@ import { costByWatts } from '../assets/js/lib/denki.js';
 import { annuity, loan } from '../assets/js/lib/loan.js';
 import { calcNenshu, incomeForTedori } from '../assets/js/lib/nenshu.js';
 import { CHOJU, yakuTable, chojuTable } from '../assets/js/lib/yakudoshi.js';
+import { BMI_CLASSES, BMI_TARGETS, weightRange, weightForBmi } from '../assets/js/lib/bmi.js';
 import { MIN_WAGE_R8, MIN_WAGE_AVG_R8, workHours, convertPay } from '../assets/js/lib/jikyu.js';
 
 const pct = (bp) => `${(bp / 100).toFixed(2)}%`;
@@ -211,6 +212,16 @@ export const generators = {
       return `<tr><td>${man}万円</td><td>${y(a.monthly)}（時給 ${y(Math.floor(a.hourly))}）</td><td>${y(b.monthly)}（時給 ${y(Math.floor(b.hourly))}）</td></tr>`;
     }).join('\n');
     return `<div class="table-wrap"><table><thead><tr><th>年収（額面）</th><th>賞与なし（12等分）</th><th>賞与あり（月給4か月分）</th></tr></thead><tbody>\n${rows}\n</tbody></table></div>`;
+  },
+  'bmi-class-table': () => `<div class="table-wrap"><table><thead><tr><th>BMI</th><th>判定</th></tr></thead><tbody>\n${BMI_CLASSES.map((c) => `<tr><td>${c.range}</td><td>${c.name}</td></tr>`).join('\n')}\n</tbody></table></div>`,
+  'bmi-target-table': () => `<div class="table-wrap"><table><thead><tr><th>年齢</th><th>目標とするBMI</th></tr></thead><tbody>\n${Object.values(BMI_TARGETS).map((t) => `<tr><td>${t.label}</td><td>${t.text}</td></tr>`).join('\n')}\n</tbody></table></div>`,
+  'bmi-weight-table': () => {
+    const range = (cm, from10) => { const r = weightRange(cm, from10); return `${r.min.toFixed(1)}〜${r.max.toFixed(1)}`; };
+    const rows = [];
+    for (let cm = 140; cm <= 190; cm += 2) rows.push(cm);
+    for (const cm of [145, 155, 165, 175, 185]) rows.push(cm);
+    return `<div class="table-wrap"><table><thead><tr><th>身長</th><th>BMI 22<br>（標準体重）</th><th>普通体重<br>（18.5〜25未満）</th><th>65歳以上の目標<br>（21.5〜24.9）</th></tr></thead><tbody>\n${rows.sort((a, b) => a - b).map((cm) =>
+      `<tr><th>${cm}cm</th><td>${weightForBmi(cm, 22).toFixed(1)}kg</td><td>${range(cm, 185)}kg</td><td>${range(cm, 215)}kg</td></tr>`).join('\n')}\n</tbody></table></div>`;
   },
   'build-year': () => String(buildYear()),
   'build-fy': () => String(fiscalYear(jstNow())),

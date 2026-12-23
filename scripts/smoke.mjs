@@ -80,6 +80,11 @@ const scenarios = {
   'denki#year': async (pg) => { await pg.click('[data-tab="year"]'); await pg.fill('#akwh', '500'); await pg.fill('#bkwh', '300'); return '1年で6,200円安く'; },
   'denki#bill': async (pg) => { await pg.click('[data-tab="bill"]'); await pg.fill('#yen', '9300'); await pg.fill('#used', '300'); return '1kWhあたり 31円'; },
   warikan: async (pg) => { await pg.fill('#total', '10000'); await pg.fill('#people', '3'); return '3,400円'; },
+  bmi: async (pg) => { await pg.fill('#cm', '170'); await pg.fill('#kg', '65'); return 'BMI 22.5　普通体重標準体重（BMI 22）：63.6kg（今の体重は1.4kg多い）'; },
+  'bmi#25': async (pg) => { await pg.fill('#cm', '160'); await pg.fill('#kg', '64'); return 'BMI 25.0　肥満（1度）'; },
+  'bmi#65': async (pg) => { await pg.fill('#cm', '160'); await pg.fill('#kg', '51.2'); await pg.selectOption('#age', '65'); return '65歳以上の目標BMI 21.5〜24.9：範囲より低めです'; },
+  'bmi#target': async (pg) => { await pg.click('[data-tab="target"]'); await pg.fill('#cm', '160'); return '約56.3kg'; },
+  'bmi#err': async (pg) => { await pg.fill('#cm', '1.7'); await pg.fill('#kg', '65'); return '100〜250cm'; },
   about: async () => {},
   privacy: async () => {},
 };
