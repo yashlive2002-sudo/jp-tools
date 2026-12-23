@@ -820,3 +820,44 @@ test('繰上返済: 期間短縮型のほうが利息が減り、金利0%では�
   const o = { principal: 2.5e7, rate: 1.5, months: 300, amount: 1e6 };
   for (const bad of [{ amount: 2.5e7 }, { amount: 9999 }, { amount: NaN }, { months: 0 }, { rate: 11 }, { principal: NaN }]) assert.throws(() => prepay({ ...o, ...bad }));
 });
+
+import { calcEnergy, formulaBmr, ageGroup, AGE_GROUPS } from '../assets/js/lib/taisha.js';
+
+test('基礎代謝：国立健康・栄養研究所の式（手計算と一致）', () => {
+  // (0.0481×65 + 0.0234×170 − 0.0138×30 − 0.4235) × 1000 ÷ 4.186
+  assert.equal(Math.round(formulaBmr('male', 30, 170, 65)), 1497);
+  assert.equal(Math.round(formulaBmr('female', 30, 158, 50)), 1127);
+  const r = calcEnergy({ sex: 'male', age: 30, cm: 170, kg: 65 });
+  assert.equal(r.pal, 1.75);
+  assert.equal(Math.round(r.energy), 2620);
+});
+
+test('基礎代謝：年齢区分と身体活動レベルの境目、80歳以上は基準値×体重', () => {
+  assert.equal(ageGroup(29).label, '18〜29歳');
+  assert.equal(ageGroup(30).label, '30〜49歳');
+  assert.equal(ageGroup(64).pal[1], 1.75);
+  assert.equal(ageGroup(65).pal[1], 1.70);
+  const base = { sex: 'female', cm: 150, kg: 50 };
+  assert.equal(calcEnergy({ ...base, age: 79 }).useFormula, true);
+  const old = calcEnergy({ ...base, age: 80, level: 'low' });
+  assert.equal(old.useFormula, false);
+  assert.equal(Math.round(old.bmr), 1035); // 20.7 × 50
+  assert.equal(Math.round(old.energy), 1449);
+  assert.throws(() => calcEnergy({ ...base, age: 75, level: 'high' }), /75歳以上/);
+  assert.equal(calcEnergy({ ...base, age: 74, level: 'high' }).pal, 1.90);
+  assert.throws(() => calcEnergy({ ...base, age: 17 }), /18歳未満/);
+  assert.throws(() => calcEnergy({ ...base, age: 30.5 }));
+  assert.throws(() => calcEnergy({ ...base, age: 120, cm: 100, kg: 20, sex: 'x' }));
+});
+
+test('基礎代謝：表の転記が互いに合う（参考表2の成人 ≒ 基準値×参照体重×身体活動レベル）', () => {
+  for (const g of AGE_GROUPS.filter((x) => x.min >= 18)) {
+    for (const sex of ['male', 'female']) {
+      const bmr = Math.round((g[sex].ref[0] * g[sex].ref[1]) / 10) * 10;
+      g.pal.forEach((p, i) => {
+        if (p === null) return assert.equal(g[sex].eer[i], null);
+        assert.ok(Math.abs(bmr * p - g[sex].eer[i]) <= 30, `${g.label} ${sex} ${i}: ${bmr * p} と ${g[sex].eer[i]}`);
+      });
+    }
+  }
+});

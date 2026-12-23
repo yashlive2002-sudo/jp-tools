@@ -15,6 +15,7 @@ import { calcNenshu, incomeForTedori } from '../assets/js/lib/nenshu.js';
 import { furusatoLimit } from '../assets/js/lib/furusato.js';
 import { CHOJU, yakuTable, chojuTable } from '../assets/js/lib/yakudoshi.js';
 import { BMI_CLASSES, BMI_TARGETS, weightRange, weightForBmi } from '../assets/js/lib/bmi.js';
+import { AGE_GROUPS } from '../assets/js/lib/taisha.js';
 import { MIN_WAGE_R8, MIN_WAGE_AVG_R8, workHours, convertPay } from '../assets/js/lib/jikyu.js';
 
 const pct = (bp) => `${(bp / 100).toFixed(2)}%`;
@@ -33,6 +34,10 @@ const prepayTable = (head, items) => {
   const rows = items.map(([name, r]) => `<tr><th>${name}</th><td>${y(r.kikan.saved)}<br><span class="small">${span(r.kikan.shorter)}短縮</span></td><td>${y(r.gaku.saved)}<br><span class="small">毎月${r.gaku.less.toLocaleString('ja-JP')}円減</span></td></tr>`).join('\n');
   return `<div class="table-wrap"><table><thead><tr><th>${head}</th><th>期間短縮型で<br>減る利息</th><th>返済額軽減型で<br>減る利息</th></tr></thead><tbody>\n${rows}\n</tbody></table></div><p class="small">元利均等・ボーナス払いなし・金利が最後まで同じ場合の目安。手数料は含みません。</p>`;
 };
+
+// 参考表2（推定エネルギー必要量）。
+const eerTable = (sex) => `<div class="table-wrap"><table><thead><tr><th>年齢</th><th>低い</th><th>ふつう</th><th>高い</th></tr></thead><tbody>\n${AGE_GROUPS.map((g) =>
+  `<tr><th>${g.label}</th>${g[sex].eer.map((v) => `<td>${v === null ? '—' : v.toLocaleString('ja-JP')}</td>`).join('')}</tr>`).join('\n')}\n</tbody></table></div>`;
 
 export const generators = {
   // 年末に作ったページが年明けも役に立つように、今年と来年の2年分を出す。
@@ -244,6 +249,12 @@ export const generators = {
     return `<div class="table-wrap"><table><thead><tr><th>身長</th><th>BMI 22<br>（標準体重）</th><th>普通体重<br>（18.5〜25未満）</th><th>65歳以上の目標<br>（21.5〜24.9）</th></tr></thead><tbody>\n${rows.sort((a, b) => a - b).map((cm) =>
       `<tr><th>${cm}cm</th><td>${weightForBmi(cm, 22).toFixed(1)}kg</td><td>${range(cm, 185)}kg</td><td>${range(cm, 215)}kg</td></tr>`).join('\n')}\n</tbody></table></div>`;
   },
+  'taisha-eer-male': () => eerTable('male'),
+  'taisha-eer-female': () => eerTable('female'),
+  'taisha-bmr-table': () => `<div class="table-wrap"><table><thead><tr><th>年齢</th><th>男性<br>基準値<br><span class="small">kcal/kg/日</span></th><th>男性の<br>基礎代謝量<br><span class="small">参照体重</span></th><th>女性<br>基準値<br><span class="small">kcal/kg/日</span></th><th>女性の<br>基礎代謝量<br><span class="small">参照体重</span></th></tr></thead><tbody>\n${AGE_GROUPS.map((g) => {
+    const cell = ({ ref: [a, w] }) => `<td>${a.toFixed(1)}</td><td>${(Math.round((a * w) / 10) * 10).toLocaleString('ja-JP')}<br><span class="small">${w.toFixed(1)}kg</span></td>`;
+    return `<tr><th>${g.label.replace('歳', '歳<wbr>')}</th>${cell(g.male)}${cell(g.female)}</tr>`;
+  }).join('\n')}\n</tbody></table></div>`,
   'build-year': () => String(buildYear()),
   'build-fy': () => String(fiscalYear(jstNow())),
 };
