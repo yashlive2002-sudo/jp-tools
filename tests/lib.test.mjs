@@ -6,6 +6,7 @@ import { countText, genkoPages } from '../assets/js/lib/mojisu.js';
 import { HOLIDAYS, HOLIDAY_YEARS, holidaysByRule, holidayName, countBusinessDays, addBusinessDays, isBusinessDay, closedReason } from '../assets/js/lib/holidays.js';
 import { divRound, fromExcluded, fromIncluded, excludedPricesFor, invoiceTotals, splitNationalLocal, foodRateOn, compareFood } from '../assets/js/lib/shohizei.js';
 import { splitRoundUp, splitOrganizerPaysRest, splitWeighted } from '../assets/js/lib/warikan.js';
+import { KISO_FULL_R8, offsetMonths, adjustPermille, nenkinPlan, breakevenAge, totalUntil, ageText, rateText } from '../assets/js/lib/nenkin.js';
 
 test('和暦: 改元日の前後', () => {
   assert.equal(toWareki(2019, 4, 30).label, '平成31年4月30日');
@@ -913,4 +914,39 @@ test('年収の手取り：追加の控除が所得税と住民税に反映さ�
   const k = calcNenshu({ ...h, kidsElsewhere: true });
   assert.equal(k.chosei, 50000);
   assert.equal(calcNenshu(h).kazei - k.kazei, 50000);
+});
+
+test('年金の繰上げ・繰下げ: 増減率と年額', () => {
+  assert.equal(adjustPermille(offsetMonths(60)), -240);
+  assert.equal(adjustPermille(offsetMonths(60), true), -300);
+  assert.equal(adjustPermille(offsetMonths(64, 11)), -4);
+  assert.equal(adjustPermille(offsetMonths(66)), 84);
+  assert.equal(adjustPermille(offsetMonths(70)), 420);
+  assert.equal(adjustPermille(offsetMonths(75)), 840);
+  assert.equal(nenkinPlan({ kiso: KISO_FULL_R8, years: 70 }).annual, 1203166);
+  assert.equal(nenkinPlan({ kiso: KISO_FULL_R8, kosei: 1000000, years: 60 }).annual, 643948 + 760000);
+  assert.equal(rateText(-48), '4.8%減');
+});
+
+test('年金の繰上げ・繰下げ: 受け取り始める年齢の範囲', () => {
+  for (const [y, m] of [[59, 11], [75, 1], [65, 1], [65, 11], [70, 12]]) assert.throws(() => offsetMonths(y, m));
+  assert.equal(offsetMonths(65), 0);
+  assert.equal(offsetMonths(66), 12);
+  assert.throws(() => nenkinPlan({ kiso: 0, years: 65 }));
+  assert.throws(() => nenkinPlan({ kiso: -1, kosei: 100, years: 65 }));
+});
+
+test('年金の繰上げ・繰下げ: 総額が並ぶ年齢', () => {
+  assert.equal(ageText(breakevenAge(offsetMonths(60))), '80歳10か月');
+  assert.equal(ageText(breakevenAge(offsetMonths(60), true)), '76歳8か月');
+  assert.equal(ageText(breakevenAge(offsetMonths(70))), '81歳11か月');
+  assert.equal(ageText(breakevenAge(offsetMonths(75))), '86歳11か月');
+  assert.equal(breakevenAge(0), null);
+  // 繰上げはちょうど同額になる月、繰下げは初めて上回る月
+  for (const m of [-60, -13, 12, 60, 120]) {
+    const a = 1000 + adjustPermille(m), t = breakevenAge(m) - 780;
+    assert.ok(m < 0 ? a * (t - m) === 1000 * t : a * (t - m) >= 1000 * t && a * (t - 1 - m) < 1000 * (t - 1));
+  }
+  assert.equal(totalUntil(1200000, 60, 75), 6000000);
+  assert.equal(totalUntil(1200000, 60, 70), 0);
 });

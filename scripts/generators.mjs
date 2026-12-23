@@ -16,6 +16,7 @@ import { furusatoLimit } from '../assets/js/lib/furusato.js';
 import { CHOJU, yakuTable, chojuTable } from '../assets/js/lib/yakudoshi.js';
 import { BMI_CLASSES, BMI_TARGETS, weightRange, weightForBmi } from '../assets/js/lib/bmi.js';
 import { AGE_GROUPS } from '../assets/js/lib/taisha.js';
+import { KISO_FULL_R8, adjustPermille, adjusted, breakevenAge, ageText, rateText } from '../assets/js/lib/nenkin.js';
 import { MIN_WAGE_R8, MIN_WAGE_AVG_R8, workHours, convertPay } from '../assets/js/lib/jikyu.js';
 
 const pct = (bp) => `${(bp / 100).toFixed(2)}%`;
@@ -40,6 +41,10 @@ const eerTable = (sex) => `<div class="table-wrap"><table><thead><tr><th>年齢<
   `<tr><th>${g.label}</th>${g[sex].eer.map((v) => `<td>${v === null ? '—' : v.toLocaleString('ja-JP')}</td>`).join('')}</tr>`).join('\n')}\n</tbody></table></div>`;
 
 export const generators = {
+  'nenkin-table': () => `<div class="table-wrap"><table><thead><tr><th>受け取り<br>始める年齢</th><th>増減率</th><th>基礎年金<br>満額の月額</th><th>65歳開始と<br>総額が並ぶ年齢</th></tr></thead><tbody>\n${Array.from({ length: 16 }, (_, i) => {
+    const m = (i - 5) * 12, p = adjustPermille(m), be = breakevenAge(m);
+    return `<tr><th>${60 + i}歳</th><td>${m ? rateText(p) : '—'}</td><td>${Math.floor(adjusted(KISO_FULL_R8, p) / 12).toLocaleString('ja-JP')}円</td><td>${be ? ageText(be) : '—'}</td></tr>`;
+  }).join('\n')}\n</tbody></table></div>`,
   // 年収から手取り・ふるさと納税で共通の、扶養と控除の入力欄（読み取りは ui.js の readKojo）
   'kojo-inputs': () => {
     const n = (id, label, unit, step = '1') => `<div class="row"><label>${label} <input type="number" id="${id}" inputmode="${step === '1' ? 'numeric' : 'decimal'}" placeholder="0" min="0" step="${step}" style="width:6em"> ${unit}</label></div>`;

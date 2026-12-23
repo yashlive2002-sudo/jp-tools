@@ -1,0 +1,90 @@
+<section class="tool" id="tool">
+  <p class="small">65歳から受け取る場合の年金の<strong>年額</strong>を、ねんきん定期便や「ねんきんネット」で確認して入れてください。</p>
+  <div class="row"><label>老齢基礎年金（年額） <input type="number" id="kiso" inputmode="decimal" value="84.73" min="0" step="any" style="width:6.5em"> 万円</label></div>
+  <div class="row"><label>老齢厚生年金（年額） <input type="number" id="kosei" inputmode="decimal" placeholder="例 100" min="0" step="any" style="width:6.5em"> 万円</label></div>
+  <div class="row">
+    <label>受け取り始める年齢 <select id="sy"></select> 歳</label>
+    <label><select id="sm"></select> か月</label>
+  </div>
+  <div class="row"><label>生年月日 <select id="born"><option value="">昭和37年4月2日以後</option><option value="old">昭和37年4月1日以前</option></select></label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>老齢年金は原則65歳からですが、60歳まで早める<strong>繰上げ</strong>（1か月につき0.4%減）か、66歳から75歳まで遅らせる<strong>繰下げ</strong>（1か月につき0.7%増）を選べます。増減した率は一生変わりません。</p>
+
+<h2>繰上げ・繰下げの早見表（60歳〜75歳）</h2>
+<!--gen:nenkin-table-->
+<p class="small">昭和37年4月2日以後生まれ、令和8年度の老齢基礎年金の満額（年847,300円）の場合。税金・社会保険料を引く前の金額です。昭和37年4月1日以前生まれの人の繰上げは1か月0.5%（60歳で30%減）です。</p>
+
+<h2>損益分岐の年齢の考え方</h2>
+<p>早く受け取ると受け取る期間は長くなりますが、1回の額が少なくなります。このページの「総額が並ぶ年齢」は、受け取った年金の合計が65歳開始と同じになる年齢です。</p>
+<ul>
+  <li><strong>繰上げ</strong>：この年齢より長生きすると、65歳から受け取るほうが総額は多くなります。60歳開始なら80歳10か月です。</li>
+  <li><strong>繰下げ</strong>：この年齢より長生きすると、繰下げのほうが総額は多くなります。70歳開始なら81歳11か月、75歳開始なら86歳11か月です。</li>
+</ul>
+<p>目安として、65歳の人の平均余命は男性19.68年（84歳台まで）、女性24.52年（89歳台まで）です（厚生労働省「令和7年簡易生命表」）。平均なので、長生きする人もそうでない人もいます。</p>
+<p>金額は税金や保険料を引く前です。年金が増えると所得税・住民税や医療・介護の保険料、自己負担割合が上がることがあり、手取りで比べると繰下げの分岐は後ろにずれるのが一般的です。</p>
+
+<h2>繰上げを決める前に</h2>
+<ul>
+  <li>一度請求すると取り消せません。老齢基礎年金と老齢厚生年金は、原則として同時に繰り上げます。</li>
+  <li>国民年金の任意加入や、保険料の追納ができなくなります。</li>
+  <li>あとで障害の状態が重くなっても、事後重症などの障害年金は請求できません。寡婦年金も受けられなくなります。</li>
+  <li>65歳になるまでは、遺族厚生年金などと両方は受け取れず、どちらかを選びます。</li>
+</ul>
+
+<h2>繰下げを決める前に</h2>
+<ul>
+  <li>待っている間は、加給年金や振替加算を受け取れません。これらは繰下げても増えません。</li>
+  <li>65歳から66歳になるまでの間に遺族年金や障害年金を受ける権利があると、原則として繰下げできません（障害基礎年金だけの人は、老齢厚生年金を繰下げできます）。</li>
+  <li>繰下げで増えた分は、遺族厚生年金の額には反映されません。</li>
+  <li>老齢基礎年金と老齢厚生年金は、片方だけ繰り下げることもできます。</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>繰下げると決めてから、気が変わったらどうなりますか？</dt>
+  <dd>請求するときに、繰下げをせず65歳からの本来の年金をさかのぼって受け取ることも選べます。ただし、時効のため受け取れるのは過去5年分までです。70歳を過ぎてさかのぼって受け取る場合は、請求の5年前に繰下げの申出があったものとして増額される仕組みがあります（80歳以後の請求などは対象外）。</dd>
+  <dt>働きながら年金を受け取ると減りますか？</dt>
+  <dd>厚生年金に加入して働く場合、老齢厚生年金の月額と給与（賞与の12分の1を含む）の合計が65万円（令和8年度）を超えると、超えた分の半分が支給停止になります。老齢基礎年金は減りません。繰下げる場合も、停止されるはずだった分は増額の対象になりません。この計算には入っていません。</dd>
+  <dt>繰下げは75歳より後にするともっと増えますか？</dt>
+  <dd>増えません。増額は75歳（最大84%）までです。昭和27年4月1日以前生まれの人などは70歳（最大42%）までで、このツールの計算の対象外です。</dd>
+  <dt>特別支給の老齢厚生年金も繰下げできますか？</dt>
+  <dd>できません。受給開始の年齢になったら早めに請求してください。特別支給の老齢厚生年金を受けられる人の繰上げは、減額の計算が違うため、年金事務所で確認してください。</dd>
+  <dt>入力した金額はどこかに送られますか？</dt>
+  <dd>いいえ。計算はすべてお使いのブラウザの中で行い、外部には送りません。</dd>
+</dl>
+
+<h2>計算の前提と出典</h2>
+<p class="small">65歳時点の年額に増減率を掛けた目安です（加給年金・振替加算、物価や賃金による毎年の改定は含みません）。実際の額は、年金事務所や「ねんきんネット」で確認してください。2026年12月確認。</p>
+<ul class="small">
+  <li>日本年金機構 <a href="https://www.nenkin.go.jp/service/jukyu/seido/roureinenkin/kuriage-kurisage/20140421-01.html" rel="noopener">年金の繰上げ受給</a>、<a href="https://www.nenkin.go.jp/service/jukyu/seido/roureinenkin/kuriage-kurisage/20140421-02.html" rel="noopener">年金の繰下げ受給</a></li>
+  <li>日本年金機構 <a href="https://www.nenkin.go.jp/service/jukyu/seido/roureinenkin/jukyu-yoken/20150401-02.html" rel="noopener">老齢基礎年金の受給要件・支給開始時期・年金額</a>（令和8年4月分から）、<a href="https://www.nenkin.go.jp/service/jukyu/seido/roureinenkin/zaishoku/20150401-01.html" rel="noopener">在職老齢年金の計算方法</a></li>
+  <li>厚生労働省 <a href="https://www.mhlw.go.jp/toukei/saikin/hw/life/life25/index.html" rel="noopener">令和7年簡易生命表の概況</a></li>
+</ul>
+
+<p class="small">関連ツール：<a href="{{base}}age/">年齢計算</a> ・ <a href="{{base}}nenshu/">年収から手取り計算</a> ・ <a href="{{base}}wareki/">和暦・西暦 変換</a></p>
+
+<script type="module">
+import { nenkinPlan, totalUntil, ageText, rateText } from '{{base}}assets/js/lib/nenkin.js';
+import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+const fill = (sel, from, to, init) => { for (let i = from; i <= to; i++) $(sel).add(new Option(i, i)); $(sel).value = init; };
+fill('#sy', 60, 75, 65);
+fill('#sm', 0, 11, 0);
+const out = $('#out');
+const v0 = (s) => ($(s).value.trim() === '' ? 0 : Math.round(num($(s).value) * 10000));
+function run() {
+  try {
+    const r = nenkinPlan({ kiso: v0('#kiso'), kosei: v0('#kosei'), years: Number($('#sy').value), months: Number($('#sm').value), old: $('#born').value === 'old' });
+    const start = 65 * 12 + r.offset;
+    const be = r.breakeven === null ? '<span class="small">受け取り始める年齢を変えると、増減と損益分岐の年齢が出ます。</span>'
+      : r.offset < 0 ? `<strong>${ageText(r.breakeven)}</strong>を過ぎて長生きすると、65歳開始のほうが総額は多くなります` : `<strong>${ageText(r.breakeven)}</strong>を過ぎて長生きすると、繰下げのほうが総額は多くなります`;
+    const rows = [70, 75, 80, 85, 90, 95].map((a) => `<tr><th>${a}歳まで</th><td>${man(totalUntil(r.annual, r.offset, a))}</td>${r.offset ? `<td>${man(totalUntil(r.base, 0, a))}</td>` : ''}</tr>`).join('');
+    out.innerHTML = `<span class="big">月 約${yen(r.monthly)}</span><br>${ageText(start)}から・年 ${yen(r.annual)}（${rateText(r.permille)}${r.diff ? `、65歳開始より年 ${r.diff > 0 ? '＋' : '−'}${yen(Math.abs(r.diff))}` : ''}）<br>${be}` +
+      `<div class="table-wrap" style="margin-top:8px"><table><thead><tr><th>受給総額<br><span class="small">税引き前</span></th><th>${ageText(start)}開始</th>${r.offset ? '<th>65歳開始</th>' : ''}</tr></thead><tbody>${rows}</tbody></table></div>`;
+  } catch (e) { showError(out, e.message); }
+}
+function man(n) { return `${Math.round(n / 10000).toLocaleString('ja-JP')}万円`; }
+['#kiso', '#kosei', '#sy', '#sm', '#born'].forEach((s) => $(s).addEventListener('input', run));
+run();
+</script>
