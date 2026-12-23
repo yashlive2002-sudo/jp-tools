@@ -1,0 +1,141 @@
+<section class="tool" id="tool">
+  <div class="row"><label>2026年の年収（額面） <input type="number" id="man" inputmode="decimal" value="500" min="100" max="2000" step="any" style="width:7em"> 万円</label></div>
+  <div class="row"><label><input type="checkbox" id="spouse"> 配偶者を扶養している（配偶者の給与が年136万円以下）</label></div>
+  <div class="row">
+    <label>年齢
+      <select id="age">
+        <option value="under40">39歳以下</option>
+        <option value="40to64">40〜64歳</option>
+        <option value="65to69">65〜69歳</option>
+        <option value="70over">70〜74歳</option>
+      </select>
+    </label>
+  </div>
+  <div class="row"><label>寄附する額（任意） <input type="number" id="gift" inputmode="numeric" placeholder="例 50000" min="0" step="1000" style="width:7.5em"> 円</label></div>
+  <details>
+    <summary>子どもなどの扶養・賞与・そのほかの控除を入れる</summary>
+    <div class="row"><label>16歳未満 <input type="number" id="child" inputmode="numeric" placeholder="0" min="0" max="10" style="width:4.5em"> 人</label></div>
+    <div class="row"><label>19〜22歳 <input type="number" id="student" inputmode="numeric" placeholder="0" min="0" max="10" style="width:4.5em"> 人</label></div>
+    <div class="row"><label>16〜18歳・23〜69歳 <input type="number" id="general" inputmode="numeric" placeholder="0" min="0" max="10" style="width:4.5em"> 人</label></div>
+    <div class="row"><label>うち賞与（年額） <input type="number" id="bonus" inputmode="decimal" placeholder="0" min="0" step="any" style="width:6em"> 万円</label></div>
+    <div class="row"><label>iDeCo・医療費控除など（年額） <input type="number" id="other" inputmode="decimal" placeholder="0" min="0" step="any" style="width:6em"> 万円</label></div>
+    <div class="row"><label>勤務先の都道府県 <select id="pref"><!--gen:pref-options--></select></label></div>
+    <p class="small">家族の年齢は12月31日時点です。給与だけなら年収136万円以下の家族が対象です。</p>
+  </details>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>会社員・公務員など、収入が給与だけの人向けの目安です。2026年1月〜12月の寄附（所得税は2026年分、住民税は2027年度分から控除）を計算します。</p>
+
+<h2>年収・家族構成別の上限額 早見表（2026年）</h2>
+<!--gen:furusato-table-->
+<p>16歳未満の子どもは扶養控除がないため、上の表では人数に入れません。共働きは、どちらも相手の扶養に入っていない場合です。上限は夫婦別々に、それぞれの年収で計算します。</p>
+
+<h2>年内に寄附するときの締め切り</h2>
+<ul>
+  <li><strong>寄附</strong>：2026年分の控除を受けるには、12月31日までの寄附が必要です。銀行振込や払込票は、自治体側で入金を確認した日が寄附の日になることがあります。年末は、寄附先の自治体や申し込みサイトで、支払い方法ごとの締め切りを確認してください。</li>
+  <li><strong>ワンストップ特例の申請</strong>：2027年1月10日までに、寄附先の自治体に届くように出します。2027年は10日が日曜日、11日が祝日で、12日まで受け付ける自治体もありますが、扱いは自治体で違います。</li>
+  <li><strong>確定申告をする場合</strong>：2027年3月15日までに申告します。</li>
+</ul>
+<p>年末は1年間の年収がほぼ決まる時期です。12月の給与明細や源泉徴収票で年収を確かめてから、上限より少し少なめに寄附すると安心です。</p>
+
+<h2>上限額の計算のしかた</h2>
+<p>ふるさと納税では、寄附した額から2,000円を引いた残りが、次の3つに分かれて税金から引かれます。</p>
+<ol>
+  <li><strong>所得税</strong>：（寄附額 − 2,000円）× 所得税の税率（復興特別所得税などを含む）</li>
+  <li><strong>住民税の基本分</strong>：（寄附額 − 2,000円）× 10%</li>
+  <li><strong>住民税の特例分</strong>：（寄附額 − 2,000円）×（100% − 10% − 所得税の税率）。ただし<strong>住民税の所得割額の20%まで</strong></li>
+</ol>
+<p>3つ目に限度があるため、寄附が多すぎると引ききれず、自己負担が2,000円より増えます。限度ちょうどになる寄附額が「上限」です。</p>
+<p><strong>上限 ＝ 住民税の所得割額 × 20% ÷（90% − 所得税の税率 × 1.021）＋ 2,000円</strong></p>
+
+<h3>計算の例：年収500万円・独身</h3>
+<ul>
+  <li>住民税の所得割額：238,000円（<a href="{{base}}nenshu/">年収から手取り計算</a>の住民税243,000円から、均等割など5,000円を除いた額）</li>
+  <li>特例分の限度：238,000円 × 20% ＝ 47,600円</li>
+  <li>所得税の税率は5%なので、90% − 5% × 1.021 ＝ 84.895%</li>
+  <li>47,600円 ÷ 84.895% ＋ 2,000円 ＝ 約58,069円 → <strong>約58,000円</strong></li>
+</ul>
+
+<h2>2026年は基礎控除が変わった</h2>
+<p>2026年分は、所得税の基礎控除が最大104万円に引き上げられました。住民税の基礎控除は43万円のままなので、これだけで所得割額は変わりません。一方、所得税の税率の区分が下がる人は、上の式の割り算の数字が大きくなり、上限が前より下がることがあります。以前の早見表をそのまま使わず、2026年分の計算で確かめてください。</p>
+
+<h2>上限以内でも自己負担が2,000円を超える場合</h2>
+<p>所得税の税率は、課税される所得が195万円・330万円・695万円・900万円・1,800万円を超えたところで上がります。この境目を少し超えた人が確定申告をすると、寄附金控除で所得が境目より下がり、所得税の戻りが想定より少なくなります。住民税の特例分は寄附をする前の所得で割合を決めるため、その差は埋まりません。当てはまるときは、計算結果に自己負担の目安を表示します。</p>
+<p>ワンストップ特例では、所得税の分も決まった割合で住民税から引くので、この差は原則として出ません。</p>
+
+<h2>ワンストップ特例と確定申告の違い</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th></th><th>ワンストップ特例</th><th>確定申告</th></tr></thead>
+  <tbody>
+    <tr><th>使える人</th><td>確定申告がいらない給与所得者で、寄附先が5団体以内</td><td>だれでも</td></tr>
+    <tr><th>手続き</th><td>寄附先の自治体に申請</td><td>税務署に申告（e-Taxも可）</td></tr>
+    <tr><th>控除のされ方</th><td>全額が翌年度の住民税から</td><td>所得税と、翌年度の住民税から</td></tr>
+  </tbody>
+</table></div>
+<p>医療費控除などのために確定申告をすると、ワンストップ特例の申請は無効になります。申請ずみの分も含めて、すべての寄附を申告書に書いてください。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>上限を超えて寄附したら、どうなりますか？</dt>
+  <dd>寄附はできますが、超えた分の多くは自己負担になります。超えた分にも所得税と住民税の基本分の控除はあります。「寄附する額」に入れると、自己負担の目安がわかります。</dd>
+  <dt>年収は去年のものを使うのですか？</dt>
+  <dd>いいえ。寄附した年（2026年の寄附なら2026年1月〜12月）の年収で決まります。転職や育休で年収が下がった年は、上限も下がります。</dd>
+  <dt>住宅ローン控除を受けていても使えますか？</dt>
+  <dd>使えますが、このツールの計算には入っていません。住宅ローン控除で所得税がほとんどなくなる人が確定申告をすると、所得税の分を引ききれず、自己負担が増えることがあります。</dd>
+  <dt>生命保険料控除がある場合は？</dt>
+  <dd>このツールでは計算していないため、実際の上限は結果より少し低くなります。少なめに寄附してください。iDeCoの掛金と医療費控除は、控除される額を「iDeCo・医療費控除など」に入れられます。</dd>
+  <dt>専業主婦（主夫）やパートの人の名義で寄附できますか？</dt>
+  <dd>寄附はできますが、本人に所得税や住民税の所得割がかかっていなければ、控除は受けられません。控除を受けるのは寄附した本人なので、税金を払っている人の名義で寄附してください。</dd>
+  <dt>自営業や年金の人も使えますか？</dt>
+  <dd>使えません。所得や社会保険料の計算が違うためです。住民税の所得割額がわかれば、上の式で目安を出せます。</dd>
+  <dt>ほかのサイトと結果が違うのはなぜですか？</dt>
+  <dd>社会保険料を年収の15%とみなすなど、前提が違うためです。このツールは協会けんぽと厚生年金の2026年度の料率で計算しています。</dd>
+  <dt>入力した金額はどこかに送られますか？</dt>
+  <dd>いいえ。計算はすべてお使いのブラウザの中で行い、外部には送りません。</dd>
+</dl>
+
+<h2>計算の前提と出典</h2>
+<p class="small">給与以外の所得、株や不動産の売却、所得金額調整控除（年収850万円を超えて23歳未満の扶養親族がいる人など）は計算に入れていません。住民税は標準税率の10%で計算した目安です。正確な上限は、お住まいの市区町村の住民税の窓口で確認してください。</p>
+<ul class="small">
+  <li>控除のしくみ・計算式・手続き：国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1155.htm" rel="noopener">No.1155 ふるさと納税（寄附金控除）</a>（令和8年4月1日現在法令等）</li>
+  <li>所得税の税率・基礎控除：国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2260.htm" rel="noopener">No.2260</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1199.htm" rel="noopener">No.1199</a>（令和8年分）</li>
+  <li>特例分の割合の決め方：住民税の課税所得から「所得税と住民税の人的控除の差」と「所得税の基礎控除のうち48万円を超える分」を引いた額で区分を決めます（令和8年度の住民税からの扱い。総務省の通知、<a href="https://www.city.chiyoda.lg.jp/koho/kurashi/zekin/juminze/furusatonozei-seido-shinkoku.html" rel="noopener">千代田区の案内</a>）</li>
+  <li>社会保険料と住民税の計算は、<a href="{{base}}nenshu/">年収から手取り計算</a>と同じです。</li>
+</ul>
+<p class="small">2026年12月確認。</p>
+
+<p class="small">関連ツール：<a href="{{base}}nenshu/">年収から手取り計算</a> ・ <a href="{{base}}tedori/">月給の手取り計算</a> ・ <a href="{{base}}days/">日数計算（締め切りまで何日）</a></p>
+
+<script type="module">
+import { furusatoLimit, furusatoCost } from '{{base}}assets/js/lib/furusato.js';
+import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+$('#pref').value = '東京都';
+const out = $('#out');
+const v0 = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
+const about = (n) => `約${yen(Math.round(n / 100) * 100)}`;
+const row = (k, v) => `<tr><th>${k}</th><td>${v}</td></tr>`;
+function run() {
+  try {
+    if ($('#man').value.trim() === '') { out.textContent = '年収を入れると、ここに上限の目安が出ます。'; return; }
+    const f = furusatoLimit({
+      income: Math.round(num($('#man').value) * 10000), bonus: Math.round(v0('#bonus') * 10000), other: Math.round(v0('#other') * 10000),
+      pref: $('#pref').value, age: $('#age').value, spouse: $('#spouse').checked, child: v0('#child'), student: v0('#student'), general: v0('#general'),
+    });
+    if (!f.limit) { out.innerHTML = '<strong>控除を受けられない見込みです</strong><br><span class="small">この条件では、住民税の所得割がかからないためです。寄附した額は、ほぼ全額が自己負担になります。</span>'; return; }
+    const typed = $('#gift').value.trim() !== '';
+    const gift = typed ? Math.floor(num($('#gift').value)) : f.limit;
+    const c = furusatoCost(gift, f);
+    const over = typed && gift > f.limit;
+    const edge = c.cost > 2300 && !over;
+    out.innerHTML = `<span class="big">上限の目安 約${yen(f.limit)}</span><br>` +
+      (over ? `<strong>寄附する額が上限を超えています。</strong><br>` : '') +
+      `${typed ? '' : '上限まで'}${yen(gift)}を寄附すると、自己負担は<strong>${about(c.cost)}</strong>` +
+      (edge ? '<br><span class="small">確定申告をすると、寄附金控除で所得税の税率の区分が下がるため、自己負担が2,000円を超えます。ワンストップ特例なら、この差は原則として出ません。</span>' : '') +
+      '<div class="table-wrap"><table><tbody>' + row('所得税から', about(c.shotokuzei)) + row('住民税から（基本分）', about(c.kihon)) + row('住民税から（特例分）', about(c.tokurei)) +
+      '</tbody></table></div><span class="small">' + `確定申告をした場合の内訳。住民税の所得割額（目安）${yen(f.shotokuwari)}、特例分の限度 ${yen(f.cap)}</span>`;
+  } catch (e) { showError(out, e.message); }
+}
+document.querySelectorAll('#tool input, #tool select').forEach((el) => el.addEventListener('input', run));
+run();
+</script>

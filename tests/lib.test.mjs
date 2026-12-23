@@ -756,3 +756,38 @@ test('BMI: 体重の範囲・表示・判定が食い違わない', () => {
   for (const bad of [[99, 50], [251, 50], [160, 19], [160, 301], [NaN, 50], [160, NaN]]) assert.throws(() => calcBmi(...bad));
   assert.throws(() => weightForBmi(160, 51));
 });
+
+import { furusatoLimit, furusatoCost, taxRate, tokureiRate } from '../assets/js/lib/furusato.js';
+
+test('ふるさと納税: 計算例と特例分の割合', () => {
+  const o = { pref: '東京都', age: 'under40' };
+  const f = furusatoLimit({ ...o, income: 5000000 });
+  // 238,000 × 20% ÷ 84.895% + 2,000 = 58,069
+  assert.deepEqual([f.shotokuwari, f.cap, f.rate, f.limit], [238000, 47600, 5, 58000]);
+  // 国税庁 No.1155 の式。自治体の表の 84.895%・79.79%・69.58% などと一致
+  assert.deepEqual([0, 5, 10, 20, 23, 33, 40, 45].map(tokureiRate), [90000, 84895, 79790, 69580, 66517, 56307, 49160, 44055]);
+  assert.deepEqual([0, 1000, 1950000, 1951000, 3300000, 3301000, 6950000, 6951000, 9000000, 9001000, 18000000, 18001000, 40001000].map(taxRate), [0, 5, 5, 10, 10, 20, 20, 23, 23, 33, 33, 40, 45]);
+  assert.equal(furusatoLimit({ ...o, income: 1000000 }).limit, 0);
+  assert.ok(furusatoLimit({ ...o, income: 5000000, other: 276000 }).limit < f.limit);
+  assert.throws(() => furusatoLimit({ ...o, income: 5000000, other: -1 }));
+});
+
+test('ふるさと納税: 上限までなら自己負担は2,000円、超えると増える', () => {
+  for (const age of ['under40', '40to64']) for (const fam of [{}, { spouse: true }, { spouse: true, student: 1 }, { general: 2 }]) {
+    for (let m = 200; m <= 2000; m += 3) {
+      const f = furusatoLimit({ pref: '大阪府', age, income: m * 10000, ...fam });
+      if (!f.limit) continue;
+      // 特例分の区分は、所得税の実際の課税所得の区分と同じになる（人的控除の差を戻しているため）
+      if (f.nenshu.kazei > 0) assert.ok(Math.abs(f.base - f.nenshu.kazei) <= 1000, `${m}`);
+      const c = furusatoCost(f.limit, f);
+      const after = f.nenshu.kazei - (f.limit - 2000);
+      if (f.nenshu.kazei > 0 && after > 0 && taxRate(after) === taxRate(f.base) && taxRate(f.nenshu.kazei) === f.rate) assert.ok(c.cost <= 2003, `${m} ${c.cost}`);
+      assert.ok(furusatoCost(f.limit + 20000, f).cost > c.cost + 5000, `${m}`);
+    }
+  }
+  const f = furusatoLimit({ pref: '東京都', age: 'under40', income: 6770000 });
+  assert.ok(furusatoCost(f.limit, f).cost > 5000); // 330万円の境目を少し超えた人
+  assert.equal(furusatoCost(0, f).cost, 0);
+  assert.equal(furusatoCost(1500, f).cost, 1500);
+  assert.throws(() => furusatoCost(NaN, f));
+});

@@ -12,6 +12,7 @@ import { convertLength, fromShakkan, toShakkan, shakkanText } from '../assets/js
 import { costByWatts } from '../assets/js/lib/denki.js';
 import { annuity, loan } from '../assets/js/lib/loan.js';
 import { calcNenshu, incomeForTedori } from '../assets/js/lib/nenshu.js';
+import { furusatoLimit } from '../assets/js/lib/furusato.js';
 import { CHOJU, yakuTable, chojuTable } from '../assets/js/lib/yakudoshi.js';
 import { BMI_CLASSES, BMI_TARGETS, weightRange, weightForBmi } from '../assets/js/lib/bmi.js';
 import { MIN_WAGE_R8, MIN_WAGE_AVG_R8, workHours, convertPay } from '../assets/js/lib/jikyu.js';
@@ -47,6 +48,13 @@ export const generators = {
     }).join('\n');
     return `<div class="table-wrap"><table><thead><tr><th>年収</th><th>手取り<br>（扶養なし）</th><th>12で<br>割ると</th><th>割合</th><th>手取り<br>（配偶者を扶養）</th></tr></thead><tbody>\n${rows}\n</tbody></table></div>` +
       '<p class="small">単位は万円。東京都の会社・39歳以下・賞与なし・協会けんぽの場合の目安。住民税を含みます。</p>';
+  },
+  'furusato-table': () => {
+    const cols = [{}, { spouse: true }, { spouse: true, general: 1 }, { spouse: true, student: 1 }];
+    const rows = [300, 350, 400, 450, 500, 550, 600, 650, 700, 750, 800, 900, 1000, 1200, 1500, 2000].map((m) =>
+      `<tr><td>${m.toLocaleString('ja-JP')}万円</td>${cols.map((c) => `<td>${furusatoLimit({ pref: '東京都', age: 'under40', income: m * 10000, ...c }).limit.toLocaleString('ja-JP')}</td>`).join('')}</tr>`).join('\n');
+    return `<div class="table-wrap"><table><thead><tr><th>年収</th><th>独身・<br>共働き</th><th>配偶者を<br>扶養</th><th>配偶者＋<br>高校生1人</th><th>配偶者＋<br>大学生1人</th></tr></thead><tbody>\n${rows}\n</tbody></table></div>` +
+      '<p class="small">単位は円（1,000円未満切り捨て）。東京都の会社・39歳以下・賞与なし・協会けんぽで、ほかに控除がない場合の目安。高校生は16〜18歳、大学生は19〜22歳。</p>';
   },
   'nenshu-need-table': () => {
     const rows = [15, 18, 20, 23, 25, 28, 30, 35, 40, 45, 50, 60].map((m) => {

@@ -101,11 +101,13 @@ const count = (n, name) => {
  * @param {boolean} [p.spouse] 配偶者控除の対象になる配偶者（70歳未満）がいるか
  * @param {number} [p.general] 16〜18歳・23〜69歳の扶養親族の数
  * @param {number} [p.student] 19〜22歳の扶養親族の数
+ * @param {number} [p.other] そのほかの所得控除の年額（所得税と住民税で同じ額になるもの。iDeCo・医療費控除など）
  * @param {number} [p.child] 16歳未満の扶養親族の数（住民税の非課税の判定だけに使う）
  */
-export function calcNenshu({ income, bonus = 0, times = 2, pref, age, koyo = 'general', spouse = false, general = 0, student = 0, child = 0 }) {
+export function calcNenshu({ income, bonus = 0, times = 2, pref, age, koyo = 'general', spouse = false, general = 0, student = 0, child = 0, other = 0 }) {
   if (!Number.isFinite(income) || income < MIN_INCOME || income > MAX_INCOME) throw new Error('年収は100万円〜2,000万円で入れてください');
   if (!Number.isFinite(bonus) || bonus < 0) throw new Error('賞与は0円以上で入れてください');
+  if (!Number.isFinite(other) || other < 0) throw new Error('そのほかの控除は0円以上で入れてください');
   if (![1, 2, 3].includes(times)) throw new Error('賞与の回数は1〜3回にしてください');
   count(general, '扶養している人の数'); count(student, '扶養している人の数'); count(child, '16歳未満の子どもの数');
   income = Math.floor(income); bonus = Math.floor(bonus);
@@ -120,17 +122,18 @@ export function calcNenshu({ income, bonus = 0, times = 2, pref, age, koyo = 'ge
   const shotoku = kyuyoShotoku(income);
   const [hs, hj, hd] = spouse ? haigushaKojo(shotoku) : [0, 0, 0];
   const kiso = kisoKojo(shotoku);
-  const kazei = floor1000(shotoku - shakai - kiso - hs - 380000 * general - 630000 * student);
+  const kazei = floor1000(shotoku - shakai - kiso - hs - 380000 * general - 630000 * student - other);
   const tax = shotokuzei(kazei);
+  const diff = 50000 + hd + 50000 * general + 180000 * student;
   const jumin = juminzei({
     shotoku,
-    kojo: shakai + 430000 + hj + 330000 * general + 450000 * student,
-    diff: 50000 + hd + 50000 * general + 180000 * student,
+    kojo: shakai + 430000 + hj + 330000 * general + 450000 * student + other,
+    diff,
     // 本人の所得が1,000万円を超えると「同一生計配偶者」として数えるが、その所得では非課税にならないので結果は同じ
     people: (spouse ? 1 : 0) + general + student + child,
   });
   const total = shakai + tax + jumin.total;
-  return { monthlyPay, kenko, shienkin, nenkin, koyo: koyoTotal, shakai, shotoku, kiso, kazei, tax, jumin, total, tedori: income - total, firstYear: income - shakai - tax };
+  return { monthlyPay, kenko, shienkin, nenkin, koyo: koyoTotal, shakai, shotoku, kiso, diff, kazei, tax, jumin, total, tedori: income - total, firstYear: income - shakai - tax };
 }
 
 /** 手取りの年額が target 円以上になる、いちばん低い年収（1万円きざみ）。見つからなければ null。 */
