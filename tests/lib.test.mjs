@@ -12,6 +12,8 @@ import { monthlyHours, hourlyFromMonthly, exceedsLegalHours, zangyoPay } from '.
 import { serviceYears, taishokuKojo, shotokuzeiTaishoku, taishokuPlan } from '../assets/js/lib/taishoku.js';
 import { AGE_BANDS, BENEFIT_MIN, ageBand, wageDaily, benefitDaily, benefitDays, shitsugyoPlan } from '../assets/js/lib/shitsugyo.js';
 
+import { TYPES as Y_TYPES, addMonths, grant, yukyuPlan } from '../assets/js/lib/yukyu.js';
+
 test('和暦: 改元日の前後', () => {
   assert.equal(toWareki(2019, 4, 30).label, '平成31年4月30日');
   assert.equal(toWareki(2019, 5, 1).label, '令和元年5月1日');
@@ -1081,4 +1083,49 @@ test('失業給付：給付日数と給付制限', () => {
   assert.equal(shitsugyoPlan({ monthly: 250000, age: 35, period: 1, reason: 'juseki' }).wait, 3);
   assert.throws(() => shitsugyoPlan({ monthly: NaN, age: 35, period: 1, reason: 'self' }));
   assert.throws(() => shitsugyoPlan({ monthly: 250000, age: 35.5, period: 1, reason: 'self' }));
+});
+
+test('有給休暇: 厚労省の付与日数の表', () => {
+  assert.deepEqual(Y_TYPES.full.days, [10, 11, 12, 14, 16, 18, 20]);
+  assert.deepEqual(Y_TYPES.d4.days, [7, 8, 9, 10, 12, 13, 15]);
+  assert.deepEqual(Y_TYPES.d3.days, [5, 6, 6, 8, 9, 10, 11]);
+  assert.deepEqual(Y_TYPES.d2.days, [3, 4, 4, 5, 6, 6, 7]);
+  assert.deepEqual(Y_TYPES.d1.days, [1, 2, 2, 2, 3, 3, 3]);
+});
+
+test('有給休暇: 付与日（月末・うるう年）', () => {
+  const d = Date.UTC;
+  assert.equal(addMonths(d(2026, 3, 1), 6), d(2026, 9, 1));
+  assert.equal(addMonths(d(2026, 7, 31), 6), d(2027, 2, 1)); // 2/31 はないので3/1
+  assert.equal(addMonths(d(2027, 7, 29), 6), d(2028, 1, 29)); // うるう年
+  assert.equal(addMonths(d(2027, 2, 31), 6), d(2027, 9, 1)); // 9/31 はないので10/1
+  assert.equal(grant(d(2027, 7, 29), 'full', 2).date, d(2029, 2, 1));
+  assert.equal(grant(d(2027, 7, 29), 'full', 5).date, d(2032, 1, 29));
+  assert.equal(grant(d(2026, 3, 1), 'full', 1).until, d(2028, 8, 30));
+});
+
+test('有給休暇: 入社日からの予定', () => {
+  const d = Date.UTC;
+  const hire = d(2025, 3, 1);
+  const before = yukyuPlan({ hire, type: 'full', on: d(2025, 8, 30) });
+  assert.equal(before.latest, null);
+  assert.equal(before.daysToNext, 1);
+  assert.equal(before.maxDays, 0);
+  const day = yukyuPlan({ hire, type: 'full', on: d(2025, 9, 1) });
+  assert.equal(day.latest.days, 10);
+  assert.equal(day.next.days, 11);
+  // 3回目の付与の日には、1回目は時効になっている。
+  assert.equal(yukyuPlan({ hire, type: 'full', on: d(2027, 8, 30) }).maxDays, 21);
+  assert.equal(yukyuPlan({ hire, type: 'full', on: d(2027, 9, 1) }).maxDays, 23);
+  // 20年勤続でも20日で頭打ち、持てるのは40日。
+  const long = yukyuPlan({ hire: d(2000, 3, 1), type: 'full', on: d(2026, 11, 24) });
+  assert.equal(long.next.days, 20);
+  assert.equal(long.maxDays, 40);
+  assert.equal(long.schedule.at(-1).service, '29年6か月');
+  // 年5日の義務は10日以上の付与だけ。
+  assert.equal(grant(hire, 'd4', 3).fiveBy, null);
+  assert.equal(grant(hire, 'd4', 4).days, 10);
+  assert.ok(grant(hire, 'd4', 4).fiveBy);
+  assert.throws(() => yukyuPlan({ hire: NaN, type: 'full', on: hire }), /入社日/);
+  assert.throws(() => yukyuPlan({ hire, type: 'x', on: hire }), /働き方/);
 });

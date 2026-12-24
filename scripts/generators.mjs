@@ -20,6 +20,7 @@ import { KISO_FULL_R8, adjustPermille, adjusted, breakevenAge, ageText, rateText
 import { zangyoPay, hourlyFromMonthly } from '../assets/js/lib/zangyo.js';
 import { taishokuKojo, taishokuPlan } from '../assets/js/lib/taishoku.js';
 import { AGE_BANDS, TOKUTEI_DAYS, GENERAL_DAYS, benefitDaily, wageDaily } from '../assets/js/lib/shitsugyo.js';
+import { SERVICE as YUKYU_SERVICE, TYPES as YUKYU_TYPES } from '../assets/js/lib/yukyu.js';
 import { MIN_WAGE_R8, MIN_WAGE_AVG_R8, workHours, convertPay } from '../assets/js/lib/jikyu.js';
 
 const pct = (bp) => `${(bp / 100).toFixed(2)}%`;
@@ -272,6 +273,8 @@ export const generators = {
     `<tr><th>${l}</th><td>${GENERAL_DAYS[i + 2]}日</td></tr>`).join('\n')}\n</tbody></table></div>`,
   'shitsugyo-tokutei-table': () => `<div class="table-wrap"><table><thead><tr><th>年齢＼加入期間</th>${['1年<br>未満', '1〜5年', '5〜10年', '10〜20年', '20年<br>以上'].map((l) => `<th>${l}</th>`).join('')}</tr></thead><tbody>\n${TOKUTEI_DAYS.map((r) =>
     `<tr><th>${r.label}</th>${r.days.map((d) => `<td>${d ?? '―'}${d ? '日' : ''}</td>`).join('')}</tr>`).join('\n')}\n</tbody></table></div>`,
+  'yukyu-full-table': () => `<div class="table-wrap"><table><thead><tr><th>継続勤務</th><th>付与日数</th></tr></thead><tbody>\n${YUKYU_SERVICE.map((s, i) => `<tr><th>${s}</th><td>${YUKYU_TYPES.full.days[i]}日</td></tr>`).join('\n')}\n</tbody></table></div>`,
+  'yukyu-part-table': () => `<div class="table-wrap"><table><thead><tr><th>継続勤務</th>${['d4', 'd3', 'd2', 'd1'].map((k) => `<th>週${YUKYU_TYPES[k].week}<br><span class="small">年${YUKYU_TYPES[k].year.replace('〜', '〜<wbr>')}</span></th>`).join('')}</tr></thead><tbody>\n${YUKYU_SERVICE.map((s, i) => `<tr><th>${s.replace('年', '年<wbr>')}</th>${['d4', 'd3', 'd2', 'd1'].map((k) => `<td>${YUKYU_TYPES[k].days[i]}日</td>`).join('')}</tr>`).join('\n')}\n</tbody></table></div>`,
   'jikyu-table': () => {
     const h = workHours(8, 20, 'month');
     const y = (n) => `${Math.round(n).toLocaleString('ja-JP')}円`;
