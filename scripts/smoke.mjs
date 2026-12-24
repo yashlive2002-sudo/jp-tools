@@ -116,6 +116,9 @@ const scenarios = {
   yukyu: async (pg) => { await pg.fill('#on', '2026-12-24'); await pg.fill('#hire', '2025-04-01'); return '次の付与 12日2027年10月1日（金）・あと281日直近の付与2026年10月1日に11日2025/10/1分の期限2027年9月30日まで2026/10/1分の期限2028年9月30日まで持てる日数の上限1日も使っていない場合21日年5日の取得2027年9月30日まで'; },
   'yukyu#part': async (pg) => { await pg.fill('#on', '2026-12-24'); await pg.selectOption('#type', 'd3'); await pg.fill('#hire', '2026-10-01'); return '次の付与 5日2027年4月1日'; },
   'yukyu#err': async (pg) => { await pg.fill('#hire', ''); return '入社日を入れてください'; },
+  ikuji: async () => '1か月（67%）開始から180日まで167,493円',
+  'ikuji#father': async (pg) => { await pg.selectOption('#who', 'father'); await pg.selectOption('#length', 'w2'); await pg.fill('#man', '30'); return '総額の目安 112,000円'; },
+  'ikuji#err': async (pg) => { await pg.fill('#man', ''); return '月給を入れてください'; },
   about: async () => {},
   privacy: async () => {},
 };

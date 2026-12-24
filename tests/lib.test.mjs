@@ -13,6 +13,7 @@ import { serviceYears, taishokuKojo, shotokuzeiTaishoku, taishokuPlan } from '..
 import { AGE_BANDS, BENEFIT_MIN, ageBand, wageDaily, benefitDaily, benefitDays, shitsugyoPlan } from '../assets/js/lib/shitsugyo.js';
 
 import { TYPES as Y_TYPES, addMonths, grant, yukyuPlan } from '../assets/js/lib/yukyu.js';
+import { DAILY_MAX, DAILY_MIN, wageDaily as ikujiDaily, amount, ikujiPlan } from '../assets/js/lib/ikuji.js';
 
 test('和暦: 改元日の前後', () => {
   assert.equal(toWareki(2019, 4, 30).label, '平成31年4月30日');
@@ -1128,4 +1129,48 @@ test('有給休暇: 入社日からの予定', () => {
   assert.ok(grant(hire, 'd4', 4).fiveBy);
   assert.throws(() => yukyuPlan({ hire: NaN, type: 'full', on: hire }), /入社日/);
   assert.throws(() => yukyuPlan({ hire, type: 'x', on: hire }), /働き方/);
+});
+
+test('育児休業給付金: 上限・下限と厚労省の例', () => {
+  // 支給上限額・下限額（令和8年8月1日から）。
+  assert.equal(amount(DAILY_MAX, 30, 67), 332454);
+  assert.equal(amount(DAILY_MAX, 30, 50), 248100);
+  assert.equal(amount(DAILY_MAX, 28, 67), 310290);
+  assert.equal(amount(DAILY_MAX, 28, 13), 60205);
+  assert.equal(amount(DAILY_MIN, 30, 67), 64380);
+  assert.equal(amount(DAILY_MIN, 30, 50), 48045);
+  assert.equal(amount(DAILY_MIN, 28, 13), 11658);
+  assert.equal(ikujiDaily(1_000_000), 16540);
+  assert.equal(ikujiDaily(50_000), 3203);
+  // 賃金日額1万円: 30日で201,000円、28日の上乗せ36,400円。
+  assert.equal(amount(ikujiDaily(300000), 30, 67), 201000);
+  assert.equal(amount(ikujiDaily(300000), 28, 13), 36400);
+});
+
+test('育児休業給付金: 期間と180日の境目', () => {
+  const d = Date.UTC;
+  // 厚労省の例: 10月5日生まれ。母親は12月1日から、最後は1歳の誕生日の前々日。
+  const birth = d(2026, 9, 5);
+  const m = ikujiPlan({ monthly: 300000, birth, who: 'mother', length: 'y1' });
+  assert.equal(m.start, d(2026, 11, 1));
+  assert.equal(m.end, d(2027, 9, 3));
+  assert.equal(m.periods.length, 11);
+  assert.equal(m.periods[5].pay, 201000);
+  assert.equal(m.periods[6].pay, 150000);
+  assert.equal(m.periods.at(-1).days, 3); // 10月1日〜3日
+  assert.equal(m.total, 201000 * 6 + 150000 * 4 + amount(10000, 3, 50) + 36400);
+  // 父親2週間: 14日分の80%。
+  const f = ikujiPlan({ monthly: 300000, birth, who: 'father', length: 'w2' });
+  assert.equal(f.periods[0].days, 14);
+  assert.equal(f.total, 112000);
+  assert.equal(ikujiPlan({ monthly: 300000, birth, who: 'father', length: 'w2', support: false }).total, 93800);
+  // 1か月は、終了日を含む期間なので暦の日数。
+  assert.equal(ikujiPlan({ monthly: 300000, birth, who: 'father', length: 'm1' }).periods[0].days, 31);
+  // 6か月: 30日×5 ＋ 最後の実日数。181日目以降は50%。
+  const six = ikujiPlan({ monthly: 300000, birth: d(2026, 6, 1), who: 'father', length: 'm6' });
+  assert.equal(six.periods.at(-1).days, 31);
+  assert.equal(six.periods.at(-1).high, 30);
+  assert.equal(six.periods.at(-1).pay, 201000 + 5000);
+  assert.throws(() => ikujiPlan({ monthly: 0, birth, who: 'mother', length: 'y1' }), /月給/);
+  assert.throws(() => ikujiPlan({ monthly: 1, birth: NaN, who: 'mother', length: 'y1' }), /出産日/);
 });

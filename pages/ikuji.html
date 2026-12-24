@@ -1,0 +1,105 @@
+<section class="tool" id="tool">
+  <div class="row"><label>休業前の月給（総支給・賞与を除く6か月の平均） <input type="number" id="man" inputmode="decimal" value="25" min="0" step="any" style="width:5.5em"> 万円</label></div>
+  <div class="row"><label>育休を取る人
+    <select id="who">
+      <option value="mother">母親（産後休業のあと）</option>
+      <option value="father">父親（出産日から）</option>
+    </select></label></div>
+  <div class="row"><label>出産日（予定日） <input type="date" id="birth" value="2027-01-15" min="2025-04-01" max="2035-12-31"></label></div>
+  <div class="row"><label>休む期間
+    <select id="length">
+      <option value="w2">2週間</option>
+      <option value="m1">1か月</option>
+      <option value="m3">3か月</option>
+      <option value="m6">6か月</option>
+      <option value="y1" selected>子が1歳になる前まで</option>
+    </select></label></div>
+  <div class="row"><label><input type="checkbox" id="support" checked> 出生後休業支援給付金（13%上乗せ）の条件を満たす</label></div>
+  <p class="small">母親は「父親も出産後8週間以内に14日以上育休を取る」か「配偶者が専業主夫・自営業、ひとり親など」の場合です。父親は、配偶者が出産していれば、自分が14日以上取れば原則として対象です。</p>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>育休中にもらえる<strong>育児休業給付金</strong>と、2025年4月に始まった<strong>出生後休業支援給付金</strong>の目安を計算します。上限・下限の額は<strong>2026年（令和8年）8月1日から2027年7月31日まで</strong>の基準です。実際の額は、会社が出す賃金の証明をもとにハローワークが決めます。</p>
+
+<h2>月給別の早見表（1か月あたり）</h2>
+<!--gen:ikuji-table-->
+<p class="small">月給は賞与を除く総支給（残業代や通勤手当を含む）。上乗せは最大28日分で、1回だけです。</p>
+
+<h2>いくらもらえる？</h2>
+<ul>
+  <li>育休開始から<strong>180日まで</strong>：賃金日額×日数×<strong>67%</strong></li>
+  <li><strong>181日目から</strong>：賃金日額×日数×<strong>50%</strong></li>
+  <li>両親がそれぞれ14日以上育休を取るなどの条件を満たすと、最大28日間は<strong>13%が上乗せ</strong>され、合わせて<strong>80%</strong></li>
+</ul>
+<p><strong>賃金日額</strong>は、休業前6か月の給料（賞与を除く）の合計を180で割った額です。母親は原則として産前休業に入る前の6か月でみます。上限は16,540円、下限は3,203円です。1か月（30日）の支給額にすると、67%の期間の上限は<strong>332,454円</strong>、50%の期間の上限は<strong>248,100円</strong>です。</p>
+<p>給付金は<strong>非課税</strong>で、育休中は申し出により健康保険・厚生年金の保険料が<strong>免除</strong>されます。給料が出なければ雇用保険料もかかりません。このため、80%の期間は<strong>手取りの10割相当</strong>になります（上限に当たる人を除く）。住民税は前の年の所得にかかるので、育休中も支払いがあります。</p>
+
+<h2>もらえる条件</h2>
+<ul>
+  <li><strong>雇用保険に入っている</strong>（自営業・フリーランスは対象外）</li>
+  <li>育休を始める前の2年間に、11日以上（または80時間以上）働いた月が<strong>12か月以上</strong>ある（病気などで長く給料がなかった人は、最長4年までさかのぼれます）</li>
+  <li>育休中の就業は、1か月の期間ごとに<strong>10日以下</strong>（10日を超える場合は80時間以下）</li>
+  <li>期間を決めて雇われている人は、子が1歳6か月になる日までに契約が終わることが明らかでない</li>
+</ul>
+
+<h2>いつまでもらえる？</h2>
+<p>原則は<strong>1歳の誕生日の前々日まで</strong>です。保育所に入れないなどの事情があると、<strong>1歳6か月</strong>、さらに<strong>2歳</strong>になる前まで延長できます（延長は、申し込みの内容などの確認があります）。父母がともに育休を取る「パパ・ママ育休プラス」では、条件を満たすと1歳2か月になる前まで（一人あたり最大1年）です。このツールは、延長やパパ・ママ育休プラスの期間は計算しません。</p>
+
+<h2>申請と振り込みの時期</h2>
+<p>申請は原則として会社を通じて、<strong>2か月に一度</strong>行います。支給が決まってから約1週間で振り込まれます。<strong>育休に入ってすぐは入金がない</strong>ので、数か月分の生活費を用意しておくと安心です。母親の産休中（出産後8週間まで）は、この給付ではなく、健康保険の<strong>出産手当金</strong>（給料のおよそ3分の2）が対象です。</p>
+
+<h2>計算の例（月給25万円の母親が1歳まで取る場合）</h2>
+<p>賃金日額は8,333円。最初の6か月（180日）は1か月167,493円、そのあとは1か月124,995円です。配偶者も14日以上育休を取るなどの条件を満たせば、最初の28日分に30,332円が上乗せされます。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>産後パパ育休（出生時育児休業）も同じ額ですか？</dt>
+  <dd>出生時育児休業給付金も67%で、上乗せの条件も同じです。出産後8週間以内に最大4週間（28日）、2回に分けて取れます。このツールは父親の場合、出産日から続けて休むとして計算します。産後パパ育休で取った日数も、67%の180日に数えます。</dd>
+  <dt>育休中に給料が少し出たら？</dt>
+  <dd>給料が賃金日額×日数の13%（181日目からは30%）以下なら減りません。それを超えると給付金が減り、80%以上になると支給されません。このツールは、給料が出ない場合の額です。</dd>
+  <dt>賞与は計算に入りますか？</dt>
+  <dd>入りません。3か月を超える期間ごとに払われる賃金や、臨時の手当は除きます。</dd>
+  <dt>時短勤務で復帰した場合は？</dt>
+  <dd>2歳未満の子のために時短で働くと、条件を満たせば「育児時短就業給付金」の対象になることがあります（このツールでは計算しません）。</dd>
+  <dt>入力した金額はどこかに送られますか？</dt>
+  <dd>いいえ。計算はすべてお使いのブラウザの中で行い、外部には送りません。</dd>
+</dl>
+
+<h2>出典</h2>
+<p class="small">2026年12月に確認。上限・下限の額は毎年8月1日に見直されます。</p>
+<ul class="small">
+  <li>厚生労働省 <a href="https://www.mhlw.go.jp/content/11600000/001461102.pdf" rel="noopener">育児休業等給付の内容と支給申請手続（2026年8月1日改訂版）</a></li>
+  <li>厚生労働省 <a href="https://www.mhlw.go.jp/content/11600000/001551858.pdf" rel="noopener">Q&amp;A～育児休業等給付～（令和8年8月版）</a></li>
+  <li>厚生労働省 <a href="https://www.mhlw.go.jp/content/001728499.pdf" rel="noopener">令和8年8月1日から支給限度額が変更になります</a></li>
+</ul>
+
+<p class="small">関連ツール：<a href="{{base}}tedori/">月給の手取り計算</a> ・ <a href="{{base}}days/">日数計算</a> ・ <a href="{{base}}yukyu/">有給休暇の付与日数</a> ・ <a href="{{base}}shitsugyo/">失業保険の計算</a></p>
+
+<script type="module">
+import { ikujiPlan } from '{{base}}assets/js/lib/ikuji.js';
+import { parseISODate } from '{{base}}assets/js/lib/dates.js';
+import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+const slash = (t) => { const d = new Date(t); return `${d.getUTCFullYear()}/${d.getUTCMonth() + 1}/${d.getUTCDate()}`; };
+function run() {
+  try {
+    const r = ikujiPlan({
+      monthly: Math.round(num($('#man').value) * 10000), birth: parseISODate($('#birth').value) ?? NaN,
+      who: $('#who').value, length: $('#length').value, support: $('#support').checked,
+    });
+    const row = (k, val, note = '') => `<tr><th>${k}${note ? `<br><span class="small">${note}</span>` : ''}</th><td>${val}</td></tr>`;
+    out.innerHTML = `<span class="big">総額の目安 ${yen(r.total)}</span><br>${slash(r.start)} 〜 ${slash(r.end)}の育休` +
+      `<div class="table-wrap" style="margin-top:8px"><table><tbody>` +
+      row('賃金日額', yen(r.daily), r.capped ? '上限額' : '6か月の賃金÷180') +
+      row('1か月（67%）', yen(r.month67), '開始から180日まで') +
+      (r.periods.some((p) => p.high < p.days) ? row('1か月（50%）', yen(r.month50), '181日目から') : '') +
+      (r.supportDays ? row('13%の上乗せ', yen(r.supportPay), `${r.supportDays}日分・1回`) : '') +
+      `</tbody></table></div>` +
+      `<h3>期間ごとの給付金</h3><div class="table-wrap"><table><thead><tr><th>期間</th><th>日数</th><th>給付金</th></tr></thead><tbody>` +
+      r.periods.map((p) => `<tr><td>${slash(p.from)}<br>〜${slash(p.to)}</td><td>${p.days}日</td><td>${yen(p.pay)}</td></tr>`).join('') +
+      '</tbody></table></div><p class="small">上乗せ分は上の表に含みません（総額には含みます）。</p>';
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+run();
+</script>
