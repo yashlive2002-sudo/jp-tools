@@ -9,6 +9,7 @@ import { splitRoundUp, splitOrganizerPaysRest, splitWeighted } from '../assets/j
 import { KISO_FULL_R8, offsetMonths, adjustPermille, nenkinPlan, breakevenAge, totalUntil, ageText, rateText } from '../assets/js/lib/nenkin.js';
 
 import { monthlyHours, hourlyFromMonthly, exceedsLegalHours, zangyoPay } from '../assets/js/lib/zangyo.js';
+import { serviceYears, taishokuKojo, shotokuzeiTaishoku, taishokuPlan } from '../assets/js/lib/taishoku.js';
 
 test('和暦: 改元日の前後', () => {
   assert.equal(toWareki(2019, 4, 30).label, '平成31年4月30日');
@@ -989,4 +990,52 @@ test('残業代：上限の注意と入力エラー', () => {
   assert.throws(() => zangyoPay({ wage: 1500, over: -1 }));
   assert.throws(() => zangyoPay({ wage: 1500, night: NaN }));
   assert.throws(() => zangyoPay({ wage: 0 }));
+});
+
+test('退職金：勤続年数の切り上げと退職所得控除額', () => {
+  assert.equal(serviceYears(10, 2), 11);
+  assert.equal(serviceYears(10, 0), 10);
+  assert.equal(serviceYears(0, 1), 1);
+  assert.throws(() => serviceYears(0, 0));
+  assert.throws(() => serviceYears(10, 12));
+  assert.equal(taishokuKojo(1), 800000);
+  assert.equal(taishokuKojo(2), 800000);
+  assert.equal(taishokuKojo(3), 1200000);
+  assert.equal(taishokuKojo(20), 8000000);
+  assert.equal(taishokuKojo(21), 8700000);
+  assert.equal(taishokuKojo(30), 15000000);
+  assert.equal(taishokuKojo(1, true), 1800000);
+});
+
+test('退職金：国税庁の具体例と一致する', () => {
+  // No.2732 例1・例2
+  const a = taishokuPlan({ amount: 8000000, years: 10, months: 2 });
+  assert.deepEqual([a.n, a.kojo, a.kazei, a.shotokuzei], [11, 4400000, 1800000, 91890]);
+  assert.deepEqual(a.jumin, { shi: 108000, ken: 72000, total: 180000 });
+  assert.equal(a.tedori, 8000000 - 91890 - 180000);
+  assert.equal(a.noForm, 1633600);
+  const b = taishokuPlan({ amount: 23000000, years: 29, months: 2 });
+  assert.deepEqual([b.kojo, b.kazei, b.shotokuzei], [15000000, 4000000, 380322]);
+  // No.2740 短期退職手当等の例（退職所得450万円）
+  assert.equal(taishokuPlan({ amount: 8000000, years: 4, months: 2 }).kazei, 4500000);
+  // No.2737 特定役員の例1（退職所得300万円）
+  assert.equal(taishokuPlan({ amount: 5000000, years: 4, months: 9, officer: true }).kazei, 3000000);
+});
+
+test('退職金：2分の1の境目・非課税・高額', () => {
+  // 短期：控除後がちょうど300万円なら2分の1
+  assert.equal(taishokuPlan({ amount: 5000000, years: 5 }).kazei, 1500000);
+  assert.equal(taishokuPlan({ amount: 5001000, years: 5 }).kazei, 1501000);
+  // 6年目からは短期・役員の扱いにならない
+  const g = taishokuPlan({ amount: 10000000, years: 5, months: 1, officer: true });
+  assert.deepEqual([g.type, g.kazei], ['general', 3800000]);
+  const zero = taishokuPlan({ amount: 8000000, years: 20 });
+  assert.deepEqual([zero.kazei, zero.tax, zero.tedori], [0, 0, 8000000]);
+  // 1,000円未満の切り捨て
+  assert.equal(taishokuPlan({ amount: 8001999, years: 20 }).kazei, 0);
+  assert.equal(taishokuPlan({ amount: 8002000, years: 20 }).kazei, 1000);
+  assert.equal(shotokuzeiTaishoku(40000000), 13481284);
+  assert.throws(() => taishokuPlan({ amount: 0, years: 10 }));
+  assert.throws(() => taishokuPlan({ amount: 300000001, years: 10 }));
+  assert.throws(() => taishokuPlan({ amount: NaN, years: 10 }));
 });

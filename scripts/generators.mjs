@@ -18,6 +18,7 @@ import { BMI_CLASSES, BMI_TARGETS, weightRange, weightForBmi } from '../assets/j
 import { AGE_GROUPS } from '../assets/js/lib/taisha.js';
 import { KISO_FULL_R8, adjustPermille, adjusted, breakevenAge, ageText, rateText } from '../assets/js/lib/nenkin.js';
 import { zangyoPay, hourlyFromMonthly } from '../assets/js/lib/zangyo.js';
+import { taishokuKojo, taishokuPlan } from '../assets/js/lib/taishoku.js';
 import { MIN_WAGE_R8, MIN_WAGE_AVG_R8, workHours, convertPay } from '../assets/js/lib/jikyu.js';
 
 const pct = (bp) => `${(bp / 100).toFixed(2)}%`;
@@ -250,6 +251,16 @@ export const generators = {
       return `<tr><th>${man}万円<br><span class="small">時給${wage.toLocaleString('ja-JP')}円</span></th>${hours.map((over) => `<td>${(zangyoPay({ wage, over }).total / 10000).toFixed(1)}万</td>`).join('')}</tr>`;
     }).join('\n');
     return `<div class="table-wrap"><table><thead><tr><th>月給</th>${hours.map((h) => `<th>${h}時間</th>`).join('')}</tr></thead><tbody>\n${rows}\n</tbody></table></div>`;
+  },
+  'taishoku-kojo-table': () => `<div class="table-wrap"><table><thead><tr><th>勤続年数</th><th>退職所得控除額<br><span class="small">ここまでは税金0円</span></th></tr></thead><tbody>\n${[1, 3, 5, 10, 15, 20, 25, 30, 35, 38, 40, 43].map((n) =>
+    `<tr><th>${n}年</th><td>${(taishokuKojo(n) / 10000).toLocaleString('ja-JP')}万円</td></tr>`).join('\n')}\n</tbody></table></div>`,
+  'taishoku-table': () => {
+    const years = [10, 20, 30, 38];
+    const rows = [500, 1000, 1500, 2000, 2500, 3000].map((man) => `<tr><th>${man.toLocaleString('ja-JP')}万円</th>${years.map((y) => {
+      const r = taishokuPlan({ amount: man * 10000, years: y });
+      return `<td>${Math.round(r.tedori / 10000).toLocaleString('ja-JP')}万<br><span class="small">税${(r.tax / 10000).toFixed(r.tax ? 1 : 0)}万</span></td>`;
+    }).join('')}</tr>`).join('\n');
+    return `<div class="table-wrap"><table><thead><tr><th>退職金</th>${years.map((y) => `<th>勤続<br>${y}年</th>`).join('')}</tr></thead><tbody>\n${rows}\n</tbody></table></div>`;
   },
   'jikyu-table': () => {
     const h = workHours(8, 20, 'month');
