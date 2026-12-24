@@ -14,6 +14,7 @@ import { AGE_BANDS, BENEFIT_MIN, ageBand, wageDaily, benefitDaily, benefitDays, 
 
 import { TYPES as Y_TYPES, addMonths, grant, yukyuPlan } from '../assets/js/lib/yukyu.js';
 import { shobyoDaily, shobyoPlan } from '../assets/js/lib/shobyo.js';
+import { CLASSES, limit, copay, kogaku } from '../assets/js/lib/kogaku.js';
 import { sankyuPlan, teate, dueFromLmp, gestation } from '../assets/js/lib/sankyu.js';
 import { DAILY_MAX, DAILY_MIN, wageDaily as ikujiDaily, amount, ikujiPlan } from '../assets/js/lib/ikuji.js';
 
@@ -1245,4 +1246,32 @@ test('出産予定日・産休：予定日どおり、多胎、早産・超過�
   // 協会けんぽの支給額例：標準報酬月額17万円 → 3,780円
   assert.equal(teate({ monthly: 170000, days: 98 }).daily, 3780);
   assert.equal(teate({ monthly: 500000, days: 1, short: true }).standard, 320000);
+});
+
+test('高額療養費: 区分ごとの限度額（協会けんぽの式）', () => {
+  const t = 1000000;
+  assert.deepEqual(Object.keys(CLASSES).map((cls) => limit({ cls, total: t })), [271290, 183130, 92940, 61500, 36900]);
+  assert.deepEqual(Object.keys(CLASSES).map((cls) => limit({ cls, total: t, period: 'old' })), [254180, 171820, 87430, 57600, 35400]);
+  assert.deepEqual(Object.keys(CLASSES).map((cls) => limit({ cls, total: t, many: true })), [140100, 93000, 44400, 44400, 24600]);
+  // 総医療費が基準に満たないときは基準額のまま
+  assert.equal(limit({ cls: 'u', total: 100000 }), 85800);
+});
+
+test('高額療養費: 1%部分は50銭以上切り上げ、窓口負担は10円単位', () => {
+  assert.equal(limit({ cls: 'u', total: 286049 }), 85800);
+  assert.equal(limit({ cls: 'u', total: 286050 }), 85801);
+  assert.equal(copay(100010), 30000);
+  assert.equal(copay(100050), 30020);
+  assert.equal(copay(1000000, 2), 200000);
+});
+
+test('高額療養費: 払い戻し額と、月をまたぐ例', () => {
+  const r = kogaku({ total: 1000000, cls: 'u' });
+  assert.deepEqual([r.paid, r.refund, r.burden, r.annual], [300000, 207060, 92940, 530000]);
+  assert.equal(kogaku({ total: 500000, cls: 'u' }).burden * 2, 175880);
+  const small = kogaku({ total: 100000, cls: 'u' });
+  assert.deepEqual([small.refund, small.burden], [0, 30000]);
+  assert.equal(kogaku({ total: 1000000, cls: 'u', period: 'old' }).annual, null);
+  assert.throws(() => kogaku({ total: 0, cls: 'u' }), /医療費/);
+  assert.throws(() => kogaku({ total: 1000000, cls: 'x' }), /区分/);
 });

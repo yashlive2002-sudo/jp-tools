@@ -105,7 +105,8 @@ const cards = categories.map((c) => {
 write('', layout({
   path: '',
   title: site.name,
-  description: `${site.tagline}。${tools.map((t) => t.title).join('・')}など。`,
+  // 全ツール名を並べると長すぎて検索結果で切れるので、代表的なものだけ書く。
+  description: `${site.tagline}。給料の手取り、年金・給付金、住宅ローン、消費税、日付・年齢など、暮らしの計算が${tools.length}種類。`,
   body: `<h1>${esc(site.name)}</h1><p class="lead">${esc(site.tagline)}。</p>
 <div class="find"><input type="search" id="find" placeholder="ツールを探す（例: 手取り、育休、坪）" aria-label="ツールを探す" autocomplete="off"></div>
 <ul class="jump">${categories.filter((c) => tools.some((t) => t.category === c.id)).map((c) => `<li><a href="#${c.id}">${esc(c.name)}</a></li>`).join('')}</ul>

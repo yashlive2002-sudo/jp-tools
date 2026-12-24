@@ -1,0 +1,113 @@
+<section class="tool" id="tool">
+  <div class="row"><label>1か月の医療費の総額（10割・保険がきく分） <input type="number" id="cost" inputmode="decimal" value="100" min="0" step="any" style="width:6em"> 万円</label></div>
+  <div class="row"><label>所得の区分 <select id="cls">
+    <option value="a">ア：月給の区分が83万円以上</option>
+    <option value="i">イ：53万〜79万円</option>
+    <option value="u" selected>ウ：28万〜50万円</option>
+    <option value="e">エ：26万円以下</option>
+    <option value="o">オ：住民税非課税</option>
+  </select></label></div>
+  <div class="row"><label>診療した時期 <select id="period">
+    <option value="new">2026年8月〜2027年7月</option>
+    <option value="old">2026年7月まで</option>
+  </select></label></div>
+  <div class="row"><label>窓口の負担割合 <select id="rate">
+    <option value="3">3割（小学生〜69歳）</option>
+    <option value="2">2割（小学校入学前）</option>
+  </select></label></div>
+  <div class="row"><label><input type="checkbox" id="many"> 直近12か月で3回以上、高額療養費の対象になった（多数回該当）</label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>医療費が高くなった月に、<strong>自分で払う上限（自己負担限度額）</strong>と、払い戻される<strong>高額療養費</strong>の目安を計算します。<strong>70歳未満で、会社の健康保険（協会けんぽなど）に入っている方</strong>とその家族が対象です。国民健康保険は区分の決め方が違うので、お住まいの市区町村で確認してください。</p>
+<p>区分は、毎月の給料から決まる<strong>標準報酬月額</strong>（被保険者本人のもの）で決まります。家族（被扶養者）の医療費でも、本人の区分を使います。</p>
+
+<h2>自己負担限度額の一覧（2026年8月〜2027年7月）</h2>
+<!--gen:kogaku-classes-->
+<p class="small">「総医療費」は保険がきく診療の費用の全額（10割）です。1%の部分の1円未満は、50銭未満を切り捨て、50銭以上を切り上げます。多数回該当は4回目からの額です。</p>
+
+<h2>医療費別の早見表（実際に払う額）</h2>
+<!--gen:kogaku-table-->
+<p class="small">70歳未満・3割負担の1人が、1つの医療機関でその月に受けた診療だけの場合（多数回該当ではない場合）です。2026年8月〜2027年7月の限度額で計算しています。</p>
+
+<h2>2026年8月・2027年8月の見直し</h2>
+<ul>
+  <li><strong>2026年8月から</strong>：月の限度額が上がり、新たに<strong>年間の上限</strong>ができました。年間は<strong>8月から翌年7月</strong>までです。多数回該当の額は変わっていません</li>
+  <li>年間上限を超えた分の申請は、<strong>2027年8月から</strong>始まります。標準報酬月額が15万円以下と確認できた方の年間上限は41万円です（2027年8月以降に払い戻し）</li>
+  <li><strong>2027年8月から</strong>は所得の区分が細かくなる予定です。このツールは2027年7月の診療分までに対応しています</li>
+</ul>
+
+<h2>計算するときの注意</h2>
+<ul>
+  <li><strong>月ごと（1日から末日まで）</strong>に計算します。同じ治療でも月をまたぐと、それぞれの月で限度額がかかります。例えば区分ウで総医療費100万円なら、1つの月におさまれば自己負担は92,940円ですが、50万円ずつ2か月に分かれると合わせて175,880円です</li>
+  <li><strong>対象にならないもの</strong>：入院中の食事代・居住費、差額ベッド代、保険がきかない治療（先進医療の技術料など）</li>
+  <li><strong>世帯合算</strong>：同じ健康保険の本人と家族は、同じ月の自己負担を合算できます。70歳未満は、<strong>1つの医療機関ごと（入院と外来、医科と歯科は別）に21,000円以上</strong>のものだけが合算の対象です。このツールは合算の計算はしていません</li>
+  <li>健康保険組合では、独自の上乗せ（付加給付）で自己負担がさらに少なくなることがあります</li>
+</ul>
+
+<h2>支払いを少なくする方法・申請のしかた</h2>
+<ul>
+  <li><strong>マイナ保険証</strong>を使えば、多くの医療機関の窓口で支払いが限度額までになります（手続き不要）。使えない場合は、事前に「限度額適用認定証」を申請します。住民税非課税の方は別の申請が必要です</li>
+  <li>いったん3割を払った場合は、「高額療養費支給申請書」を加入している協会けんぽの支部や健康保険組合に出すと、超えた分が戻ります</li>
+  <li>申請できる権利は、<strong>診療を受けた月の翌月1日から2年</strong>で時効になります。過去の分も確認してみてください</li>
+</ul>
+
+<h2>70歳以上の方の限度額（2026年8月〜2027年7月）</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>区分</th><th>外来（個人ごと）</th><th>世帯ごと（入院を含む）</th></tr></thead>
+  <tbody>
+    <tr><th>現役並み（83万円以上）</th><td>—</td><td>270,300円＋（総医療費−901,000円）×1%</td></tr>
+    <tr><th>現役並み（53万〜79万円）</th><td>—</td><td>179,100円＋（総医療費−597,000円）×1%</td></tr>
+    <tr><th>現役並み（28万〜50万円）</th><td>—</td><td>85,800円＋（総医療費−286,000円）×1%</td></tr>
+    <tr><th>一般（26万円以下）</th><td>22,000円（年216,000円まで）</td><td>61,500円</td></tr>
+    <tr><th>住民税非課税Ⅱ</th><td>11,000円（年96,000円まで）</td><td>25,700円</td></tr>
+    <tr><th>住民税非課税Ⅰ</th><td>8,000円</td><td>15,700円</td></tr>
+  </tbody>
+</table></div>
+<p class="small">現役並みの方は個人ごとの外来の限度額がなく、世帯ごとの式が外来にも使われます。世帯ごとの限度額には、多数回該当の軽減と年間上限もあります。詳しくは下の出典を確認してください。このツールの計算は70歳未満の方向けです。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>いつ戻ってきますか？</dt>
+  <dd>申請のあと、医療機関からの請求内容を確認してから支払われるため、時間がかかります。急ぐ場合は、支給見込額の8割を無利子で借りられる「高額医療費貸付制度」が協会けんぽにあります。</dd>
+  <dt>医療費控除はどうなりますか？</dt>
+  <dd>確定申告の医療費控除では、高額療養費で戻る金額を、支払った医療費から差し引きます。</dd>
+  <dt>仕事を休んだ分の収入は？</dt>
+  <dd>病気やケガで会社を休んで給料が出ない場合は、<a href="{{base}}shobyo/">傷病手当金</a>を受けられることがあります。</dd>
+  <dt>入力した金額はどこかに送られますか？</dt>
+  <dd>いいえ。計算はすべてお使いのブラウザの中で行い、外部には送りません。</dd>
+</dl>
+
+<h2>出典</h2>
+<p class="small">2026年12月に確認。</p>
+<ul class="small">
+  <li>協会けんぽ <a href="https://www.kyoukaikenpo.or.jp/benefit/high_cost_medical_expenses/002/" rel="noopener">高額療養費</a> ・ <a href="https://www.kyoukaikenpo.or.jp/benefit/high_cost_medical_expenses/001/" rel="noopener">限度額適用認定証</a> ・ <a href="https://www.kyoukaikenpo.or.jp/g6/cat620/r304/" rel="noopener">申請の時効</a></li>
+  <li>厚生労働省 <a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/iryouhoken/juuyou/kougakuiryou/index.html" rel="noopener">高額療養費制度を利用される皆さまへ</a> ・ <a href="https://www.mhlw.go.jp/web/t_doc?dataId=84081000&amp;dataType=0&amp;pageNo=2" rel="noopener">国民健康保険法施行令（端数処理の参照）</a></li>
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1120.htm" rel="noopener">医療費を支払ったとき（医療費控除）</a></li>
+</ul>
+
+<script type="module">
+import { kogaku } from '{{base}}assets/js/lib/kogaku.js';
+import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+function run() {
+  try {
+    const r = kogaku({
+      total: Math.round(num($('#cost').value) * 10000), cls: $('#cls').value, period: $('#period').value,
+      rate: Number($('#rate').value), many: $('#many').checked,
+    });
+    const row = (k, val) => `<tr><th>${k}</th><td>${val}</td></tr>`;
+    out.innerHTML = (r.refund
+      ? `<span class="big">自己負担の目安 ${yen(r.burden)}</span><br>高額療養費として ${yen(r.refund)} が戻ります`
+      : `<span class="big">自己負担の目安 ${yen(r.burden)}</span><br>限度額を超えないので、高額療養費はありません`) +
+      `<div class="table-wrap" style="margin-top:8px"><table><tbody>` +
+      row('窓口の負担割合どおりの額', yen(r.paid)) +
+      row('この月の限度額', yen(r.limit)) +
+      (r.annual ? row('年間の上限（8月〜翌7月）', yen(r.annual)) : '') +
+      `</tbody></table></div>`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+$('#tool').addEventListener('change', run);
+run();
+</script>
