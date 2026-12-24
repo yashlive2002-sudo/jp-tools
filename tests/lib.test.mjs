@@ -8,6 +8,8 @@ import { divRound, fromExcluded, fromIncluded, excludedPricesFor, invoiceTotals,
 import { splitRoundUp, splitOrganizerPaysRest, splitWeighted } from '../assets/js/lib/warikan.js';
 import { KISO_FULL_R8, offsetMonths, adjustPermille, nenkinPlan, breakevenAge, totalUntil, ageText, rateText } from '../assets/js/lib/nenkin.js';
 
+import { monthlyHours, hourlyFromMonthly, exceedsLegalHours, zangyoPay } from '../assets/js/lib/zangyo.js';
+
 test('和暦: 改元日の前後', () => {
   assert.equal(toWareki(2019, 4, 30).label, '平成31年4月30日');
   assert.equal(toWareki(2019, 5, 1).label, '令和元年5月1日');
@@ -949,4 +951,42 @@ test('年金の繰上げ・繰下げ: 総額が並ぶ年齢', () => {
   }
   assert.equal(totalUntil(1200000, 60, 75), 6000000);
   assert.equal(totalUntil(1200000, 60, 70), 0);
+});
+
+test('残業代：1か月平均所定労働時間と1時間あたりの賃金', () => {
+  assert.equal(monthlyHours(120, 8), 245 * 8 / 12);
+  // 30万円 ÷ 163.33…時間 = 1836.73… → 1837円
+  assert.equal(hourlyFromMonthly(300000, 120, 8), 1837);
+  // ちょうど50銭は切り上げ（月160時間、240,080円 → 1500.5円）
+  assert.equal(monthlyHours(125, 8), 160);
+  assert.equal(hourlyFromMonthly(240080, 125, 8), 1501);
+  assert.equal(exceedsLegalHours(105, 8), false); // 260日×8時間＝2080時間 ≦ 2085.7時間
+  assert.equal(exceedsLegalHours(104, 8), true);
+  assert.equal(exceedsLegalHours(200, 9), true);
+  assert.throws(() => hourlyFromMonthly(0, 120, 8));
+  assert.throws(() => monthlyHours(365, 8));
+});
+
+test('残業代：割増率と月60時間の境目', () => {
+  const at60 = zangyoPay({ wage: 2000, over: 60 });
+  assert.equal(at60.total, 150000);
+  assert.equal(at60.rows.length, 1);
+  const at61 = zangyoPay({ wage: 2000, over: 61 });
+  assert.deepEqual(at61.rows.map((r) => r.amount), [150000, 3000]);
+  // 深夜は上乗せ25%だけを足す。法定休日35%。法定内残業は割増なし
+  const r = zangyoPay({ wage: 2000, over: 10, holiday: 8, night: 3, inLaw: 5 });
+  assert.deepEqual(r.rows.map((x) => x.amount), [25000, 21600, 1500, 10000]);
+  assert.equal(r.total, 58100);
+  // 1円未満は区分ごとに四捨五入（1001円×1.25×0.5時間＝625.625円）
+  assert.equal(zangyoPay({ wage: 1001, over: 0.5 }).total, 626);
+  assert.equal(zangyoPay({ wage: 1500 }).total, 0);
+});
+
+test('残業代：上限の注意と入力エラー', () => {
+  assert.equal(zangyoPay({ wage: 1500, over: 45 }).warnings.length, 0);
+  assert.match(zangyoPay({ wage: 1500, over: 45.5 }).warnings[0], /45時間/);
+  assert.match(zangyoPay({ wage: 1500, over: 92, holiday: 8 }).warnings[0], /100時間以上/);
+  assert.throws(() => zangyoPay({ wage: 1500, over: -1 }));
+  assert.throws(() => zangyoPay({ wage: 1500, night: NaN }));
+  assert.throws(() => zangyoPay({ wage: 0 }));
 });

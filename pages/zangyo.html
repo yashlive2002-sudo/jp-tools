@@ -1,0 +1,127 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" data-tab="monthly">月給の人</button>
+    <button type="button" data-tab="hourly">時給の人</button>
+  </div>
+  <div data-panel="monthly">
+    <div class="row"><label>月給（割増の基礎になる額） <input type="number" id="pay" inputmode="numeric" value="300000" min="0"> 円</label></div>
+    <p class="small">基本給＋役職手当・資格手当など。<strong>通勤手当・家族手当・住宅手当・固定残業代・賞与は入れません</strong>（<a href="#base">くわしく</a>）。</p>
+    <div class="row"><label>年間休日 <input type="number" id="holidays" inputmode="numeric" value="120" min="0" max="364"> 日</label></div>
+    <div class="row"><label>1日の所定労働時間 <input type="number" id="hpd" inputmode="decimal" value="8" min="0.5" max="24" step="any"> 時間</label></div>
+  </div>
+  <div data-panel="hourly">
+    <div class="row"><label>時給 <input type="number" id="hourly" inputmode="numeric" value="1200" min="0"> 円</label></div>
+  </div>
+  <p><strong>1か月の残業時間</strong>（30分は0.5）</p>
+  <div class="row"><label>時間外労働（1日8時間・週40時間を超えた分） <input type="number" id="over" inputmode="decimal" value="20" min="0" step="any" style="width:5em"> 時間</label></div>
+  <div class="row"><label>法定休日の労働 <input type="number" id="holiday" inputmode="decimal" placeholder="0" min="0" step="any" style="width:5em"> 時間</label></div>
+  <div class="row"><label>深夜（22時〜5時）の労働 <input type="number" id="night" inputmode="decimal" placeholder="0" min="0" step="any" style="width:5em"> 時間</label></div>
+  <p class="small">深夜は、上の欄の時間と重なる分もそのまま入れてください（25%を上乗せします）。</p>
+  <div class="row"><label>法定内残業（定時は超えるが8時間以内） <input type="number" id="inlaw" inputmode="decimal" placeholder="0" min="0" step="any" style="width:5em"> 時間</label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>残業代は「<strong>1時間あたりの賃金 × 割増率 × 残業した時間</strong>」で計算します。法律で決まっている割増率は、ふつうの残業が25%以上、月60時間を超えた分が50%以上、深夜が25%以上、法定休日が35%以上です。</p>
+
+<h2>割増率の一覧</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>働いた時間</th><th>支払われる率</th></tr></thead>
+  <tbody>
+    <tr><td>法定内残業（8時間以内の残業）</td><td>100%（割増の義務なし）</td></tr>
+    <tr><td>時間外労働</td><td>125%以上</td></tr>
+    <tr><td>時間外労働（月60時間超）</td><td>150%以上</td></tr>
+    <tr><td>法定休日の労働</td><td>135%以上</td></tr>
+    <tr><td>時間外＋深夜</td><td>150%以上</td></tr>
+    <tr><td>時間外（月60時間超）＋深夜</td><td>175%以上</td></tr>
+    <tr><td>法定休日＋深夜</td><td>160%以上</td></tr>
+    <tr><td>所定の勤務時間が深夜（残業でない）</td><td>通常の賃金に25%以上を上乗せ</td></tr>
+  </tbody>
+</table></div>
+<p class="small">会社の就業規則でこれより高い率を決めている場合は、その率で支払われます。このツールは法律の下限の率で計算します。</p>
+
+<h2>月給から残業代の早見表</h2>
+<!--gen:zangyo-table-->
+<p class="small">年間休日120日・1日8時間（1か月平均 約163.3時間）で、時間外労働だけ（深夜・法定休日なし）の場合。月給は割増の基礎になる額です。</p>
+
+<h2>計算のしかた</h2>
+<ol>
+  <li><strong>1か月平均の所定労働時間</strong> ＝（365日 − 年間休日）× 1日の所定労働時間 ÷ 12</li>
+  <li><strong>1時間あたりの賃金</strong> ＝ 月給 ÷ 1か月平均の所定労働時間</li>
+  <li><strong>残業代</strong> ＝ 1時間あたりの賃金 × 割増率 × 時間数（区分ごとに計算して合計）</li>
+</ol>
+<h3>例：月給30万円・年間休日120日・1日8時間で、月20時間残業</h3>
+<p>1か月平均は(365−120)×8÷12＝約163.3時間。1時間あたりは300,000÷163.3＝1,836.7円で、四捨五入して<strong>1,837円</strong>。残業代は1,837円×1.25×20時間＝<strong>45,925円</strong>です。</p>
+<p>1時間あたりの賃金と、時間外・休日・深夜それぞれの1か月の合計は、1円未満を「50銭未満は切り捨て、50銭以上は切り上げ」としています。会社の端数の扱い（切り上げなど）や、閏年の日数の数え方によって、数円〜数十円ずれることがあります。</p>
+
+<h2 id="base">月給に入れない手当</h2>
+<p>割増賃金の基礎から除けるのは、次の7つだけです。</p>
+<ul>
+  <li>家族手当、通勤手当、別居手当、子女教育手当、住宅手当</li>
+  <li>臨時に支払われた賃金（結婚手当など）</li>
+  <li>1か月を超える期間ごとに支払われる賃金（賞与など）</li>
+</ul>
+<p>名前ではなく中身で判断します。たとえば、扶養の人数や家賃に関係なく全員に同じ額を払う「家族手当」「住宅手当」は除けないことがあります。上の7つにあたらない役職手当・資格手当・精勤手当などは、基礎に入れます。</p>
+<p>固定残業代（みなし残業代）は残業代の前払いなので、月給の欄には入れません。この計算の結果が固定残業代を上回る場合は、差額が支払われる必要があります。</p>
+
+<h2>残業時間の上限と数え方</h2>
+<ul>
+  <li>残業をさせるには36（サブロク）協定が必要で、時間外労働の上限は原則として月45時間・年360時間です。臨時の事情がある特別条項でも、年720時間以内、時間外と休日労働の合計で月100時間未満・2〜6か月平均80時間以内、月45時間を超えられるのは年6か月までです（建設・運転業務・医師・研究開発などは扱いが違います）。</li>
+  <li>月60時間の計算に、法定休日の労働は含めません。週休2日で法定休日でないほうの休み（土曜日など）に働いた分は、週40時間を超えれば時間外労働に含めます。</li>
+  <li>労働時間を1日ごとに15分・30分単位で切り捨てるのは違法です。1か月の合計で30分未満を切り捨て、30分以上を1時間に切り上げる処理は認められています。</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>定時が7時間の会社で、8時間働いた日の1時間は割増になりますか？</dt>
+  <dd>法律上は「法定内残業」で、通常の賃金（100%）を払えばよく、割増の義務はありません。就業規則で割増を決めていれば、その率になります。</dd>
+  <dt>管理職には残業代が出ないのですか？</dt>
+  <dd>労働基準法の「管理監督者」には、時間外と休日の割増はありませんが、深夜の割増は支払われます。管理監督者にあたるかは肩書きではなく、権限や働き方の実態で判断されます。</dd>
+  <dt>変形労働時間制やフレックスタイム制でも使えますか？</dt>
+  <dd>時間外労働にあたる時間の数え方が違います。給与明細や勤怠表で「時間外」とされた時間を入れると、金額の目安になります。裁量労働制や年俸制などは、契約内容を確認してください。</dd>
+  <dt>未払いの残業代はいつまで請求できますか？</dt>
+  <dd>2020年4月1日以降に支払日が来た賃金の時効は5年ですが、当分の間は<strong>3年</strong>とされています。まず勤怠の記録を残し、都道府県労働局や労働基準監督署に相談してください。</dd>
+  <dt>残業代を含めた手取りはいくらになりますか？</dt>
+  <dd>残業代にも所得税や雇用保険料がかかります。<a href="{{base}}tedori/">給料の手取り計算</a>に、残業代を足した総支給額を入れると目安がわかります。</dd>
+  <dt>入力した金額はどこかに送られますか？</dt>
+  <dd>いいえ。計算はすべてお使いのブラウザの中で行い、外部には送りません。</dd>
+</dl>
+
+<h2>出典</h2>
+<p class="small">2026年12月確認。端数の扱いは昭和63年3月14日付の通達（基発第150号）によります。</p>
+<ul class="small">
+  <li>厚生労働省 <a href="https://www.mhlw.go.jp/content/001620507.pdf" rel="noopener">モデル就業規則</a>（第40条 割増賃金と解説、時間外労働の上限）</li>
+  <li>厚生労働省 <a href="https://www.mhlw.go.jp/bunya/roudoukijun/faq_kijyunhou_24.html" rel="noopener">割増賃金の基礎となる賃金</a>、<a href="https://www.mhlw.go.jp/bunya/roudoukijun/faq_kijyunhou_25.html" rel="noopener">深夜の割増</a></li>
+  <li>厚生労働省 <a href="https://www.mhlw.go.jp/content/11200000/001310369.pdf" rel="noopener">労働時間を適正に把握し正しく賃金を支払いましょう</a>（端数処理）</li>
+  <li>厚生労働省 <a href="https://www.mhlw.go.jp/content/000617974.pdf" rel="noopener">未払賃金が請求できる期間などが延長されています</a></li>
+</ul>
+
+<p class="small">関連ツール：<a href="{{base}}jikyu/">時給・月給・年収 換算</a> ・ <a href="{{base}}tedori/">給料の手取り計算</a> ・ <a href="{{base}}eigyobi/">営業日計算</a></p>
+
+<script type="module">
+import { zangyoPay, hourlyFromMonthly, monthlyHours, exceedsLegalHours } from '{{base}}assets/js/lib/zangyo.js';
+import { $, num, yen, esc, showError, tabs } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+let mode = 'monthly';
+const v = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
+const t = (h) => `${Math.round(h * 100) / 100}`;
+function run() {
+  try {
+    let wage, note = '';
+    if (mode === 'monthly') {
+      const hol = num($('#holidays').value), hpd = num($('#hpd').value);
+      wage = hourlyFromMonthly(num($('#pay').value), hol, hpd);
+      note = `（1か月平均 約${monthlyHours(hol, hpd).toFixed(1)}時間）`;
+      if (exceedsLegalHours(hol, hpd)) note += '<br><span class="error">この年間休日と所定時間は、法定の1日8時間・週40時間を超えています（変形労働時間制などを除く）。入力を確かめてください。</span>';
+    } else wage = Math.round(num($('#hourly').value));
+    const r = zangyoPay({ wage, over: v('#over'), holiday: v('#holiday'), night: v('#night'), inLaw: v('#inlaw') });
+    const rows = r.rows.map((x) => `<tr><th>${x.label}</th><td>${t(x.hours)}時間</td><td>${x.key === 'night' ? '+' : ''}${x.percent}%</td><td>${yen(x.amount)}</td></tr>`).join('');
+    out.innerHTML = `<span class="big">残業代 ${yen(r.total)}</span><br>1時間あたりの賃金 ${yen(r.wage)}${note}` +
+      (rows ? `<div class="table-wrap" style="margin-top:8px"><table><thead><tr><th>区分</th><th>時間</th><th>率</th><th>金額</th></tr></thead><tbody>${rows}</tbody></table></div>` : '') +
+      r.warnings.map((w) => `<p class="small error">${esc(w)}</p>`).join('');
+  } catch (e) { showError(out, e.message); }
+}
+tabs($('#tool'));
+$('#tool').querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.tab; run(); }));
+$('#tool').addEventListener('input', run);
+run();
+</script>
