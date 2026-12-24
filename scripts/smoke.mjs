@@ -132,7 +132,7 @@ const scenarios = {
 };
 
 const browser = await chromium.launch();
-const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+const ctx = await browser.newContext({ viewport: { width: 360, height: 844 }, deviceScaleFactor: 1 });
 let failed = 0;
 for (const slug of Object.keys(scenarios).concat(tools.map((t) => t.slug).filter((s) => !(s in scenarios)))) {
   const pg = await ctx.newPage();

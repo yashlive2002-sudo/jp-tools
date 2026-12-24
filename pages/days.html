@@ -11,7 +11,7 @@
   <div data-panel="add">
     <div class="row"><label>基準日 <input type="date" id="c"></label></div>
     <div class="row">
-      <label><input type="number" id="n" inputmode="numeric" value="100"> 日</label>
+      <label><input type="number" id="n" inputmode="numeric" value="100" min="0" max="1000000"> 日</label>
       <select id="dir" aria-label="後か前か"><option value="1">後</option><option value="-1">前</option></select>
     </div>
   </div>
@@ -58,7 +58,9 @@ function between() {
 function add() {
   const c = parseISODate($('#c').value), n = num($('#n').value);
   if (c === null || !Number.isInteger(n)) return showError(out, '基準日と日数（整数）を入れてください。');
+  if (n < 0 || n > 1000000) return showError(out, '日数は0〜1,000,000の整数で入れてください。');
   const t = addDays(c, n * Number($('#dir').value));
+  if (t < Date.UTC(1000, 0, 1) || t > Date.UTC(9999, 11, 31)) return showError(out, '計算結果が西暦1000年〜9999年の範囲を超えます。日数を小さくしてください。');
   out.innerHTML = `<span class="big">${fmt(t)}</span><br>${fmt(c)}の${n}日${$('#dir').value === '1' ? '後' : '前'}`;
 }
 ['#a', '#b', '#inc'].forEach((s) => $(s).addEventListener('input', between));

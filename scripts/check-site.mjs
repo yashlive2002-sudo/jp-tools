@@ -2,7 +2,7 @@
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { site, categories, tools } from '../site.config.mjs';
+import { site, categories, tools, related } from '../site.config.mjs';
 import { ogpImages, svgHash } from './ogp-svg.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -55,6 +55,11 @@ for (const t of tools) {
   if (!existsSync(join(out, t.slug, 'index.html'))) errors.push(`ツール ${t.slug} のページがない`);
   if (t.description.length < 50 || t.description.length > 140) errors.push(`ツール ${t.slug}: description は50〜140字に（今 ${t.description.length}字）`);
 }
+for (const [slug, list] of Object.entries(related)) {
+  for (const x of [slug, ...list]) if (!tools.some((t) => t.slug === x)) errors.push(`related: ${slug} に存在しないツール ${x}`);
+  if (list.includes(slug) || new Set(list).size !== list.length) errors.push(`related: ${slug} に自分自身か重複がある`);
+}
+for (const t of tools) if (!categories.some((c) => c.id === t.category)) errors.push(`ツール ${t.slug}: カテゴリ ${t.category} がない`);
 const sitemap = readFileSync(join(out, 'sitemap.xml'), 'utf8');
 for (const t of tools) if (!sitemap.includes(`/${t.slug}/`)) errors.push(`sitemap に ${t.slug} がない`);
 
