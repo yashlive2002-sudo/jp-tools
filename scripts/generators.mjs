@@ -19,6 +19,7 @@ import { AGE_GROUPS } from '../assets/js/lib/taisha.js';
 import { KISO_FULL_R8, adjustPermille, adjusted, breakevenAge, ageText, rateText } from '../assets/js/lib/nenkin.js';
 import { zangyoPay, hourlyFromMonthly } from '../assets/js/lib/zangyo.js';
 import { taishokuKojo, taishokuPlan } from '../assets/js/lib/taishoku.js';
+import { AGE_BANDS, TOKUTEI_DAYS, GENERAL_DAYS, benefitDaily, wageDaily } from '../assets/js/lib/shitsugyo.js';
 import { MIN_WAGE_R8, MIN_WAGE_AVG_R8, workHours, convertPay } from '../assets/js/lib/jikyu.js';
 
 const pct = (bp) => `${(bp / 100).toFixed(2)}%`;
@@ -262,6 +263,15 @@ export const generators = {
     }).join('')}</tr>`).join('\n');
     return `<div class="table-wrap"><table><thead><tr><th>退職金</th>${years.map((y) => `<th>勤続<br>${y}年</th>`).join('')}</tr></thead><tbody>\n${rows}\n</tbody></table></div>`;
   },
+  'shitsugyo-daily-table': () => {
+    const bands = ['u30', 'u45', 'u60', 'u65'];
+    const rows = [15, 20, 25, 30, 35, 40, 50].map((man) => `<tr><th>${man}万円</th>${bands.map((b) => `<td>${benefitDaily(wageDaily(man * 10000), b).toLocaleString('ja-JP')}円</td>`).join('')}</tr>`).join('\n');
+    return `<div class="table-wrap"><table><thead><tr><th>月給</th>${bands.map((b) => `<th>${AGE_BANDS[b].label}</th>`).join('')}</tr></thead><tbody>\n${rows}\n</tbody></table></div>`;
+  },
+  'shitsugyo-general-table': () => `<div class="table-wrap"><table><thead><tr><th>加入期間</th><th>給付日数（65歳未満）</th></tr></thead><tbody>\n${['1年以上10年未満', '10年以上20年未満', '20年以上'].map((l, i) =>
+    `<tr><th>${l}</th><td>${GENERAL_DAYS[i + 2]}日</td></tr>`).join('\n')}\n</tbody></table></div>`,
+  'shitsugyo-tokutei-table': () => `<div class="table-wrap"><table><thead><tr><th>年齢＼加入期間</th>${['1年<br>未満', '1〜5年', '5〜10年', '10〜20年', '20年<br>以上'].map((l) => `<th>${l}</th>`).join('')}</tr></thead><tbody>\n${TOKUTEI_DAYS.map((r) =>
+    `<tr><th>${r.label}</th>${r.days.map((d) => `<td>${d ?? '―'}${d ? '日' : ''}</td>`).join('')}</tr>`).join('\n')}\n</tbody></table></div>`,
   'jikyu-table': () => {
     const h = workHours(8, 20, 'month');
     const y = (n) => `${Math.round(n).toLocaleString('ja-JP')}円`;

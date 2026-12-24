@@ -1,0 +1,125 @@
+<section class="tool" id="tool">
+  <div class="row"><label>退職前の月給（総支給・賞与を除く6か月の平均） <input type="number" id="man" inputmode="decimal" value="25" min="0" step="any" style="width:5.5em"> 万円</label></div>
+  <div class="row"><label>離職したときの年齢 <input type="number" id="age" inputmode="numeric" value="35" min="15" max="100" style="width:4em"> 歳</label></div>
+  <div class="row"><label>雇用保険に入っていた期間
+    <select id="period">
+      <option value="0">6か月以上1年未満</option>
+      <option value="1" selected>1年以上5年未満</option>
+      <option value="2">5年以上10年未満</option>
+      <option value="3">10年以上20年未満</option>
+      <option value="4">20年以上</option>
+    </select></label></div>
+  <div class="row"><label style="width:100%">辞める理由
+    <select id="reason" style="width:100%">
+      <option value="self">自己都合</option>
+      <option value="kaiko">倒産・解雇など会社の都合</option>
+      <option value="yatoi">雇止め（更新を希望したが更新されない）</option>
+      <option value="teinen">定年・契約期間の満了</option>
+      <option value="just">やむを得ない理由の自己都合（病気・介護など）</option>
+      <option value="juseki">懲戒解雇（重大な責任による）</option>
+    </select></label></div>
+  <div class="row"><label><input type="checkbox" id="repeat"> 過去5年間に、自己都合で辞めて受給の手続きをしたことが2回以上ある</label></div>
+  <div class="row"><label><input type="checkbox" id="difficult"> 障害者手帳があるなど「就職困難者」にあたる</label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>会社を辞めて次の仕事を探している間にもらえる、いわゆる<strong>失業保険</strong>（正式には雇用保険の<strong>基本手当</strong>）の目安を計算します。金額は<strong>2026年（令和8年）8月1日からの基準</strong>です。実際の額・日数・受給できるかどうかは、ハローワークが離職票をもとに決めます。</p>
+
+<h2>基本手当日額の早見表（月給と年齢）</h2>
+<!--gen:shitsugyo-daily-table-->
+<p class="small">1日あたりの額です。月給は賞与を除く総支給（残業代や通勤手当を含む）。65歳以上は29歳以下の列と同じです。</p>
+
+<h2>給付日数（何日もらえるか）</h2>
+<h3>自己都合・定年・契約期間の満了など</h3>
+<!--gen:shitsugyo-general-table-->
+<p class="small">加入期間1年未満は、原則として受給できません（やむを得ない理由の離職で受給資格がある場合は90日）。</p>
+<h3>倒産・解雇など会社の都合、雇止め</h3>
+<!--gen:shitsugyo-tokutei-table-->
+<p class="small">雇止めでこの表になるのは、2027年（令和9年）3月31日までに離職した人の暫定措置です。</p>
+<h3>就職困難者・65歳以上</h3>
+<ul>
+  <li><strong>就職困難者</strong>（障害者など）：加入1年未満は150日、1年以上は45歳未満が300日、45歳以上65歳未満が360日。</li>
+  <li><strong>65歳以上</strong>：基本手当ではなく<strong>高年齢求職者給付金</strong>（一時金）で、加入1年未満は基本手当日額の30日分、1年以上は50日分です。</li>
+</ul>
+
+<h2>受給の条件</h2>
+<ul>
+  <li>働く意思と力があり、仕事を探しているのに就職できない状態であること。</li>
+  <li>原則：離職の日以前2年間に、被保険者期間が<strong>12か月以上</strong>。</li>
+  <li>倒産・解雇、雇止め、やむを得ない理由の離職：離職の日以前1年間に<strong>6か月以上</strong>でも可。</li>
+  <li>65歳以上の高年齢求職者給付金：離職の日以前1年間に6か月以上。</li>
+  <li>被保険者期間の1か月は、賃金の支払いの基礎となった日が11日以上（足りないときは80時間以上）ある月です。</li>
+</ul>
+
+<h2>いつから振り込まれる？</h2>
+<ol>
+  <li>住所地のハローワークに離職票を出して、求職の申し込みをする</li>
+  <li><strong>7日間の待期</strong>（どの理由でも、この間は支給されません）</li>
+  <li><strong>給付制限</strong>：正当な理由のない自己都合は原則1か月（5年以内に3回目以降の場合は3か月）、重大な責任による解雇は3か月。会社の都合や定年などにはありません</li>
+  <li>原則4週間に1回の認定日に失業の認定を受けると、その分が振り込まれます</li>
+</ol>
+<p>自己都合の場合でも、離職の日前1年以内か離職後に、教育訓練給付の対象講座や公共職業訓練などを受けると、給付制限が解除されます（2025年4月以降に受講を始めたもの）。</p>
+<p>受け取れる期間は、原則として<strong>離職の日の翌日から1年間</strong>です。手続きが遅れると、日数が残っていても支給されなくなるので早めに。病気・妊娠・出産・育児などですぐ働けない人は、期間の延長を申請できます。</p>
+
+<h2>計算のしかた</h2>
+<ol>
+  <li><strong>賃金日額</strong> ＝ 離職前6か月の賃金の合計 ÷ 180</li>
+  <li><strong>基本手当日額</strong> ＝ 賃金日額 × 給付率（50〜80％、60〜64歳は45〜80％。賃金が低いほど高い率）。1円未満は切り捨て</li>
+  <li>日額には下限 <strong>2,562円</strong> と、年齢ごとの上限（29歳以下 7,450円／30〜44歳 8,270円／45〜59歳 9,110円／60〜64歳 7,830円）があります</li>
+</ol>
+<h3>例：35歳、月給25万円、加入3年、自己都合</h3>
+<p>賃金日額は25万円×6÷180＝8,333円。計算式にあてはめると基本手当日額は<strong>5,775円</strong>で、給付日数90日分の総額は<strong>519,750円</strong>です。7日間の待期と1か月の給付制限のあとから支給対象になります。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>失業保険に税金はかかりますか？</dt>
+  <dd>基本手当は非課税で、そのための確定申告もいりません。ただし、年の途中で辞めて年末調整を受けていない人は、給料分の確定申告で税金が戻ることがあります。</dd>
+  <dt>受給中にアルバイトはできますか？</dt>
+  <dd>就労した日や収入は、認定日に必ず申告します。働き方や収入によって、支給が減ったり先送りになったりします。週20時間以上になるなど「就職した」と扱われる場合もあるので、事前にハローワークで確認してください。申告しないと不正受給になります。</dd>
+  <dt>早く再就職すると損ですか？</dt>
+  <dd>条件を満たせば<strong>再就職手当</strong>がもらえます。残りの日数が3分の1以上なら残日数の60％、3分の2以上なら70％に日額をかけた額です（日額には再就職手当用の上限があります）。</dd>
+  <dt>年金と一緒にもらえますか？</dt>
+  <dd>65歳未満の特別支給の老齢厚生年金は、求職の申し込みをすると、基本手当の受給が終わるまで全額支給停止になります。</dd>
+  <dt>入力した金額はどこかに送られますか？</dt>
+  <dd>いいえ。計算はすべてお使いのブラウザの中で行い、外部には送りません。</dd>
+</dl>
+
+<h2>出典</h2>
+<p class="small">2026年12月に確認。基本手当の金額は毎年8月1日に見直されます。この計算は目安で、離職理由の判定や加入期間の通算はハローワークが行います。</p>
+<ul class="small">
+  <li>厚生労働省 <a href="https://www.mhlw.go.jp/content/11607000/001729233.pdf" rel="noopener">雇用保険の基本手当日額の変更（令和8年8月1日から）</a></li>
+  <li>厚生労働省・ハローワーク <a href="https://www.mhlw.go.jp/content/11600000/000951119.pdf" rel="noopener">離職されたみなさまへ</a>、<a href="https://www.mhlw.go.jp/content/11600000/000695108.pdf" rel="noopener">高年齢求職者給付金のご案内</a></li>
+  <li>厚生労働省 <a href="https://www.mhlw.go.jp/content/001689748.pdf" rel="noopener">雇用保険に関する業務取扱要領（所定給付日数）</a>、<a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000139508.html" rel="noopener">Q&amp;A（基本手当、再就職手当）</a></li>
+</ul>
+
+<p class="small">関連ツール：<a href="{{base}}taishoku/">退職金の手取り計算</a> ・ <a href="{{base}}nenkin/">年金の繰上げ・繰下げ</a> ・ <a href="{{base}}tedori/">月給の手取り計算</a> ・ <a href="{{base}}furusato/">ふるさと納税の上限額</a></p>
+
+<script type="module">
+import { shitsugyoPlan } from '{{base}}assets/js/lib/shitsugyo.js';
+import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+function run() {
+  try {
+    const age = num($('#age').value);
+    const reason = $('#reason').value;
+    const r = shitsugyoPlan({
+      monthly: Math.round(num($('#man').value) * 10000), age, period: Number($('#period').value), reason,
+      difficult: $('#difficult').checked, repeat: $('#repeat').checked,
+    });
+    const row = (k, val, note = '') => `<tr><th>${k}${note ? `<br><span class="small">${note}</span>` : ''}</th><td>${val}</td></tr>`;
+    const start = r.wait ? `7日の待期＋給付制限${r.wait}か月のあと` : '7日の待期のあと';
+    out.innerHTML = (r.days
+      ? `<span class="big">総額の目安 ${yen(r.total)}</span><br>1日 ${yen(r.daily)} × ${r.days}日分${r.lumpSum ? '（高年齢求職者給付金の一時金）' : ''}`
+      : '<strong>この条件では、原則として受給できません。</strong><br><span class="small">自己都合・定年などは、離職前2年間に12か月以上の加入が必要です。</span>') +
+      `<div class="table-wrap" style="margin-top:8px"><table><tbody>` +
+      row('賃金日額', yen(r.wage), '6か月の賃金÷180') +
+      row('基本手当日額', yen(r.daily), '上限・下限を反映') +
+      (r.days && !r.lumpSum ? row('4週間分', yen(r.monthly28), '認定日1回分') : '') +
+      (r.days ? row('支給の対象になるのは', start) : '') +
+      `</tbody></table></div>` +
+      (reason === 'yatoi' && age < 65 ? '<p class="small">雇止めの給付日数は、2027年3月31日までに離職した場合のものです。</p>' : '');
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+run();
+</script>

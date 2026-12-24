@@ -10,6 +10,7 @@ import { KISO_FULL_R8, offsetMonths, adjustPermille, nenkinPlan, breakevenAge, t
 
 import { monthlyHours, hourlyFromMonthly, exceedsLegalHours, zangyoPay } from '../assets/js/lib/zangyo.js';
 import { serviceYears, taishokuKojo, shotokuzeiTaishoku, taishokuPlan } from '../assets/js/lib/taishoku.js';
+import { AGE_BANDS, BENEFIT_MIN, ageBand, wageDaily, benefitDaily, benefitDays, shitsugyoPlan } from '../assets/js/lib/shitsugyo.js';
 
 test('和暦: 改元日の前後', () => {
   assert.equal(toWareki(2019, 4, 30).label, '平成31年4月30日');
@@ -1038,4 +1039,46 @@ test('退職金：2分の1の境目・非課税・高額', () => {
   assert.throws(() => taishokuPlan({ amount: 0, years: 10 }));
   assert.throws(() => taishokuPlan({ amount: 300000001, years: 10 }));
   assert.throws(() => taishokuPlan({ amount: NaN, years: 10 }));
+});
+
+test('失業給付：厚労省の例と区分の境目', () => {
+  // 厚労省の発表の例（賃金日額6,000円→4,683円、9,000円→6,013円）
+  assert.equal(benefitDaily(6000, 'u45'), 4683);
+  assert.equal(benefitDaily(9000, 'u60'), 6013);
+  // リーフレットの区分の端の額
+  for (const band of ['u30', 'u45', 'u60', 'u65', 'o65']) {
+    assert.equal(benefitDaily(1000, band), BENEFIT_MIN);
+    assert.equal(benefitDaily(3203, band), 2562);
+    assert.equal(benefitDaily(5479, band), 4383);
+    assert.equal(benefitDaily(5480, band), 4384);
+    assert.equal(benefitDaily(AGE_BANDS[band].wageMax, band), AGE_BANDS[band].benefitMax);
+    assert.equal(benefitDaily(100000, band), AGE_BANDS[band].benefitMax);
+  }
+  assert.equal(benefitDaily(13490, 'u30'), 6745);
+  assert.equal(benefitDaily(12120, 'u65'), 5454);
+  assert.equal(benefitDaily(12121, 'u65'), 5454);
+  // 賃金日額が上がって日額が下がることはない
+  for (const band of ['u45', 'u65']) for (let w = 3204; w <= 18300; w++) assert.ok(benefitDaily(w, band) >= benefitDaily(w - 1, band), `${band} ${w}`);
+  assert.deepEqual([29, 30, 44, 45, 59, 60, 64, 65].map(ageBand), ['u30', 'u45', 'u45', 'u60', 'u60', 'u65', 'u65', 'o65']);
+  assert.equal(wageDaily(250000), 8333);
+});
+
+test('失業給付：給付日数と給付制限', () => {
+  const d = (age, period, reason, difficult) => benefitDays({ age, period, reason, difficult });
+  assert.deepEqual([d(35, 1, 'self'), d(35, 3, 'teinen'), d(64, 4, 'self')], [90, 120, 150]);
+  assert.deepEqual([d(29, 1, 'kaiko'), d(34, 1, 'kaiko'), d(44, 1, 'yatoi'), d(45, 4, 'kaiko'), d(60, 4, 'kaiko')], [90, 120, 150, 330, 240]);
+  assert.deepEqual([d(30, 2, 'kaiko'), d(35, 2, 'kaiko'), d(29, 3, 'kaiko')], [180, 180, 180]);
+  // 加入1年未満：自己都合・定年は受給できず、会社都合ややむを得ない理由は90日
+  assert.deepEqual([d(35, 0, 'self'), d(35, 0, 'teinen'), d(35, 0, 'kaiko'), d(35, 0, 'just')], [0, 0, 90, 90]);
+  assert.deepEqual([d(44, 1, 'self', true), d(45, 1, 'self', true), d(50, 0, 'kaiko', true)], [300, 360, 150]);
+  assert.deepEqual([d(65, 0, 'self'), d(65, 1, 'kaiko')], [30, 50]);
+  assert.throws(() => d(20, 3, 'self'));
+  assert.throws(() => d(14, 0, 'self'));
+  const p = shitsugyoPlan({ monthly: 250000, age: 35, period: 1, reason: 'self' });
+  assert.deepEqual([p.wage, p.daily, p.days, p.total, p.wait], [8333, 5775, 90, 519750, 1]);
+  assert.equal(shitsugyoPlan({ monthly: 250000, age: 35, period: 1, reason: 'self', repeat: true }).wait, 3);
+  assert.equal(shitsugyoPlan({ monthly: 250000, age: 35, period: 1, reason: 'kaiko', repeat: true }).wait, 0);
+  assert.equal(shitsugyoPlan({ monthly: 250000, age: 35, period: 1, reason: 'juseki' }).wait, 3);
+  assert.throws(() => shitsugyoPlan({ monthly: NaN, age: 35, period: 1, reason: 'self' }));
+  assert.throws(() => shitsugyoPlan({ monthly: 250000, age: 35.5, period: 1, reason: 'self' }));
 });
