@@ -17,6 +17,7 @@
 ```
 npm test && npm run check && node scripts/smoke.mjs
 ```
+ツールを足したら `site.config.mjs` の `related` に、そのツールと、関係の深い相手側の両方を入れる（内部リンクになる）。
 新しいツールを足したら `scripts/smoke.mjs` の `scenarios` にも操作と期待する結果を足す。
 ツールを足したり title・カテゴリを変えたりしたら `node scripts/ogp.mjs` でOGP画像（`assets/ogp/*.png`）を作り直してコミットする（古いと check が ⚠ で知らせる）。
 
@@ -33,7 +34,7 @@ npm test && npm run check && node scripts/smoke.mjs
 - 1ページに1つの h1。title と description は他ページと重複させない（check-site が検査する）
 - 中身の薄いページを量産しない。検索で来た人の疑問に答える説明・例・FAQを必ず付ける
 - 入力はブラウザの外に送らない。外部スクリプトは AdSense と（入れるなら）アクセス解析だけ
-- スマホ幅（390px）ではみ出さないこと
+- スマホ幅（360px）ではみ出さないこと。入力欄の文字は16px以上（小さいとiPhoneで勝手に拡大される）
 
 ## してはいけないこと
 - お金の支払い、アカウント作成、外部サービスへの登録、規約への同意（人間の仕事。`STATUS.md` の「あなたへのお願い」に書く）

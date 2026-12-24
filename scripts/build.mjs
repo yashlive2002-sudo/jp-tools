@@ -2,7 +2,7 @@
 import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { site, categories, tools } from '../site.config.mjs';
+import { site, categories, tools, related } from '../site.config.mjs';
 import { generators } from './generators.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -100,23 +100,28 @@ const orgLd = { '@context': 'https://schema.org', '@type': 'WebSite', name: site
 const cards = categories.map((c) => {
   const items = tools.filter((t) => t.category === c.id).map((t) =>
     `<li class="card"><a href="${rel(`${t.slug}/`)}"><strong>${esc(t.title)}</strong><span>${esc(t.description)}</span></a></li>`).join('');
-  return items ? `<section><h2>${esc(c.name)}</h2><ul class="cards">${items}</ul></section>` : '';
+  return items ? `<section id="${c.id}"><h2>${esc(c.name)}</h2><ul class="cards">${items}</ul></section>` : '';
 }).join('');
 write('', layout({
   path: '',
   title: site.name,
   description: `${site.tagline}。${tools.map((t) => t.title).join('・')}など。`,
-  body: `<h1>${esc(site.name)}</h1><p class="lead">${esc(site.tagline)}。</p>${cards}`,
+  body: `<h1>${esc(site.name)}</h1><p class="lead">${esc(site.tagline)}。</p>
+<div class="find"><input type="search" id="find" placeholder="ツールを探す（例: 手取り、育休、坪）" aria-label="ツールを探す" autocomplete="off"></div>
+<ul class="jump">${categories.filter((c) => tools.some((t) => t.category === c.id)).map((c) => `<li><a href="#${c.id}">${esc(c.name)}</a></li>`).join('')}</ul>
+<p id="none" role="status" hidden>見つかりませんでした。別の言葉でお試しください。</p>
+${cards}`,
   jsonLd: [orgLd],
+  scripts: `<script type="module" src="${rel('assets/js/top.js')}"></script>`,
 }));
 
 // ツールページ
 for (const t of tools) {
   const { body, scripts } = readPage(t.slug);
   const cat = categories.find((c) => c.id === t.category);
-  const related = tools.filter((x) => x.slug !== t.slug && x.category === t.category)
-    .concat(tools.filter((x) => x.category !== t.category)).slice(0, 4)
-    .map((x) => `<li><a href="${rel(`${x.slug}/`)}">${esc(x.title)}</a></li>`).join('');
+  const picks = related[t.slug]?.map((slug) => tools.find((x) => x.slug === slug))
+    ?? tools.filter((x) => x.slug !== t.slug && x.category === t.category).slice(0, 4);
+  const relatedList = picks.map((x) => `<li class="card"><a href="${rel(`${x.slug}/`)}"><strong>${esc(x.title)}</strong><span>${esc(x.description)}</span></a></li>`).join('');
   write(t.slug, layout({
     path: `${t.slug}/`,
     title: t.title,
@@ -125,7 +130,7 @@ for (const t of tools) {
 <h1>${esc(t.h1)}</h1>
 <p class="lead">${esc(t.description)}</p>
 ${body}
-<aside class="related"><h2>ほかのツール</h2><ul>${related}</ul></aside>
+<aside class="related"><h2>あわせて使うツール</h2><ul class="cards">${relatedList}</ul></aside>
 <p class="small updated">最終更新: ${esc(t.updated)}</p>`,
     jsonLd: [
       { '@context': 'https://schema.org', '@type': 'WebApplication', name: t.title, url: abs(`${t.slug}/`),

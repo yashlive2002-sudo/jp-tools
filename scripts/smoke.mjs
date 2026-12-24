@@ -27,7 +27,16 @@ const origin = `http://127.0.0.1:${server.address().port}${basePath}`;
 
 // ページごとの操作と、結果に含まれるべき文字列。
 const scenarios = {
-  '': async () => {},
+  '': async (pg) => {
+    const names = () => pg.$$eval('.card:not([hidden]) strong', (els) => els.map((e) => e.textContent).join('/'));
+    await pg.fill('#find', 'ローン　繰上');
+    if (!(await names()).startsWith('繰上返済')) throw new Error(`検索の結果が違う: ${await names()}`);
+    await pg.fill('#find', 'zzz');
+    if (await names() || !(await pg.isVisible('#none'))) throw new Error('見つからないときの案内が出ない');
+    await pg.fill('#find', '');
+    if ((await names()).split('/').length < tools.length) throw new Error('検索を消しても全ツールが戻らない');
+  },
+  'days#big': async (pg) => { await pg.click('[data-tab="add"]'); await pg.fill('#n', '99999999999'); return '0〜1,000,000の整数'; },
   wareki: async (pg) => { await pg.fill('#sy', '2019'); await pg.fill('#sm', '5'); await pg.fill('#sd', '1'); return '令和元年5月1日'; },
   'wareki#birth': async (pg) => { await pg.click('[data-tab="birth"]'); await pg.selectOption('#bera', '平成'); await pg.fill('#by', '2'); await pg.fill('#bm', '4'); await pg.fill('#bd', '1'); return '1990年4月1日／平成2年4月1日'; },
   'wareki#year': async (pg) => { await pg.click('[data-tab="birth"]'); await pg.fill('#by', '2012'); return '4月2日〜12月31日生まれは'; },
@@ -131,16 +140,44 @@ const scenarios = {
   privacy: async () => {},
 };
 
+/** すべての入力欄に、空・0・負・巨大な数などを入れ、例外・NaN などの表示・横のはみ出しがないか調べる（ページの中で動く）。 */
+async function fuzz() {
+  const bad = new Set();
+  const tool = document.querySelector('.tool');
+  if (!tool) return [];
+  const fire = (e) => { for (const t of ['input', 'change']) e.dispatchEvent(new Event(t, { bubbles: true })); };
+  const check = (why) => {
+    const m = /NaN|undefined|Infinity|\[object|Invalid/.exec(tool.innerText);
+    if (m) bad.add(`${why} で「${m[0]}」と表示`);
+    if (document.documentElement.scrollWidth > innerWidth + 1) bad.add(`${why} で横にはみ出し`);
+  };
+  const tabs = [...tool.querySelectorAll('[data-tab]')];
+  for (const tab of tabs.length ? tabs : [null]) {
+    tab?.click();
+    for (const e of [...tool.querySelectorAll('input,select,textarea')].filter((x) => x.offsetParent)) {
+      const key = ['checkbox', 'radio'].includes(e.type) ? 'checked' : 'value';
+      const old = e[key];
+      const picked = e.type === 'radio' && tool.querySelector(`input[name="${e.name}"]:checked`);
+      const values = e.type === 'radio' ? [true] : key === 'checked' ? [true, false] : e.tagName === 'SELECT' ? [...e.options].map((o) => o.value)
+        : e.type === 'date' ? ['', '0001-01-01', '2024-02-29', '9999-12-31']
+        : e.type === 'number' ? ['', '0', '-1', '0.5', '99999999999999', '1e300'] : ['', '<b>x</b>'];
+      for (const v of values) { e[key] = v; fire(e); check(`${e.id || e.className}=${v}`); }
+      if (picked) { picked.checked = true; fire(picked); } else { e[key] = old; fire(e); }
+    }
+  }
+  return [...bad];
+}
+
 const browser = await chromium.launch();
-const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+const ctx = await browser.newContext({ viewport: { width: 360, height: 844 }, deviceScaleFactor: 1 });
 let failed = 0;
-for (const slug of Object.keys(scenarios).concat(tools.map((t) => t.slug).filter((s) => !(s in scenarios)))) {
+async function run(slug) {
   const pg = await ctx.newPage();
   const errs = [];
   pg.on('pageerror', (e) => errs.push(e.message));
   pg.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
   await pg.goto(origin + (slug ? `${slug.split('#')[0]}/` : ''), { waitUntil: 'networkidle' });
-  const expect = scenarios[slug] ? await scenarios[slug](pg) : null;
+  const expect = scenarios[slug] ? await scenarios[slug](pg).catch((e) => { errs.push(e.message); }) : null;
   if (slug === 'mojisu' && (await pg.textContent('#nosp')) !== '5') errs.push('文字数が5にならない');
   if (expect) {
     const txt = await pg.textContent('#out');
@@ -152,10 +189,14 @@ for (const slug of Object.keys(scenarios).concat(tools.map((t) => t.slug).filter
   const overflow = await pg.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
   if (overflow) errs.push('横にはみ出している（スマホ幅）');
   if (shots) await pg.screenshot({ path: join(shots, `${(slug || 'top').replace('#', '-')}.png`), fullPage: false });
+  if (!slug.includes('#')) errs.push(...(await pg.evaluate(fuzz)).slice(0, 5));
   console.log(`${errs.length ? '✗' : '✓'} /${slug}${errs.length ? '  ' + errs.join(' | ') : ''}`);
   failed += errs.length ? 1 : 0;
   await pg.close();
 }
+// 1ページずつ独立しているので、4つ同時に調べる。
+const queue = Object.keys(scenarios).concat(tools.map((t) => t.slug).filter((s) => !(s in scenarios)));
+await Promise.all(Array.from({ length: 4 }, async () => { while (queue.length) await run(queue.shift()); }));
 await browser.close();
 server.close();
 process.exit(failed ? 1 : 0);

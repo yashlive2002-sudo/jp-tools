@@ -12,12 +12,46 @@ export const site = {
 };
 
 export const categories = [
+  { id: 'work', name: '給料・税金' },
+  { id: 'benefit', name: '年金・給付・休業' },
+  { id: 'money', name: '買い物・ローン' },
   { id: 'date', name: '日付・年齢' },
-  { id: 'text', name: '文章' },
-  { id: 'money', name: 'お金' },
   { id: 'calc', name: '数・割合' },
+  { id: 'text', name: '文章' },
   { id: 'health', name: '健康' },
 ];
+
+// 各ページの「あわせて使うツール」。読む人が次に知りたくなる順に3〜5個。ツールを足したら、ここと相手側の両方に入れる。
+// 書いていないツールは、同じカテゴリから自動で選ばれる。
+export const related = {
+  tedori: ['nenshu', 'zangyo', 'jikyu', 'furusato', 'shobyo'],
+  nenshu: ['furusato', 'tedori', 'loan', 'jikyu', 'taishoku'],
+  zangyo: ['tedori', 'jikyu', 'yukyu', 'nenshu'],
+  jikyu: ['tedori', 'nenshu', 'zangyo', 'yukyu'],
+  yukyu: ['zangyo', 'eigyobi', 'shitsugyo', 'taishoku'],
+  taishoku: ['shitsugyo', 'nenkin', 'nenshu', 'yukyu'],
+  furusato: ['nenshu', 'tedori', 'loan', 'taishoku'],
+  nenkin: ['taishoku', 'nenshu', 'age', 'shitsugyo'],
+  shitsugyo: ['taishoku', 'shobyo', 'yukyu', 'nenkin'],
+  ikuji: ['sankyu', 'tedori', 'shobyo', 'yukyu'],
+  shobyo: ['shitsugyo', 'tedori', 'yukyu', 'sankyu'],
+  sankyu: ['ikuji', 'shobyo', 'tedori', 'days'],
+  loan: ['kuriage', 'nenshu', 'tsubo', 'furusato'],
+  kuriage: ['loan', 'nenshu', 'percent', 'taishoku'],
+  shohizei: ['percent', 'warikan', 'denki', 'nenshu'],
+  denki: ['shohizei', 'percent', 'tsubo', 'warikan'],
+  warikan: ['percent', 'shohizei', 'days'],
+  wareki: ['age', 'yakudoshi', 'days', 'nenkin'],
+  days: ['eigyobi', 'wareki', 'age', 'sankyu'],
+  eigyobi: ['days', 'yukyu', 'zangyo', 'wareki'],
+  age: ['wareki', 'yakudoshi', 'nenkin', 'days'],
+  yakudoshi: ['age', 'wareki', 'days'],
+  percent: ['shohizei', 'warikan', 'jikyu', 'denki'],
+  tsubo: ['shaku', 'loan', 'percent'],
+  shaku: ['tsubo', 'bmi', 'percent'],
+  bmi: ['taisha', 'age', 'shaku'],
+  taisha: ['bmi', 'age', 'percent'],
+};
 
 export const tools = [
   {
@@ -70,7 +104,7 @@ export const tools = [
   },
   {
     slug: 'tedori',
-    category: 'money',
+    category: 'work',
     title: '給料の手取り計算',
     h1: '給料の手取り計算ツール（月給から社会保険料・税金を引いた額）',
     description: '月給（額面）から手取り額を計算します。協会けんぽの都道府県別料率（2026年度）、厚生年金、雇用保険、子ども・子育て支援金、所得税（2026年分・2027年分）の内訳つき。',
@@ -78,7 +112,7 @@ export const tools = [
   },
   {
     slug: 'nenshu',
-    category: 'money',
+    category: 'work',
     title: '年収から手取り計算',
     h1: '年収から手取りを計算するツール（早見表・手取りからの逆算つき）',
     description: '年収（額面）から社会保険料・所得税・住民税を引いた1年間の手取りの目安を計算します。2026年の基礎控除引き上げに対応。年収150万〜2,000万円の手取り早見表と、ほしい手取りから必要な年収を逆算する機能つき。',
@@ -86,7 +120,7 @@ export const tools = [
   },
   {
     slug: 'nenkin',
-    category: 'money',
+    category: 'benefit',
     title: '年金の繰上げ・繰下げ受給 計算',
     h1: '年金の繰上げ・繰下げ受給の計算（増減率と損益分岐の年齢）',
     description: '老齢年金を60歳〜75歳の何歳から受け取るかで、年金の月額がいくら増減するか、65歳開始と受給総額が並ぶのは何歳かを計算します。60〜75歳の早見表と、繰上げ・繰下げの注意点つき。',
@@ -94,7 +128,7 @@ export const tools = [
   },
   {
     slug: 'taishoku',
-    category: 'money',
+    category: 'work',
     title: '退職金の手取り・税金 計算',
     h1: '退職金の手取り計算（勤続年数と退職所得控除から税金を計算）',
     description: '退職金の額と勤続年数から、引かれる所得税・住民税と手取りを計算します。退職所得控除額の早見表、勤続5年以下や役員の場合の違い、申告書を出さないときの20.42%の源泉徴収も説明します。',
@@ -102,7 +136,7 @@ export const tools = [
   },
   {
     slug: 'shitsugyo',
-    category: 'money',
+    category: 'benefit',
     title: '失業保険（失業給付）の計算',
     h1: '失業保険の計算（基本手当の日額・給付日数・いつからもらえるか）',
     description: '退職前の月給・年齢・雇用保険の加入期間・離職理由から、失業保険（雇用保険の基本手当）の1日あたりの額、もらえる日数、総額の目安を計算します。2026年8月からの上限額に対応。給付制限と給付日数の一覧表つき。',
@@ -110,7 +144,7 @@ export const tools = [
   },
   {
     slug: 'furusato',
-    category: 'money',
+    category: 'work',
     title: 'ふるさと納税の上限額 計算',
     h1: 'ふるさと納税の上限額 計算ツール（年収・家族構成別の早見表つき）',
     description: 'ふるさと納税で自己負担が2,000円ですむ上限額の目安を、年収と家族構成から計算します。2026年の基礎控除引き上げを反映。上限を超えて寄附したときの自己負担、年収300万〜2,000万円の早見表、年内の締め切りとワンストップ特例の期限も。',
@@ -118,7 +152,7 @@ export const tools = [
   },
   {
     slug: 'jikyu',
-    category: 'money',
+    category: 'work',
     title: '時給・月給・年収 換算',
     h1: '時給⇔月給⇔年収 換算ツール（最低賃金チェックつき）',
     description: '時給から月給・年収、月給や年収から時給を計算します。1日の労働時間・月の出勤日数・年間休日・賞与に対応。2026年度（令和8年度）の都道府県別最低賃金を下回っていないかも確かめられます。',
@@ -126,7 +160,7 @@ export const tools = [
   },
   {
     slug: 'zangyo',
-    category: 'money',
+    category: 'work',
     title: '残業代 計算',
     h1: '残業代の計算（割増率25%・月60時間超50%・深夜・休日に対応）',
     description: '月給や時給と残業時間から、残業代（割増賃金）を計算します。月60時間超・深夜・法定休日に対応。1時間あたりの賃金の出し方、月給に入れない手当、月給別の早見表つき。',
@@ -134,7 +168,7 @@ export const tools = [
   },
   {
     slug: 'yukyu',
-    category: 'money',
+    category: 'work',
     title: '有給休暇の付与日数 計算',
     h1: '有給休暇の計算（入社日から付与日と日数・いつ何日もらえるか）',
     description: '入社日と働き方から、有給休暇がいつ何日つくかを計算します。次の付与日、2年の期限、年5日取得の締め切りも表示。正社員とパート・アルバイト（週1〜4日）の付与日数早見表つき。',
@@ -142,7 +176,7 @@ export const tools = [
   },
   {
     slug: 'ikuji',
-    category: 'money',
+    category: 'benefit',
     title: '育児休業給付金 計算',
     h1: '育児休業給付金の計算（育休中にいくらもらえるか・いつまで）',
     description: '月給と出産日から、育休中の育児休業給付金と出生後休業支援給付金の目安を計算します。67%・50%の期間ごとの金額と総額、母親・父親の違い、月給別の早見表つき。2026年8月からの上限額に対応。',
@@ -150,7 +184,7 @@ export const tools = [
   },
   {
     slug: 'shobyo',
-    category: 'money',
+    category: 'benefit',
     title: '傷病手当金 計算',
     h1: '傷病手当金の計算（病気やケガで休むといくらもらえるか）',
     description: '月給と休む期間から、健康保険の傷病手当金の1日あたりの額と総額の目安を計算します。待期3日間、通算1年6か月の上限、加入1年未満の上限に対応。月給別の早見表、条件・退職後・手続きの解説つき。',
@@ -158,7 +192,7 @@ export const tools = [
   },
   {
     slug: 'sankyu',
-    category: 'date',
+    category: 'benefit',
     title: '出産予定日・産休 計算',
     h1: '出産予定日・産休期間の計算（産休はいつから？出産手当金の目安）',
     description: '出産予定日または最終月経の初日から、産前休業・産後休業の期間、育休を始められる日、社会保険料が免除される月、出産手当金の目安を計算します。双子、予定日より早い・遅い出産にも対応。予定日別の産休早見表つき。',
