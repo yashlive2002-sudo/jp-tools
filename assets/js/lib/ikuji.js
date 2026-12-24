@@ -16,6 +16,13 @@ export const DAILY_MIN = 3203;
 /** 休む期間の選び方。 */
 export const LENGTHS = { w2: '2週間', m1: '1か月', m3: '3か月', m6: '6か月', y1: '子が1歳になる前まで' };
 
+/** 開始日から n か月後の応当日。応当日がない月は、その月の末日（厚労省の手引きの支給単位期間の数え方）。 */
+export function monthlyDay(start, n) {
+  const d = new Date(start);
+  const y = d.getUTCFullYear(), m = d.getUTCMonth() + n;
+  return Math.min(Date.UTC(y, m, d.getUTCDate()), Date.UTC(y, m + 1, 0));
+}
+
 /** 賃金日額。6か月の賃金（賞与を除く）÷180 を上限・下限の範囲にする。 */
 export function wageDaily(monthly) {
   return Math.min(DAILY_MAX, Math.max(DAILY_MIN, Math.floor((monthly * 6) / 180)));
@@ -56,10 +63,11 @@ export function ikujiPlan({ monthly, birth, who, length, support = true }) {
   const periods = [];
   let used = 0;
   for (let n = 0; ; n += 1) {
-    const from = addMonths(start, n);
+    const from = monthlyDay(start, n);
     if (from > end) break;
-    const last = addMonths(start, n + 1) > end;
-    const to = last ? end : addMonths(start, n + 1) - DAY;
+    const next = monthlyDay(start, n + 1);
+    const last = next > end;
+    const to = last ? end : next - DAY;
     const days = last ? Math.round((to - from) / DAY) + 1 : 30;
     // 67% は通算180日まで。181日目からは50%。
     const high = Math.max(0, Math.min(days, 180 - used));

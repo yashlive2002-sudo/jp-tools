@@ -13,6 +13,7 @@ import { serviceYears, taishokuKojo, shotokuzeiTaishoku, taishokuPlan } from '..
 import { AGE_BANDS, BENEFIT_MIN, ageBand, wageDaily, benefitDaily, benefitDays, shitsugyoPlan } from '../assets/js/lib/shitsugyo.js';
 
 import { TYPES as Y_TYPES, addMonths, grant, yukyuPlan } from '../assets/js/lib/yukyu.js';
+import { shobyoDaily, shobyoPlan } from '../assets/js/lib/shobyo.js';
 import { DAILY_MAX, DAILY_MIN, wageDaily as ikujiDaily, amount, ikujiPlan } from '../assets/js/lib/ikuji.js';
 
 test('和暦: 改元日の前後', () => {
@@ -1173,4 +1174,45 @@ test('育児休業給付金: 期間と180日の境目', () => {
   assert.equal(six.periods.at(-1).pay, 201000 + 5000);
   assert.throws(() => ikujiPlan({ monthly: 0, birth, who: 'mother', length: 'y1' }), /月給/);
   assert.throws(() => ikujiPlan({ monthly: 1, birth: NaN, who: 'mother', length: 'y1' }), /出産日/);
+});
+
+test('育児休業給付金: 月末に始まる場合の支給単位期間（応当日がない月は末日）', () => {
+  const d = Date.UTC;
+  const r = ikujiPlan({ monthly: 300000, birth: d(2027, 0, 31), who: 'father', length: 'm3' });
+  assert.deepEqual(r.periods.map((p) => [p.from, p.to]), [
+    [d(2027, 0, 31), d(2027, 1, 27)],
+    [d(2027, 1, 28), d(2027, 2, 30)],
+    [d(2027, 2, 31), d(2027, 3, 29)],
+    [d(2027, 3, 30), d(2027, 3, 30)],
+  ]);
+});
+
+test('傷病手当金: 日額の端数処理（協会けんぽの支給額例）と上限', () => {
+  // 標準報酬月額の平均17万円 → 5,670円 → 3,780円
+  assert.equal(shobyoDaily(170000), 3780);
+  assert.equal(shobyoDaily(300000), 6667);
+  assert.equal(shobyoDaily(260000), 5780);
+  const d = Date.UTC;
+  const p = { monthly: 500000, start: d(2027, 0, 1), end: d(2027, 0, 31) };
+  assert.equal(shobyoPlan({ ...p, short: true }).standard, 320000);
+  assert.equal(shobyoPlan({ ...p, short: false }).standard, 500000);
+  assert.equal(shobyoPlan({ ...p, monthly: 170000, short: true }).standard, 170000);
+});
+
+test('傷病手当金: 待期3日と通算1年6か月', () => {
+  const d = Date.UTC;
+  const p = { monthly: 300000, start: d(2027, 0, 4) };
+  assert.equal(shobyoPlan({ ...p, end: d(2027, 0, 6) }).days, 0);
+  const one = shobyoPlan({ ...p, end: d(2027, 0, 7) });
+  assert.equal(one.days, 1);
+  assert.equal(one.payStart, d(2027, 0, 7));
+  assert.equal(one.total, 6667);
+  // 厚労省の例は2022年3月4日開始で549日。同じ月日で始まる2028年3月4日でも549日になる。
+  const long = shobyoPlan({ monthly: 300000, start: d(2025, 4, 1), end: d(2030, 0, 1) });
+  assert.equal(long.capped, true);
+  const mhlw = shobyoPlan({ monthly: 300000, start: d(2028, 2, 1), end: d(2030, 0, 1) });
+  assert.equal(mhlw.payStart, d(2028, 2, 4));
+  assert.equal(mhlw.maxDays, 549);
+  assert.throws(() => shobyoPlan({ ...p, end: d(2027, 0, 3) }), /最後の日/);
+  assert.throws(() => shobyoPlan({ ...p, monthly: 0, end: d(2027, 0, 9) }), /月給/);
 });
