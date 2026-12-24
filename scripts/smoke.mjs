@@ -123,6 +123,10 @@ const scenarios = {
   'shobyo#short': async (pg) => { await pg.fill('#man', '50'); await pg.check('#short'); return '1日あたり7,113円'; },
   'shobyo#wait': async (pg) => { await pg.fill('#start', '2027-01-04'); await pg.fill('#end', '2027-01-06'); return '待期'; },
   'shobyo#err': async (pg) => { await pg.fill('#man', ''); return '月給を入れてください'; },
+  sankyu: async (pg) => { await pg.fill('#date', '2027-07-01'); return '産休 2027/5/21（金） 〜 2027/8/26（木）'; },
+  'sankyu#lmp': async (pg) => { await pg.selectOption('#mode', 'lmp'); await pg.fill('#date', '2026-09-24'); return '2027/7/1（木）'; },
+  'sankyu#twin': async (pg) => { await pg.fill('#date', '2027-07-01'); await pg.check('#multiple'); return '1,000,000円（双子の場合）'; },
+  'sankyu#err': async (pg) => { await pg.fill('#date', ''); return '出産予定日を入れてください'; },
   about: async () => {},
   privacy: async () => {},
 };

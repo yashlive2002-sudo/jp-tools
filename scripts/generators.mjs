@@ -24,6 +24,7 @@ import { SERVICE as YUKYU_SERVICE, TYPES as YUKYU_TYPES } from '../assets/js/lib
 import { wageDaily as ikujiDaily, amount as ikujiAmount } from '../assets/js/lib/ikuji.js';
 import { kenpoGrade } from '../assets/js/lib/tedori.js';
 import { shobyoDaily } from '../assets/js/lib/shobyo.js';
+import { sankyuPlan } from '../assets/js/lib/sankyu.js';
 import { MIN_WAGE_R8, MIN_WAGE_AVG_R8, workHours, convertPay } from '../assets/js/lib/jikyu.js';
 
 const pct = (bp) => `${(bp / 100).toFixed(2)}%`;
@@ -288,6 +289,18 @@ export const generators = {
     const d = shobyoDaily(standard);
     return `<tr><th>${man}万円</th><td>${standard / 10000}万円</td><td>${d.toLocaleString('ja-JP')}円</td><td>${(d * 30).toLocaleString('ja-JP')}円</td></tr>`;
   }).join('\n')}\n</tbody></table></div>`,
+  'sankyu-table': () => {
+    const md = (t) => { const d = new Date(t); return `${d.getUTCFullYear()}/${d.getUTCMonth() + 1}/${d.getUTCDate()}`; };
+    // 今月から15か月分の「1日が予定日」の行を出す。
+    const now = new Date(jstNow());
+    const rows = Array.from({ length: 15 }, (_, i) => {
+      const due = Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + i, 1);
+      const r = sankyuPlan({ due });
+      const m = sankyuPlan({ due, multiple: true });
+      return `<tr><th>${md(due)}</th><td>${md(r.preStart)}</td><td>${md(m.preStart)}</td><td>${md(r.postEnd)}</td></tr>`;
+    });
+    return `<div class="table-wrap"><table><thead><tr><th>出産予定日</th><th>産前休業<br>開始</th><th>双子の<br>場合</th><th>産後休業<br>終了</th></tr></thead><tbody>\n${rows.join('\n')}\n</tbody></table></div>`;
+  },
   'jikyu-table': () => {
     const h = workHours(8, 20, 'month');
     const y = (n) => `${Math.round(n).toLocaleString('ja-JP')}円`;

@@ -14,6 +14,7 @@ import { AGE_BANDS, BENEFIT_MIN, ageBand, wageDaily, benefitDaily, benefitDays, 
 
 import { TYPES as Y_TYPES, addMonths, grant, yukyuPlan } from '../assets/js/lib/yukyu.js';
 import { shobyoDaily, shobyoPlan } from '../assets/js/lib/shobyo.js';
+import { sankyuPlan, teate, dueFromLmp, gestation } from '../assets/js/lib/sankyu.js';
 import { DAILY_MAX, DAILY_MIN, wageDaily as ikujiDaily, amount, ikujiPlan } from '../assets/js/lib/ikuji.js';
 
 test('和暦: 改元日の前後', () => {
@@ -1215,4 +1216,33 @@ test('傷病手当金: 待期3日と通算1年6か月', () => {
   assert.equal(mhlw.maxDays, 549);
   assert.throws(() => shobyoPlan({ ...p, end: d(2027, 0, 3) }), /最後の日/);
   assert.throws(() => shobyoPlan({ ...p, monthly: 0, end: d(2027, 0, 9) }), /月給/);
+});
+
+test('出産予定日・産休：予定日どおり、多胎、早産・超過、保険料免除の月', () => {
+  const D = (y, m, d) => Date.UTC(y, m - 1, d);
+  assert.equal(dueFromLmp(D(2026, 9, 24)), D(2027, 7, 1));
+  assert.deepEqual(gestation(D(2027, 7, 1), D(2026, 9, 24)), { total: 0, weeks: 0, days: 0 });
+  assert.deepEqual(gestation(D(2027, 7, 1), D(2027, 7, 1)), { total: 280, weeks: 40, days: 0 });
+  const r = sankyuPlan({ due: D(2027, 7, 1) });
+  assert.equal(r.preStart, D(2027, 5, 21));
+  assert.equal(r.postEnd, D(2027, 8, 26));
+  assert.equal(r.ikujiStart, D(2027, 8, 27));
+  assert.equal(r.earliestReturn, D(2027, 8, 13));
+  assert.equal(r.days, 98);
+  assert.deepEqual(r.exempt, { first: { year: 2027, month: 5 }, last: { year: 2027, month: 7 }, count: 3 });
+  assert.equal(sankyuPlan({ due: D(2027, 7, 1), multiple: true }).days, 154);
+  // 5日遅れ：産前が5日延びる。10日早い：産前は32日分。
+  assert.equal(sankyuPlan({ due: D(2027, 7, 1), birth: D(2027, 7, 6) }).days, 103);
+  assert.equal(sankyuPlan({ due: D(2027, 7, 1), birth: D(2027, 6, 21) }).days, 88);
+  // 産前休業の前に生まれた場合は出産日から57日。
+  assert.equal(sankyuPlan({ due: D(2027, 7, 1), birth: D(2027, 5, 1) }).days, 57);
+  // 終了日が月末なら、その月まで免除。
+  assert.deepEqual(sankyuPlan({ due: D(2027, 7, 6) }).exempt.last, { year: 2027, month: 8 });
+  // うるう年：2028年3月1日の42日前は…（出産日を含む42日）
+  assert.equal(sankyuPlan({ due: D(2028, 3, 1) }).preStart, D(2028, 1, 20));
+  assert.throws(() => sankyuPlan({ due: NaN }), /出産予定日/);
+  assert.throws(() => sankyuPlan({ due: D(2027, 7, 1), birth: D(2028, 7, 1) }), /離れすぎ/);
+  // 協会けんぽの支給額例：標準報酬月額17万円 → 3,780円
+  assert.equal(teate({ monthly: 170000, days: 98 }).daily, 3780);
+  assert.equal(teate({ monthly: 500000, days: 1, short: true }).standard, 320000);
 });
