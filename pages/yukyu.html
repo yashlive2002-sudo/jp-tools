@@ -1,0 +1,101 @@
+<section class="tool" id="tool">
+  <div class="row"><label>入社日 <input type="date" id="hire" value="2025-04-01" min="1970-01-01" max="2100-12-31"></label></div>
+  <div class="row"><label style="width:100%">働き方（会社と約束した所定の日数・時間）
+    <select id="type" style="width:100%">
+      <option value="full">週5日以上、または週30時間以上</option>
+      <option value="d4">週4日で30時間未満</option>
+      <option value="d3">週3日で30時間未満</option>
+      <option value="d2">週2日で30時間未満</option>
+      <option value="d1">週1日で30時間未満</option>
+    </select></label></div>
+  <div class="row"><label>確認する日 <input type="date" id="on" min="1970-01-01" max="2100-12-31"></label> <span class="small">（ふだんは今日のままで大丈夫です）</span></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>入社日と働き方から、<strong>有給休暇（年次有給休暇）がいつ・何日つくか</strong>を計算します。労働基準法で決まっている<strong>最低限の日数</strong>です。会社の規定で、これより多かったり、早く付与されたりすることがあります。</p>
+
+<h2>付与日数の早見表（正社員・週30時間以上など）</h2>
+<!--gen:yukyu-full-table-->
+
+<h2>パート・アルバイトの付与日数（比例付与）</h2>
+<p>週の所定労働時間が<strong>30時間未満</strong>で、かつ週4日以下（週で決まっていない場合は年216日以下）の人は、働く日数に応じた日数になります。</p>
+<!--gen:yukyu-part-table-->
+<p class="small">列は入社からの継続勤務年数です。週3日でも、週30時間以上なら上の表（10日〜）になります。</p>
+
+<h2>有給がもらえる条件</h2>
+<ul>
+  <li>雇われた日から<strong>6か月続けて働いている</strong></li>
+  <li>その期間の全労働日の<strong>8割以上出勤している</strong>（2回目以降は直前の1年間でみます）</li>
+</ul>
+<p>正社員・パート・アルバイト・有期雇用といった区分に関係なく、管理監督者も対象です。出勤率の計算では、仕事が原因のけがや病気で休んだ期間、法律上の育児休業・介護休業の期間などは出勤したものとして扱います。定年後に嘱託で再雇用された場合なども、実態をみて継続勤務とします。</p>
+<p class="small">ある年の出勤率が8割に届かないと、その次の付与はありません。このツールは、毎回8割以上出勤したものとして計算しています。</p>
+
+<h2>期限（時効）は2年、繰り越しはできる</h2>
+<p>有給休暇は、付与された日から<strong>2年</strong>で時効になります。その年に使わなかった分は翌年に繰り越されます。例えば2026年10月1日に付与された分は、2028年9月30日まで使えます。</p>
+
+<h2>年5日は必ず取る（年10日以上つく人）</h2>
+<p>一度に<strong>10日以上</strong>付与される人は、付与日から1年以内に<strong>5日</strong>取得させることが会社の義務です（2019年4月から）。自分で申し出て取った日や、労使協定による計画年休の日数も5日に数えます。繰り越した日数を足して10日以上になるだけの人は対象外です。</p>
+
+<h2>計算のしかた</h2>
+<ol>
+  <li>初回の付与日は、入社日の<strong>6か月後</strong>（4月1日入社なら10月1日）</li>
+  <li>2回目以降は、初回の付与日から<strong>1年ごと</strong></li>
+  <li>日数は、継続勤務年数と働き方を表に当てはめる。6年6か月以降は同じ日数</li>
+</ol>
+<p class="small">6か月後に同じ日がないとき（8月31日入社など）は、翌月1日（この例では3月1日）として計算しています。月末入社の人は、就業規則の付与日も確認してください。</p>
+<h3>例：2025年4月1日入社の正社員</h3>
+<p>2025年10月1日に10日、2026年10月1日に11日が付与されます。2025年10月の10日分を1日も使っていなければ、2026年10月1日の時点で最大<strong>21日</strong>を持っていることになります。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>入社してすぐ有給がもらえる会社もあるのはなぜ？</dt>
+  <dd>法律は最低限の基準なので、会社は早めに（前倒しで）付与できます。全員の付与日を4月1日にそろえる会社もあります。その場合の付与日は、就業規則で確認してください。前倒しした会社は、次の年からの付与日も同じ期間以上早める必要があります。</dd>
+  <dt>働く日数が途中で変わったら？</dt>
+  <dd>比例付与の日数は働き方で変わります。このツールは働き方がずっと同じ場合の予定なので、変わった人は付与日の時点の働き方を選び、会社にも確認してください。</dd>
+  <dt>半日や時間単位で取れますか？</dt>
+  <dd>半日単位は、本人が希望して会社が同意した場合に使えます。時間単位は労使協定がある会社で、年5日分までです。時間単位で取った分は、年5日の義務には数えません。</dd>
+  <dt>会社に「忙しいからダメ」と言われました</dt>
+  <dd>会社は、事業の正常な運営を妨げる場合に限り、取る日を別の日に変えてもらえます（時季変更権）。単に業務が忙しいというだけでは認められません。困ったときは、労働基準監督署や都道府県労働局に相談できます。</dd>
+  <dt>有給で休んだ日の給料は？</dt>
+  <dd>就業規則などの定めにより、通常の賃金、平均賃金、標準報酬月額の30分の1（労使協定が必要）のいずれかで支払われます。有給を取ったことを理由に、賞与や手当で不利に扱うことはできません。</dd>
+  <dt>入力した日付はどこかに送られますか？</dt>
+  <dd>いいえ。計算はすべてお使いのブラウザの中で行い、外部には送りません。</dd>
+</dl>
+
+<h2>出典</h2>
+<p class="small">2026年12月に確認（労働基準法第39条・第115条）。</p>
+<ul class="small">
+  <li>厚生労働省 <a href="https://www.mhlw.go.jp/new-info/kobetu/roudou/gyousei/dl/140811-3.pdf" rel="noopener">年次有給休暇の付与日数は法律で決まっています</a></li>
+  <li>厚生労働省 <a href="https://www.mhlw.go.jp/content/001140963.pdf" rel="noopener">年5日の年次有給休暇の確実な取得 わかりやすい解説</a></li>
+</ul>
+
+<p class="small">関連ツール：<a href="{{base}}zangyo/">残業代の計算</a> ・ <a href="{{base}}eigyobi/">営業日計算</a> ・ <a href="{{base}}shitsugyo/">失業保険の計算</a> ・ <a href="{{base}}taishoku/">退職金の手取り計算</a></p>
+
+<script type="module">
+import { yukyuPlan } from '{{base}}assets/js/lib/yukyu.js';
+import { parseISODate, weekday } from '{{base}}assets/js/lib/dates.js';
+import { $, todayISO, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+$('#on').value = todayISO();
+const ymd = (t) => { const d = new Date(t); return `${d.getUTCFullYear()}年${d.getUTCMonth() + 1}月${d.getUTCDate()}日`; };
+const slash = (t) => { const d = new Date(t); return `${d.getUTCFullYear()}/${d.getUTCMonth() + 1}/${d.getUTCDate()}`; };
+function run() {
+  try {
+    const r = yukyuPlan({ hire: parseISODate($('#hire').value) ?? NaN, type: $('#type').value, on: parseISODate($('#on').value) ?? NaN });
+    const row = (k, val) => `<tr><th>${k}</th><td>${val}</td></tr>`;
+    const five = r.latest && r.latest.fiveBy >= parseISODate($('#on').value);
+    out.innerHTML = `<span class="big">次の付与 ${r.next.days}日</span><br>${ymd(r.next.date)}（${weekday(r.next.date)}）・あと${r.daysToNext}日` +
+      `<div class="table-wrap" style="margin-top:8px"><table><tbody>` +
+      (r.latest ? row('直近の付与', `${ymd(r.latest.date)}に${r.latest.days}日`) : row('これまでの付与', 'まだありません（入社から6か月で初回）')) +
+      r.active.map((g) => row(`${slash(g.date)}分の期限`, `${ymd(g.until)}まで`)).join('') +
+      (r.latest ? row('持てる日数の上限<br><span class="small">1日も使っていない場合</span>', `${r.maxDays}日`) : '') +
+      (five ? row('年5日の取得', `${ymd(r.latest.fiveBy)}まで`) : '') +
+      `</tbody></table></div>` +
+      `<h3>付与の予定</h3><div class="table-wrap"><table><thead><tr><th>付与日</th><th>勤続</th><th>日数</th></tr></thead><tbody>` +
+      r.schedule.map((g) => `<tr${g.n === r.count ? ' style="font-weight:bold"' : ''}><td>${slash(g.date)}</td><td>${g.service.replace('以上', '')}</td><td>${g.days}日</td></tr>`).join('') +
+      '</tbody></table></div>';
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+run();
+</script>

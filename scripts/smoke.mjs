@@ -113,6 +113,9 @@ const scenarios = {
   taisha: async (pg) => { await pg.fill('#age', '30'); await pg.fill('#cm', '158'); await pg.fill('#kg', '50'); return '基礎代謝量約1,130kcal1日に必要なエネルギー約1,970kcal'; },
   'taisha#75': async (pg) => { await pg.selectOption('#level', 'high'); await pg.fill('#age', '80'); await pg.fill('#cm', '150'); await pg.fill('#kg', '50'); return '約1,760kcal基礎代謝量 × 身体活動レベル 1.70（75歳以上）'; },
   'taisha#child': async (pg) => { await pg.fill('#age', '12'); await pg.fill('#cm', '150'); await pg.fill('#kg', '40'); return '18歳未満は'; },
+  yukyu: async (pg) => { await pg.fill('#on', '2026-12-24'); await pg.fill('#hire', '2025-04-01'); return '次の付与 12日2027年10月1日（金）・あと281日直近の付与2026年10月1日に11日2025/10/1分の期限2027年9月30日まで2026/10/1分の期限2028年9月30日まで持てる日数の上限1日も使っていない場合21日年5日の取得2027年9月30日まで'; },
+  'yukyu#part': async (pg) => { await pg.fill('#on', '2026-12-24'); await pg.selectOption('#type', 'd3'); await pg.fill('#hire', '2026-10-01'); return '次の付与 5日2027年4月1日'; },
+  'yukyu#err': async (pg) => { await pg.fill('#hire', ''); return '入社日を入れてください'; },
   about: async () => {},
   privacy: async () => {},
 };
