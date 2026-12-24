@@ -109,6 +109,14 @@ export const tools = [
     updated: '2026-12-16',
   },
   {
+    slug: 'zangyo',
+    category: 'money',
+    title: '残業代 計算',
+    h1: '残業代の計算（割増率25%・月60時間超50%・深夜・休日に対応）',
+    description: '月給や時給と残業時間から、残業代（割増賃金）を計算します。月60時間超・深夜・法定休日に対応。1時間あたりの賃金の出し方、月給に入れない手当、月給別の早見表つき。',
+    updated: '2026-12-24',
+  },
+  {
     slug: 'loan',
     category: 'money',
     title: '住宅ローン計算',

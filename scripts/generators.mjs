@@ -17,6 +17,7 @@ import { CHOJU, yakuTable, chojuTable } from '../assets/js/lib/yakudoshi.js';
 import { BMI_CLASSES, BMI_TARGETS, weightRange, weightForBmi } from '../assets/js/lib/bmi.js';
 import { AGE_GROUPS } from '../assets/js/lib/taisha.js';
 import { KISO_FULL_R8, adjustPermille, adjusted, breakevenAge, ageText, rateText } from '../assets/js/lib/nenkin.js';
+import { zangyoPay, hourlyFromMonthly } from '../assets/js/lib/zangyo.js';
 import { MIN_WAGE_R8, MIN_WAGE_AVG_R8, workHours, convertPay } from '../assets/js/lib/jikyu.js';
 
 const pct = (bp) => `${(bp / 100).toFixed(2)}%`;
@@ -241,6 +242,14 @@ export const generators = {
       `<tr><td>${p}</td><td>${y(a)}</td><td>${md(from)}</td><td>${y(prev)}</td><td>${y(a * 160)}</td></tr>`).join('\n');
     return `<div class="table-wrap"><table><thead><tr><th>都道府県</th><th>最低賃金（時間額）</th><th>発効日（2026年）</th><th>改定前</th><th>月160時間働いた場合</th></tr></thead><tbody>\n${rows}\n` +
       `<tr><td>全国加重平均</td><td>${y(MIN_WAGE_AVG_R8)}</td><td>—</td><td>1,121円</td><td>${y(MIN_WAGE_AVG_R8 * 160)}</td></tr>\n</tbody></table></div>`;
+  },
+  'zangyo-table': () => {
+    const hours = [10, 20, 30, 45, 80];
+    const rows = [20, 25, 30, 35, 40, 50].map((man) => {
+      const wage = hourlyFromMonthly(man * 10000, 120, 8);
+      return `<tr><th>${man}万円<br><span class="small">時給${wage.toLocaleString('ja-JP')}円</span></th>${hours.map((over) => `<td>${(zangyoPay({ wage, over }).total / 10000).toFixed(1)}万</td>`).join('')}</tr>`;
+    }).join('\n');
+    return `<div class="table-wrap"><table><thead><tr><th>月給</th>${hours.map((h) => `<th>${h}時間</th>`).join('')}</tr></thead><tbody>\n${rows}\n</tbody></table></div>`;
   },
   'jikyu-table': () => {
     const h = workHours(8, 20, 'month');
