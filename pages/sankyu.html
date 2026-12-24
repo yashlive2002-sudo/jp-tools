@@ -1,0 +1,115 @@
+<section class="tool" id="tool">
+  <div class="row"><label>何から計算する？ <select id="mode"><option value="due">出産予定日から</option><option value="lmp">最終月経の初日から</option></select></label></div>
+  <div class="row"><label><span id="datelabel">出産予定日</span> <input type="date" id="date" value="2027-07-01"></label></div>
+  <div class="row"><label><input type="checkbox" id="multiple"> 双子以上（多胎妊娠）</label></div>
+  <div class="row"><label>実際の出産日（生まれた後なら入力） <input type="date" id="birth"></label></div>
+  <div class="row"><label>月給（出産手当金の目安に使います。通勤手当などを含む総支給・賞与を除く） <input type="number" id="man" inputmode="decimal" value="25" min="0" step="any" style="width:5.5em"> 万円</label></div>
+  <div class="row"><label><input type="checkbox" id="short"> いまの健康保険に入って12か月たっていない</label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>出産予定日を入れると、<strong>産休（産前産後休業）はいつからいつまでか</strong>、育児休業を始められる日、社会保険料が免除される月、<strong>出産手当金</strong>の目安がわかります。予定日がまだわからない場合は、最終月経の初日から目安を出せます。</p>
+
+<h2>出産予定日別の産休早見表</h2>
+<!--gen:sankyu-table-->
+<p class="small">予定日ちょうどに生まれた場合の日付です。上の欄に入れると、どの日の予定日でも計算できます。</p>
+
+<h2>産休はいつからいつまで？</h2>
+<ul>
+  <li><strong>産前休業</strong>：出産予定日の<strong>6週間（42日）前</strong>から。双子以上は<strong>14週間（98日）前</strong>から。<strong>本人が請求すると</strong>休めます。出産日当日は産前に含まれます</li>
+  <li><strong>産後休業</strong>：出産の翌日から<strong>8週間</strong>。この間は働けません。ただし6週間を過ぎた後は、本人が請求し、医師が支障ないと認めた仕事には就けます</li>
+  <li>予定日より<strong>遅れて</strong>生まれた場合、遅れた日数は産前の期間が延び、産後8週間は実際の出産日から数えます</li>
+  <li>予定日より<strong>早く</strong>生まれた場合も、産後8週間は実際の出産日から数えます</li>
+</ul>
+<p>産前産後の休業は労働基準法で決まっていて、パートや契約社員でも取れます。休業中とその後30日間は、原則として解雇できません。休業中の給料は会社の決まりによります。</p>
+
+<h2>出産予定日の数え方</h2>
+<p>妊娠週数は、<strong>最終月経の初日を0週0日</strong>として数え、<strong>40週0日</strong>（初日の280日後）が出産予定日の目安です。この方法は月経周期が28日前後で、初日がはっきりしている場合の目安です。超音波検査などをもとに<strong>医師が予定日を決めた場合は、その日を使ってください</strong>。</p>
+
+<h2>出産手当金はいくら？</h2>
+<p>会社の健康保険に入っている本人が産休で給料が出ないとき、健康保険から<strong>出産手当金</strong>が出ます。このツールは<strong>協会けんぽの計算方法</strong>で計算します。</p>
+<ul>
+  <li>1日あたり ＝ 支給開始日より前の12か月の標準報酬月額の平均 ÷ 30（10円未満四捨五入） × 2/3（1円未満四捨五入）</li>
+  <li>対象は、出産の日（予定日より後に生まれた場合は予定日）以前42日（多胎98日）から、出産の翌日以後56日までの、仕事を休んだ日</li>
+  <li>加入して12か月に満たない場合は、加入してからの平均と32万円の低いほうを使います</li>
+  <li>給料が出ていても出産手当金より少なければ、差額が出ます</li>
+  <li><a href="{{base}}shobyo/">傷病手当金</a>と重なる場合は出産手当金が支給され、傷病手当金の額のほうが多ければ差額も出ます</li>
+</ul>
+<p class="small">健康保険組合に入っている方は、上乗せ（付加給付）などで額が違うことがあります。国民健康保険には、ふつう出産手当金はありません。</p>
+
+<h2>出産でもらえる・免除になるお金</h2>
+<div class="table-wrap"><table><thead><tr><th>制度</th><th>内容</th></tr></thead><tbody>
+<tr><th>出産育児一時金</th><td>子1人につき50万円（産科医療補償制度の加入機関で22週以降の出産。それ以外は48.8万円の場合あり）。家族（被扶養者）の出産も対象</td></tr>
+<tr><th>出産手当金</th><td>会社の健康保険の本人が、産休中に給料が出ないとき</td></tr>
+<tr><th>社会保険料の免除</th><td>健康保険・厚生年金の保険料が、本人も会社も免除。会社が年金事務所に申し出ます。年金額の計算では納めた扱い</td></tr>
+<tr><th>育児休業給付金</th><td>産休の後に育休を取る場合。額は<a href="{{base}}ikuji/">育児休業給付金の計算</a>で分かります</td></tr>
+</tbody></table></div>
+<p class="small">出産費用の給付のしくみは、2026年6月公布の健康保険法などの改正（令和8年法律第31号）で、公布後2年以内に見直される予定です。出産の時期が先の方は、最新の情報を確認してください。</p>
+<p>自営業やフリーランス（国民年金第1号被保険者）の方は、出産予定日または出産日の月の前月から4か月間（多胎は3か月前から6か月間）の<strong>国民年金保険料が免除</strong>されます。市区町村の窓口への届出が必要です。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>産前休業は必ず6週間前から取るのですか？</dt>
+  <dd>いいえ。産前は<strong>本人が請求した場合</strong>の休業なので、出産の直前まで働くこともできます。働いて給料が出た日は、出産手当金は差額がある場合だけです。産後は原則として働けません。</dd>
+  <dt>退職しても出産手当金はもらえますか？</dt>
+  <dd>退職日まで続けて1年以上健康保険に入っていて（任意継続を除く）、退職日に出産手当金を受けているか受けられる状態なら、引き続きもらえます。<strong>退職日に出勤すると対象外</strong>です。</dd>
+  <dt>男性の産休はありますか？</dt>
+  <dd>子の出生後8週間以内に4週間まで取れる「産後パパ育休（出生時育児休業）」があります。給付は<a href="{{base}}ikuji/">育児休業給付金の計算</a>を見てください。</dd>
+  <dt>入力した内容はどこかに送られますか？</dt>
+  <dd>いいえ。計算はすべてお使いのブラウザの中で行い、外部には送りません。</dd>
+</dl>
+
+<h2>出典</h2>
+<p class="small">2026年12月に確認。</p>
+<ul class="small">
+  <li><a href="https://www.mhlw.go.jp/web/t_doc?dataId=73022000&amp;dataType=0&amp;pageNo=1" rel="noopener">労働基準法</a>（第19条・第65条）</li>
+  <li>厚生労働省 <a href="https://www.mhlw.go.jp/content/11900000/000563050.pdf" rel="noopener">働く女性の母性健康管理のために</a>（妊娠週数の数え方） ・ <a href="https://www.mhlw.go.jp/content/12401000/001754832.pdf" rel="noopener">健康保険法等の改正の資料</a></li>
+  <li>協会けんぽ <a href="https://www.kyoukaikenpo.or.jp/benefit/childbirth/001/" rel="noopener">出産手当金</a> ・ <a href="https://www.kyoukaikenpo.or.jp/benefit/childbirth/002/" rel="noopener">出産育児一時金</a></li>
+  <li>日本年金機構 <a href="https://www.nenkin.go.jp/service/kounen/hokenryo/menjo/sankyu-menjo/20140509-02.html" rel="noopener">産前産後休業を取得したときの手続き</a> ・ <a href="https://www.nenkin.go.jp/service/kokunen/menjo/20180810.html" rel="noopener">国民年金の産前産後期間の免除</a></li>
+</ul>
+
+<p class="small">関連ツール：<a href="{{base}}ikuji/">育児休業給付金の計算</a> ・ <a href="{{base}}shobyo/">傷病手当金の計算</a> ・ <a href="{{base}}tedori/">月給の手取り計算</a> ・ <a href="{{base}}days/">日数計算</a></p>
+
+<script type="module">
+import { sankyuPlan, teate, dueFromLmp, gestation, LUMP_SUM } from '{{base}}assets/js/lib/sankyu.js';
+import { parseISODate, weekday } from '{{base}}assets/js/lib/dates.js';
+import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+const slash = (t) => { const d = new Date(t); return `${d.getUTCFullYear()}/${d.getUTCMonth() + 1}/${d.getUTCDate()}（${weekday(t)}）`; };
+const ym = (m) => `${m.year}年${m.month}月`;
+function run() {
+  const lmp = $('#mode').value === 'lmp';
+  $('#datelabel').textContent = lmp ? '最終月経の初日' : '出産予定日';
+  try {
+    const input = parseISODate($('#date').value) ?? NaN;
+    if (lmp && !Number.isFinite(input)) throw new Error('最終月経の初日を入れてください');
+    const due = lmp ? dueFromLmp(input) : input;
+    const birth = parseISODate($('#birth').value) ?? undefined;
+    const r = sankyuPlan({ due, birth, multiple: $('#multiple').checked });
+    const row = (k, v) => `<tr><th>${k}</th><td>${v}</td></tr>`;
+    const now = new Date();
+    const g = gestation(due, Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+    let money;
+    try {
+      const t = teate({ monthly: Math.round(num($('#man').value) * 10000), days: r.days, short: $('#short').checked });
+      money = row('出産手当金の目安', `<strong>${yen(t.total)}</strong><br>1日${yen(t.daily)}×${r.days}日`);
+    } catch (e) { money = row('出産手当金の目安', e.message); }
+    const ex = r.exempt;
+    out.innerHTML = `<span class="big">産休 ${slash(r.start)} 〜 ${slash(r.postEnd)}</span>` +
+      `<div class="table-wrap" style="margin-top:8px"><table><tbody>` +
+      (lmp ? row('出産予定日の目安', slash(due)) : '') +
+      (birth === undefined && g.total >= 0 && g.total <= 294 ? row('今日の妊娠週数', `${g.weeks}週${g.days}日`) : '') +
+      row('産前休業を始められる日', slash(r.preStart)) +
+      row('産後休業', `${slash(r.postStart)} 〜 ${slash(r.postEnd)}`) +
+      row('本人の希望で復帰できる日（医師が認めた仕事）', `${slash(r.earliestReturn)}から`) +
+      row('育児休業を始められる日（母親）', slash(r.ikujiStart)) +
+      row('社会保険料が免除される月', `${ym(ex.first)}分〜${ym(ex.last)}分（${ex.count}か月）`) +
+      money +
+      row('出産育児一時金', `${yen(LUMP_SUM * ($('#multiple').checked ? 2 : 1))}${$('#multiple').checked ? '（双子の場合）' : ''}`) +
+      `</tbody></table></div>` +
+      `<p class="small">${birth === undefined ? '予定日に生まれた場合の目安です。' : ''}出産手当金は、産休の間ずっと給料が出ない場合の額です。</p>`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+run();
+</script>
