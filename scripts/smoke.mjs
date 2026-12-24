@@ -119,6 +119,10 @@ const scenarios = {
   ikuji: async () => '1か月（67%）開始から180日まで167,493円',
   'ikuji#father': async (pg) => { await pg.selectOption('#who', 'father'); await pg.selectOption('#length', 'w2'); await pg.fill('#man', '30'); return '総額の目安 112,000円'; },
   'ikuji#err': async (pg) => { await pg.fill('#man', ''); return '月給を入れてください'; },
+  shobyo: async (pg) => { await pg.fill('#start', '2027-01-04'); await pg.fill('#end', '2027-02-02'); return '総額の目安 180,009円'; },
+  'shobyo#short': async (pg) => { await pg.fill('#man', '50'); await pg.check('#short'); return '1日あたり7,113円'; },
+  'shobyo#wait': async (pg) => { await pg.fill('#start', '2027-01-04'); await pg.fill('#end', '2027-01-06'); return '待期'; },
+  'shobyo#err': async (pg) => { await pg.fill('#man', ''); return '月給を入れてください'; },
   about: async () => {},
   privacy: async () => {},
 };

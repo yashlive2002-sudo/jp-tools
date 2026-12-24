@@ -22,6 +22,8 @@ import { taishokuKojo, taishokuPlan } from '../assets/js/lib/taishoku.js';
 import { AGE_BANDS, TOKUTEI_DAYS, GENERAL_DAYS, benefitDaily, wageDaily } from '../assets/js/lib/shitsugyo.js';
 import { SERVICE as YUKYU_SERVICE, TYPES as YUKYU_TYPES } from '../assets/js/lib/yukyu.js';
 import { wageDaily as ikujiDaily, amount as ikujiAmount } from '../assets/js/lib/ikuji.js';
+import { kenpoGrade } from '../assets/js/lib/tedori.js';
+import { shobyoDaily } from '../assets/js/lib/shobyo.js';
 import { MIN_WAGE_R8, MIN_WAGE_AVG_R8, workHours, convertPay } from '../assets/js/lib/jikyu.js';
 
 const pct = (bp) => `${(bp / 100).toFixed(2)}%`;
@@ -280,6 +282,11 @@ export const generators = {
     const d = ikujiDaily(man * 10000);
     const y = (rate, days) => `${ikujiAmount(d, days, rate).toLocaleString('ja-JP')}円`;
     return `<tr><th>${man}万円</th><td>${y(67, 30)}</td><td>${y(50, 30)}</td><td>${y(13, 28)}</td></tr>`;
+  }).join('\n')}\n</tbody></table></div>`,
+  'shobyo-table': () => `<div class="table-wrap"><table><thead><tr><th>月給</th><th>標準報酬<br>月額</th><th>1日あたり</th><th>30日分</th></tr></thead><tbody>\n${[15, 20, 25, 30, 35, 40, 50, 60].map((man) => {
+    const { standard } = kenpoGrade(man * 10000);
+    const d = shobyoDaily(standard);
+    return `<tr><th>${man}万円</th><td>${standard / 10000}万円</td><td>${d.toLocaleString('ja-JP')}円</td><td>${(d * 30).toLocaleString('ja-JP')}円</td></tr>`;
   }).join('\n')}\n</tbody></table></div>`,
   'jikyu-table': () => {
     const h = workHours(8, 20, 'month');
