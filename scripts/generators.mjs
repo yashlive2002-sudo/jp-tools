@@ -24,6 +24,7 @@ import { SERVICE as YUKYU_SERVICE, TYPES as YUKYU_TYPES } from '../assets/js/lib
 import { wageDaily as ikujiDaily, amount as ikujiAmount } from '../assets/js/lib/ikuji.js';
 import { kenpoGrade } from '../assets/js/lib/tedori.js';
 import { shobyoDaily } from '../assets/js/lib/shobyo.js';
+import { CLASSES, kogaku } from '../assets/js/lib/kogaku.js';
 import { sankyuPlan } from '../assets/js/lib/sankyu.js';
 import { MIN_WAGE_R8, MIN_WAGE_AVG_R8, workHours, convertPay } from '../assets/js/lib/jikyu.js';
 
@@ -288,6 +289,19 @@ export const generators = {
     const { standard } = kenpoGrade(man * 10000);
     const d = shobyoDaily(standard);
     return `<tr><th>${man}万円</th><td>${standard / 10000}万円</td><td>${d.toLocaleString('ja-JP')}円</td><td>${(d * 30).toLocaleString('ja-JP')}円</td></tr>`;
+  }).join('\n')}\n</tbody></table></div>`,
+  'kogaku-classes': () => {
+    const f = (n) => n.toLocaleString('ja-JP');
+    return `<div class="table-wrap"><table><thead><tr><th>区分</th><th>1か月の限度額</th><th>多数回該当</th><th>年間の上限</th></tr></thead><tbody>\n${Object.values(CLASSES).map((c) => {
+      const v = c.new;
+      const cap = v.over ? `${f(v.base)}円＋（総医療費−${f(v.over)}円）×1%` : `${f(v.base)}円`;
+      return `<tr><th>${c.name}<br><span class="small">${c.income}</span></th><td>${cap}</td><td>${f(v.many)}円</td><td>${v.annual / 10000}万円</td></tr>`;
+    }).join('\n')}\n</tbody></table></div>`;
+  },
+  'kogaku-table': () => `<div class="table-wrap"><table><thead><tr><th>総医療費</th><th>3割</th>${Object.values(CLASSES).map((c) => `<th>${c.name}</th>`).join('')}</tr></thead><tbody>\n${[10, 30, 50, 100, 200, 300].map((man) => {
+    const r = Object.keys(CLASSES).map((cls) => kogaku({ total: man * 10000, cls }));
+    const m = (n) => `${(Math.round(n / 1000) / 10).toFixed(1)}万`;
+    return `<tr><th>${man}万円</th><td>${m(r[0].paid)}</td>${r.map((x) => `<td>${m(x.burden)}</td>`).join('')}</tr>`;
   }).join('\n')}\n</tbody></table></div>`,
   'sankyu-table': () => {
     const md = (t) => { const d = new Date(t); return `${d.getUTCFullYear()}/${d.getUTCMonth() + 1}/${d.getUTCDate()}`; };
