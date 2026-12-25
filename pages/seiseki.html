@@ -1,0 +1,74 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="hyotei">評定平均（高校・中学）</button>
+    <button type="button" role="tab" data-tab="gpa">GPA（大学）</button>
+  </div>
+  <div data-panel="hyotei">
+    <p class="small" style="margin-top:0">それぞれの評定がついた科目の数を入れます。</p>
+    <div class="row"><label>5 <input type="number" id="c5" inputmode="numeric" min="0" value="10" style="width:4.2em"></label> <label>4 <input type="number" id="c4" inputmode="numeric" min="0" value="15" style="width:4.2em"></label> <label>3 <input type="number" id="c3" inputmode="numeric" min="0" value="5" style="width:4.2em"></label></div>
+    <div class="row"><label>2 <input type="number" id="c2" inputmode="numeric" min="0" value="0" style="width:4.2em"></label> <label>1 <input type="number" id="c1" inputmode="numeric" min="0" value="0" style="width:4.2em"></label></div>
+    <div class="row"><label>目標の平均 <input type="number" id="target" inputmode="decimal" step="0.1" min="1" max="5" value="4.3" style="width:4.8em"></label> <label>これから評定がつく科目 <input type="number" id="rest" inputmode="numeric" min="0" value="12" style="width:4.2em"></label></div>
+  </div>
+  <div data-panel="gpa">
+    <p class="small" style="margin-top:0">成績ごとに、取った単位数の合計を入れます。</p>
+    <div id="gr"></div>
+    <details><summary>成績の点を変える</summary><p class="small">大学によって点のつけ方が違います。学生便覧の表に合わせてください。</p><div id="gp" class="row"></div></details>
+  </div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p><strong>評定平均（内申点の平均）とGPA</strong>を計算します。評定平均は、目標に届くために残りの科目でどれだけ取ればよいかも出ます。推薦入試の出願条件や、奨学金・留学の条件を確かめるときに使えます。</p>
+
+<h2>評定平均の計算のしかた</h2>
+<p class="formula">評定平均 ＝ 全科目の評定の合計 ÷ 科目の数（小数第2位を四捨五入）</p>
+<p>例：5が10科目、4が15科目、3が5科目なら、（5×10＋4×15＋3×5）÷ 30 ＝ 4.166… で、評定平均は<strong>4.2</strong>です。教科ごとの平均をさらに平均するのではなく、<strong>全部の科目を1つずつ数えて</strong>割ります。同じ科目を2年続けて取り、それぞれ評定がついたときは、2つと数えます。</p>
+
+<h2>目標の平均に必要な評定の合計</h2>
+<!--gen:seiseki-need-->
+<p>四捨五入して目標に届く、いちばん少ない合計です。かっこの中は「全部4」と比べて、5をいくつ増やせばよいか（−は、3がいくつまであってもよいか）を表します。</p>
+
+<h2>GPAの計算のしかた</h2>
+<p class="formula">GPA ＝（成績の点 × 単位数）の合計 ÷ 単位数の合計</p>
+<p>単位数の多い科目ほど、GPAに大きく響きます。落とした科目（不可・F）を0点として分母に入れる大学と、入れない大学があります。入れない大学では、いちばん下の行を0にしてください。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>推薦入試では、いつまでの成績を使いますか？</dt>
+  <dd>3年生の1学期（前期）までの成績を使うことが多いですが、学校や入試の種類で違います。必ず、志望校の募集要項と高校の先生に確かめてください。</dd>
+  <dt>調査書の数字と合いません</dt>
+  <dd>科目の数え方（途中で終わった科目、学校独自の科目など）が違うことがあります。正式な数字は高校が作る調査書のものです。</dd>
+  <dt>中学の内申点もこれで計算できますか？</dt>
+  <dd>9教科の5段階の平均は出せます。ただし、高校入試の内申点は、実技の教科を2倍にする、学年ごとに重みを変えるなど、都道府県で計算が違います。合計点は、都道府県の入試の案内で確かめてください。</dd>
+  <dt>テストの点の平均を出したいときは？</dt>
+  <dd><a href="{{base}}heikin/">平均・中央値の計算</a>に点数を貼り付けてください。偏差値は<a href="{{base}}hensachi/">偏差値の計算</a>で出せます。</dd>
+</dl>
+
+<script type="module">
+import { hyotei, needed, gpa } from '{{base}}assets/js/lib/seiseki.js';
+import { $, num, tabs, showError } from '{{base}}assets/js/ui.js';
+const G = [['S（秀）', 4, 20], ['A（優）', 3, 30], ['B（良）', 2, 10], ['C（可）', 1, 4], ['不可・F', 0, 0]];
+$('#gr').innerHTML = G.map(([n, , v], i) => `<div class="row"><label><span style="display:inline-block;width:5em">${n}</span> <input type="number" id="u${i}" inputmode="decimal" step="any" min="0" value="${v}" style="width:5em"> 単位</label></div>`).join('');
+$('#gp').innerHTML = G.map(([n, p], i) => `<label>${n} <input type="number" id="p${i}" inputmode="decimal" step="any" min="0" max="10" value="${p}" style="width:4.6em"></label>`).join(' ');
+tabs($('#tool'));
+const out = $('#out'), zero = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
+function run() {
+  try {
+    if ($('[data-tab][aria-selected="true"]').dataset.tab === 'gpa') {
+      const r = gpa(G.map((_, i) => ({ point: zero(`#p${i}`), credit: zero(`#u${i}`) })));
+      out.innerHTML = `<span class="big">GPA ${r.gpa.toFixed(2)}</span><br>${r.credits}単位、成績の点×単位数の合計は${Math.round(r.points * 100) / 100}`; return;
+    }
+    const h = hyotei({ 5: zero('#c5'), 4: zero('#c4'), 3: zero('#c3'), 2: zero('#c2'), 1: zero('#c1') }), rest = zero('#rest');
+    let s = `<span class="big">評定平均 ${h.shown.toFixed(1)}</span><br>${h.n}科目の合計${h.sum}（四捨五入の前は${(Math.floor(h.mean * 1000) / 1000).toFixed(3)}）`;
+    if (rest) {
+      const t = num($('#target').value), r = needed(h, rest, t);
+      s += r.status === 'impossible' ? `<br>残り${rest}科目がすべて5でも、平均は<strong>${r.best.toFixed(1)}</strong>までで、${t}には届きません。`
+        : r.status === 'sure' ? `<br>残り${rest}科目がすべて1でも、${t}以上になります。`
+          : `<br>${t}にするには、残り${rest}科目の合計が<strong>${r.need}以上</strong>（平均${(Math.ceil(r.average * 100 - 1e-9) / 100).toFixed(2)}以上）必要です。${r.need > 4 * rest ? `<br>例：5が${r.need - 4 * rest}科目、4が${5 * rest - r.need}科目` : ''}`;
+    }
+    out.innerHTML = s;
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+$('#tool').addEventListener('click', (e) => { if (e.target.dataset.tab) run(); });
+run();
+</script>

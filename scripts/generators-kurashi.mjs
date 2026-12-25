@@ -62,6 +62,9 @@ import { tokubetsu, hikazeiLimit } from '../assets/js/lib/juminzei.js';
 import { wallpaper } from '../assets/js/lib/naiso.js';
 import { convert as spoon, toFraction, toFine } from '../assets/js/lib/ryori.js';
 import { layout as yoshiLayout } from '../assets/js/lib/yoshi.js';
+import { SPEED } from '../assets/js/lib/bingo.js';
+import { needed } from '../assets/js/lib/seiseki.js';
+import { byTimes, ml } from '../assets/js/lib/kishaku.js';
 import { parse as bunsuParse, decimal } from '../assets/js/lib/bunsu.js';
 import { kyufu } from '../assets/js/lib/jitan.js';
 import { GROUPS as PFC, target as pfcTarget, fromKcal } from '../assets/js/lib/pfc.js';
@@ -235,6 +238,9 @@ export const kurashiGenerators = {
   'amida-use': () => table(['決めたいこと', '行き先に入れる言葉'], [['1人だけ選ぶ', '当たり'], ['3人に当番を割りふる', '月曜日、火曜日、水曜日（1行に1つ）'], ['発表の順番', '1番、2番、3番…（人数分）'], ['席替え', '窓側1、窓側2…（席の数だけ）'], ['プレゼント交換', '1、2、3…（プレゼントにつけた番号）']]),
   'amida-kakuritsu': () => table(['横線の数', '両端の人', '2番目・4番目の人', '真ん中の人'], [4, 8, 12, 20, 40].map((m) => { let v = [0, 0, 1, 0, 0]; for (let k = 0; k < m; k++) v = v.map((x, i) => { const L = i > 0, R = i < 4; return x * (1 - (L + R) / 4) + (L ? v[i - 1] / 4 : 0) + (R ? v[i + 1] / 4 : 0); }); return [`${m}本`, ...[v[0], v[1], v[2]].map((x) => `${f1(x * 100)}%`)]; })),
   'naiso-kabe': () => table(['広さ', '壁の長さの合計', '枚数', '必要な長さ'], [['4.5畳', 2.73, 2.73], ['6畳', 2.73, 3.64], ['8畳', 3.64, 3.64], ['10畳', 3.64, 4.55], ['12畳', 3.64, 5.46]].map(([name, a, b]) => { const around = Math.round((a + b) * 200) / 100, r = wallpaper({ around, height: 2.4 }); return [name, `${around.toFixed(2)}m`, `${r.sheets}枚`, `${r.total}m`]; })),
+  'bingo-speed': () => table(['人数', '1人目', '3人目', '5人目'], SPEED.map(([p, ...v]) => [`${p}人`, ...v.map((x) => `約${x}個目`)])),
+  'seiseki-need': () => table(['目標', '10科目', '20科目', '30科目', '40科目'], [3.5, 3.8, 4, 4.3, 4.5, 4.8].map((t) => [t.toFixed(1), ...[10, 20, 30, 40].map((k) => { const r = needed({ n: 0, sum: 0 }, k, t).need, d = r - 4 * k; return `${r}（${d > 0 ? '+' : d < 0 ? '−' : '±'}${Math.abs(d)}）`; })])),
+  'kishaku-hayami': () => table(['倍率', '1L', '2L', '5L', '10L'], [2, 3, 5, 10, 20, 50, 100, 200, 500, 1000, 2000].map((t) => [`${t.toLocaleString('ja-JP')}倍`, ...[1000, 2000, 5000, 10000].map((a) => ml(byTimes({ amount: a, times: t }).stock).replace(/（.*/, ''))])),
   'ryori-spoon': () => table(['ml', '大さじ', '小さじ', 'カップ'], [5, 15, 30, 45, 50, 60, 75, 100, 150, 180, 200].map((v) => { const c = spoon(v, 'ml'); return [`${v}ml`, toFraction(c['大さじ']), toFraction(c['小さじ']), v < 50 ? '—' : toFraction(c['カップ'])]; })),
   'ryori-ninzu': () => table(['元の量', '2人→1人', '2人→3人', '3人→4人'], [['大さじ1', 1], ['大さじ2', 2], ['小さじ1', 1], ['1個', 1], ['200g', 200]].map(([name, v]) => [name, ...[0.5, 1.5, 4 / 3].map((k) => (name === '200g' ? `${toFine(v * k)}g` : name.replace(/\d+/, toFraction(v * k))))])),
   'yoshi-masu': () => table(['間隔', '横×縦のマス', '向いている使い方'], [[3, '細かい図、編み物の図案'], [5, 'グラフ、メモ、間取りの下書き'], [6, '細めの罫線、手帳'], [7, 'ふつうの罫線、レポート'], [8, '広めの罫線、手紙'], [10, '1cmの方眼、算数の筆算、工作'], [15, '高学年の漢字練習'], [20, '低学年の漢字・ひらがなの練習'], [25, '大きめの字の練習']].map(([v, use]) => { const l = yoshiLayout({ paper: 'A4', size: v, margin: 10 }); return [`${v}mm`, `${l.cols}×${l.rows}`, use]; })),

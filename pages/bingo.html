@@ -1,0 +1,96 @@
+<style>
+.pg{display:grid;gap:14px 10px;grid-template-columns:repeat(var(--n),minmax(0,1fr))}.pg+.pg{margin-top:14px}
+.bc{background:#fff;color:#000;border:2px solid #333;border-radius:6px;padding:4px;text-align:center;line-height:1.1}.bc p{margin:0 0 3px;font-size:.72rem;overflow-wrap:anywhere}
+.bc div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}.bc b,.bc i{display:flex;align-items:center;justify-content:center;aspect-ratio:1;font-style:normal}.bc b{background:#333;color:#fff;aspect-ratio:auto;padding:2px 0}.bc i{border:1px solid #888}.bc .fr{font-size:.5em;overflow:hidden;font-weight:700;background:#eee}
+#now{font-size:4.5rem;font-weight:700;line-height:1.1;text-align:center}
+#board{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:2px;font-size:.72rem;text-align:center}#board span{padding:4px 0;background:#fff;border-radius:3px;color:#8a9491}#board .on{background:var(--accent);color:#fff;font-weight:700}
+@media screen{.pg:nth-child(n+2){display:none}}
+@media print{
+  body>:not(main),main>:not(#tool),#tool>:not(#out),#out>:not(#cards){display:none!important}
+  body,main,#tool,#out{margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;max-width:none!important}
+  .pg{margin:0!important;justify-content:space-around;align-content:space-around;height:276mm;grid-template-columns:repeat(var(--n),auto);gap:0;break-after:page;break-inside:avoid;overflow:hidden}.pg:last-child{break-after:auto}
+  .bc{width:calc(var(--c)*5 + 4mm);padding:1.5mm;box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-size:calc(var(--c)*.5)}.bc p{font-size:calc(var(--c)*.27);margin-bottom:1mm}
+}
+</style>
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="print">カードを作る</button>
+    <button type="button" role="tab" data-tab="draw">番号を引く</button>
+  </div>
+  <div data-panel="print">
+    <div class="row"><label>枚数 <input type="number" id="count" inputmode="numeric" min="1" max="200" value="12" style="width:5em"> 枚</label> <label>1ページに <select id="per"><option>1</option><option>2</option><option selected>4</option><option>6</option></select> 枚</label></div>
+    <div class="row"><label>カードの題（なくてもよい） <input type="text" id="title" value="BINGO大会" maxlength="20" style="width:11em"></label></div>
+    <div class="row"><button type="button" id="print">印刷する</button> <button type="button" class="secondary" id="re">作り直す</button></div>
+  </div>
+  <div data-panel="draw">
+    <div id="now" aria-live="polite">−</div>
+    <div class="row"><button type="button" id="next">次の番号を引く</button> <button type="button" class="secondary" id="back">1つ戻す</button> <button type="button" class="link" id="reset">最初から</button></div>
+  </div>
+  <div class="result" id="out"></div>
+</section>
+
+<p><strong>ビンゴカードを無料で印刷</strong>でき、番号の抽選もこのページだけでできます。忘年会・新年会・子ども会・結婚式の二次会などに使えます。会員登録もアプリもいりません。</p>
+
+<h2>使い方</h2>
+<ol>
+  <li>「カードを作る」で人数分の枚数を入れて印刷する。同じカードは入りません</li>
+  <li>切り分けて配る。まん中の「FREE」は最初から開けておく</li>
+  <li>当日は「番号を引く」を開き、ボタンを押して1つずつ番号を読み上げる</li>
+  <li>たて・よこ・ななめのどれか1列、5マスがそろったらビンゴ</li>
+</ol>
+<p>スマホの画面をテレビやプロジェクターに映すと、出た番号の一覧も全員に見せられます。画面を読み直しても、タブを閉じるまでは続きから引けます。</p>
+
+<h2>何個目でビンゴが出る？人数ごとの目安</h2>
+<!--gen:bingo-speed-->
+<p>1人が1枚ずつ持つとして、コンピューターで2,000回ためしたときの真ん中の値です。人数が多いほど、早くビンゴが出ます。景品が5個なら「5人目」の列を見ると、だいたいの所要時間がわかります。1個の番号に20秒かけると、30個で約10分です。</p>
+
+<h2>景品の数と進め方のコツ</h2>
+<ul>
+  <li><strong>早く終わらせたい</strong>：1人に2枚ずつ配ると、人数が2倍になったのと近い早さになります</li>
+  <li><strong>同時にビンゴが出たとき</strong>：じゃんけんか、<a href="{{base}}kuji/">抽選</a>で順番を決めます。先に決め方を伝えておくと、もめません</li>
+  <li><strong>景品が残ったとき</strong>：「ダブルビンゴ（2列）」まで続けるか、最後に出た番号を持っている人に渡します</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>カードの番号には決まりがありますか？</dt>
+  <dd>左の列から、B＝1〜15、I＝16〜30、N＝31〜45、G＝46〜60、O＝61〜75です。1〜75を使うビンゴで広く使われている並べ方で、市販のカードや抽選機とも合わせて使えます。</dd>
+  <dt>印刷するたびにカードが変わりますか？</dt>
+  <dd>「作り直す」を押すか、枚数を変えると、新しいカードになります。大きさ（1ページの枚数）だけを変えたときは、番号は変わりません。</dd>
+  <dt>番号の出方にかたよりはありませんか？</dt>
+  <dd>ブラウザの暗号用の乱数で、最初に75個の順番を決めています。どの番号も同じ確率で出て、同じ番号が2回出ることはありません。</dd>
+</dl>
+
+<script type="module">
+import { cards, drawOrder } from '{{base}}assets/js/lib/bingo.js';
+import { $, num, tabs, showError, esc } from '{{base}}assets/js/ui.js';
+tabs($('#tool'));
+const out = $('#out'), page = document.createElement('style'); page.textContent = '@page{size:A4 portrait;margin:10mm 8mm}'; document.head.append(page);
+const SIZE = { 1: [1, 35], 2: [1, 20], 4: [2, 17], 6: [2, 13] }, KEY = 'bingo';
+let list = null, st;
+try { st = JSON.parse(sessionStorage.getItem(KEY)); } catch { /* 読めないときは最初から */ }
+if (!st || !Array.isArray(st.order) || new Set(st.order).size !== 75 || !st.order.every((n) => Number.isInteger(n) && n > 0 && n < 76) || !(st.n >= 0 && st.n <= 75)) st = { order: drawOrder(), n: 0 };
+const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(st)); } catch { /* 保存できない設定でも動かす */ } };
+function show() {
+  if ($('[data-tab][aria-selected="true"]').dataset.tab === 'draw') {
+    const got = st.order.slice(0, st.n), on = new Set(got), last = got.at(-1);
+    $('#now').textContent = last ? `${'BINGO'[Math.floor((last - 1) / 15)]} ${last}` : '−'; $('#next').disabled = st.n >= 75; $('#back').disabled = !st.n;
+    out.innerHTML = `<p style="margin:0 0 6px">${st.n}個目（残り${75 - st.n}個）</p><div id="board">${Array.from({ length: 75 }, (_, i) => `<span${on.has(i + 1) ? ' class="on"' : ''}>${i + 1}</span>`).join('')}</div>${got.length > 1 ? `<p class="small" style="margin:8px 0 0">新しい順：${got.slice(-10).reverse().join('、')}</p>` : ''}`;
+    return;
+  }
+  try {
+    if (!list) list = cards(num($('#count').value));
+    const per = Number($('#per').value), [n, c] = SIZE[per], t = esc($('#title').value.trim()), pages = Math.ceil(list.length / per);
+    const one = (x, i) => `<div class="bc"><p>${t ? `${t}　` : ''}No.${i + 1}</p><div>${[...'BINGO'].map((h) => `<b>${h}</b>`).join('')}${x.flat().map((v) => (v ? `<i>${v}</i>` : '<i class="fr">FREE</i>')).join('')}</div></div>`;
+    out.innerHTML = `<p style="margin:0 0 8px">${list.length}枚、A4で${pages}ページ${pages > 1 ? '（画面には1ページ目だけ出ています）' : ''}</p><div id="cards">${Array.from({ length: pages }, (_, p) => `<div class="pg" style="--n:${n};--c:${c}mm">${list.slice(p * per, (p + 1) * per).map((x, i) => one(x, p * per + i)).join('')}</div>`).join('')}</div>`;
+  } catch (e) { list = null; showError(out, e.message); }
+}
+$('#next').addEventListener('click', () => { if (st.n < 75) st.n++; save(); show(); });
+$('#back').addEventListener('click', () => { if (st.n) st.n--; save(); show(); });
+$('#reset').addEventListener('click', () => { if (st.n && !confirm('出た番号を消して、最初から始めますか？')) return; st = { order: drawOrder(), n: 0 }; save(); show(); });
+$('#re').addEventListener('click', () => { list = null; show(); });
+$('#print').addEventListener('click', () => window.print());
+$('#tool').addEventListener('input', (e) => { if (e.target.id === 'count') list = null; show(); });
+$('#tool').addEventListener('click', (e) => { if (e.target.dataset.tab) show(); });
+show();
+</script>
