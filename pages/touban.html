@@ -1,0 +1,77 @@
+<style>
+#sheet{background:#fff;color:#000;border:1px solid #c5cfcb;border-radius:8px;padding:8px;overflow-x:auto}#sheet h3{margin:0 0 6px;text-align:center;font-size:1.05rem}
+#sheet table{background:#fff;font-size:.8rem;width:100%;min-width:var(--mw);margin:0}#sheet td,#sheet th{text-align:center;padding:5px 3px;overflow-wrap:anywhere;line-height:1.25}#sheet th:first-child{white-space:nowrap}
+@media print{
+  body>:not(main),main>:not(#tool),#tool>:not(#out),#out>:not(#sheet){display:none!important}
+  body,main,#tool,#out,#sheet{margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;max-width:none!important;overflow:visible!important}
+  #sheet h3{font-size:16pt;margin:0 0 3mm;line-height:1.2}#sheet table{min-width:0;font-size:var(--f)}#sheet td,#sheet th{height:var(--h);padding:0 1mm;line-height:1.05}
+}
+</style>
+<section class="tool" id="tool">
+  <div class="row"><label for="title">表の題</label><input type="text" id="title" value="掃除当番表" maxlength="30"></div>
+  <div class="row"><label for="names">名前・班（1行に1つ、60まで）</label><textarea id="names" style="min-height:110px">1班
+2班
+3班
+4班
+5班</textarea></div>
+  <div class="row"><label for="duties">係・場所（1行に1つ、8つまで）</label><textarea id="duties" style="min-height:90px">教室
+ろうか
+トイレ</textarea></div>
+  <div class="row"><label>始まる日 <input type="date" id="start"></label></div>
+  <div class="row"><select id="unit" aria-label="交代のしかた"><option value="week">1週間ごとに交代</option><option value="weekday">平日だけ毎日交代</option><option value="day">毎日交代</option></select> <label><input type="number" id="count" inputmode="numeric" min="1" max="60" value="10" style="width:4.5em"> 回分</label></div>
+  <div class="row"><button type="button" id="print">印刷する</button></div>
+  <div class="result" id="out"></div>
+</section>
+
+<p>名前と係を入れると、<strong>日付つきの当番表</strong>を作って印刷できます。掃除、給食、日直、ゴミ出し、鍵当番、家事の分担に使えます。全員が全部の係を同じ回数ずつ受け持つように、順番に回します。</p>
+
+<h2>使い方</h2>
+<ol>
+  <li>名前（または班）と、係を1行に1つずつ入れる</li>
+  <li>始まる日と、何日ごとに交代するかを選ぶ</li>
+  <li>必要な回数を入れて「印刷する」を押す（名前が短ければ、60回分までA4縦1枚に入ります。長い名前で折り返すと2枚になります）</li>
+</ol>
+<p>続きの表を作るときは、最後の回の次の人が先頭になるように、名前の順番を入れ替えてください。</p>
+
+<h2>公平に回るまでの回数</h2>
+<!--gen:touban-kaisu-->
+<p>全員が、全部の係を同じ回数ずつ受け持つまでにかかる回数です。この倍数で区切ると、不公平になりません。</p>
+
+<h2>回し方のしくみ</h2>
+<p>名簿の順に、係の数だけ人を取って割り当てます。人数が係の数で割り切れると、そのままでは同じ人がいつも同じ係になってしまいます。そこで、組み合わせが1周するたびに、係を1つずらしています。</p>
+
+<h2>平日だけの数え方</h2>
+<p>「平日だけ毎日交代」では、土曜・日曜と祝日をとばします。祝日のデータは2026年と2027年の分です。学校の休み（夏休みや振替休日など）はとばさないので、その分は休みの前と後で表を分けて作ってください。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>人数より係のほうが多いときは？</dt>
+  <dd>1人が2つ以上の係を持つ形で割り当てます。家族2人で家事5つ、という使い方もできます。</dd>
+  <dt>日直のように、2人ずつ組にするには？</dt>
+  <dd>名前の欄に「佐藤・鈴木」のように2人を1行に書き、係を「日直」1つにします。</dd>
+  <dt>名前は送信されますか？</dt>
+  <dd>いいえ。表はお使いのブラウザの中だけで作り、名前はどこにも送りません。</dd>
+</dl>
+
+<script type="module">
+import { touban, fullCycle } from '{{base}}assets/js/lib/touban.js';
+import { parseISODate } from '{{base}}assets/js/lib/dates.js';
+import { hasHolidayData } from '{{base}}assets/js/lib/holidays.js';
+import { $, num, showError, esc, todayISO } from '{{base}}assets/js/ui.js';
+const out = $('#out'), page = document.createElement('style'); page.textContent = '@page{size:A4 portrait;margin:10mm}'; document.head.append(page);
+$('#start').value = todayISO();
+const lines = (s) => $(s).value.split('\n').map((x) => x.trim()).filter(Boolean);
+function run() {
+  try {
+    const names = lines('#names'), duties = lines('#duties'), start = parseISODate($('#start').value), unit = $('#unit').value;
+    if (start === null) throw new Error('始まる日を入れてください');
+    const rows = touban({ names, duties, start, unit, count: num($('#count').value) }), t = $('#title').value.trim(), n = rows.length;
+    const h = Math.min(12, Math.floor((262 / (n + 1)) * 10) / 10 - 0.3);
+    const note = unit === 'weekday' && !hasHolidayData(rows.at(-1).end) ? '<p class="small">2028年から先は祝日のデータがないため、祝日も当番の日に入っています。</p>' : '';
+    out.innerHTML = `<p style="margin:0 0 8px">${fullCycle(names.length, duties.length)}回で、全員が全部の係を同じ回数ずつ受け持ちます。</p>${note}<div id="sheet" style="--mw:${70 + duties.length * 54}px;--h:${h}mm;--f:${h > 7 ? 11 : h > 5 ? 9 : 8}pt">${t ? `<h3>${esc(t)}</h3>` : ''}<table><thead><tr><th>${unit === 'week' ? '週' : '日'}</th>${duties.map((d) => `<th>${esc(d)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr><th>${r.label}</th>${r.who.map((w) => `<td>${esc(w)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#print').addEventListener('click', () => window.print());
+$('#tool').addEventListener('input', run);
+run();
+</script>

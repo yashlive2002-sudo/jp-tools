@@ -63,6 +63,8 @@ import { wallpaper } from '../assets/js/lib/naiso.js';
 import { convert as spoon, toFraction, toFine } from '../assets/js/lib/ryori.js';
 import { layout as yoshiLayout } from '../assets/js/lib/yoshi.js';
 import { SPEED } from '../assets/js/lib/bingo.js';
+import { roundRobin, tournament } from '../assets/js/lib/taisen.js';
+import { fullCycle } from '../assets/js/lib/touban.js';
 import { needed } from '../assets/js/lib/seiseki.js';
 import { byTimes, ml } from '../assets/js/lib/kishaku.js';
 import { parse as bunsuParse, decimal } from '../assets/js/lib/bunsu.js';
@@ -238,6 +240,8 @@ export const kurashiGenerators = {
   'amida-use': () => table(['決めたいこと', '行き先に入れる言葉'], [['1人だけ選ぶ', '当たり'], ['3人に当番を割りふる', '月曜日、火曜日、水曜日（1行に1つ）'], ['発表の順番', '1番、2番、3番…（人数分）'], ['席替え', '窓側1、窓側2…（席の数だけ）'], ['プレゼント交換', '1、2、3…（プレゼントにつけた番号）']]),
   'amida-kakuritsu': () => table(['横線の数', '両端の人', '2番目・4番目の人', '真ん中の人'], [4, 8, 12, 20, 40].map((m) => { let v = [0, 0, 1, 0, 0]; for (let k = 0; k < m; k++) v = v.map((x, i) => { const L = i > 0, R = i < 4; return x * (1 - (L + R) / 4) + (L ? v[i - 1] / 4 : 0) + (R ? v[i + 1] / 4 : 0); }); return [`${m}本`, ...[v[0], v[1], v[2]].map((x) => `${f1(x * 100)}%`)]; })),
   'naiso-kabe': () => table(['広さ', '壁の長さの合計', '枚数', '必要な長さ'], [['4.5畳', 2.73, 2.73], ['6畳', 2.73, 3.64], ['8畳', 3.64, 3.64], ['10畳', 3.64, 4.55], ['12畳', 3.64, 5.46]].map(([name, a, b]) => { const around = Math.round((a + b) * 200) / 100, r = wallpaper({ around, height: 2.4 }); return [name, `${around.toFixed(2)}m`, `${r.sheets}枚`, `${r.total}m`]; })),
+  'taisen-kazu': () => table(['組の数', 'トーナメント', '1回戦なし', 'リーグ戦'], [3, 4, 5, 6, 7, 8, 10, 12, 16, 24, 32].map((k) => { const l = Array.from({ length: k }, (_, i) => `${i}`), t = tournament(l), r = roundRobin(l); return [`${k}組`, `${t.matches.length}試合`, 2 ** t.rounds - k ? `${2 ** t.rounds - k}組` : 'なし', `${r.reduce((a, x) => a + x.games.length, 0)}試合（${r.length}節）`]; })),
+  'touban-kaisu': () => table(['人数（班）', '係が2つ', '3つ', '4つ', '5つ'], [3, 4, 5, 6, 8, 10, 12].map((k) => [`${k}`, ...[2, 3, 4, 5].map((d) => `${fullCycle(k, d)}回`)])),
   'bingo-speed': () => table(['人数', '1人目', '3人目', '5人目'], SPEED.map(([p, ...v]) => [`${p}人`, ...v.map((x) => `約${x}個目`)])),
   'seiseki-need': () => table(['目標', '10科目', '20科目', '30科目', '40科目'], [3.5, 3.8, 4, 4.3, 4.5, 4.8].map((t) => [t.toFixed(1), ...[10, 20, 30, 40].map((k) => { const r = needed({ n: 0, sum: 0 }, k, t).need, d = r - 4 * k; return `${r}（${d > 0 ? '+' : d < 0 ? '−' : '±'}${Math.abs(d)}）`; })])),
   'kishaku-hayami': () => table(['倍率', '1L', '2L', '5L', '10L'], [2, 3, 5, 10, 20, 50, 100, 200, 500, 1000, 2000].map((t) => [`${t.toLocaleString('ja-JP')}倍`, ...[1000, 2000, 5000, 10000].map((a) => ml(byTimes({ amount: a, times: t }).stock).replace(/（.*/, ''))])),

@@ -17,6 +17,7 @@ export const categories = [
   { id: 'money', name: '買い物・ローン' },
   { id: 'date', name: '日付・年齢' },
   { id: 'calc', name: '数・割合' },
+  { id: 'school', name: '学校・遊び・印刷' },
   { id: 'text', name: '文章' },
   { id: 'health', name: '健康' },
 ];
@@ -25,6 +26,8 @@ export const categories = [
 // 書いていないツールは、同じカテゴリから自動で選ばれる。
 // トップページの検索にだけ使う言葉（題名や説明にない言い方）。ツールを足したら必ず書く。
 export const keywords = {
+  taisen: '総当たり 組み合わせ表 大会 試合 スポーツ 卓球 テニス サッカー ドッジボール 将棋 シード 不戦勝 無料 テンプレート',
+  touban: '掃除当番 給食当番 日直 ゴミ当番 シフト 家事 分担 ローテーション 係 クラス 町内会 無料 テンプレート',
   bingo: 'ビンゴゲーム 抽選機 忘年会 新年会 二次会 パーティー 子ども会 番号 乱数 無料 印刷 クリスマス',
   seiseki: '内申点 内申 通知表 評定 調査書 推薦 指定校 大学 高校 成績 単位 奨学金 学校',
   kishaku: 'うすめる 薄める 倍率 原液 水 濃度 めんつゆ 液体肥料 農薬 洗剤 漂白剤 ハイター 消毒 パーセント カルピス',
@@ -144,23 +147,25 @@ export const keywords = {
 };
 
 // 入力をリンクにするボタンを出さないツール。名前やパスワードなど、他人に渡すと困る入力や長い文章が入るもの。
-export const noShare = ['bingo', 'sekigae', 'amida', 'password', 'qr', 'kuji', 'mojisu', 'romaji', 'seiri', 'sabun', 'speech', 'zenhan'];
+export const noShare = ['taisen', 'touban', 'bingo', 'sekigae', 'amida', 'password', 'qr', 'kuji', 'mojisu', 'romaji', 'seiri', 'sabun', 'speech', 'zenhan'];
 
 export const related = {
-  bingo: ['kuji', 'amida', 'warikan', 'timer', 'sekigae'],
+  taisen: ['amida', 'kuji', 'timer', 'bingo', 'touban'],
+  touban: ['sekigae', 'jikanwari', 'amida', 'calprint', 'taisen'],
+  bingo: ['kuji', 'amida', 'warikan', 'timer', 'sekigae', 'taisen'],
   seiseki: ['heikin', 'hensachi', 'gakureki', 'jikanwari', 'percent'],
   kishaku: ['hiritsu', 'ryori', 'percent', 'tani', 'menseki'],
   ryori: ['tani', 'tanka', 'taisha', 'pfc', 'hiritsu', 'kishaku'],
   yoshi: ['calprint', 'drill', 'jikanwari', 'kami', 'mojisu'],
-  sekigae: ['amida', 'kuji', 'jikanwari', 'timer', 'bingo'],
-  amida: ['kuji', 'warikan', 'timer', 'jikanwari', 'sekigae', 'bingo'],
+  sekigae: ['amida', 'kuji', 'jikanwari', 'timer', 'bingo', 'touban'],
+  amida: ['kuji', 'warikan', 'timer', 'jikanwari', 'sekigae', 'bingo', 'taisen', 'touban'],
   naiso: ['menseki', 'tsubo', 'shaku', 'chintai', 'tanka'],
   mochimono: ['calprint', 'days', 'jikanwari', 'chintai', 'jisa'],
   kanjisu: ['inshi', 'roman', 'zenhan', 'mojisu', 'wareki'],
   anbun: ['warikan', 'percent', 'hiritsu', 'tanka', 'jigyo'],
-  jikanwari: ['calprint', 'drill', 'jikan', 'timer', 'amida', 'mochimono', 'yoshi', 'sekigae', 'seiseki'],
+  jikanwari: ['calprint', 'drill', 'jikan', 'timer', 'amida', 'mochimono', 'yoshi', 'sekigae', 'seiseki', 'touban'],
   daiyobi: ['calendar', 'calprint', 'eigyobi', 'days'],
-  calprint: ['calendar', 'daiyobi', 'drill', 'kami', 'jikanwari', 'mochimono', 'yoshi'],
+  calprint: ['calendar', 'daiyobi', 'drill', 'kami', 'jikanwari', 'mochimono', 'yoshi', 'touban'],
   chintai: ['tsubo', 'tedori', 'kakei', 'loan', 'naiso', 'mochimono'],
   saishushoku: ['shitsugyo', 'kyoiku', 'taishoku', 'tedori', 'koyokeizoku'],
   kami: ['aspect', 'tani', 'hiritsu', 'menseki', 'calprint', 'yoshi'],
@@ -200,8 +205,8 @@ export const related = {
   risoku: ['tsumitate', 'kabu', 'percent', 'loan', 'ribo'],
   menseki: ['tsubo', 'tani', 'hiritsu', 'shaku', 'kenpei', 'kami', 'naiso'],
   hiritsu: ['percent', 'menseki', 'yakusu', 'tani', 'bunsu', 'aspect', 'kami', 'anbun', 'kishaku'],
-  timer: ['jikan', 'days', 'hayasa', 'kuji', 'jisa', 'suimin', 'speech', 'drill', 'jikanwari', 'amida'],
-  kuji: ['warikan', 'timer', 'qr', 'password', 'amida', 'sekigae', 'bingo'],
+  timer: ['jikan', 'days', 'hayasa', 'kuji', 'jisa', 'suimin', 'speech', 'drill', 'jikanwari', 'amida', 'taisen'],
+  kuji: ['warikan', 'timer', 'qr', 'password', 'amida', 'sekigae', 'bingo', 'taisen'],
   qr: ['mojisu', 'kuji', 'shinsu', 'password', 'seiri', 'iro'],
   jutaku: ['loan', 'kuriage', 'nenshu', 'furusato', 'nencho'],
   zaishoku: ['nenkingaku', 'nenkin', 'tedori', 'nenkinzei', 'kakyu', 'koyokeizoku'],
@@ -580,7 +585,7 @@ export const tools = [
   },
   {
     slug: 'hensachi',
-    category: 'calc',
+    category: 'school',
     title: '偏差値の計算',
     h1: '偏差値の計算（得点・平均点・標準偏差から上位何%かも）',
     description: '得点・平均点・標準偏差から偏差値と、上から何%かの目安を計算します。目標の偏差値に必要な得点の逆算、全員の得点から平均・標準偏差・順位をまとめて出すことも。偏差値と順位の早見表つき。',
@@ -796,7 +801,7 @@ export const tools = [
   },
   {
     slug: 'kuji',
-    category: 'calc',
+    category: 'school',
     title: '抽選・順番決め・チーム分け',
     h1: 'くじ引き・抽選・順番決め・チーム分け（乱数・サイコロも）',
     description: '名前を入れてボタンを押すだけで、抽選・順番決め・チーム分けができます。範囲を決めた乱数やサイコロにも対応。どの人も同じ確率で選ばれ、入力した名前は送信されません。結果はコピーして共有できます。',
@@ -1068,7 +1073,7 @@ export const tools = [
   },
   {
     slug: 'drill',
-    category: 'calc',
+    category: 'school',
     title: '計算プリント（九九・百ます計算）',
     h1: '計算プリントの作成（九九・たし算・百ます計算を無料印刷）',
     description: '小学1〜3年生向けの計算プリントを作って印刷できます。くり上がりのたし算、くり下がりのひき算、九九、わり算、2けたのかけ算、百ます計算に対応。答えつきで、何枚でも無料。九九の表も載せています。',
@@ -1084,7 +1089,7 @@ export const tools = [
   },
   {
     slug: 'calprint',
-    category: 'date',
+    category: 'school',
     title: 'カレンダーの印刷（無料・A4）',
     h1: 'カレンダーの無料印刷（2027年・A4・書き込み用と年間）',
     description: 'A4に印刷できるカレンダーを無料で作れます。予定を書き込める1か月1枚と、1年を1枚にまとめた年間カレンダーの2種類。日曜始まり・月曜始まりを選べて、2026年・2027年は祝日の名前つき。登録はいりません。',
@@ -1116,7 +1121,7 @@ export const tools = [
   },
   {
     slug: 'jikanwari',
-    category: 'date',
+    category: 'school',
     title: '時間割表の作成・印刷（無料）',
     h1: '時間割表の作成と無料印刷（A4・教科を打つだけ）',
     description: '学校の時間割表を、教科を空白で区切って打つだけで作り、A4横1枚に印刷できます。5〜8時間、土曜あり、教科ごとの色分け、授業の時刻の自動計算に対応。塾や家での学習計画表にも。登録はいりません。',
@@ -1124,7 +1129,7 @@ export const tools = [
   },
   {
     slug: 'amida',
-    category: 'calc',
+    category: 'school',
     title: 'あみだくじ（無料・2〜20人）',
     h1: 'あみだくじを無料で作成（2〜20人・名前を押すと結果が開く）',
     description: '名前と行き先を入れるだけで作れる無料のあみだくじです。2〜20人に対応し、名前を押すと線をたどって結果が開きます。席替え、当番、順番決め、プレゼント交換に。だれが当たる確率も同じになる作り方で、名前は送信しません。',
@@ -1140,7 +1145,7 @@ export const tools = [
   },
   {
     slug: 'mochimono',
-    category: 'date',
+    category: 'school',
     title: '持ち物リスト（印刷・チェック）',
     h1: '持ち物リストの無料印刷（旅行・入院・引っ越し・防災）',
     description: '国内旅行・海外旅行・入院・出産・引っ越し・非常持ち出し袋・キャンプの持ち物リストを、スマホでチェックしたり、A4に無料で印刷したりできます。泊数で下着の数が変わり、自分の持ち物を足したり消したりもできます。',
@@ -1156,7 +1161,7 @@ export const tools = [
   },
   {
     slug: 'yoshi',
-    category: 'text',
+    category: 'school',
     title: '方眼紙・罫線・原稿用紙の印刷',
     h1: '方眼紙・罫線・漢字練習・原稿用紙の無料印刷（A4など）',
     description: '方眼紙、ドット方眼、横罫・縦罫、漢字練習のマス、原稿用紙を無料で印刷できます。間隔は2〜50mmで自由に決められ、線の色も選べます。A4・A5・B5・A3・はがきに対応。漢字練習はお手本の文字も入れられます。',
@@ -1164,7 +1169,7 @@ export const tools = [
   },
   {
     slug: 'sekigae',
-    category: 'calc',
+    category: 'school',
     title: '席替え・座席表の作成',
     h1: '席替えツール（無料・前の席の希望つき・座席表の印刷）',
     description: '名前と席の数を入れるだけで席替えができる無料ツールです。前の席にする人や、使わない席を決められます。生徒から見た向きと教卓から見た向きの座席表を、A4横1枚に印刷できます。名前はどこにも送信しません。',
@@ -1172,7 +1177,7 @@ export const tools = [
   },
   {
     slug: 'bingo',
-    category: 'calc',
+    category: 'school',
     title: 'ビンゴカードの印刷・番号の抽選',
     h1: 'ビンゴカードの無料印刷と番号の抽選（1〜75）',
     description: 'ビンゴカードを無料で作って印刷できます。1〜200枚まで、A4に1・2・4・6枚の大きさを選べます。番号の抽選もこのページででき、出た番号の一覧つき。何個目でビンゴが出るか、人数ごとの目安もわかります。',
@@ -1180,7 +1185,7 @@ export const tools = [
   },
   {
     slug: 'seiseki',
-    category: 'calc',
+    category: 'school',
     title: '評定平均・GPAの計算',
     h1: '評定平均・GPAの計算（目標まであといくつ必要か）',
     description: '評定ごとの科目数を入れると、評定平均（内申点の平均）を計算します。目標の平均に届くために、残りの科目で必要な合計もわかります。大学のGPAは単位数から計算でき、成績の点も変えられます。',
@@ -1192,6 +1197,22 @@ export const tools = [
     title: '希釈（うすめ液）の計算',
     h1: '希釈の計算（○倍・濃度%・1：○から原液と水の量）',
     description: '液体肥料・洗剤・めんつゆなどを水でうすめるときの、原液と水の量を計算します。500倍などの倍率、濃度（%）、1：4などの割合に対応。原液の量から作れる量も出せます。倍率ごとの早見表つき。',
+    updated: '2026-12-25',
+  },
+  {
+    slug: 'taisen',
+    category: 'school',
+    title: 'トーナメント表・リーグ戦の対戦表',
+    h1: 'トーナメント表・リーグ戦の対戦表の作成（無料で印刷）',
+    description: '名前を入れるだけで、トーナメント表（2〜32組）とリーグ戦の対戦表（2〜12組）を作って印刷できます。シードや抽選、1回戦のない組の割り当ても自動です。組の数ごとの試合数の早見表つき。登録はいりません。',
+    updated: '2026-12-25',
+  },
+  {
+    slug: 'touban',
+    category: 'school',
+    title: '当番表の作成・印刷',
+    h1: '当番表の作成（掃除・給食・日直を無料で印刷）',
+    description: '名前と係を入れると、日付つきの当番表を作ってA4に印刷できます。1週間ごと・毎日・平日だけの交代に対応。全員が全部の係を同じ回数ずつ受け持つように回します。名前はどこにも送信しません。',
     updated: '2026-12-25',
   },
 ];
