@@ -6,6 +6,7 @@
 // - 基礎控除: 国税庁 No.1199（令和8年分・令和9年分）／配偶者控除 No.1191／扶養控除 No.1180／税率 No.2260
 // - 標準賞与額: 日本年金機構「従業員に賞与を支給したときの手続き」
 // - 住民税: 標準税率（所得割10%、均等割4,000円＋森林環境税1,000円）、調整控除、非課税の基準は自治体の案内を検索で確認。
+//   老人扶養控除（38万円、同居老親等45万円）と人的控除の差（10万円・13万円）も、中野区の令和8年度の計算例などを検索結果の要約で確認。
 //   市区町村で違う部分（均等割の上乗せ、非課税の基準額）があるため、住民税は「目安」。
 import { calcTedori, halfPremium, koyoPremium, KENPO_RATES_R8, KAIGO_RATE, SHIENKIN_RATE, KOSEI_NENKIN_RATE, KOYO_RATES_R8 } from './tedori.js';
 import { choseiKojo, haigushaTokubetsu, seimeiKojo } from './kojo.js';
@@ -46,6 +47,22 @@ export function haigushaKojo(shotoku) {
   if (shotoku <= 10000000) return [130000, 110000, 20000];
   return [0, 0, 0];
 }
+
+/** 配偶者控除（12月31日に70歳以上の配偶者。老人控除対象配偶者）。[所得税, 住民税, 人的控除額の差] */
+export function rojinHaigusha(shotoku) {
+  if (shotoku <= 9000000) return [480000, 380000, 100000];
+  if (shotoku <= 9500000) return [320000, 260000, 60000];
+  if (shotoku <= 10000000) return [160000, 130000, 30000];
+  return [0, 0, 0];
+}
+
+/** 扶養控除（1人あたり）。[所得税, 住民税, 人的控除額の差] */
+export const FUYO = {
+  general: [380000, 330000, 50000], // 16〜18歳、23〜69歳
+  student: [630000, 450000, 180000], // 19〜22歳（特定扶養親族）
+  elder: [480000, 380000, 100000], // 70歳以上（老人扶養親族）
+  elderHome: [580000, 450000, 130000], // 70歳以上で同居の親・祖父母（同居老親等）
+};
 
 /** 課税所得（1,000円未満切り捨て済み）に対する所得税と、2.1%の付加税を合わせた年税額（100円未満切り捨て）。 */
 export function shotokuzei(kazei) {
@@ -100,22 +117,25 @@ const count = (n, name) => {
  * @param {string} p.pref 勤務先の都道府県（協会けんぽ）
  * @param {'under40'|'40to64'|'65to69'|'70over'} p.age
  * @param {boolean} [p.spouse] 配偶者控除の対象になる配偶者（70歳未満）がいるか
+ * @param {boolean} [p.spouseOld] その配偶者が70歳以上か（配偶者控除だけが増え、配偶者特別控除は変わらない）
  * @param {number} [p.spousePay] 配偶者の給与年収（額面）。指定すると spouse の代わりにこの額で配偶者控除・配偶者特別控除を判定する
  * @param {object} [p.life] 生命保険料の年間の支払額（kojo.js の seimeiKojo）
  * @param {number} [p.teen] 16〜18歳の扶養親族の数
  * @param {number} [p.general] 23〜69歳の扶養親族の数
+ * @param {number} [p.elder] 70歳以上の扶養親族の数（elderHome の人は含めない）
+ * @param {number} [p.elderHome] 70歳以上で、同居している自分か配偶者の親・祖父母など（同居老親等）の数
  * @param {boolean} [p.kidsElsewhere] 23歳未満の扶養親族がいるが、配偶者の扶養に入れている（所得金額調整控除の判定だけに使う）
  * @param {number} [p.student] 19〜22歳の扶養親族の数
  * @param {number} [p.other] そのほかの所得控除の年額（所得税と住民税で同じ額になるもの。iDeCo・医療費控除など）
  * @param {number} [p.shakaiPaid] 実際に払った社会保険料の年額。指定すると計算した額の代わりに使う
  * @param {number} [p.child] 16歳未満の扶養親族の数（住民税の非課税の判定だけに使う）
  */
-export function calcNenshu({ income, bonus = 0, times = 2, pref, age, koyo = 'general', spouse = false, spousePay, life, teen = 0, general = 0, kidsElsewhere = false, student = 0, child = 0, other = 0, shakaiPaid }) {
+export function calcNenshu({ income, bonus = 0, times = 2, pref, age, koyo = 'general', spouse = false, spouseOld = false, spousePay, life, teen = 0, general = 0, elder = 0, elderHome = 0, kidsElsewhere = false, student = 0, child = 0, other = 0, shakaiPaid }) {
   if (!Number.isFinite(income) || income < MIN_INCOME || income > MAX_INCOME) throw new Error('年収は100万円〜2,000万円で入れてください');
   if (!Number.isFinite(bonus) || bonus < 0) throw new Error('賞与は0円以上で入れてください');
   if (!Number.isFinite(other) || other < 0) throw new Error('そのほかの控除は0円以上で入れてください');
   if (![1, 2, 3].includes(times)) throw new Error('賞与の回数は1〜3回にしてください');
-  count(teen, '扶養している人の数'); count(general, '扶養している人の数'); count(student, '扶養している人の数'); count(child, '16歳未満の子どもの数');
+  count(teen, '扶養している人の数'); count(general, '扶養している人の数'); count(student, '扶養している人の数'); count(elder, '扶養している人の数'); count(elderHome, '扶養している人の数'); count(child, '16歳未満の子どもの数');
   income = Math.floor(income); bonus = Math.floor(bonus);
   if (spousePay !== undefined && (!Number.isFinite(spousePay) || spousePay < 0)) throw new Error('配偶者の年収は0円以上で入れてください');
   if (bonus >= income) throw new Error('賞与は年収より少なくしてください');
@@ -135,23 +155,25 @@ export function calcNenshu({ income, bonus = 0, times = 2, pref, age, koyo = 'ge
   // 配偶者の年収があれば、その所得で判定する
   const spouseShotoku = spousePay === undefined ? (spouse ? 0 : null) : kyuyoShotoku(spousePay);
   const hasSpouse = spouseShotoku !== null && spouseShotoku <= 620000;
-  const [hs, hj, hd] = hasSpouse ? haigushaKojo(shotoku) : [0, 0, 0];
+  const [hs, hj, hd] = hasSpouse ? (spouseOld ? rojinHaigusha : haigushaKojo)(shotoku) : [0, 0, 0];
   const [ts, tj] = spouseShotoku > 620000 ? haigushaTokubetsu(shotoku, spouseShotoku) : [0, 0];
   const [ls, lj] = seimeiKojo(life, under23);
-  const fuyo = general + teen;
+  // 扶養控除の合計 [所得税, 住民税, 人的控除額の差]
+  const people = [[general + teen, FUYO.general], [student, FUYO.student], [elder, FUYO.elder], [elderHome, FUYO.elderHome]];
+  const [fs, fj, fd] = [0, 1, 2].map((i) => people.reduce((sum, [n, k]) => sum + n * k[i], 0));
   const kiso = kisoKojo(shotoku);
-  const kazei = floor1000(shotoku - shakai - kiso - hs - ts - ls - 380000 * fuyo - 630000 * student - other);
+  const kazei = floor1000(shotoku - shakai - kiso - hs - ts - ls - fs - other);
   const tax = shotokuzei(kazei);
-  const diff = 50000 + hd + 50000 * fuyo + 180000 * student;
+  const diff = 50000 + hd + fd;
   const jumin = juminzei({
     shotoku,
-    kojo: shakai + 430000 + hj + tj + lj + 330000 * fuyo + 450000 * student + other,
+    kojo: shakai + 430000 + hj + tj + lj + fj + other,
     diff,
     // 本人の所得が1,000万円を超えると「同一生計配偶者」として数えるが、その所得では非課税にならないので結果は同じ
-    people: (hasSpouse ? 1 : 0) + fuyo + student + child,
+    people: (hasSpouse ? 1 : 0) + general + teen + student + elder + elderHome + child,
   });
   const total = shakai + tax + jumin.total;
-  return { monthlyPay, kenko, shienkin, nenkin, koyo: koyoTotal, shakai, shotoku, chosei, haigusha: [hs + ts, hj + tj], seimei: [ls, lj], kiso, diff, kazei, tax, jumin, total, tedori: income - total, firstYear: income - shakai - tax };
+  return { monthlyPay, kenko, shienkin, nenkin, koyo: koyoTotal, shakai, shotoku, chosei, haigusha: [hs + ts, hj + tj], seimei: [ls, lj], fuyo: [fs, fj], kiso, diff, kazei, tax, jumin, total, tedori: income - total, firstYear: income - shakai - tax };
 }
 
 /** 手取りの年額が target 円以上になる、いちばん低い年収（1万円きざみ）。見つからなければ null。 */
