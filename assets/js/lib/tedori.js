@@ -4,6 +4,7 @@
 // - 日本年金機構「厚生年金保険料額表（令和8年度版）」
 // - 厚生労働省「令和8年度 雇用保険料率のご案内」（令和8年4月1日〜令和9年3月31日）
 // - 国税庁「月額表の甲欄を適用する給与等に対する税額の電算機計算の特例について」（令和8年分・令和9年分）
+// - 健康保険法（厚生労働省 法令等データベース）第160条（料率の範囲）・第161条（折半）・第162条（組合は規約で会社の負担を増やせる）
 
 /** 協会けんぽの都道府県別 健康保険料率（令和8年度、単位: 0.01%）。介護保険料・子ども・子育て支援金は含まない。 */
 export const KENPO_RATES_R8 = {
@@ -53,6 +54,35 @@ export function nenkinGrade(pay) {
 export function halfPremium(standard, rate) {
   // standard × rate(0.01%単位) ÷ 10000 ÷ 2 を整数で計算する
   const n = standard * rate, d = 20000;
+  const yen = Math.floor(n / d), rest = n % d;
+  return rest * 2 > d ? yen + 1 : yen;
+}
+
+/** 健康保険組合の一般保険料率の上限（%、健康保険法第160条第1項・第13項）。本人負担はその半分まで（第161条・第162条）。 */
+export const KUMIAI_MAX = 13, KUMIAI_MIN = 3;
+// 調整保険料率（附則第2条）が別に加わることがあるので、上限を少し超えた率までは注意つきで計算する
+const KUMIAI_LIMIT = 15;
+
+/**
+ * 健康保険組合の料率を確かめる。本人負担の率と、会社と合わせた全体の率の取り違えに気づけるようにする。
+ * @param {{basis:'self'|'total', kenko:number, kaigo?:number}} k 率は%。kaigo は介護保険料がかかる人だけ
+ * @returns {{error?: string, note?: string}}
+ */
+export function checkKumiai({ basis, kenko, kaigo = 0 }) {
+  const self = basis === 'self', share = self ? 2 : 1;
+  if (!Number.isFinite(kenko) || kenko <= 0) return { error: '健康保険料率は、0より大きい数字（%）で入れてください。' };
+  if (!Number.isFinite(kaigo) || kaigo < 0) return { error: '介護保険料率は、0以上の数字（%）で入れてください。' };
+  if (kenko > KUMIAI_LIMIT) return { error: `健康保険料率が高すぎます。「1,000分の○」で書かれている率は、10で割って%にしてください（1,000分の${kenko} → ${Number((kenko / 10).toFixed(4))}%）。` };
+  if (kenko * share > KUMIAI_LIMIT) return { error: `本人負担の率として${kenko}%は高すぎます（法律の上限は全体で${KUMIAI_MAX}%、本人はその半分の${KUMIAI_MAX / 2}%）。会社の分も含む率なら「全体の率」を選んでください。` };
+  if (kaigo * share > 5) return { error: '介護保険料率が高すぎます。%で入れているか、本人負担の率と全体の率を取り違えていないか確かめてください。' };
+  if (kenko * share > KUMIAI_MAX) return { note: `法律の上限（全体で${KUMIAI_MAX}%、本人負担は${KUMIAI_MAX / 2}%）を超えています。率を確かめてください。` };
+  if (!self && kenko <= KUMIAI_MAX / 2) return { note: `全体の率としては低めです。${kenko}%が本人負担の率なら、「本人負担の率」を選んでください。` };
+  return {};
+}
+
+/** 健康保険組合の本人負担額。率は%（小数第4位まで）。端数は50銭以下切り捨て・50銭超切り上げ。 */
+export function kumiaiPremium(standard, percent, basis) {
+  const n = standard * Math.round(percent * 10000), d = 1000000 * (basis === 'self' ? 1 : 2);
   const yen = Math.floor(n / d), rest = n % d;
   return rest * 2 > d ? yen + 1 : yen;
 }
@@ -108,7 +138,8 @@ export function gensenTax(a, dependents, year) {
  * @param {object} p
  * @param {number} p.pay 総支給額（通勤手当を含む）
  * @param {number} [p.commute] うち非課税の通勤手当
- * @param {string} p.pref 都道府県（協会けんぽ）
+ * @param {string} [p.pref] 都道府県（協会けんぽ。kumiai を渡すときは不要）
+ * @param {{basis:'self'|'total', kenko:number, kaigo?:number}} [p.kumiai] 健康保険組合の料率（%）。介護保険料率は40〜64歳だけ使う
  * @param {'under40'|'40to64'|'65to69'|'70over'} p.age 年齢区分
  * @param {'general'|'agri'|'construction'} [p.koyo] 雇用保険の事業の種類
  * @param {number} [p.dependents] 源泉控除対象配偶者・親族の数
@@ -117,11 +148,21 @@ export function gensenTax(a, dependents, year) {
  */
 export function calcTedori(p) {
   const pay = Math.floor(p.pay), commute = Math.floor(p.commute || 0);
-  const kenpoRate = KENPO_RATES_R8[p.pref];
-  if (kenpoRate === undefined) throw new Error(`都道府県が不明: ${p.pref}`);
+  const { kumiai } = p, kenpoRate = KENPO_RATES_R8[p.pref];
+  if (!kumiai && kenpoRate === undefined) throw new Error(`都道府県が不明: ${p.pref}`);
   const kg = kenpoGrade(pay);
   const withKaigo = p.age === '40to64';
-  const kenko = halfPremium(kg.standard, kenpoRate + (withKaigo ? KAIGO_RATE : 0));
+  let rate, kenko; // rate は 0.01% 単位の、会社と本人を合わせた率（組合で本人負担の率を入れたときは、本人の率）
+  if (kumiai) {
+    const k = { ...kumiai, kaigo: withKaigo ? kumiai.kaigo ?? NaN : 0 }, { error } = checkKumiai(k);
+    if (error) throw new Error(error);
+    const percent = (Math.round(k.kenko * 10000) + Math.round(k.kaigo * 10000)) / 10000;
+    rate = percent * 100;
+    kenko = kumiaiPremium(kg.standard, percent, k.basis);
+  } else {
+    rate = kenpoRate + (withKaigo ? KAIGO_RATE : 0);
+    kenko = halfPremium(kg.standard, rate);
+  }
   const shienkin = halfPremium(kg.standard, SHIENKIN_RATE);
   const ng = nenkinGrade(pay);
   const nenkin = p.age === '70over' ? 0 : halfPremium(ng.standard, KOSEI_NENKIN_RATE);
@@ -132,7 +173,7 @@ export function calcTedori(p) {
   const jumin = Math.max(0, Math.floor(p.juminzei || 0));
   const total = shakai + shotoku + jumin;
   return {
-    kenpo: { ...kg, rate: kenpoRate + (withKaigo ? KAIGO_RATE : 0), withKaigo },
+    kenpo: { ...kg, rate, withKaigo, basis: kumiai ? kumiai.basis : 'total' },
     nenkin: { ...ng, applies: p.age !== '70over' },
     kenko, shienkin, nenkinPremium: nenkin, koyo, shakai, taxable, shotoku, jumin, total,
     tedori: pay - total,

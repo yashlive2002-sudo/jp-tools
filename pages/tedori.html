@@ -2,6 +2,24 @@
   <div class="row"><label>額面の月給（総支給額） <input type="number" id="pay" inputmode="numeric" value="300000" min="0"> 円</label></div>
   <div class="row"><label>うち通勤手当（非課税分） <input type="number" id="commute" inputmode="numeric" value="0" min="0"> 円</label></div>
   <div class="row">
+    <label>健康保険
+      <select id="hoken">
+        <option value="kyokai">協会けんぽ</option>
+        <option value="kumiai">健康保険組合（率を入れる）</option>
+      </select>
+    </label>
+  </div>
+  <div id="kumiaiBox" hidden>
+    <fieldset class="row">
+      <legend>どちらの率を入れますか？</legend>
+      <label><input type="radio" name="basis" id="basisSelf" value="self" checked> 本人負担の率（「被保険者」の欄）</label>
+      <label><input type="radio" name="basis" id="basisTotal" value="total"> 全体の率（会社＋本人の合計）</label>
+    </fieldset>
+    <div class="row"><label><span id="kenkoLabel">健康保険料率（本人負担）</span> <input type="number" id="kRate" inputmode="decimal" min="0" step="any"> %</label></div>
+    <div class="row" id="kaigoRow"><label><span id="kaigoLabel">介護保険料率（本人負担）</span> <input type="number" id="kKaigo" inputmode="decimal" min="0" step="any"> %</label></div>
+    <p class="small">率は組合のホームページの「保険料率」の表にあります。「1,000分の45」は4.5%です。子ども・子育て支援金は別に計算するので、含めないでください。</p>
+  </div>
+  <div class="row" id="prefRow">
     <label>勤務先の都道府県
       <select id="pref"><!--gen:pref-options--></select>
     </label>
@@ -42,6 +60,7 @@
   <li><strong>額面の月給</strong>：基本給に残業代や各種手当を足した、給与明細の「総支給額」を入れます。通勤手当も含めます。</li>
   <li><strong>通勤手当（非課税分）</strong>：社会保険料と雇用保険料は通勤手当を含めた額にかかりますが、所得税は非課税の通勤手当を除いた額にかかります。電車・バス通勤なら、ふつうは通勤手当の全額が非課税です。</li>
   <li><strong>勤務先の都道府県</strong>：協会けんぽの健康保険料率は、会社（事業所）のある都道府県で決まります。住んでいる場所ではありません。</li>
+  <li><strong>健康保険組合の人</strong>：「健康保険」で健康保険組合を選び、組合の料率を入れます（<a href="#kumiai">率の見方</a>）。保険証や資格確認書の「保険者名称」が「○○健康保険組合」なら、こちらです。</li>
   <li>結果は、健康保険・子ども・子育て支援金・厚生年金・雇用保険・所得税・住民税の内訳つきで表示します。</li>
 </ul>
 
@@ -70,6 +89,23 @@
 </ul>
 <p>標準報酬月額は、ふつう<strong>4月〜6月の給料の平均</strong>で決まり、その年の9月から1年間使います。残業が多い月や昇給した月の給料だけで計算すると、実際の明細と違うことがあります。</p>
 
+<h3 id="kumiai">健康保険組合の料率の見方（本人負担の率と全体の率）</h3>
+<p>組合の表には、ふつう「事業主（会社）」「被保険者（本人）」「合計」の率が並んでいます。給料から引かれるのは<strong>被保険者の率</strong>の分だけです。合計の率をそのまま本人の率として入れると、健康保険料が2倍前後になってしまいます。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>組合の表の例（説明用の数字）</th><th>会社</th><th>本人</th><th>合計</th></tr></thead>
+  <tbody>
+    <tr><th>半分ずつの組合</th><td>4.5%</td><td><strong>4.5%</strong></td><td>9.0%</td></tr>
+    <tr><th>会社が多く払う組合</th><td>5.0%</td><td><strong>4.0%</strong></td><td>9.0%</td></tr>
+  </tbody>
+</table></div>
+<ul>
+  <li><strong>本人の率がわかるとき</strong>：「本人負担の率」を選び、その率を入れます。会社が多く払う組合でも正しく計算できます。</li>
+  <li><strong>合計の率しかわからないとき</strong>：「全体の率」を選びます。半分を本人の負担として計算するので、会社が多く払う組合では、実際の保険料はこれより少なくなります。</li>
+  <li><strong>40〜64歳の人</strong>：介護保険料率も組合ごとに違います。健康保険料率と同じ側（本人か全体か）の率を入れてください。</li>
+  <li>「一般保険料率」と「調整保険料率」が分かれている表では、2つを足した率を入れます。「基本保険料率」と「特定保険料率」は一般保険料率の内訳なので、足した率が一般保険料率です。</li>
+</ul>
+<p>法律では、健康保険組合の一般保険料率は3%〜13%の範囲で組合が決めます。保険料は会社と本人が半分ずつ負担するのが原則で、組合は規約で会社の負担を増やせます（健康保険法 第160条〜第162条）。つまり本人の負担は、一般保険料率の半分を超えません。</p>
+
 <h3>雇用保険料</h3>
 <p>標準報酬月額ではなく、その月に支払われた給料（通勤手当を含む）に料率を掛けます。2026年度（2026年4月〜2027年3月）の本人負担は、一般の事業で<strong>5/1,000</strong>（0.5%）、農林水産・清酒製造の事業と建設の事業で6/1,000です。</p>
 
@@ -89,7 +125,7 @@
   <dt>手取りは額面の何割くらいですか？</dt>
   <dd>扶養がなく住民税がかからない1年目なら、額面のおよそ8割強です。2年目からは住民税が引かれるので、さらに数％下がります。上の例（月給30万円）では、住民税なしで約83%です。</dd>
   <dt>健康保険組合に入っていますが使えますか？</dt>
-  <dd>このツールは協会けんぽの料率で計算します。健康保険組合は料率や会社と本人の負担割合が組合ごとに違うため、健康保険料の部分は給与明細や組合の案内で確認してください。厚生年金・雇用保険・所得税の計算は同じです。</dd>
+  <dd>はい。「健康保険」で「健康保険組合（率を入れる）」を選び、組合の料率を入れてください。本人負担の率と全体の率のどちらでも計算できます（<a href="#kumiai">率の見方</a>）。子ども・子育て支援金は、被用者保険に共通の0.23%を会社と半分ずつ負担するものとして計算します。会社が支援金も多く負担する組合では、実際の額はこれより少なくなります。</dd>
   <dt>ボーナス（賞与）の手取りも計算できますか？</dt>
   <dd>賞与は「<a href="{{base}}shoyo/">ボーナスの手取り計算</a>」で計算できます。賞与を含めた1年間の手取りは「<a href="{{base}}nenshu/">年収から手取り計算</a>」で計算できます。</dd>
   <dt>65歳以上の介護保険料はどうなりますか？</dt>
@@ -104,6 +140,8 @@
 <ul class="small">
   <li>全国健康保険協会（協会けんぽ）「令和8年度保険料率」「令和8年度保険料額表」（令和8年3月分から。子ども・子育て支援金は令和8年4月分から） <a href="https://www.kyoukaikenpo.or.jp/about/business/insurance_rate/rate_prefectures/r08" rel="noopener">協会けんぽのページ</a></li>
   <li>日本年金機構「厚生年金保険料額表（令和8年度版）」 <a href="https://www.nenkin.go.jp/service/kounen/hokenryo/ryogaku/ryogakuhyo/20200825.html" rel="noopener">日本年金機構のページ</a></li>
+  <li>厚生労働省 法令等データベース「<a href="https://www.mhlw.go.jp/web/t_doc?dataId=84024000&amp;dataType=0&amp;pageNo=3" rel="noopener">健康保険法</a>」第160条（保険料率の範囲）・第161条（会社と本人の負担）・第162条（健康保険組合の負担割合の特例）、「<a href="https://www.mhlw.go.jp/web/t_doc?dataId=84024000&amp;dataType=0&amp;pageNo=4" rel="noopener">同法 附則第2条</a>」（調整保険料）（2026年12月確認）</li>
+  <li>こども家庭庁「<a href="https://www.mhlw.go.jp/content/12401000/001670257.pdf" rel="noopener">子ども・子育て支援金制度について</a>」（令和8年3月。健保組合・協会けんぽ・共済組合に共通の令和8年度の支援金率 0.23%）</li>
   <li>厚生労働省「令和8年度 雇用保険料率のご案内」 <a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000108634.html" rel="noopener">厚生労働省のページ</a></li>
   <li>国税庁「月額表の甲欄を適用する給与等に対する税額の電算機計算の特例について」（令和8年分・令和9年分）、「令和8年4月 源泉所得税の改正のあらまし」 <a href="https://www.nta.go.jp/publication/pamph/01.htm#a-03" rel="noopener">国税庁のページ</a></li>
 </ul>
@@ -112,31 +150,56 @@
 <p class="small">関連ツール：<a href="{{base}}shobyo/">傷病手当金の計算</a> ・ <a href="{{base}}ikuji/">育児休業給付金の計算</a> ・ <a href="{{base}}shitsugyo/">失業保険の計算</a> ・ <a href="{{base}}furusato/">ふるさと納税の上限額</a> ・ <a href="{{base}}nenshu/">年収から手取り計算</a> ・ <a href="{{base}}jikyu/">時給・月給・年収 換算</a> ・ <a href="{{base}}taishoku/">退職金の手取り計算</a></p>
 
 <script type="module">
-import { calcTedori } from '{{base}}assets/js/lib/tedori.js';
+import { calcTedori, checkKumiai } from '{{base}}assets/js/lib/tedori.js';
 import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
 const out = $('#out');
 $('#pref').value = '東京都';
 if (new Date().getFullYear() >= 2027) $('#year').value = '2027';
 const pct = (bp) => `${(bp / 100).toFixed(2)}%`;
+const pctFree = (v) => `${Number(v.toFixed(4))}%`;
+/** 健康保険組合を選んでいるときの欄の切り替え。 */
+function layout() {
+  const on = $('#hoken').value === 'kumiai', side = $('#basisSelf').checked ? '本人負担' : '会社＋本人';
+  $('#kumiaiBox').hidden = !on;
+  $('#prefRow').hidden = on;
+  $('#kaigoRow').hidden = $('#age').value !== '40to64';
+  $('#kenkoLabel').textContent = `健康保険料率（${side}）`;
+  $('#kaigoLabel').textContent = `介護保険料率（${side}）`;
+  return on;
+}
 function run() {
+  const useKumiai = layout();
   const pay = num($('#pay').value), commute = num($('#commute').value || '0'), dep = num($('#dep').value || '0'), jumin = num($('#jumin').value || '0');
   if (!Number.isFinite(pay) || pay <= 0) { out.textContent = '額面の月給を入れると、ここに手取りが出ます。'; return; }
   if (pay > 10000000) return showError(out, '月給は1,000万円以下で入れてください。');
   if (!Number.isFinite(commute) || commute < 0 || commute > pay) return showError(out, '通勤手当は0円以上、月給以下で入れてください。');
   if (!Number.isInteger(dep) || dep < 0 || dep > 20) return showError(out, '扶養している家族の数は0〜20の整数で入れてください。');
   if (!Number.isFinite(jumin) || jumin < 0) return showError(out, '住民税は0円以上で入れてください。');
-  const r = calcTedori({ pay, commute, pref: $('#pref').value, age: $('#age').value, koyo: $('#koyo').value, dependents: dep, year: Number($('#year').value), juminzei: jumin });
+  let kumiai, note = '';
+  if (useKumiai) {
+    const withKaigo = $('#age').value === '40to64';
+    if ($('#kRate').value.trim() === '' || (withKaigo && $('#kKaigo').value.trim() === '')) { out.textContent = `組合の健康保険料率${withKaigo ? 'と介護保険料率' : ''}を入れると、ここに手取りが出ます。`; return; }
+    kumiai = { basis: $('#basisSelf').checked ? 'self' : 'total', kenko: num($('#kRate').value), kaigo: withKaigo ? num($('#kKaigo').value) : 0 };
+    const c = checkKumiai(kumiai);
+    if (c.error) return showError(out, c.error);
+    note = c.note ?? '';
+  }
+  const r = calcTedori({ kumiai, pay, commute, pref: $('#pref').value, age: $('#age').value, koyo: $('#koyo').value, dependents: dep, year: Number($('#year').value), juminzei: jumin });
   const row = (k, v, note = '') => `<tr><th>${k}</th><td>${yen(v)}${note ? `<br><span class="small">${note}</span>` : ''}</td></tr>`;
-  out.innerHTML = `<span class="big">手取り ${yen(r.tedori)}</span><br>額面 ${yen(pay)} から ${yen(r.total)} 引かれます（手取りは額面の${Math.floor((r.tedori / pay) * 1000) / 10}%）` +
+  const self = r.kenpo.basis === 'self', percent = r.kenpo.rate / 100;
+  const kenkoNote = `標準報酬月額 ${yen(r.kenpo.standard)}（${r.kenpo.grade}等級）× ` + (!kumiai ? `${pct(r.kenpo.rate)} ÷ 2`
+    : self ? `${pctFree(percent)}（入れた本人負担の率）` : `${pctFree(percent)}（会社＋本人）÷ 2 ＝ 本人負担 ${pctFree(percent / 2)}`);
+  const kumiaiNote = kumiai ? `<p class="small">健康保険料が給与明細と2倍・半分ほど違うときは、「本人負担の率」と「全体の率」が逆になっていないか確かめてください。</p>` : '';
+  out.innerHTML = `<span class="big">手取り ${yen(r.tedori)}</span><br>額面 ${yen(pay)} から ${yen(r.total)} 引かれます（手取りは額面の${Math.floor((r.tedori / pay) * 1000) / 10}%）${note ? `<br><span class="error">${note}</span>` : ''}` +
     `<div class="table-wrap"><table><tbody>` +
-    row(r.kenpo.withKaigo ? '健康保険料（介護保険料を含む）' : '健康保険料', r.kenko, `標準報酬月額 ${yen(r.kenpo.standard)}（${r.kenpo.grade}等級）× ${pct(r.kenpo.rate)} ÷ 2`) +
+    row(r.kenpo.withKaigo ? '健康保険料（介護保険料を含む）' : '健康保険料', r.kenko, kenkoNote) +
     row('子ども・子育て支援金', r.shienkin, '× 0.23% ÷ 2') +
     row('厚生年金保険料', r.nenkinPremium, r.nenkin.applies ? `標準報酬月額 ${yen(r.nenkin.standard)}（${r.nenkin.grade}等級）× 18.3% ÷ 2` : '70歳以上はかかりません') +
     row('雇用保険料', r.koyo) +
     row('所得税', r.shotoku, `課税対象 ${yen(r.taxable)}・扶養 ${dep}人`) +
     row('住民税', r.jumin) +
-    `</tbody></table></div>`;
+    `</tbody></table></div>${kumiaiNote}`;
 }
-['#pay', '#commute', '#pref', '#age', '#dep', '#koyo', '#year', '#jumin'].forEach((s) => $(s).addEventListener('input', run));
+['#pay', '#commute', '#hoken', '#basisSelf', '#basisTotal', '#kRate', '#kKaigo', '#pref', '#age', '#dep', '#koyo', '#year', '#jumin'].forEach((s) => $(s).addEventListener('input', run));
 run();
 </script>
