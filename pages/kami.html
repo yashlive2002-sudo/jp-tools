@@ -1,0 +1,57 @@
+<section class="tool" id="tool">
+  <div class="row"><label>もとの紙 <select id="from"><!--gen:kami-options-a4--></select></label></div>
+  <div class="row"><label>印刷する紙 <select id="to"><!--gen:kami-options-a3--></select></label></div>
+  <div class="row"><button type="button" id="swap">入れかえる</button></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>紙の大きさを選ぶと、コピー機で<strong>拡大・縮小するときの倍率</strong>と、縦横の長さがわかります。倍率は、もとの紙全体が収まるように、%の小数を切り捨てています。</p>
+
+<h2>A判・B判のサイズ一覧（mm）</h2>
+<!--gen:kami-ab-->
+<p class="small">短い辺×長い辺。B判は日本の規格（JIS）です。海外のB判（ISO）は、たとえばB5が176×250で、日本のB5より少し小さくなります。</p>
+
+<h2>コピーの倍率の早見表</h2>
+<!--gen:kami-zoom-->
+<p class="small">左の紙を、上の紙に印刷するときの倍率です。</p>
+
+<h2>はがき・写真・名刺など</h2>
+<!--gen:kami-others-->
+
+<h2>封筒のサイズと入る紙</h2>
+<!--gen:kami-envelopes-->
+<p class="small">「長3」「角2」は、長形3号・角形2号を短くした呼び方です。厚みのある書類は、ひとまわり大きい封筒を選んでください。</p>
+
+<h2>サイズの覚え方</h2>
+<ul>
+  <li><strong>番号が1つ大きくなると、半分の大きさ</strong>になります。A3を半分に切るとA4、A4を半分に切るとA5です。</li>
+  <li>縦と横の比は、どの番号でもおよそ<strong>1：1.414</strong>。だから、同じ判なら形を変えずに拡大・縮小できます。</li>
+  <li>同じ番号なら、<strong>B判のほうがA判より大きい</strong>。大きい順にB4、A4、B5、A5と並びます。</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>A4をA3にするときは何%ですか？</dt>
+  <dd>141%です。A3をA4にするときは70%にします。長さが1.41倍になると、面積は2倍になります。</dd>
+  <dt>A4の紙はB5の封筒に入りますか？</dt>
+  <dd>折らずに入れるなら角形2号、三つ折りなら長形3号を使います。角形3号はB5用なので、A4は折らないと入りません。</dd>
+  <dt>履歴書のサイズは？</dt>
+  <dd>広げてA3（二つ折りでA4）か、広げてB4（二つ折りでB5）のものがよく売られています。A4なら角形2号の封筒に折らずに入ります。</dd>
+  <dt>コピーすると端が切れるのはなぜですか？</dt>
+  <dd>多くの機械は、紙の端の数mmに印刷できないためです。端まで文字や絵があるときは、計算した倍率より1〜3%小さくすると収まりやすくなります。</dd>
+</dl>
+
+<script type="module">
+import { fit, paper } from '{{base}}assets/js/lib/kami.js';
+import { $, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+function run() {
+  try {
+    const a = $('#from').value, b = $('#to').value, r = fit(a, b), s = (x) => { const [, w, h] = paper(x); return `${w} × ${h} mm`; };
+    out.innerHTML = `<span class="big">${a} → ${b} は ${r.percent}%</span><br>${a}：${s(a)}<br>${b}：${s(b)}<br>${b}の面積は、${a}の ${r.area >= 0.095 ? r.area.toFixed(2) : r.area.toPrecision(2)}倍です。${r.cut > 1 ? `<br>${b} 1枚から、${a}を ${r.cut}枚切り出せます。` : ''}`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#swap').addEventListener('click', () => { const f = $('#from'), t = $('#to'); [f.value, t.value] = [t.value, f.value]; f.dispatchEvent(new Event('input', { bubbles: true })); });
+$('#tool').addEventListener('input', run);
+run();
+</script>

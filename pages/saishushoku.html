@@ -1,0 +1,83 @@
+<section class="tool" id="tool">
+  <div class="row"><label>退職前の月給（総支給・賞与を除く6か月の平均） <input type="number" id="man" inputmode="decimal" value="25" min="0" step="any" style="width:5.5em"> 万円</label></div>
+  <div class="row"><label>離職したときの年齢 <input type="number" id="age" inputmode="numeric" value="35" min="15" max="100" style="width:4em"> 歳</label></div>
+  <div class="row"><label>失業保険の給付日数 <select id="total"><!--gen:saishushoku-days--></select></label></div>
+  <div class="row"><label>就職する前の日に残っている日数 <input type="number" id="left" inputmode="numeric" value="60" min="0" max="360" style="width:4.5em"> 日</label></div>
+  <div class="row"><label>新しい仕事の月給（わかれば） <input type="number" id="next" inputmode="decimal" min="0" step="any" placeholder="例 22" style="width:5.5em"> 万円</label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>失業保険（雇用保険の基本手当）をもらい終わる前に、早く仕事が決まった人が受け取れる<strong>再就職手当</strong>の目安を計算します。新しい月給も入れると、給料が下がった人向けの<strong>就業促進定着手当</strong>も出ます。金額は2026年（令和8年）8月1日からの基準です。</p>
+<p>給付日数がわからないときは、<a href="{{base}}shitsugyo/">失業保険の計算</a>で確認できます。</p>
+
+<h2>何日残っていればもらえる？</h2>
+<!--gen:saishushoku-need-->
+<p class="small">残りの日数が3分の1以上なら60%、3分の2以上なら70%です。就職日から受給期間（原則1年）の終わりまでの日数のほうが短いときは、その日数が残りの日数になります。</p>
+
+<h2>月給と残り日数の早見表（給付日数90日）</h2>
+<!--gen:saishushoku-table-->
+<p class="small">単位は円。離職したときに59歳以下の場合。残り30日は60%、60日と90日は70%で計算しています。</p>
+
+<h2>計算のしかた</h2>
+<p><strong>再就職手当 ＝ 基本手当日額 × 残りの日数 × 60%か70%</strong>（1円未満は切り捨て）</p>
+<p>この計算に使う日額には、ふつうの失業保険より低い上限があります。離職したときに59歳以下なら<strong>6,745円</strong>、60〜64歳なら<strong>5,454円</strong>です（2027年7月31日まで）。</p>
+<h3>例：35歳、月給25万円、90日のうち60日を残して就職</h3>
+<p>基本手当日額は5,775円。残り60日は90日の3分の2なので70%です。5,775円 × 60日 × 70% ＝ <strong>242,550円</strong>になります。</p>
+
+<h2>もらうための条件</h2>
+<ul>
+  <li>残りの日数が、給付日数の<strong>3分の1以上</strong>ある</li>
+  <li><strong>1年を超えて</strong>勤めることが確実</li>
+  <li>7日間の待期が終わったあとの就職である</li>
+  <li>自己都合などで給付制限があるときは、待期のあとの1か月間は、<strong>ハローワークか職業紹介事業者の紹介</strong>で決まった仕事である</li>
+  <li>前の会社や、前の会社と関係の深い会社に戻るのではない</li>
+  <li>就職日の前の3年以内に、再就職手当などを受け取っていない</li>
+  <li>求職の申し込みをする前から決まっていた会社ではない</li>
+  <li>原則として、新しい会社で雇用保険に入る</li>
+</ul>
+
+<h2>給料が下がったら「就業促進定着手当」</h2>
+<p>再就職手当を受け取った人が、同じ会社で<strong>6か月以上</strong>働き、その6か月の給料が前の会社より低いときに受け取れます。</p>
+<p>額は（前の1日分の賃金 − 新しい1日分の賃金）× 6か月の日数で、<strong>基本手当日額 × 残りの日数 × 20%</strong>が上限です。このツールは6か月を182日として計算します。申請できるのは、再就職から6か月たった日の翌日から2か月間です。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>給付制限の間に仕事が決まってももらえますか？</dt>
+  <dd>もらえます。失業保険をまだ受け取っていなければ日数が全部残っているので、70%で計算します。ただし待期のあとの1か月間は、ハローワークか職業紹介事業者の紹介で決まった仕事に限られます。</dd>
+  <dt>失業保険を最後までもらうのと、どちらが得ですか？</dt>
+  <dd>手当だけを比べると、残りを全部受け取るほうが多くなります。ただ、早く働けばその間の給料が入るので、合計の収入は早い就職のほうが多くなるのがふつうです。</dd>
+  <dt>ハローワークに行く前に就職が決まったら？</dt>
+  <dd>失業保険の手続きをしていないと、再就職手当は受け取れません。</dd>
+  <dt>再就職先をすぐ辞めたら、残りの失業保険はどうなりますか？</dt>
+  <dd>受給期間が終わる前なら、再就職手当にあたる日数を除いた残りを受け取れる場合があります。ハローワークで確認してください。</dd>
+  <dt>65歳以上でももらえますか？</dt>
+  <dd>65歳以上で離職した人は、失業保険の代わりに一時金を受け取るしくみなので、再就職手当はありません。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>厚生労働省 <a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000139508.html" rel="noopener">Q&amp;A（労働者の皆様へ・基本手当、再就職手当）</a></li>
+  <li>厚生労働省 <a href="https://www.mhlw.go.jp/content/11600000/001734008.pdf" rel="noopener">再就職手当を受給した皆さまへ（就業促進定着手当・2026年8月）</a></li>
+  <li>厚生労働省・ハローワーク <a href="https://www.mhlw.go.jp/content/11600000/000951119.pdf" rel="noopener">離職されたみなさまへ</a></li>
+</ul>
+<p class="small">2026年12月確認。この計算は目安です。受け取れるかどうかと実際の額は、ハローワークが決めます。</p>
+
+<script type="module">
+import { saishushoku } from '{{base}}assets/js/lib/saishushoku.js';
+import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out'), man = (s) => Math.round(num($(s).value) * 10000);
+const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
+function run() {
+  try {
+    const total = Number($('#total').value), left = num($('#left').value);
+    const r = saishushoku({ monthly: man('#man'), age: num($('#age').value), total, left, next: $('#next').value.trim() === '' ? null : man('#next') });
+    if (!r.rate) { out.innerHTML = `<span class="big">再就職手当は出ません</span><br>${total}日のうち、残りが ${r.need.r60}日以上のときに受け取れます。`; return; }
+    const s = r.settle;
+    out.innerHTML = `<span class="big">再就職手当 ${yen(r.pay)}</span><br>${yen(r.daily)} × ${left}日 × ${r.rate}%
+      ${r.rate === 60 ? `<p class="small">残りが ${r.need.r70}日以上のうちに就職すると、70%になります。</p>` : ''}
+      <table style="margin-top:8px"><tbody>${row('計算に使う日額', `${yen(r.daily)}${r.capped ? `（上限。失業保険の日額は ${yen(r.full)}）` : ''}`)}${row('残りを失業保険で全部もらうと', yen(r.rest))}${s ? row('就業促進定着手当（6か月後）', s.pay ? `約${yen(s.pay)}${s.pay === s.max ? '（上限）' : ''}` : 'なし（給料が下がっていない）') : ''}${s && s.pay ? row('2つの合計', `約${yen(r.pay + s.pay)}`) : ''}</tbody></table>`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+run();
+</script>
