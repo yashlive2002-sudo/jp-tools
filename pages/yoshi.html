@@ -1,0 +1,73 @@
+<style>
+#sheet{background:#fff;border:1px solid #c5cfcb;line-height:0}#sheet svg{width:100%;height:auto}
+@media print{
+  body>:not(main),main>:not(#tool),#tool>:not(#out),#out>:not(#sheet){display:none!important}
+  html,body,main,#tool,#out,#sheet{margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;max-width:none!important;border-radius:0!important}
+  #sheet{width:var(--w);height:calc(var(--h) - 1mm);overflow:hidden}#sheet svg{display:block;width:var(--w);height:var(--h)}
+}
+</style>
+<section class="tool" id="tool">
+  <div class="row"><label>種類 <select id="kind"><option value="hogan">方眼紙</option><option value="dot">ドット方眼</option><option value="yoko">横の罫線</option><option value="tate">縦の罫線</option><option value="kanji">漢字練習（十字つき）</option><option value="masu">マス目（十字なし）</option><option value="genko">原稿用紙（400字）</option></select></label></div>
+  <div class="row"><label>紙 <select id="paper"><option>A4</option><option>A5</option><option>B5</option><option>A3</option><option>はがき</option></select></label> <label id="landRow"><input type="checkbox" id="land"> 横向き</label></div>
+  <div class="row" id="sizeRow"><label>間隔 <input type="number" id="size" inputmode="decimal" step="any" min="2" max="50" value="5" style="width:5em"> mm</label> <label>余白 <input type="number" id="margin" inputmode="decimal" step="any" min="3" max="40" value="10" style="width:4.5em"> mm</label></div>
+  <div class="row"><label>線の色 <select id="color"><option value="blue">青</option><option value="gray">灰色</option><option value="green">緑</option><option value="red">赤</option><option value="black">黒</option></select></label></div>
+  <div class="row" id="sampleRow"><label>お手本の文字（なくてもよい） <input type="text" id="sample" value="" maxlength="30" style="width:11em"></label></div>
+  <div class="row"><button type="button" id="print">印刷する</button></div>
+  <div class="result" id="out"></div>
+</section>
+
+<p><strong>方眼紙・罫線・漢字練習・原稿用紙</strong>を、無料で印刷できます。間隔は2〜50mmで自由に決められ、線の色も選べます。グラフ、間取りの下書き、手紙の下敷き、子どもの字の練習に使えます。</p>
+
+<h2>使い方</h2>
+<ol>
+  <li>種類と紙の大きさを選ぶ</li>
+  <li>間隔（1マスの大きさ）を入れる</li>
+  <li>「印刷する」を押し、印刷の画面で<strong>倍率を100%（実際のサイズ）</strong>にする</li>
+</ol>
+<p>「用紙に合わせる」になっていると、少し縮んで印刷されます。5mmの方眼を10マス測って、50mmになっていれば正しい大きさです。</p>
+
+<h2>間隔の選び方とマスの数（A4縦・余白10mm）</h2>
+<!--gen:yoshi-masu-->
+
+<h2>漢字練習で使うとき</h2>
+<ul>
+  <li>「お手本の文字」に漢字を入れると、右の列から1字ずつ並びます。いちばん上がお手本、その下の2つは薄い字で、なぞって書けます</li>
+  <li>間隔は、低学年なら20〜25mm、高学年なら15mm前後から試すと書きやすくなります</li>
+  <li>お手本の形は、使っているスマホやパソコンの文字の種類で変わります。とめ・はね・画数を正しく覚えるときは、教科書や漢字ドリルの字を見てください</li>
+</ul>
+
+<h2>印刷のときに困ったら</h2>
+<ul>
+  <li><strong>端の線が出ない</strong>：印刷機は紙の端までは印刷できません。余白を5mmから10mmに増やしてください</li>
+  <li><strong>2枚に分かれる</strong>：紙の大きさが、ここで選んだ紙と同じか確かめ、印刷の画面の余白を「なし」にしてください</li>
+  <li><strong>印刷機がない</strong>：「PDFとして保存」を選び、コンビニの複合機のアプリなどに送ります。そのときも「実際のサイズ」で印刷します</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>配ったり、授業で使ったりしてもいいですか？</dt>
+  <dd>はい。自由に印刷して配れます。</dd>
+  <dt>図面の1マスを1mとして使うには？</dt>
+  <dd>10mmの方眼で1マス＝1mなら縮尺は1/100、5mmの方眼で1マス＝25cmなら1/50です。実際の長さへの直し方は<a href="{{base}}hiritsu/">比と縮尺の計算</a>で確かめられます。</dd>
+  <dt>原稿用紙の1マスは何mmですか？</dt>
+  <dd>紙の大きさに合わせて自動で決まります。A4の横向きでは約9mmです。20字×20行で、行の間にふりがなの分のすきまがあります。</dd>
+</dl>
+
+<script type="module">
+import { sheet } from '{{base}}assets/js/lib/yoshi.js';
+import { $, num, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out'), page = document.createElement('style'), DEF = { hogan: 5, dot: 5, yoko: 7, tate: 10, kanji: 20, masu: 10 }; document.head.append(page);
+function run() {
+  const kind = $('#kind').value, genko = kind === 'genko';
+  $('#sizeRow').hidden = genko; $('#landRow').hidden = genko; $('#sampleRow').hidden = !['kanji', 'masu'].includes(kind);
+  try {
+    const s = sheet({ kind, paper: $('#paper').value, landscape: $('#land').checked, size: num($('#size').value), margin: num($('#margin').value), color: $('#color').value, sample: $('#sample').value });
+    page.textContent = `@page{size:${s.w}mm ${s.h}mm;margin:0} :root{--w:${s.w}mm;--h:${s.h}mm}`;
+    const info = genko ? `20字 × 20行（1マス約${s.size}mm）` : kind === 'yoko' ? `${s.rows}行` : kind === 'tate' ? `${s.cols}行` : `横${s.cols} × 縦${s.rows}マス`;
+    out.innerHTML = `<p style="margin:0 0 8px">${info}、紙は${s.w > s.h ? '横' : '縦'}向き（${s.w}×${s.h}mm）</p><div id="sheet">${s.svg}</div>`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', (e) => { if (e.target.id === 'kind' && DEF[e.target.value]) $('#size').value = DEF[e.target.value]; run(); });
+$('#print').addEventListener('click', () => window.print());
+run();
+</script>

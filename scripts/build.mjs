@@ -57,7 +57,7 @@ ${verify}
 ${ads}
 ${ld}
 </head>
-<body${tool ? ` data-tool="${tool}"` : ''}>
+<body${path === '' ? ' class="top"' : ''}${tool ? ` data-tool="${tool}"` : ''}>
 <header class="site-header"><a class="logo" href="${rel('')}">${esc(site.name)}</a></header>
 <main>
 ${body}
