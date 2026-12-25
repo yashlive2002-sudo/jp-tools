@@ -1,0 +1,79 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="max">建てられる大きさ</button>
+    <button type="button" role="tab" data-tab="now">今の建物の割合</button>
+  </div>
+  <div class="row"><label>敷地面積 <input type="number" id="site" inputmode="decimal" min="0" step="any" value="120" style="width:6em"></label><select id="unit" aria-label="面積の単位"><option value="m2">㎡</option><option value="tsubo">坪</option></select></div>
+  <div data-panel="now">
+    <div class="row"><label>建築面積 <input type="number" id="foot" inputmode="decimal" min="0" step="any" value="60" style="width:6em"> ㎡</label></div>
+    <div class="row"><label>延べ床面積 <input type="number" id="floor" inputmode="decimal" min="0" step="any" value="110" style="width:6em"> ㎡</label></div>
+  </div>
+  <div class="row"><label>建ぺい率の上限 <input type="number" id="ken" inputmode="decimal" min="0" max="100" step="any" value="60" style="width:5em"> %</label></div>
+  <div class="row"><label>容積率の上限 <input type="number" id="yo" inputmode="decimal" min="0" max="1300" step="any" value="200" style="width:5em"> %</label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>敷地の広さと、土地に決められた建ぺい率・容積率から、<strong>どのくらいの大きさの家を建てられるか</strong>を計算します。上限の数字は、不動産の広告や、市区町村の都市計画の地図で確認して入れてください。</p>
+
+<h2>建ぺい率と容積率の違い</h2>
+<ul>
+  <li><strong>建ぺい率（%）＝ 建築面積 ÷ 敷地面積 × 100</strong>：敷地のうち、建物が覆っている割合。真上から見た広さです</li>
+  <li><strong>容積率（%）＝ 延べ床面積 ÷ 敷地面積 × 100</strong>：各階の床を全部足した広さの割合。何階まで広く使えるかに関わります</li>
+</ul>
+<p>敷地120㎡で建ぺい率60%・容積率200%なら、1階の広さは72㎡まで、全部の階を足して240㎡までです。</p>
+
+<h2>敷地の広さ別の早見表</h2>
+<!--gen:kenpei-table-->
+<p class="small">「建ぺい率／容積率」ごとの、建築面積の上限と延べ床面積の上限（㎡）。</p>
+
+<h2>計算どおりに建てられないこともある</h2>
+<p>ここで出るのは、建ぺい率と容積率だけで見た上限です。実際には、次のような決まりで小さくなることがあります。</p>
+<ul>
+  <li><strong>前の道路の幅</strong>：道路が狭いと、容積率の上限が下がることがあります</li>
+  <li><strong>高さの決まり</strong>：道路や隣の土地、北側への日当たりのための制限</li>
+  <li><strong>道路のための後退</strong>：幅の狭い道路に面していると、敷地の一部を敷地面積に数えないことがあります</li>
+</ul>
+<p>反対に、角地や燃えにくい建物では建ぺい率がゆるくなる場合や、駐車場・地下室の一部を容積率に数えない場合もあります。契約や設計の前に、市区町村の窓口か建築士に確認してください。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>建ぺい率と容積率はどこで調べられますか？</dt>
+  <dd>土地ごとに都市計画などで決められています。市区町村の都市計画の担当窓口か、公開されている都市計画の地図で確認できます。売りに出ている土地や家なら、広告にも書かれています。</dd>
+  <dt>バルコニーや軒は建築面積に入りますか？</dt>
+  <dd>出ている長さなどによって扱いが変わります。このツールでは判定できないので、図面や建築確認の書類にある建築面積を入れてください。</dd>
+  <dt>坪で入れることはできますか？</dt>
+  <dd>敷地面積は坪でも入れられます。1坪は約3.31㎡です。ほかの面積は<a href="{{base}}tsubo/">坪・㎡・畳の換算</a>で直せます。</dd>
+  <dt>上限を超えている家は違法ですか？</dt>
+  <dd>建てたあとに決まりが変わって超えている場合もあり、一概には言えません。建て替えるときに同じ大きさにできないことがあるので、買う前に確認してください。</dd>
+</dl>
+
+<script type="module">
+import { limits, check } from '{{base}}assets/js/lib/kenpei.js';
+import { TSUBO_M2 } from '{{base}}assets/js/lib/menseki.js';
+import { $, num, showError, tabs } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+let mode = 'max';
+const f = (x) => x.toLocaleString('ja-JP', { maximumFractionDigits: 2 }), t = (x) => `約${(x / TSUBO_M2).toLocaleString('ja-JP', { maximumFractionDigits: 1 })}坪`;
+const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
+function run() {
+  try {
+    const site = num($('#site').value) * ($('#unit').value === 'tsubo' ? TSUBO_M2 : 1), ken = num($('#ken').value), yo = num($('#yo').value);
+    if (mode === 'max') {
+      const r = limits({ site, ken, yo });
+      const s = r.stories < 1 ? '1階建てでも、容積率のほうが先に上限になります。' : `建築面積いっぱいに建てると、${f(Math.floor(r.stories * 100) / 100)}階分の広さで容積率の上限になります。`;
+      out.innerHTML = `<span class="big">延べ床 ${f(r.floor)}㎡まで</span><br>1階などの広さ（建築面積）は <strong>${f(r.foot)}㎡まで</strong>
+        <table style="margin-top:8px"><tbody>${row('敷地', `${f(site)}㎡（${t(site)}）`)}${row('建築面積の上限', `${f(r.foot)}㎡（${t(r.foot)}）`)}${row('延べ床面積の上限', `${f(r.floor)}㎡（${t(r.floor)}）`)}${row('空けておく土地', `${f(r.open)}㎡以上`)}</tbody></table>
+        <p class="small">${s}高さや道路の決まりで、これより小さくなることがあります。</p>`;
+      return;
+    }
+    const r = check({ site, foot: num($('#foot').value), floor: num($('#floor').value), ken, yo });
+    const left = (x) => (x < 0 ? `<strong>${f(-x)}㎡ 超えています</strong>` : `あと ${f(x)}㎡`);
+    out.innerHTML = `<span class="big">建ぺい率 ${f(r.ken)}%・容積率 ${f(r.yo)}%</span>
+      <table style="margin-top:8px"><thead><tr><th></th><th>今</th><th>上限</th><th>残り</th></tr></thead><tbody><tr><th>建ぺい率</th><td>${f(r.ken)}%</td><td>${f(ken)}%</td><td>${left(r.footLeft)}</td></tr><tr><th>容積率</th><td>${f(r.yo)}%</td><td>${f(yo)}%</td><td>${left(r.floorLeft)}</td></tr></tbody></table>`;
+  } catch (e) { showError(out, e.message); }
+}
+tabs($('#tool'));
+$('#tool').querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.tab; run(); }));
+$('#tool').addEventListener('input', run);
+run();
+</script>

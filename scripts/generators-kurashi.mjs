@@ -42,6 +42,9 @@ import { stack } from '../assets/js/lib/tanka.js';
 import { GROUPS as SLEEP, guideText, bedtime, clock } from '../assets/js/lib/suimin.js';
 import { kakei, ITEMS } from '../assets/js/lib/kakei.js';
 import { toRoman } from '../assets/js/lib/roman.js';
+import { monthlyFromWeek } from '../assets/js/lib/baito.js';
+import { limits as kenpeiLimits } from '../assets/js/lib/kenpei.js';
+import { equalOff } from '../assets/js/lib/point.js';
 import { parse as bunsuParse, decimal } from '../assets/js/lib/bunsu.js';
 import { kyufu } from '../assets/js/lib/jitan.js';
 import { GROUPS as PFC, target as pfcTarget, fromKcal } from '../assets/js/lib/pfc.js';
@@ -176,4 +179,10 @@ export const kurashiGenerators = {
   'aspect-print': () => table(['用紙', '200dpi', '300dpi'], Object.entries(PAPERS).map(([k, [name]]) => [name, ...[200, 300].map((d) => { const x = need(k, d); return `${x.short}×${x.long}`; })])),
   'speech-speeds': () => Object.entries(SPEEDS).map(([k, [name, v]]) => `<option value="${v}"${k === 'mid' ? ' selected' : ''}>${name}</option>`).join(''),
   'speech-table': () => table(['時間', 'ゆっくり', 'ふつう', '速め'], [0.5, 1, 2, 3, 5, 7, 10, 15, 20, 30].map((m) => [m === 0.5 ? '30秒' : `${m}分`, ...[250, 300, 350].map((v) => `${n(chars(m * 60, v))}字`)])),
+  'baito-shifts': () => [['A', '18:00', '23:00', 0, 8], ['B', '10:00', '19:00', 60, 4], ['C', '22:00', '5:00', 60, 0]].map(([k, a, b, r, d]) => `${k === 'C' ? '<details><summary>もう1つの時間帯を足す</summary>' : ''}<fieldset><legend>シフト${k}</legend>
+      <div class="row"><label>始まり <input type="text" id="s${k}" value="${a}" autocomplete="off" style="width:5em"></label><label>終わり <input type="text" id="e${k}" value="${b}" autocomplete="off" style="width:5em"></label></div>
+      <div class="row"><label>休憩 <input type="number" id="r${k}" inputmode="numeric" min="0" value="${r}" style="width:5em"> 分</label><label>月に <input type="number" id="d${k}" inputmode="numeric" min="0" max="31" value="${d}" style="width:4.5em"> 日</label></div></fieldset>${k === 'C' ? '</details>' : ''}`).join('\n    '),
+  'baito-table': () => table(['時給', '週10時間', '週15時間', '週20時間', '週28時間'], [1000, 1050, 1100, 1150, 1200, 1250, 1300, 1400, 1500].map((w) => [`${n(w)}円`, ...[10, 15, 20, 28].map((h) => `${n(monthlyFromWeek(w, h))}円`)])),
+  'kenpei-table': () => table(['敷地', '50/100', '60/200', '80/300'], [60, 80, 100, 120, 150, 165, 200, 250, 300].map((site) => [`${site}㎡`, ...[[50, 100], [60, 200], [80, 300]].map(([ken, yo]) => { const r = kenpeiLimits({ site, ken, yo }); return `${n(r.foot)}／${n(r.floor)}`; })])),
+  'point-table': () => pairs('還元', '値引きなら', ['0.5%', '1%', '1.5%', '2%', '3%', '5%', '7%', '10%', '15%', '20%', '25%', '30%'], (r) => `${equalOff(parseFloat(r)).toFixed(2)}%`),
 };

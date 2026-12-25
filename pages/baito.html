@@ -1,0 +1,91 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="type">1か月の給料</button>
+    <button type="button" role="tab" data-tab="list">1日ずつ入れる</button>
+    <button type="button" role="tab" data-tab="goal">目標から逆算</button>
+  </div>
+  <div class="row"><label>時給 <input type="number" id="wage" inputmode="numeric" min="1" value="1200" style="width:6em"> 円</label></div>
+  <div data-panel="type">
+    <!--gen:baito-shifts-->
+  </div>
+  <div data-panel="list">
+    <label for="list">始まり-終わり 休憩（分）を、1行に1日ずつ</label>
+    <textarea id="list" style="min-height:150px">12/1 18:00-23:00
+12/3 18:00-23:00
+12/5 10:00-19:00 60</textarea>
+  </div>
+  <div data-panel="type list"><div class="row"><label>交通費（1日） <input type="number" id="transport" inputmode="numeric" min="0" value="0" style="width:6em"> 円</label></div></div>
+  <div data-panel="goal">
+    <div class="row"><label>1か月の目標 <input type="number" id="yen" inputmode="numeric" min="1" value="80000" style="width:7em"> 円</label></div>
+    <div class="row"><label>1回に働く時間 <input type="number" id="hours" inputmode="decimal" min="0" max="24" step="any" value="5" style="width:5em"> 時間</label></div>
+  </div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>時給とシフトから、<strong>バイト代の1か月分</strong>を計算します。22時から翌5時までの深夜の割増（25%）と、1日8時間を超えた分の割増（25%）も自動で足します。税金や保険料を引く前の額です。</p>
+
+<h2>時給と週の時間から見る、1か月のバイト代</h2>
+<!--gen:baito-table-->
+<p class="small">1か月の平均（1年365日を週に直して12で割る）。深夜・残業の割増と交通費は含みません。</p>
+
+<h2>計算のしかた</h2>
+<ul>
+  <li><strong>基本の額</strong>：時給 × 働いた時間（休憩を除く）。15分や30分も、分のまま計算します</li>
+  <li><strong>深夜の割増</strong>：22時〜翌5時に働いた分は、時給の25%以上を上乗せ。時給1,200円なら1時間1,500円です</li>
+  <li><strong>残業の割増</strong>：1日8時間を超えた分も25%以上を上乗せ。深夜と重なると合わせて50%以上です</li>
+</ul>
+<p>このツールは、休憩を深夜以外の時間から先にとったものとして計算します。1週間に40時間を超えて働いた分や、法定休日に働いた分の割増は含みません。その場合は<a href="{{base}}zangyo/">残業代の計算</a>を使ってください。</p>
+
+<h2>休憩と働ける時間の決まり</h2>
+<ul>
+  <li><strong>休憩</strong>：働く時間が6時間を超えるなら45分以上、8時間を超えるなら1時間以上。バイトも同じです</li>
+  <li><strong>18歳未満の深夜</strong>：22時〜翌5時に働かせることは、原則として禁止されています</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>バイト代は15分単位で切り捨てられますか？</dt>
+  <dd>毎日の働いた時間を切り捨てて給料を減らすことは、原則としてできません。このツールは1分単位で計算します。</dd>
+  <dt>交通費は割増の計算に入りますか？</dt>
+  <dd>通勤手当は、割増賃金のもとになる賃金に入りません。日数分をそのまま足しています。</dd>
+  <dt>研修中で時給が違うときは？</dt>
+  <dd>時給ごとに分けて計算し、足してください。土日だけ時給が高い場合も同じです。</dd>
+  <dt>手取りはいくらになりますか？</dt>
+  <dd>社会保険に入って働く場合は、出た額を<a href="{{base}}tedori/">給料の手取り計算</a>に入れると目安がわかります。</dd>
+  <dt>最低賃金より低くないか確かめたい</dt>
+  <dd><a href="{{base}}jikyu/">時給・月給・年収の換算</a>で、都道府県の最低賃金と比べられます。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small"><li>厚生労働省 <a href="https://www.mhlw.go.jp/web/t_doc?dataId=73022000&amp;dataType=0&amp;pageNo=1" rel="noopener">労働基準法</a>（第32条 労働時間、第34条 休憩、第37条 割増賃金、第61条 深夜業）</li></ul>
+<p class="small">2026年12月確認。</p>
+
+<script type="module">
+import { month, parseShifts, goal } from '{{base}}assets/js/lib/baito.js';
+import { parseClock, durationText } from '{{base}}assets/js/lib/jikan.js';
+import { $, num, yen, showError, tabs } from '{{base}}assets/js/ui.js';
+const out = $('#out'), v = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
+const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
+let mode = 'type';
+function run() {
+  try {
+    const wage = num($('#wage').value);
+    if (mode === 'goal') {
+      const g = goal({ yen: num($('#yen').value), wage, hours: num($('#hours').value) });
+      out.innerHTML = `<span class="big">月 ${durationText(g.min)}</span><br>1回${durationText(Math.round(num($('#hours').value) * 60))}なら <strong>${g.times}回</strong>、1週間あたり約${(g.week / 60).toFixed(1)}時間です。<p class="small">深夜や残業の割増は入れていません。</p>`;
+      return;
+    }
+    const shifts = mode === 'list' ? parseShifts($('#list').value)
+      : ['A', 'B', 'C'].map((k) => ({ start: parseClock($(`#s${k}`).value), end: parseClock($(`#e${k}`).value), rest: v(`#r${k}`), days: v(`#d${k}`) })).filter((s) => s.days !== 0);
+    const r = month({ wage, transport: v('#transport'), shifts });
+    const short = r.rows.find((x) => x.stay - x.work < x.restNeeded);
+    out.innerHTML = `<span class="big">${mode === 'list' ? '合計' : '1か月'} ${yen(r.total)}</span>${r.transport ? `<br>交通費 ${yen(r.transport)} を足すと <strong>${yen(r.total + r.transport)}</strong>` : ''}
+      <table style="margin-top:8px"><tbody>${row('働く時間', `${durationText(r.work)}（${r.days}日）`)}${row('基本の額', yen(r.base))}${r.night ? row('深夜の割増', `${yen(r.nightPay)}（${durationText(r.night)}）`) : ''}${r.over ? row('残業の割増', `${yen(r.overPay)}（${durationText(r.over)}）`) : ''}${row('1日の平均', yen(r.perDay))}</tbody></table>
+      ${short ? `<p class="small">休憩が足りない勤務があります。${durationText(short.work)}働く日は、法律上${short.restNeeded}分以上の休憩が必要です。</p>` : ''}`;
+  } catch (e) { showError(out, e.message); }
+}
+tabs($('#tool'));
+$('#tool').querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.tab; run(); }));
+$('#tool').addEventListener('input', run);
+run();
+</script>

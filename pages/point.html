@@ -1,0 +1,74 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="once">1回の買い物</button>
+    <button type="button" role="tab" data-tab="year">カードを比べる</button>
+  </div>
+  <div data-panel="once">
+    <div class="row"><label>値段 <input type="number" id="price" inputmode="numeric" min="1" value="10000" style="width:7em"> 円</label></div>
+    <div class="row"><label>還元率 <input type="number" id="rate" inputmode="decimal" min="0" max="100" step="any" value="5" style="width:5em"> %</label></div>
+    <details><summary>割引・○円ごとの条件も入れる</summary>
+      <div class="row"><label>会計のときの割引 <input type="number" id="off" inputmode="decimal" min="0" max="100" step="any" value="0" style="width:5em"> %</label></div>
+      <div class="row"><label>ポイントが付くのは <input type="number" id="unit" inputmode="numeric" min="1" value="1" style="width:5em"> 円ごと</label></div>
+    </details>
+  </div>
+  <div data-panel="year">
+    <div class="row"><label>1か月に使う額 <input type="number" id="monthly" inputmode="numeric" min="0" value="50000" style="width:7em"> 円</label></div>
+    <fieldset><legend>カードA</legend><div class="row"><label>還元率 <input type="number" id="ra" inputmode="decimal" min="0" max="100" step="any" value="0.5" style="width:5em"> %</label><label>年会費 <input type="number" id="fa" inputmode="numeric" min="0" value="0" style="width:6em"> 円</label></div></fieldset>
+    <fieldset><legend>カードB</legend><div class="row"><label>還元率 <input type="number" id="rb" inputmode="decimal" min="0" max="100" step="any" value="1.2" style="width:5em"> %</label><label>年会費 <input type="number" id="fb" inputmode="numeric" min="0" value="3300" style="width:6em"> 円</label></div></fieldset>
+  </div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>ポイントの<strong>還元率から、もらえるポイントと実質の値段</strong>を計算します。年会費のあるカードが、いくら使えば元を取れるかも比べられます。1ポイントを1円として計算します。</p>
+
+<h2>5%還元と5%引き、どちらが得？</h2>
+<p>同じ数字なら、<strong>その場の値引きのほうが少し得</strong>です。1万円の5%還元は、1万円を払って500円分をもらうので、「1万500円分の買い物を1万円でした」ことになり、約4.76%引きと同じです。数字が大きいほど差が開きます。</p>
+<!--gen:point-table-->
+<p class="small">値引きに直した率 ＝ 還元率 ÷（100 ＋ 還元率）× 100。もらったポイントを使い切った場合です。</p>
+
+<h2>ポイントが思ったより少ない理由</h2>
+<ul>
+  <li><strong>「200円ごとに1ポイント」</strong>：390円の買い物では1ポイントです。小さな買い物が多いと、実際の還元率は下がります</li>
+  <li><strong>割引したあとの額に付く</strong>：値引きやクーポンを使うと、もとになる額も減ります</li>
+  <li><strong>対象外・上限がある</strong>：税金や送料、電子マネーへのチャージが対象外のことや、もらえるポイントに上限があることもあります</li>
+  <li><strong>期限がある</strong>：使わずに期限が切れれば、還元はなかったのと同じです</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>1ポイントが1円でないときは？</dt>
+  <dd>還元率に、1ポイントの価値をかけて入れてください。1%還元で1ポイント0.8円なら、0.8%です。</dd>
+  <dt>年会費は何で元を取りますか？</dt>
+  <dd>「カードを比べる」では、ポイントだけで比べています。保険や優待などの特典は、自分が使う分だけを別に考えてください。</dd>
+  <dt>割引と還元が両方あるときは？</dt>
+  <dd>「割引・○円ごとの条件も入れる」を開くと、割引したあとの額にポイントが付くものとして計算できます。割引を重ねる計算は<a href="{{base}}tanka/">単価の比較</a>でもできます。</dd>
+  <dt>リボ払いでポイントが増えるのは得ですか？</dt>
+  <dd>手数料のほうが大きくなりやすいので、<a href="{{base}}ribo/">リボ払いの手数料</a>を先に確かめてください。</dd>
+</dl>
+
+<script type="module">
+import { once, yearly, breakeven } from '{{base}}assets/js/lib/point.js';
+import { $, num, yen, showError, tabs } from '{{base}}assets/js/ui.js';
+const out = $('#out'), v = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
+const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`, sign = (x) => (x < 0 ? `−${yen(-x)}` : yen(x));
+let mode = 'once';
+function run() {
+  try {
+    if (mode === 'once') {
+      const r = once({ price: num($('#price').value), rate: v('#rate'), off: v('#off'), unit: num($('#unit').value) });
+      out.innerHTML = `<span class="big">実質 ${yen(r.real)}</span><br>${r.points.toLocaleString('ja-JP')}ポイントもらえます
+        <table style="margin-top:8px"><tbody>${row('払う額', yen(r.paid))}${row('ポイント', `${r.points.toLocaleString('ja-JP')}円分`)}${row('値引きに直すと', `約${r.discount.toFixed(2)}%引き`)}</tbody></table>`;
+      return;
+    }
+    const monthly = v('#monthly'), a = { rate: v('#ra'), fee: v('#fa') }, b = { rate: v('#rb'), fee: v('#fb') };
+    const x = yearly({ monthly, ...a }), y = yearly({ monthly, ...b }), d = x.net - y.net, e = breakeven(a, b);
+    out.innerHTML = `<span class="big">${d === 0 ? 'どちらも同じ' : `カード${d > 0 ? 'A' : 'B'}が 年${yen(Math.abs(d))} 得`}</span>
+      <table style="margin-top:8px"><thead><tr><th></th><th>A</th><th>B</th></tr></thead><tbody><tr><th>1年のポイント</th><td>${yen(x.points)}</td><td>${yen(y.points)}</td></tr><tr><th>年会費</th><td>${yen(x.fee)}</td><td>${yen(y.fee)}</td></tr><tr><th>差し引き</th><td>${sign(x.net)}</td><td>${sign(y.net)}</td></tr></tbody></table>
+      ${e === null ? '' : `<p>1か月に <strong>約${yen(e)}</strong> より多く使うと、還元率の高いカード${b.rate > a.rate ? 'B' : 'A'}が得になります。</p>`}`;
+  } catch (e) { showError(out, e.message); }
+}
+tabs($('#tool'));
+$('#tool').querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.tab; run(); }));
+$('#tool').addEventListener('input', run);
+run();
+</script>
