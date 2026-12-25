@@ -3,6 +3,7 @@ import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { site, categories, tools, related } from '../site.config.mjs';
+import { guides } from '../guides.config.mjs';
 import { ogpImages, svgHash } from './ogp-svg.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -62,6 +63,11 @@ for (const [slug, list] of Object.entries(related)) {
 for (const t of tools) if (!categories.some((c) => c.id === t.category)) errors.push(`ツール ${t.slug}: カテゴリ ${t.category} がない`);
 const sitemap = readFileSync(join(out, 'sitemap.xml'), 'utf8');
 for (const t of tools) if (!sitemap.includes(`/${t.slug}/`)) errors.push(`sitemap に ${t.slug} がない`);
+
+for (const g of guides) {
+  if (!sitemap.includes(`/guide/${g.slug}/`)) errors.push(`sitemap に guide/${g.slug} がない`);
+  if (g.description.length < 50 || g.description.length > 140) errors.push(`guide ${g.slug}: description は50〜140字に（今 ${g.description.length}字）`);
+}
 
 // OGP画像が今のタイトル・カテゴリで作られたものか（古ければ node scripts/ogp.mjs で作り直す）
 const manifestPath = join(root, 'assets', 'ogp', 'manifest.json');

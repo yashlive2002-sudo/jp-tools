@@ -25,7 +25,7 @@ npm test && npm run check && node scripts/smoke.mjs
 1. `STATUS.md` と `ROADMAP.md` を読む。前回のPRがまだマージされていなければ、そのブランチに続けて積む（新しいPRで衝突させない）。
 2. `ROADMAP.md` の「次にやる」の先頭を1つ選ぶ。大きければ1晩で終わる大きさに分ける。
 3. 作る → テスト → 確認コマンド。
-4. `reports/YYYY-MM-DD.md` に作業報告を書く（下の書式）。`STATUS.md` と `ROADMAP.md` を更新する。
+4. `reports/YYYY-MM-DD.md` に作業報告を書く（下の書式）。`STATUS.md` と `ROADMAP.md` を更新する。ツールを足したら、合う場面があれば `guides.config.mjs`（場面から探す）にも足す。制度の数字を直したら、まとめページの文も確認する。
 5. ブランチ `nightly/YYYY-MM-DD` でPRを出す。PRの本文は作業報告と同じ内容にする。
 6. Issue「📋 毎朝レポート」に3〜5行の要約をコメントする（スマホに通知が届く）。
 
