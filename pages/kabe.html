@@ -1,0 +1,115 @@
+<section class="tool" id="tool">
+  <div class="row"><label>今年の給与の年収（交通費を除く） <input type="number" id="pay" inputmode="decimal" min="0" step="any" value="125" style="width:6em"> 万円</label></div>
+  <div class="row"><label>交通費（1年分） <input type="number" id="commute" inputmode="decimal" min="0" step="any" value="0" style="width:5em"> 万円</label></div>
+  <div class="row"><label>年齢（12月31日時点） <input type="number" id="age" inputmode="numeric" min="15" max="74" value="35" style="width:4em"> 歳</label></div>
+  <label for="relation">誰の扶養に入っている？</label>
+  <div class="row"><select id="relation">
+    <option value="spouse">夫・妻（配偶者）</option>
+    <option value="parent">親など、配偶者以外の家族</option>
+    <option value="none">扶養に入っていない</option>
+  </select></div>
+  <div class="row"><label><input type="checkbox" id="insured" checked> 扶養する人は会社などの健康保険（国保ではない）</label></div>
+  <label for="hours">週の働く時間（契約）</label>
+  <div class="row"><select id="hours">
+    <option value="short">20時間未満</option>
+    <option value="mid">20時間以上、4分の3未満</option>
+    <option value="long">4分の3以上（週30時間〜）</option>
+  </select></div>
+  <div class="row"><label><input type="checkbox" id="big"> 勤め先の厚生年金の加入者が51人以上</label></div>
+  <div class="row"><label><input type="checkbox" id="student"> 昼間の学生</label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>パートやアルバイトの年収が、<strong>扶養の「年収の壁」を超えるかどうか</strong>を判定します。住民税・所得税がかかるか、家族の税金の控除がどうなるか、社会保険の扶養に入っていられるかをまとめて確認できます。2026年分・2027年分の税金と、2026年10月からの社会保険の決まりを使っています。収入が給与だけの人向けです。</p>
+
+<h2>年収の壁の一覧（2026年・2027年）</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>年収</th><th>超えると起きること</th></tr></thead>
+<tbody>
+<tr><th>119万円</th><td>住民税がかかり始める（地域によっては、112万円ほどから）</td></tr>
+<tr><th>130万円<br><span class="small">以上</span></th><td>社会保険の扶養から外れる。60歳以上などは180万円、19〜22歳（配偶者を除く）は150万円以上</td></tr>
+<tr><th>136万円</th><td>家族が扶養控除を受けられなくなる。配偶者は配偶者特別控除に変わる</td></tr>
+<tr><th>159万円</th><td>19〜22歳の子：親の控除（63万円）が減り始める</td></tr>
+<tr><th>169万円</th><td>配偶者：夫や妻の控除（38万円）が減り始める</td></tr>
+<tr><th>178万円</th><td>本人に所得税がかかり始める</td></tr>
+<tr><th>197万円</th><td>19〜22歳の子：親の控除がなくなる</td></tr>
+<tr><th>207万円</th><td>配偶者：夫や妻の控除がなくなる</td></tr>
+</tbody></table></div>
+<p class="small">住民税は目安です。所得税は、社会保険料などの控除が多ければ178万円を超えてもかからないことがあります。税金の年収には、非課税の交通費を入れません。社会保険の年収には、交通費も入ります。以前の「103万円の壁」「106万円の壁」は、制度が変わって上の表のようになりました。</p>
+
+<h2>社会保険：年収が低くても、勤め先で加入することがある</h2>
+<p>次のどちらかに当てはまると、年収が130万円未満でも、勤め先の健康保険と厚生年金に自分で入ります。</p>
+<ul>
+  <li>週の働く時間と月の日数が、正社員の<strong>4分の3以上</strong></li>
+  <li>週の所定労働時間が<strong>20時間以上</strong>で、学生ではなく、勤め先の厚生年金の加入者が51人以上（2027年10月からは36人以上）。2か月を超えて雇われる見込みがあること</li>
+</ul>
+<p>以前は「月の賃金8.8万円以上」という条件もありましたが、<strong>2026年10月になくなりました</strong>。加入すると保険料が給料から引かれますが、将来の年金が増え、病気やけがで休んだときの<a href="{{base}}shobyo/">傷病手当金</a>なども受けられます。</p>
+
+<h3>加入すると、保険料はいくら？</h3>
+<!--gen:kabe-premium-->
+<p class="small">東京都・協会けんぽ・令和8年度の料率。健康保険と厚生年金の本人負担で、雇用保険料は含みません。ボーナスがなく、毎月同じ額をもらう場合です。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>130万円は、1月から12月の合計ですか？</dt>
+  <dd>社会保険の扶養は、これから1年間の見込みの収入で判定します。給与なら、月108,333円以下が目安です。税金は、1月から12月に受け取った給与の合計です。</dd>
+  <dt>忙しくて、今年だけ130万円を超えそうです</dt>
+  <dd>人手不足で働く時間が延びたなどの一時的な増え方なら、勤め先の証明を添えることで、原則として連続2回まで扶養にとどまれる仕組みがあります。扶養してくれる人の健康保険に確認してください。</dd>
+  <dt>年収が130万円未満なら、必ず扶養に入れますか？</dt>
+  <dd>原則として、扶養してくれる人の年収の半分未満であることも見られます。別居している場合は、仕送りの額より少ないことが必要です。</dd>
+  <dt>扶養してくれる人が自営業（国民健康保険）のときは？</dt>
+  <dd>国民健康保険には扶養の仕組みがありません。年収にかかわらず、保険料は世帯で計算されます。20〜59歳の人は<a href="{{base}}kokunen/">国民年金の保険料</a>を払います。</dd>
+  <dt>会社の家族手当もなくなりますか？</dt>
+  <dd>家族手当や扶養手当の条件は、会社ごとの決まりです。扶養してくれる人の会社で確認してください。</dd>
+  <dt>手取りはいくらになりますか？</dt>
+  <dd>社会保険に入る場合は、<a href="{{base}}nenshu/">年収から手取り計算</a>で税金と保険料をまとめて出せます。時給から年収を出すには<a href="{{base}}jikyu/">時給の換算</a>を使ってください。</dd>
+</dl>
+
+<h2>この判定に含まれないもの</h2>
+<ul>
+  <li>給与以外の収入（年金、事業、失業給付など）がある場合</li>
+  <li>扶養してくれる人の合計所得が900万円を超える場合（配偶者の控除は減り、1,000万円を超えるとなくなります）</li>
+  <li>住民税の、扶養親族がいる人・障害者・ひとり親などの非課税の基準</li>
+  <li>健康保険組合ごとの扶養の認め方の違い</li>
+</ul>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1410.htm" rel="noopener">No.1410 給与所得控除</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1199.htm" rel="noopener">No.1199 基礎控除</a>（令和8年分・令和9年分）</li>
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1180.htm" rel="noopener">No.1180 扶養控除</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1191.htm" rel="noopener">No.1191 配偶者控除</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1195.htm" rel="noopener">No.1195 配偶者特別控除</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1177.htm" rel="noopener">No.1177 特定親族特別控除</a></li>
+  <li>厚生労働省 <a href="https://www.mhlw.go.jp/stf/taiou_001_00002.html" rel="noopener">「年収の壁」への対応</a></li>
+  <li>日本年金機構 <a href="https://www.nenkin.go.jp/service/kounen/tekiyo/jigyosho/tanjikan.html" rel="noopener">短時間労働者の適用拡大</a>、<a href="https://www.nenkin.go.jp/service/kounen/tekiyo/hihokensha1/20141202.html" rel="noopener">家族を被扶養者にするとき</a></li>
+  <li>住民税：市区町村の令和9年度の案内（東京23区などの基準。原文を直接は読めず、検索の結果で確認した目安です）</li>
+</ul>
+<p class="small">2026年12月確認。</p>
+
+<script type="module">
+import { judge } from '{{base}}assets/js/lib/kabe.js';
+import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out'), v = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
+const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
+const man = (x) => `${(x / 10000).toLocaleString('ja-JP', { maximumFractionDigits: 4 })}万円`;
+function run() {
+  try {
+    const relation = $('#relation').value;
+    const r = judge({
+      pay: Math.round(num($('#pay').value) * 10000), commute: Math.round(v('#commute') * 10000), age: num($('#age').value), relation,
+      insured: $('#insured').checked, student: $('#student').checked, hours: $('#hours').value, big: $('#big').checked,
+    });
+    const s = r.shaho;
+    const head = { dependent: '社会保険は扶養のまま', join: '勤め先の社会保険に加入', out: '社会保険の扶養を外れる', self: '社会保険は自分で加入' }[s.status];
+    const shaho = s.status === 'dependent' ? `扶養に入れます（${man(s.limit)}未満が基準）`
+      : s.status === 'join' ? `働く時間などの条件で、自分で加入します。健康保険と厚生年金は年約${yen(s.premium)}（東京都の場合）`
+      : s.status === 'out' ? `収入が基準の${man(s.limit)}以上です。国民健康保険などに自分で入り、20〜59歳の人は国民年金の保険料も払います`
+      : '国民健康保険などに自分で入ります（親の健康保険などの扶養には入らない前提です）';
+    const kojo = r.kojo && row('家族の控除', r.kojo.amount ? `${r.kojo.name} <strong>${man(r.kojo.amount)}</strong>` : 'ありません');
+    out.innerHTML = `<span class="big">${head}</span>
+      <table class="text" style="margin-top:8px"><tbody>${row('住民税', r.jumin.free ? 'かかりません' : 'かかります')}${row('所得税', r.shotoku.free ? 'かかりません' : 'かかる場合があります')}${kojo || ''}${row('社会保険', shaho)}</tbody></table>
+      <p class="small">家族の控除は、扶養する人の所得税から引ける額です。住民税は目安です。</p>
+      ${r.next ? `<p>次の壁：<strong>${r.next.name}</strong>まで、あと${yen(r.next.room)}</p>` : ''}`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+$('#tool').addEventListener('change', run);
+run();
+</script>

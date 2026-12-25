@@ -36,6 +36,7 @@ button.link{background:none;color:var(--accent);padding:8px 4px;text-decoration:
 .result{background:var(--accent-soft);border-radius:10px;padding:12px 14px;margin-top:12px;min-height:3em;overflow-wrap:anywhere}
 .result table{overflow-wrap:break-word}
 .result td{word-break:keep-all}
+.result .text td{word-break:normal}
 .result .big{font-size:1.5rem;font-weight:700}
 .result .error{color:var(--warn)}
 .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}

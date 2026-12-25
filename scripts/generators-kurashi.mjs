@@ -43,6 +43,7 @@ import { GROUPS as SLEEP, guideText, bedtime, clock } from '../assets/js/lib/sui
 import { kakei, ITEMS } from '../assets/js/lib/kakei.js';
 import { toRoman } from '../assets/js/lib/roman.js';
 import { monthlyFromWeek } from '../assets/js/lib/baito.js';
+import { premium as kabePremium } from '../assets/js/lib/kabe.js';
 import { limits as kenpeiLimits } from '../assets/js/lib/kenpei.js';
 import { equalOff } from '../assets/js/lib/point.js';
 import { parse as bunsuParse, decimal } from '../assets/js/lib/bunsu.js';
@@ -73,6 +74,7 @@ const renkyuTable = (y) => table(['連休', '日数'], renkyu(y).map((r) => [`${
 const pairs = (a, b, list, fn) => { const h = Math.ceil(list.length / 2); return table([a, b, a, b], list.slice(0, h).map((x, i) => [x, fn(x), ...(list[i + h] === undefined ? ['', ''] : [`<strong>${list[i + h]}</strong>`, fn(list[i + h])])])); };
 
 export const kurashiGenerators = {
+  'kabe-premium': () => table(['年収（月の給料）', '40歳未満', '40〜64歳'], [1060000, 1200000, 1300000, 1500000, 1800000].map((pay) => [`${pay / 10000}万円（${n(Math.floor(pay / 12))}円）`, ...[30, 50].map((age) => `年${n(kabePremium({ pay, age }))}円`)])),
   'shoyo-table': () => table(['賞与の額面', '月給25万円', '月給30万円', '月給40万円'], [20, 30, 40, 50, 60, 80, 100, 150].map((man) => [`${man}万円`,
     ...[250000, 300000, 400000].map((pay) => { const r = calcShoyo({ bonus: man * 10000, pay, pref: '東京都', age: 'under40', year: 2026 }); return `${f1(r.tedori / 10000)}万円`; })])),
   // 甲欄の扶養0〜3人。行は率、セルは前月の給与（社会保険料控除後）の下限。2026年分。
