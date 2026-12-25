@@ -65,3 +65,9 @@ th{background:var(--accent-soft)}
 .ad-slot{margin:20px 0;min-height:0}
 details{margin:16px 0}
 summary{cursor:pointer;color:var(--accent);font-weight:700;padding:8px 0}
+.cal{table-layout:fixed;margin-top:8px}
+.cal th,.cal td{text-align:center;padding:6px 0}
+.cal .sun{color:#b3261e}.cal .sat{color:#1a5fb4}
+.cal .now{outline:2px solid var(--accent);outline-offset:-2px;font-weight:700}
+.cal-year{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:12px;margin-top:8px}
+.cal-year .cal{font-size:.72rem;margin-top:2px}.cal-year .cal th,.cal-year .cal td{padding:2px 0}

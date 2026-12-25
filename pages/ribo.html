@@ -1,0 +1,71 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" data-tab="ribo">リボ払い</button>
+    <button type="button" data-tab="bun">分割払い</button>
+  </div>
+  <div class="row"><label>利用額・残高 <input type="number" id="z" inputmode="numeric" min="1" value="300000"> 円</label></div>
+  <div class="row"><label>手数料率（年率） <input type="number" id="r" inputmode="decimal" min="0" max="20" step="0.01" value="15"> %</label></div>
+  <div data-panel="ribo">
+    <div class="row"><label>毎月の額 <input type="number" id="pay" inputmode="numeric" min="1000" step="1000" value="10000"> 円</label></div>
+    <div class="row"><label>支払い方式 <select id="k"><option value="gankin">毎月の額に、手数料を足して払う（元金定額）</option><option value="ganri">毎月の額に、手数料が含まれる（元利定額）</option></select></label></div>
+  </div>
+  <div class="row" data-panel="bun"><label>回数 <input type="number" id="t" inputmode="numeric" min="2" max="120" value="12"> 回</label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>クレジットカードのリボ払い・分割払いで、<strong>手数料が全部でいくらかかるか</strong>、<strong>何回で払い終わるか</strong>を計算します。リボ払いでは、毎月の額を増やすとどれだけ手数料が減るかも並べて表示します。</p>
+
+<h2>30万円を年率15%でリボ払いしたとき</h2>
+<!--gen:ribo-table-->
+<p>毎月の額が小さいほど、長くかかり、手数料がふくらみます。手数料が含まれる方式では、払ったお金のうち残高を減らすのに回る分が少ないため、さらに長くなります。</p>
+
+<h2>計算のしかた</h2>
+<ul>
+  <li><strong>1か月の手数料 ＝ 残高 × 年率 ÷ 12</strong>（1円未満切り捨て）。30万円・15%なら、最初の月は3,750円です</li>
+  <li>途中で新しい買い物をしない前提です。買い足すと残高が増え、払い終わりは延びます</li>
+  <li>実際のカードは日割りで計算したり、残高に応じて毎月の額が変わったりするので、金額は少し違います。年率はカードの規約や明細で確認してください</li>
+</ul>
+
+<h2>手数料を減らすには</h2>
+<ul>
+  <li><strong>毎月の額を増やす</strong>：同じ残高でも、早く減る分だけ手数料が小さくなります</li>
+  <li><strong>余裕のある月に、まとめて払う</strong>：多くのカードで、残高の一部や全額を先に払えます。方法はカード会社の案内で確認してください</li>
+  <li><strong>自動でリボ払いになる設定を確かめる</strong>：1回払いで買ったつもりでも、設定によってリボ払いになるカードがあります</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>リボ払いと分割払いは、どう違いますか？</dt>
+  <dd>分割払いは、買い物ごとに回数を決めるので、払い終わる時期がはっきりしています。リボ払いは、毎月の額を決めて残高全体を返すので、買い足すと終わりが延びていきます。</dd>
+  <dt>残高が減らないのはなぜですか？</dt>
+  <dd>毎月の額に手数料が含まれる方式では、額の大半が手数料に消えることがあります。30万円・15%で毎月5,000円なら、最初の月に残高が減るのは1,250円だけです。</dd>
+  <dt>返しきれないときは、どこに相談できますか？</dt>
+  <dd>消費生活センター（消費者ホットライン 188）や、法テラス、弁護士会・司法書士会の相談窓口があります。</dd>
+</dl>
+
+<script type="module">
+import { ribo, bunkatsu } from '{{base}}assets/js/lib/ribo.js';
+import { $, num, yen, showError, tabs } from '{{base}}assets/js/ui.js';
+tabs($('#tool'));
+const out = $('#out');
+let mode = 'ribo';
+const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
+const span = (m) => (m < 12 ? `${m}か月` : `${Math.floor(m / 12)}年${m % 12 ? `${m % 12}か月` : ''}`);
+function run() {
+  try {
+    const balance = num($('#z').value), rate = num($('#r').value);
+    if (mode === 'bun') {
+      const times = num($('#t').value), r = bunkatsu({ balance, rate, times });
+      out.innerHTML = `<span class="big">手数料 ${yen(r.interest)}</span><table style="margin-top:8px"><tbody>${row('毎月の支払い', `${yen(r.monthly)}${r.last !== r.monthly ? `（最後の月は ${yen(r.last)}）` : ''}`)}${row('支払いの合計', yen(r.total))}${row('利用額に対して', `${((r.interest / balance) * 100).toFixed(1)}%`)}</tbody></table>`;
+      return;
+    }
+    const pay = num($('#pay').value), method = $('#k').value, r = ribo({ balance, rate, pay, method });
+    const more = [1.5, 2, 3].map((k) => Math.ceil((pay * k) / 1000) * 1000).map((p) => { const x = ribo({ balance, rate, pay: p, method }); return `<tr><th>${yen(p)}</th><td>${x.months}回</td><td>${yen(x.interest)}</td></tr>`; }).join('');
+    out.innerHTML = `<span class="big">手数料 ${yen(r.interest)}・${r.months}回</span><br>払い終わるまで ${span(r.months)}、支払いの合計は ${yen(r.total)}。<br><span class="small">最初の月は ${yen(r.rows[0].pay)}（うち手数料 ${yen(r.rows[0].fee)}）</span>
+      <table style="margin-top:8px"><thead><tr><th>毎月の額</th><th>回数</th><th>手数料</th></tr></thead><tbody><tr><th>${yen(pay)}</th><td>${r.months}回</td><td>${yen(r.interest)}</td></tr>${more}</tbody></table>`;
+  } catch (e) { showError(out, e.message); }
+}
+document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.tab; run(); }));
+$('#tool').addEventListener('input', run);
+run();
+</script>

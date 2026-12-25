@@ -1,0 +1,66 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" data-tab="bed">何時に寝る</button>
+    <button type="button" data-tab="wake">何時に起きる</button>
+    <button type="button" data-tab="slept">何時間寝た</button>
+  </div>
+  <div class="row"><label>年代 <select id="g"><!--gen:suimin-groups--></select></label></div>
+  <div class="row" data-panel="wake slept"><label>布団に入る時刻 <input type="time" id="b" value="23:00"></label></div>
+  <div class="row" data-panel="bed slept"><label>起きる時刻 <input type="time" id="w" value="06:30"></label></div>
+  <div class="row"><label>寝つくまで <input type="number" id="l" inputmode="numeric" min="0" max="180" value="15"> 分</label></div>
+  <div class="row" data-panel="slept"><label>途中で起きていた <input type="number" id="a" inputmode="numeric" min="0" value="0"> 分</label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>起きる時刻から<strong>「何時に布団に入ればよいか」</strong>を逆算します。寝つくまでの時間も含めて計算し、年代ごとの睡眠時間の目安に合う時刻に印を付けます。</p>
+
+<h2>年代ごとの睡眠時間の目安</h2>
+<!--gen:suimin-table-->
+<p>成人・小学生・中高生・高齢者は、厚生労働省「健康づくりのための睡眠ガイド2023」の目安です。5歳までは、同じガイドが紹介しているアメリカ睡眠医学会の推奨です。必要な睡眠時間には個人差があり、<strong>朝起きたときに休まった感じがあるか</strong>も大切だとされています。</p>
+
+<h2>起きる時刻から見る、寝る時刻（寝つくまで15分）</h2>
+<!--gen:suimin-bed-->
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>高齢者は、長く寝るほどよいのですか？</dt>
+  <dd>ガイドでは、寝床にいる時間が8時間以上にならないことを目安にしています。眠っている時間（1週間の平均）に30分ほど足した時間が、寝床にいる時間の目安です。</dd>
+  <dt>休みの日の寝だめで取り戻せますか？</dt>
+  <dd>ガイドは、寝だめに頼らず、平日に必要な睡眠時間を確保することをすすめています。</dd>
+  <dt>「90分の倍数で起きるとよい」は本当ですか？</dt>
+  <dd>眠りの周期の長さは人によっても、ひと晩の中でも変わります。時刻をぴったり合わせるより、合計の時間を確保するほうを優先してください。</dd>
+  <dt>眠れない日が続くときは？</dt>
+  <dd>寝つけない、途中で何度も目が覚める、十分寝ても日中に強く眠いといった状態が続くときは、病気が隠れていることもあります。医療機関に相談してください。</dd>
+</dl>
+
+<p class="small">出典：厚生労働省「健康づくりのための睡眠ガイド2023」。2026年（令和8年）12月確認。この計算は目安で、診断ではありません。</p>
+
+<script type="module">
+import { GROUPS, parseTime, clock, bedtime, waketime, slept, judge, guideText, longest } from '{{base}}assets/js/lib/suimin.js';
+import { $, num, showError, tabs } from '{{base}}assets/js/ui.js';
+tabs($('#tool'));
+const out = $('#out');
+let mode = 'bed';
+const hm = (m) => `${Math.floor(m / 60)}時間${m % 60 ? `${m % 60}分` : ''}`;
+function run() {
+  try {
+    const k = $('#g').value, g = GROUPS[k], l = num($('#l').value || '0'), max = longest(k, l);
+    if (mode === 'slept') {
+      const r = slept(parseTime($('#b').value), parseTime($('#w').value), l, num($('#a').value || '0'));
+      const j = judge(r.sleep / 60, k);
+      const long = k === 'senior' && r.inBed >= 480 ? '<br>寝床にいる時間が8時間以上です。ガイドでは、8時間以上にならないことを目安にしています。' : '';
+      out.innerHTML = `<span class="big">眠った時間 ${hm(r.sleep)}</span><br>布団にいた時間は ${hm(r.inBed)}（そのうち眠った割合 ${Math.round((r.sleep / r.inBed) * 100)}%）<br>${g.label}の目安は${guideText(k)}。${j === 'short' ? `${hm(g.min * 60 - r.sleep)} 足りません。` : j === 'long' ? '目安より長めです。' : '足りています。'}${long}`;
+      return;
+    }
+    const base = parseTime($(mode === 'bed' ? '#w' : '#b').value), fn = mode === 'bed' ? bedtime : waketime;
+    const list = [];
+    for (let h = g.min - 1; h <= max; h += k === 'adult' || k === 'senior' ? 0.5 : 1) list.push([h, clock(fn(base, h, l))]);
+    const at = (h) => clock(fn(base, h, l));
+    const text = mode === 'bed' ? `${at(max)}〜${at(g.min)} に寝る` : `${at(g.min)}〜${at(max)} に起きる`;
+    out.innerHTML = `<span class="big">${text}</span><br>${g.label}の目安は${guideText(k)}です。<table style="margin-top:8px"><thead><tr><th>眠る時間</th><th>${mode === 'bed' ? '布団に入る' : '起きる'}</th><th>目安</th></tr></thead><tbody>${list.map(([h, t]) => `<tr><th>${hm(h * 60)}</th><td>${t}</td><td>${judge(h, k) === 'ok' ? '○' : '短い'}</td></tr>`).join('')}</tbody></table>`;
+  } catch (e) { showError(out, e.message); }
+}
+document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.tab; run(); }));
+$('#tool').addEventListener('input', run);
+run();
+</script>

@@ -1,0 +1,73 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" data-tab="unit">どっちが安い</button>
+    <button type="button" data-tab="stack">割引の重ねがけ</button>
+  </div>
+  <div data-panel="unit">
+    <div class="row"><label>量の単位 <select id="u"><option value="g:100">g</option><option value="mL:100">mL</option><option value="個:1">個</option><option value="枚:1">枚</option><option value="m:1">m</option><option value="回:1">回分</option></select></label></div>
+    <!--gen:tanka-items-->
+  </div>
+  <div data-panel="stack">
+    <div class="row"><label>もとの値段 <input type="number" id="p" inputmode="numeric" min="1" value="10000"> 円</label></div>
+    <div class="row"><label>1つ目の割引 <input type="number" id="s1" inputmode="decimal" min="0" max="99" value="30"> %引き</label></div>
+    <div class="row"><label>2つ目の割引 <input type="number" id="s2" inputmode="decimal" min="0" max="99" value="20"> %引き</label></div>
+    <div class="row"><label>3つ目の割引 <input type="number" id="s3" inputmode="decimal" min="0" max="99" value="0"> %引き</label></div>
+  </div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>値段と量の違う商品を、<strong>同じ量あたりの値段（単価）</strong>にそろえて比べます。大容量パックと小さいパック、まとめ買い、割引シールの付いた商品など、4つまで比べられます。</p>
+
+<h2>計算のしかた</h2>
+<ul>
+  <li><strong>単価 ＝ 払う金額 ÷（1つの量 × 個数）</strong></li>
+  <li>例：500gで398円は、100gあたり79.6円。350gで298円は、100gあたり85.1円。500gのほうが安く、350gは約7%高い</li>
+  <li>割引は、「○%引き」のあとに「○円引き」の順で計算します。1円未満は切り捨てです</li>
+  <li>税込と税抜が混ざっていると正しく比べられません。どちらかにそろえてください</li>
+</ul>
+
+<h2>「30%引き、さらに20%引き」は50%引きではない</h2>
+<p>2つ目の割引は、1つ目を引いた<strong>あと</strong>の値段にかかります。10,000円なら、30%引きで7,000円、さらに20%引きで5,600円。合わせて<strong>44%引き</strong>です。</p>
+<!--gen:stack-table-->
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>トイレットペーパーはどう比べますか？</dt>
+  <dd>単位を「m」にして、1ロールの長さを「量」に、ロールの数を「個数」に入れます。長さの違う商品でも、1mあたりの値段で比べられます。</dd>
+  <dt>「2個買うと1個無料」は何%引きですか？</dt>
+  <dd>3個を2個分の値段で買うので、約33%引きです。値段に2個分の合計、個数に3と入れると比べられます。</dd>
+  <dt>割引をかける順番で、値段は変わりますか？</dt>
+  <dd>「%引き」どうしなら、端数を除いて順番を変えても同じです。「%引き」と「円引き」が混ざると変わり、「%引き」を先にするほうが安くなります。</dd>
+  <dt>大容量のほうが、いつも得ですか？</dt>
+  <dd>単価は安くても、使い切れずに捨てると高くつきます。半分捨てれば、使った分の単価は2倍です。</dd>
+</dl>
+
+<script type="module">
+import { compare, stack } from '{{base}}assets/js/lib/tanka.js';
+import { $, num, yen, showError, tabs } from '{{base}}assets/js/ui.js';
+tabs($('#tool'));
+const out = $('#out'), L = ['A', 'B', 'C', 'D'];
+let mode = 'unit';
+const v = (s, d) => ($(s).value.trim() === '' ? d : num($(s).value));
+const f = (x) => x.toLocaleString('ja-JP', { maximumFractionDigits: x < 10 ? 2 : 1 });
+function run() {
+  try {
+    if (mode === 'stack') {
+      const list = ['#s1', '#s2', '#s3'].map((s) => v(s, 0)), p = v('#p', NaN);
+      const r = stack(p, list);
+      out.innerHTML = `<span class="big">${yen(r.pay)}（合わせて ${f(r.total)}%引き）</span><br>${yen(p - r.pay)} 安くなります。${list.filter((x) => x > 0).length > 1 ? `<br><span class="small">単純に足した ${f(r.plain)}%引きとは違います。${r.steps.map(yen).slice(0, list.findLastIndex((x) => x > 0) + 1).join(' → ')}</span>` : ''}`;
+      return;
+    }
+    const [name, per] = $('#u').value.split(':');
+    const used = L.filter((k) => ['#p', '#a'].some((s) => $(`${s}${k}`).value.trim() !== ''));
+    const rows = compare(used.map((k) => ({ price: v(`#p${k}`, NaN), amount: v(`#a${k}`, NaN), count: v(`#n${k}`, 1), percent: v(`#w${k}`, 0), off: v(`#o${k}`, 0) })));
+    const best = used.filter((_, i) => rows[i].best);
+    const label = `${per === '1' ? '1' : per}${name}`;
+    const top = best.length === used.length ? 'どれも同じ単価' : `${best.join('と')} がいちばん安い`;
+    out.innerHTML = `<span class="big">${top}</span><div class="table-wrap" style="margin-top:8px"><table><thead><tr><th>商品</th><th>払う額</th><th>${label}あたり</th><th>差</th></tr></thead><tbody>${rows.map((r, i) => `<tr><th>${used[i]}</th><td>${yen(r.pay)}</td><td>${f(r.unit * per)}円</td><td>${r.best ? '最安' : `+${r.more.toFixed(1)}%`}</td></tr>`).join('')}</tbody></table></div>`;
+  } catch (e) { showError(out, e.message); }
+}
+document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.tab; run(); }));
+$('#tool').addEventListener('input', run);
+run();
+</script>
