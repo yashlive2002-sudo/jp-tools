@@ -1,0 +1,68 @@
+<section class="tool" id="tool">
+  <label for="text" class="small">文章やリストを貼り付けてください（入力内容は送信されません）</label>
+  <textarea id="text" style="min-height:140px">りんご
+みかん
+
+りんご
+ ぶどう</textarea>
+  <div class="row"><label><input type="checkbox" id="trim" checked> 行の前後の空白を消す</label></div>
+  <div class="row"><label><input type="checkbox" id="blank" checked> 空の行を消す</label></div>
+  <div class="row"><label><input type="checkbox" id="dedupe" checked> 重なっている行を1つにする</label></div>
+  <div class="row"><label><input type="checkbox" id="space"> 続いた空白を1つにする</label></div>
+  <div class="row"><label>並べ替え <select id="sort"><option value="">しない</option><option value="asc">小さい順・あいうえお順</option><option value="desc">大きい順・逆順</option><option value="reverse">上下を逆にする</option></select></label></div>
+  <div class="row"><label>改行 <select id="join"><option value="">そのまま</option><option value="none">消してつなげる</option><option value="、">「、」に変える</option><option value=",">「,」に変える</option><option value=" ">空白に変える</option></select></label></div>
+  <details><summary>番号や文字を付ける</summary>
+    <div class="row"><label><input type="checkbox" id="number"> 行に番号を付ける</label></div>
+    <div class="row"><label>行の前に付ける文字 <input type="text" id="prefix" autocomplete="off" style="width:7em"></label></div>
+    <div class="row"><label>行の後ろに付ける文字 <input type="text" id="suffix" autocomplete="off" style="width:7em"></label></div>
+  </details>
+  <div class="result" id="out" aria-live="polite"></div>
+  <label for="res" class="small">結果</label>
+  <textarea id="res" readonly style="min-height:140px"></textarea>
+  <div class="row"><button type="button" id="copy">結果をコピー</button></div>
+</section>
+
+<p>貼り付けた文章から、<strong>改行を消す・空の行を消す・重なっている行をまとめる・並べ替える</strong>といった整理を、まとめて行います。貼り付けると、すぐに結果が出ます。</p>
+
+<h2>こんなときに</h2>
+<ul>
+  <li><strong>PDFやメールの文章</strong>：行の途中に入った改行を「消してつなげる」で1つの文章に戻す</li>
+  <li><strong>名簿・メールアドレス</strong>：重なりをまとめて、何件消えたかを確かめる</li>
+  <li><strong>Excelの1列をつなげる</strong>：列をコピーして貼り、改行を「,」や「、」に変える</li>
+  <li><strong>箇条書きを作る</strong>：行の前に「・」を付ける、番号を付ける</li>
+</ul>
+
+<h2>処理の順番</h2>
+<p>続いた空白 → 前後の空白 → 空の行 → 重なり → 並べ替え → 番号と文字 → 改行、の順に行います。前後の空白を先に消すので、「りんご」と「 りんご」は同じ行としてまとまります。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>漢字は、あいうえお順に並びますか？</dt>
+  <dd>漢字は読み方がわからないので、読みの順にはなりません。ひらがな・カタカナは、あいうえお順になります。</dd>
+  <dt>数字の並び方は？</dt>
+  <dd>「2」「10」のように数の大きさで並べます。「第2回」「第10回」も正しい順になります。</dd>
+  <dt>大文字と小文字、全角と半角は同じとみなしますか？</dt>
+  <dd>別の行として扱います。まったく同じ行だけをまとめます。</dd>
+  <dt>英語の文章で改行を消すと、単語がくっつきます。</dt>
+  <dd>英語のときは、改行を「空白に変える」を選んでください。</dd>
+</dl>
+
+<script type="module">
+import { tidy } from '{{base}}assets/js/lib/seiri.js';
+import { $ } from '{{base}}assets/js/ui.js';
+const JOIN = { '': undefined, none: '' };
+function run() {
+  const j = $('#join').value, o = { sort: $('#sort').value, join: j in JOIN ? JOIN[j] : j, prefix: $('#prefix').value, suffix: $('#suffix').value };
+  for (const k of ['trim', 'blank', 'dedupe', 'space', 'number']) o[k] = $(`#${k}`).checked;
+  const r = tidy($('#text').value, o);
+  $('#res').value = r.text;
+  $('#out').innerHTML = `<span class="big">${r.before.toLocaleString('ja-JP')}行 → ${r.after.toLocaleString('ja-JP')}行</span><div>重なりを${r.removed.toLocaleString('ja-JP')}行まとめました（${[...r.text].length.toLocaleString('ja-JP')}文字）</div>`;
+}
+$('#tool').addEventListener('input', run);
+$('#tool').addEventListener('change', run);
+$('#copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('#res').value); $('#copy').textContent = 'コピーしました'; } catch { $('#res').select(); $('#copy').textContent = '長押しでコピーしてください'; }
+  setTimeout(() => { $('#copy').textContent = '結果をコピー'; }, 1500);
+});
+run();
+</script>

@@ -1,0 +1,70 @@
+<section class="tool" id="tool">
+  <div class="row"><label>年金を受け取る本人の生年月日 <input type="date" id="self" value="1961-06-10"></label></div>
+  <div class="row"><label><input type="checkbox" id="long" checked> 本人は厚生年金に20年以上入っていた</label></div>
+  <div class="row"><label>配偶者の生年月日（いない場合は空欄） <input type="date" id="spouse" value="1964-06-10"></label></div>
+  <div class="row"><label><input type="checkbox" id="spouseLong"> 配偶者も厚生年金が20年以上、または障害年金を受けている</label></div>
+  <div class="row"><label>高校生までの子 <input type="number" id="kids" inputmode="numeric" value="0" min="0" max="10" style="width:5em"> 人</label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>加給年金は、厚生年金に<strong>20年以上</strong>入った人が65歳になったとき、<strong>年下の配偶者や高校生までの子</strong>を養っていると年金に上乗せされるお金です。いわば「年金の家族手当」で、配偶者の分は<strong>年423,700円</strong>（2026年度・昭和18年4月2日以後に生まれた人）です。</p>
+
+<h2>配偶者との年の差と、受け取れる合計</h2>
+<!--gen:kakyu-table-->
+<p class="small">本人が65歳になってから配偶者が65歳になるまで、同じ額が続いた場合の目安です。</p>
+
+<h2>加給年金の額（2026年度・年額）</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>対象</th><th>額</th></tr></thead>
+  <tbody>
+    <tr><th>配偶者（65歳未満）</th><td>243,800円＋特別加算</td></tr>
+    <tr><th>1人目・2人目の子</th><td>1人 243,800円</td></tr>
+    <tr><th>3人目からの子</th><td>1人 81,300円</td></tr>
+  </tbody>
+</table></div>
+<p class="small">子は、18歳になった年度の3月末まで（1級・2級の障害がある子は20歳未満）です。特別加算は、本人が昭和18年4月2日以後の生まれなら179,900円です。</p>
+
+<h2>もらい損ねないための注意</h2>
+<ul>
+  <li><strong>届出が必要</strong>です。65歳の年金の手続きのときに、戸籍や住民票などと合わせて確認しましょう</li>
+  <li><strong>厚生年金を繰り下げて待っている間は、加給年金を受け取れません</strong>。繰り下げても加給年金の額は増えません。年の差がある夫婦は、基礎年金だけを繰り下げる方法も比べてください</li>
+  <li>配偶者に厚生年金20年以上の年金を受け取る権利があるときは、配偶者が実際に受け取っていなくても、配偶者の分は止まります</li>
+  <li>離婚や死亡などで生計を維持しなくなると終わります。届出が必要な場合があります</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>配偶者が年上の場合は？</dt>
+  <dd>本人が65歳になったとき、配偶者がもう65歳以上なら、配偶者の分はつきません。子の分は条件に合えばつきます。</dd>
+  <dt>配偶者が65歳になったあとは？</dt>
+  <dd>加給年金は終わります。配偶者が昭和41年4月1日以前の生まれで、厚生年金の期間が20年未満なら、配偶者自身の基礎年金に「振替加算」がつくことがあります。</dd>
+  <dt>厚生年金の期間が19年です。</dt>
+  <dd>65歳のあとも働いて20年に届くと、その後の年金額の見直しのときに加算されます。あと少しで届く人は、年金事務所で期間を確かめましょう。</dd>
+  <dt>共働きでももらえますか？</dt>
+  <dd>配偶者の厚生年金が20年未満なら、共働きでも対象になります。配偶者の収入には、生計を維持されているとみなす上限があります。金額は年金事務所で確認してください。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>日本年金機構 <a href="https://www.nenkin.go.jp/service/jukyu/roureinenkin/kakyu-hurikae/20150401.html" rel="noopener">加給年金額と振替加算</a>、<a href="https://www.nenkin.go.jp/service/jukyu/roureinenkin/kuriage-kurisage/20140421-02.html" rel="noopener">年金の繰下げ受給</a></li>
+</ul>
+<p class="small">2026年（令和8年）12月確認。2026年度の額で計算した目安です。額は毎年度変わります。40歳（女性は35歳）以降に15〜19年で要件を満たす特例は入っていません。</p>
+
+<script type="module">
+import { kakyu, ymOf } from '{{base}}assets/js/lib/kakyu.js';
+import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+const ym = (n) => { const { year, month } = ymOf(n); return `${year}年${month}月`; };
+const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
+function run() {
+  try {
+    const r = kakyu({ self: $('#self').value, spouse: $('#spouse').value, long: $('#long').checked, spouseLong: $('#spouseLong').checked, kids: $('#kids').value.trim() === '' ? 0 : num($('#kids').value) });
+    const year = r.spouse + r.child;
+    out.innerHTML = `<span class="big">${year ? `加給年金 年${yen(year)}` : '加給年金はつきません'}</span>${year ? `<div>1か月あたり 約${yen(year / 12)}</div>` : ''}${r.reason ? `<div class="small">${r.reason}。</div>` : ''}
+      ${year ? `<div class="table-wrap" style="margin-top:8px"><table><tbody>${r.spouse ? row('配偶者の分（年）', yen(r.spouse)) + row('受け取れる期間', `${ym(r.start)}分〜${ym(r.end)}分（${Math.floor(r.months / 12) ? `${Math.floor(r.months / 12)}年` : ''}${r.months % 12 ? `${r.months % 12}か月` : ''}）`) + row('配偶者の分の合計', `約${yen(r.total)}`) : ''}${r.child ? row('子の分（年）', yen(r.child)) : ''}</tbody></table></div>` : ''}`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+$('#tool').addEventListener('change', run);
+run();
+</script>

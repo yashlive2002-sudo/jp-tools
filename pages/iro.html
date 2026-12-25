@@ -1,0 +1,63 @@
+<section class="tool" id="tool">
+  <div class="row"><label>色を選ぶ <input type="color" id="pick" value="#1a73e8" style="width:4em;height:44px;padding:2px"></label></div>
+  <div class="row"><label>カラーコード <input type="text" id="code" value="#1A73E8" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:13em"></label></div>
+  <p class="small">「#1A73E8」「26, 115, 232」「hsl(214, 82%, 51%)」のどの形でも入れられます。</p>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>色の<strong>カラーコード（HEX）・RGB・HSL・CMYK</strong>をまとめて変換します。その色の上に白い文字と黒い文字のどちらを置くと読みやすいかも、国際的な基準（WCAG）の計算でわかります。</p>
+
+<h2>よく使う色のカラーコード</h2>
+<!--gen:iro-table-->
+<p class="small">CSSで決められている名前の色です。</p>
+
+<h2>書き方の違い</h2>
+<ul>
+  <li><strong>HEX（#1A73E8）</strong>：赤・緑・青を、2桁ずつの16進数で表します。ホームページや資料作りでよく使います</li>
+  <li><strong>RGB（26, 115, 232）</strong>：赤・緑・青を0〜255で表します。中身はHEXと同じです</li>
+  <li><strong>HSL</strong>：色合い（0〜360度）・鮮やかさ・明るさで表します。同じ色合いのまま、明るい色や暗い色を作るときに便利です</li>
+  <li><strong>CMYK</strong>：印刷のインクの割合です。画面の色は印刷ですべて再現できるわけではないので、ここでの値は目安です</li>
+</ul>
+
+<h2>文字の読みやすさの基準</h2>
+<ul>
+  <li><strong>4.5以上</strong>：ふつうの大きさの文字の最低ライン（AA）</li>
+  <li><strong>7以上</strong>：より多くの人が読みやすい（AAA）</li>
+  <li><strong>3以上</strong>：約24px以上の大きな文字、または約19px以上の太字の最低ライン</li>
+</ul>
+<p class="small">白と黒の組み合わせが最大の21、同じ色どうしが最小の1です。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>「#ABC」のような3桁のコードは？</dt>
+  <dd>それぞれの文字を2つ重ねた「#AABBCC」と同じ色です。</dd>
+  <dt>写真の中の色を調べられますか？</dt>
+  <dd>「色を選ぶ」を押すと、ブラウザによっては画面の好きな場所の色を取れるスポイトが使えます。</dd>
+  <dt>印刷すると、くすんだ色になります。</dt>
+  <dd>画面は光、印刷はインクで色を作るので、明るい青や緑、蛍光色は印刷で再現できません。大事な印刷物は、色見本や試し刷りで確かめてください。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small"><li>W3C「Web Content Accessibility Guidelines (WCAG) 2.2」のコントラスト比の計算式と基準</li></ul>
+
+<script type="module">
+import { parse, hex, toHsl, toCmyk, contrast, grade, mix } from '{{base}}assets/js/lib/iro.js';
+import { $, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out'), W = [255, 255, 255], K = [0, 0, 0];
+const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
+function run(sync) {
+  try {
+    const c = parse($('#code').value), h = hex(c), [a, s, l] = toHsl(c).map(Math.round), m = toCmyk(c).map(Math.round), w = contrast(c, W), k = contrast(c, K), f = (x) => (Math.floor(x * 100) / 100).toFixed(2);
+    if (sync) $('#pick').value = h.toLowerCase();
+    const box = (bg, fg, t) => `<div style="background:${bg};color:${fg};padding:14px 10px;border-radius:8px;flex:1;text-align:center">${t}</div>`;
+    const tones = [0.8, 0.6, 0.4, 0.2].map((t) => mix(c, W, t)).concat([c], [0.2, 0.4, 0.6].map((t) => mix(c, K, t)));
+    out.innerHTML = `<div style="display:flex;gap:8px">${box(h, '#fff', '白い文字')}${box(h, '#000', '黒い文字')}</div>
+      <div class="table-wrap" style="margin-top:8px"><table><tbody>${row('HEX', h)}${row('RGB', c.join(', '))}${row('HSL', `${a % 360}, ${s}%, ${l}%`)}${row('CMYK（目安）', m.map((x) => `${x}%`).join(' '))}${row('白い文字', `${f(w)} ${grade(w)}`)}${row('黒い文字', `${f(k)} ${grade(k)}`)}</tbody></table></div>
+      <div class="small" style="margin-top:8px">明るい色・暗い色（押すと切り替わります）</div><div style="display:flex">${tones.map((t) => `<button type="button" data-hex="${hex(t)}" aria-label="${hex(t)}" style="background:${hex(t)};flex:1;min-width:0;padding:0;border-radius:0"></button>`).join('')}</div>`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#pick').addEventListener('input', () => { $('#code').value = $('#pick').value.toUpperCase(); run(false); });
+$('#code').addEventListener('input', () => run(true));
+out.addEventListener('click', (e) => { const b = e.target.closest('[data-hex]'); if (b) { $('#code').value = b.dataset.hex; run(true); } });
+run(true);
+</script>
