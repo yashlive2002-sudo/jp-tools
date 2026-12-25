@@ -20,6 +20,7 @@ import { entai, RATES } from '../assets/js/lib/entai.js';
 import { jigyo } from '../assets/js/lib/jigyo.js';
 import { convert as shinsu } from '../assets/js/lib/shinsu.js';
 import { factor } from '../assets/js/lib/yakusu.js';
+import { calcShoyo, SHOYO_RATES, SHOYO_TABLES } from '../assets/js/lib/shoyo.js';
 
 const n = (x) => Math.round(x).toLocaleString('ja-JP');
 export const table = (head, rows) => `<div class="table-wrap"><table><thead><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>\n${rows
@@ -38,6 +39,11 @@ const f1 = (x) => x.toLocaleString('ja-JP', { maximumFractionDigits: 1, minimumF
 const pairs = (a, b, list, fn) => { const h = Math.ceil(list.length / 2); return table([a, b, a, b], list.slice(0, h).map((x, i) => [x, fn(x), ...(list[i + h] === undefined ? ['', ''] : [`<strong>${list[i + h]}</strong>`, fn(list[i + h])])])); };
 
 export const kurashiGenerators = {
+  'shoyo-table': () => table(['賞与の額面', '月給25万円', '月給30万円', '月給40万円'], [20, 30, 40, 50, 60, 80, 100, 150].map((man) => [`${man}万円`,
+    ...[250000, 300000, 400000].map((pay) => { const r = calcShoyo({ bonus: man * 10000, pay, pref: '東京都', age: 'under40', year: 2026 }); return `${f1(r.tedori / 10000)}万円`; })])),
+  // 甲欄の扶養0〜3人。行は率、セルは前月の給与（社会保険料控除後）の下限。2026年分。
+  'shoyo-rate-table': () => table(['率', '0人', '1人', '2人', '3人'], SHOYO_RATES.map((rate, i) => [`${(rate / 1000).toFixed(3)}%`,
+    ...[0, 1, 2, 3].map((d) => (i === 0 ? `${SHOYO_TABLES[2026][d][0] / 10}未満` : `${(SHOYO_TABLES[2026][d][i - 1] / 10).toLocaleString('ja-JP')}〜`))])),
   'kokunen-table': () => { const y = (r) => `${n((KISO_FULL_R8 * r) / 40)}円`; return table(['', '毎月払う額', '1年分で増える年金'], [['全額納付', `${n(PREMIUM_R8)}円`, y(1)], ...[...menjo({ income: 0 }).lines].reverse().map((l) => [l.name, `${n(l.pay)}円`, y(l.rate)]), ['学生納付特例・納付猶予', '0円', '0円'], ['未納', '0円', '0円']]); },
   'kokunen-limit': () => table(['扶養の人数', '全額免除・納付猶予', '半額免除・学生納付特例'], [0, 1, 2, 3].map((d) => { const r = menjo({ income: 0, dependents: d }); return [`${d}人`, `${n(r.lines[0].limit / 10000)}万円以下`, `${n(r.gakusei / 10000)}万円＋社会保険料など 以下`]; })),
   'kabu-table': () => table(['利益', '税金', '残る額'], [10000, 50000, 100000, 200000, 300000, 500000, 1000000, 3000000, 5000000, 10000000].map((g) => { const t = kabuTax(g).total; return [`${n(g / 10000)}万円`, `${n(t)}円`, `${n(g - t)}円`]; })),

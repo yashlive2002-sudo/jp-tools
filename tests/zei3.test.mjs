@@ -73,6 +73,11 @@ test('個人事業：所得税と手取り', () => {
   assert.throws(() => jigyo({ sales: 30000000 }), /2,350万円/);
 });
 
+test('株の税金：小数の値段でも利益が1円ずれない', () => {
+  const r = sell({ shares: 100, buy: 500, price: 1024.6 });
+  assert.equal(r.gain, 52460); assert.equal(r.taxable, 52460);
+});
+
 test('進数変換', () => {
   assert.equal(convert('255', 10).hex, 'FF'); assert.equal(convert('0b1010', 2).dec, '10'); assert.equal(convert('ff', 16).bin, '11111111');
   assert.equal(convert('-26', 10).any(26), '-10'); assert.equal(convert('９０', 10).oct, '132');

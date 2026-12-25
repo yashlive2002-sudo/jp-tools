@@ -72,8 +72,8 @@ export function juminzei({ shotoku, kojo, diff, people }) {
 }
 
 /** 賞与1回分ずつの社会保険料の合計。年額 bonus を times 回に等分して払うとみなす。 */
-export function bonusPremium({ bonus, times, pref, age, koyo = 'general' }) {
-  let kenko = 0, shienkin = 0, nenkin = 0, koyoTotal = 0, left = KENPO_BONUS_CAP;
+export function bonusPremium({ bonus, times, pref, age, koyo = 'general', prior = 0 }) {
+  let kenko = 0, shienkin = 0, nenkin = 0, koyoTotal = 0, left = Math.max(0, KENPO_BONUS_CAP - prior);
   for (let i = 0; i < times; i++) {
     const pay = Math.floor(bonus / times) + (i < bonus % times ? 1 : 0);
     const std = Math.floor(pay / 1000) * 1000;

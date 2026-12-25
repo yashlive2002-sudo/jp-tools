@@ -14,7 +14,9 @@ export function kabuTax(gain) {
 export function sell({ shares, buy, price, fee = 0, loss = 0, nisa = false }) {
   chk(shares, '数量'); chk(buy, '買った単価'); chk(price, '売る単価'); chk(fee, '手数料'); chk(loss, '損失');
   if (shares === 0) throw new Error('数量を入れてください');
-  const amount = shares * price, cost = shares * buy, gain = amount - cost - fee;
+  // 小数の単価を掛けると 52459.999999999985 のような誤差が出るので、銭の単位で丸めてから計算する
+  const sen = (x) => Math.round(x * 100) / 100;
+  const amount = sen(shares * price), cost = sen(shares * buy), gain = sen(amount - cost - fee);
   const taxable = nisa ? 0 : Math.max(0, gain - loss);
   const tax = kabuTax(taxable);
   return { amount, cost, gain, taxable, tax, net: amount - fee - tax.total, profit: gain - tax.total, saved: nisa ? kabuTax(gain).total : 0, leftLoss: nisa ? loss : Math.max(0, loss - Math.max(0, gain)) };
