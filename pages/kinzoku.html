@@ -1,0 +1,54 @@
+<section class="tool" id="tool">
+  <div class="row"><label>入社日 <input type="date" class="s" value="2016-04-01"></label></div>
+  <div class="row"><label>退職日・基準の日 <input type="date" class="e"></label></div>
+  <details><summary>ほかの期間も足す（転職・再入社など）</summary>
+    <div class="row"><label>2つ目の始まり <input type="date" class="s"></label></div>
+    <div class="row"><label>2つ目の終わり <input type="date" class="e"></label></div>
+    <div class="row"><label>3つ目の始まり <input type="date" class="s"></label></div>
+    <div class="row"><label>3つ目の終わり <input type="date" class="e"></label></div>
+  </details>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>入社日と退職日（または今日）から、<strong>勤続年数を「○年○か月○日」</strong>で計算します。履歴書や職務経歴書、退職金の計算、永年勤続の確認に使えます。入社日と退職日は、<strong>どちらも1日と数えます</strong>。</p>
+
+<h2>入社した年から見る勤続年数</h2>
+<!--gen:kinzoku-table-->
+
+<h2>場面ごとの数え方の違い</h2>
+<ul>
+  <li><strong>退職金の税金</strong>：1年未満を切り上げます。10年2か月なら11年として、<a href="{{base}}taishoku/">退職所得控除</a>を計算します</li>
+  <li><strong>有給休暇</strong>：入社から6か月、1年6か月、2年6か月…の時点で日数が決まります（<a href="{{base}}yukyu/">有給の計算</a>）</li>
+  <li><strong>履歴書・職務経歴書</strong>：「○年○か月」までで十分です。日までは書きません</li>
+  <li><strong>会社の退職金や表彰</strong>：試用期間や休職の扱い、端数の数え方は会社ごとに違います。就業規則を確認してください</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>4月1日入社、3月31日退職は、ちょうど何年ですか？</dt>
+  <dd>ちょうどの年数になります。2016年4月1日から2026年3月31日までなら10年です。4月1日まで在籍すると「10年と1日」です。</dd>
+  <dt>産休・育休の期間は含めますか？</dt>
+  <dd>会社に籍があるので、在籍期間としては含めて数えるのがふつうです。退職金の計算から除く会社もあるので、就業規則を確認してください。</dd>
+  <dt>転職した場合、前の会社の期間は足せますか？</dt>
+  <dd>会社ごとの勤続年数は別々です。職務経歴書などで働いた合計の年数を書くときは、「ほかの期間も足す」を使ってください。合計では、30日を1か月として繰り上げています。</dd>
+</dl>
+
+<script type="module">
+import { period, sum, ceilYears, anniversary } from '{{base}}assets/js/lib/kinzoku.js';
+import { $, showError, todayISO } from '{{base}}assets/js/ui.js';
+const out = $('#out'), S = [...document.querySelectorAll('.s')], E = [...document.querySelectorAll('.e')];
+E[0].value = todayISO();
+const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
+const text = (p) => `${p.years}年${p.months}か月${p.days ? `${p.days}日` : ''}`;
+function run() {
+  try {
+    const list = S.map((s, i) => [s.value, E[i].value]).filter(([a, b], i) => i === 0 || a || b).map(([a, b]) => period(a, b));
+    const p = list.length > 1 ? sum(list) : list[0], next = [1, 3, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50].find((n) => n > p.years);
+    let ann = ''; if (list.length === 1 && next) { const [y, m, d] = anniversary(S[0].value, next).split('-').map(Number); ann = row(`勤続${next}年になる日`, `${y}年${m}月${d}日`); }
+    out.innerHTML = `<span class="big">${list.length > 1 ? '合計 ' : ''}${text(p)}</span>
+      <div class="table-wrap" style="margin-top:8px"><table><tbody>${list.length > 1 ? list.map((x, i) => row(`${i + 1}つ目`, text(x))).join('') : ''}${row('月の数', `${p.totalMonths.toLocaleString('ja-JP')}か月`)}${row('日数', `${p.total.toLocaleString('ja-JP')}日`)}${list.length === 1 ? row('退職所得控除の年数', `${ceilYears(p)}年`) : ''}${ann}</tbody></table></div>`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+run();
+</script>

@@ -5,7 +5,7 @@ import { readFileSync, existsSync, statSync, mkdirSync } from 'node:fs';
 import { join, extname, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
-import { site, tools } from '../site.config.mjs';
+import { site, tools, noShare } from '../site.config.mjs';
 import { guides } from '../guides.config.mjs';
 
 const require = createRequire(import.meta.url);
@@ -169,6 +169,12 @@ const scenarios = {
   seiri: async (pg) => { if ((await pg.inputValue('#res')) !== 'りんご\nみかん\nぶどう') throw new Error('整理の結果が違う'); return '5行 → 3行'; },
   iro: async () => '26, 115, 232',
   'iro#err': async (pg) => { await pg.fill('#code', 'zzz'); return 'のように入れてください'; },
+  jisa: async (pg) => { await pg.fill('#date', '2026-12-25'); return '12月24日（木）19:00'; },
+  'jisa#summer': async (pg) => { await pg.fill('#date', '2026-07-01'); await pg.selectOption('#to', 'Europe/London'); return '7月1日（水）01:00'; },
+  sabun: async () => '消えた行 1・増えた行 2',
+  'sabun#same': async (pg) => { await pg.fill('#a', 'あ'); await pg.fill('#b', 'あ'); return '2つの文章は同じです'; },
+  kinzoku: async (pg) => { await pg.fill('.e >> nth=0', '2026-06-10'); return '10年2か月10日'; },
+  'kinzoku#sum': async (pg) => { await pg.fill('.e >> nth=0', '2026-03-31'); await pg.click('summary'); await pg.fill('.s >> nth=1', '2010-04-01'); await pg.fill('.e >> nth=1', '2012-03-31'); return '合計 12年0か月'; },
   kokunen: async () => '半額免除の基準に入ります',
   'kokunen#tsuino': async (pg) => { await pg.click('[data-tab="tsuino"]'); return '年金が1年に 21,183円 増える'; },
   'kokunen#fuka': async (pg) => { await pg.click('[data-tab="fuka"]'); return '年金が1年に 24,000円 増える'; },
@@ -263,6 +269,7 @@ async function fuzz() {
   const check = (why) => {
     const m = /NaN|undefined|Infinity|\[object|Invalid/.exec(tool.innerText);
     if (m) bad.add(`${why} で「${m[0]}」と表示`);
+    if (tool.querySelector('.xss')) bad.add(`${why} の入力がHTMLとして動く`);
     if (document.documentElement.scrollWidth > innerWidth + 1) bad.add(`${why} で横にはみ出し`);
   };
   const tabs = [...tool.querySelectorAll('[data-tab]')];
@@ -274,12 +281,27 @@ async function fuzz() {
       const picked = e.type === 'radio' && tool.querySelector(`input[name="${e.name}"]:checked`);
       const values = e.type === 'radio' ? [true] : key === 'checked' ? [true, false] : e.tagName === 'SELECT' ? [...e.options].map((o) => o.value)
         : e.type === 'date' ? ['', '0001-01-01', '2024-02-29', '9999-12-31']
-        : e.type === 'number' ? ['', '0', '-1', '0.5', '99999999999999', '1e300'] : ['', '<b>x</b>'];
+        : e.type === 'number' ? ['', '0', '-1', '0.5', '99999999999999', '1e300'] : ['', '<b class="xss">x</b>'];
       for (const v of values) { e[key] = v; fire(e); check(`${e.id || e.className}=${v}`); }
       if (picked) { picked.checked = true; fire(picked); } else { e[key] = old; fire(e); }
     }
   }
   return [...bad];
+}
+
+// 「この入力のリンク」を新しいページで開いて、同じ結果になるか。URLから入る文字がHTMLとして動かないかは fuzz で見る。
+const LIVE = ['timer'];
+async function shareCheck(pg, slug) {
+  const read = (p) => p.evaluate(() => [...document.querySelectorAll('.tool .result')].map((e) => e.innerText).join('\n'));
+  if (!(await pg.$('#share'))) return ['「この入力のリンクをコピー」がない'];
+  await pg.click('#share');
+  const p2 = await ctx.newPage(), errs = [];
+  p2.on('pageerror', (e) => errs.push(`共有リンク: ${e.message}`));
+  await p2.goto(pg.url(), { waitUntil: 'networkidle' });
+  const [a, b] = [await read(pg), await read(p2)];
+  if (!LIVE.includes(slug) && a !== b) errs.push(`共有リンクで結果が変わる: ${a.slice(0, 60).replace(/\n/g, '/')} → ${b.slice(0, 60).replace(/\n/g, '/')}`);
+  await p2.close();
+  return errs;
 }
 
 const browser = await chromium.launch();
@@ -297,6 +319,7 @@ async function run(slug) {
     const txt = await pg.textContent('#out');
     if (!txt.includes(expect)) errs.push(`結果に「${expect}」がない: ${txt.slice(0, 80)}`);
   }
+  if (tools.some((t) => t.slug === slug.split('#')[0]) && !noShare.includes(slug.split('#')[0])) errs.push(...await shareCheck(pg, slug.split('#')[0]));
   const og = await pg.getAttribute('meta[property="og:image"]', 'content');
   const ogRes = og && await pg.request.get(og.replace(site.baseUrl.replace(/\/$/, '') + '/', origin));
   if (!ogRes || !ogRes.ok() || ogRes.headers()['content-type'] !== 'image/png') errs.push(`OGP画像が開けない: ${og}`);

@@ -63,6 +63,8 @@
 - 日本語の文章の読みやすさチェック
 
 ## 済み
+- 2026-12-25 全ツール共通の `assets/js/share.js`（入力を URL の # 以降に入れるリンク、最近使ったツール）。ツールを足すときは `site.config.mjs` の `keywords`（検索用の言葉）を必ず書き、名前や長文が入るツールは `noShare` に入れる。画面テストが、リンクを開いて同じ結果になるかを全ツールで確認する
+- 2026-12-25 時差（`jisa.js`）、文章の比較（`sabun.js`）、勤続年数（`kinzoku.js`）、場面ページ `nyusha`・`hikkoshi`・`moshimo`。テストは `tests/kurashi6.test.mjs`
 - 2026-12-25 年末調整の還付額（`nencho.js`。`nenshu.js` の税額と一致）、加給年金（`kakyu.js`）、窓口負担割合（`madoguchi.js`）、利益率（`rieki.js`）、パスワード作成（`password.js`）、テキスト整理（`seiri.js`）、カラーコード変換（`iro.js`）。テストは `tests/kurashi5.test.mjs`
 - 2026-12-25 所得税・年金の税金（`shotokuzei.js`。国税庁 No.2260・No.1600 の例と一致）、預金の利息（`risoku.js`）、面積・体積（`zukei.js`。坪・畳の `menseki.js` とは別）、比・縮尺（`hi.js`）、タイマー（`timer.js`）、抽選（`kuji.js`）、QRコード（`qr.js`。型番1〜20・全レベルを jsQR で読み取り確認。`encode` を直すときは同じ確認をする）。テストは `tests/kurashi4.test.mjs`
 - 2026-12-25 ボーナス（賞与）の手取り計算（`shoyo.js`。算出率の表 令和8・9年分、標準賞与額の上限、月額表を使う場合）。株の税金の小数の誤差を修正

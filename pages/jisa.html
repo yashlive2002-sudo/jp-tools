@@ -1,0 +1,57 @@
+<section class="tool" id="tool">
+  <div class="row"><label>基準の場所 <select id="from"><!--gen:jisa-options--></select></label></div>
+  <div class="row"><label>日付 <input type="date" id="date"></label> <label>時刻 <input type="time" id="time" value="09:00"></label></div>
+  <div class="row"><button type="button" class="secondary" id="now">今の時刻にする</button></div>
+  <div class="row"><label>知りたい場所 <select id="to"><!--gen:jisa-options-to--></select></label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>ある場所の日付と時刻が、別の国では何日の何時になるかを計算します。<strong>夏時間（サマータイム）も日付から自動で判定</strong>します。海外への電話やオンライン会議、飛行機の到着時刻の確認に使えます。</p>
+
+<h2>日本との時差の早見表</h2>
+<!--gen:jisa-table-->
+<p class="small">マイナスは、日本より遅れていることを表します。夏時間のない地域は、1年中同じです。</p>
+
+<h2>計算のしかた</h2>
+<ul>
+  <li>日本が朝9時のとき、時差が−14時間のニューヨーク（冬）は、<strong>前の日の19時</strong>です</li>
+  <li>アメリカやヨーロッパは、夏の間だけ時計を1時間進めます。日本との差は、夏のほうが1時間小さくなります</li>
+  <li>南半球のシドニーなどは、日本の冬に夏時間になります</li>
+</ul>
+
+<h2>夏時間はいつから、いつまで？</h2>
+<ul>
+  <li><strong>アメリカ・カナダ</strong>：3月の第2日曜日から11月の第1日曜日まで（ハワイなど、使わない地域もあります）</li>
+  <li><strong>ヨーロッパ</strong>：3月の最後の日曜日から10月の最後の日曜日まで</li>
+</ul>
+<p>切り替わる日が違うので、3月と10〜11月は、アメリカとヨーロッパの差がいつもと変わる週があります。会議の予定を入れるときは注意しましょう。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>飛行機の出発と到着の時刻は、どちらの国の時刻ですか？</dt>
+  <dd>それぞれの空港がある場所の時刻で書かれます。飛んでいる時間を知りたいときは、到着時刻を日本時間に直してから引き算します。</dd>
+  <dt>相手の都合のよい時間を探すには？</dt>
+  <dd>結果の下の表で、日本の時刻ごとの相手の時刻を見比べられます。</dd>
+  <dt>夏時間のルールが変わったら？</dt>
+  <dd>お使いのブラウザに入っているデータで判定しています。ブラウザやスマホを新しくしておくと、変更が反映されます。</dd>
+</dl>
+
+<script type="module">
+import { CITIES, instant, local, diff, diffText } from '{{base}}assets/js/lib/jisa.js';
+import { $, showError, todayISO } from '{{base}}assets/js/ui.js';
+const out = $('#out'), name = (tz) => CITIES.find(([k]) => k === tz)[1];
+const show = (l) => `${l.month}月${l.day}日（${l.weekday}）${l.time}`;
+$('#date').value = todayISO();
+function run() {
+  try {
+    const from = $('#from').value, to = $('#to').value, date = $('#date').value, t = instant(from, date, $('#time').value), a = local(from, t), b = local(to, t);
+    const rows = [0, 3, 6, 9, 12, 15, 18, 21].map((h) => { const x = instant(from, date, `${String(h).padStart(2, '0')}:00`), l = local(to, x), d = l.dayNo - local(from, x).dayNo; return `<tr><th>${h}:00</th><td>${l.time}${d ? `（${d > 0 ? '翌日' : '前日'}）` : ''}</td></tr>`; }).join('');
+    out.innerHTML = `<div>${name(from)}が ${show(a)} のとき</div><span class="big">${show(b)}</span><div>${name(to)}は、${diffText(diff(from, to, t))}</div>
+      <div class="table-wrap" style="margin-top:8px"><table><thead><tr><th>${name(from)}</th><th>${name(to)}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#now').addEventListener('click', () => { const l = local($('#from').value, Date.now()), d = new Date(l.dayNo * 86400000); $('#date').value = d.toISOString().slice(0, 10); $('#time').value = l.time; run(); });
+$('#tool').addEventListener('input', run);
+$('#tool').addEventListener('change', run);
+run();
+</script>
