@@ -3,6 +3,9 @@ import { tsumitate, doubleYears } from '../assets/js/lib/tsumitate.js';
 import { toDecimal } from '../assets/js/lib/jikan.js';
 import { tripCost, COMMUTE_LIMITS } from '../assets/js/lib/nenpi.js';
 import { topPercent } from '../assets/js/lib/hensachi.js';
+import { sozokuPlan } from '../assets/js/lib/sozoku.js';
+import { rekinen } from '../assets/js/lib/zoyo.js';
+import { DOCS, inshi } from '../assets/js/lib/inshi.js';
 
 const n = (x) => Math.round(x).toLocaleString('ja-JP');
 export const table = (head, rows) => `<div class="table-wrap"><table><thead><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>\n${rows
@@ -11,7 +14,23 @@ export const table = (head, rows) => `<div class="table-wrap"><table><thead><tr>
 const tsumitateTable = (rate) => table(['毎月', '10年', '20年', '30年'], [10000, 30000, 50000, 100000].map((monthly) => [`${monthly / 10000}万円`,
   ...[10, 20, 30].map((years) => { const r = tsumitate({ monthly, rate, years }); return `${n(r.value / 10000)}万円<br><span class="small">元本${n(r.paid / 10000)}万円</span>`; })]));
 
+const sozokuTable = (spouse) => table(['遺産の額', '子1人', '子2人', '子3人'], [5000, 6000, 8000, 10000, 15000, 20000, 30000, 50000].map((man) => [`${man >= 10000 ? `${man / 10000}億` : `${n(man)}万`}円`,
+  ...[1, 2, 3].map((count) => { const t = sozokuPlan({ estate: man * 10000, spouse, kind: 'child', count }).payable; return t ? `${n(t / 10000)}万円` : '0円'; })]));
+const yenMan = (x) => (x >= 1e8 ? `${x / 1e8}億円` : `${n(x / 1e4)}万円`);
+const inshiYen = (doc, amount) => `${n(inshi({ doc, amount, date: '2026-12-25' }).tax)}円`;
+
 export const kurashiGenerators = {
+  'sozoku-spouse': () => sozokuTable(true),
+  'sozoku-child': () => sozokuTable(false),
+  'zoyo-table': () => table(['もらった額', '父母・祖父母から', 'それ以外から'], [110, 150, 200, 300, 400, 500, 700, 1000, 1500, 2000, 3000].map((m) => [`${n(m)}万円`, ...['special', 'general'].map((k) => `${n(rekinen({ [k]: m * 10000 }).tax)}円`)])),
+  'inshi-options': () => Object.entries(DOCS).map(([k, d]) => `<option value="${k}">${d.label}</option>`).join(''),
+  'inshi-receipt': () => {
+    const t = DOCS.receipt.table;
+    return table(['領収書の金額', '印紙税'], [['5万円未満', '非課税'], ...t.map(([top, tax], i) => [i === 0 ? `5万円以上${yenMan(top)}以下` : top === Infinity ? `${yenMan(t[i - 1][0])}超` : `${yenMan(top)}以下`, `${n(tax)}円`])]);
+  },
+  'inshi-contract': () => table(['契約書の金額', '不動産の売買', '建設工事の請負', 'ほかの請負', '借用書・土地の賃貸借'],
+    [10, 50, 100, 200, 300, 500, 1000, 5000, 10000, 50000, 100000, 500000].map((m) => [`${yenMan(m * 10000)}以下`, ...['land', 'build', 'ukeoi', 'loan'].map((d) => inshiYen(d, m * 10000))])
+      .concat([['50億円超', ...['land', 'build', 'ukeoi', 'loan'].map((d) => inshiYen(d, 5e9 + 1))]])),
   'tsumitate-3': () => tsumitateTable(3),
   'tsumitate-5': () => tsumitateTable(5),
   'tsumitate-72': () => table(['利回り', '72の法則', '正確な年数'], [1, 2, 3, 4, 5, 6, 8, 10].map((r) => [`${r}%`, `${(72 / r).toFixed(1).replace('.0', '')}年`, `${doubleYears(r).toFixed(1)}年`])),
