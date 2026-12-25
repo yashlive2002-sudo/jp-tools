@@ -46,6 +46,7 @@ const scenarios = {
   'wareki#grade': async (pg) => { await pg.click('[data-tab="grade"]'); await pg.fill('#fy', '2026'); return '2019年4月2日〜2020年4月1日'; },
   days: async (pg) => { await pg.fill('#a', '2026-01-01'); await pg.fill('#b', '2026-12-31'); return '364日'; },
   eigyobi: async (pg) => { await pg.fill('#a', '2026-05-01'); await pg.fill('#b', '2026-05-31'); return '18営業日'; },
+  'eigyobi#own': async (pg) => { await pg.click('#tool summary'); await pg.fill('#own', '8/13〜8/16 お盆'); await pg.fill('#a', '2026-08-01'); await pg.fill('#b', '2026-08-31'); return '18営業日'; },
   'eigyobi#add': async (pg) => { await pg.click('[data-tab="add"]'); await pg.fill('#c', '2026-09-18'); await pg.fill('#n', '1'); return '2026年9月24日（木）'; },
   age: async (pg) => { await pg.fill('#birth', '2000-04-02'); await pg.fill('#on', '2026-04-02'); return '満26歳'; },
   taishoku: async (pg) => { await pg.fill('#man', '800'); await pg.fill('#years', '10'); await pg.fill('#months', '2'); return '手取り 7,728,110円'; },
