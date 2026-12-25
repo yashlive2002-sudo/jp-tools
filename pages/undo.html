@@ -1,0 +1,70 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="burn">消費カロリー</button>
+    <button type="button" role="tab" data-tab="fat">体脂肪を減らす時間</button>
+  </div>
+  <div class="row"><label>運動・家事 <select id="act"><!--gen:undo-options--></select></label></div>
+  <div class="row"><label>体重 <input type="number" id="weight" inputmode="decimal" value="60" min="10" max="300" step="any" style="width:6em"> kg</label></div>
+  <div data-panel="burn"><div class="row"><label>時間 <input type="number" id="minutes" inputmode="numeric" value="30" min="1" max="1440" style="width:6em"> 分</label></div></div>
+  <div data-panel="fat">
+    <div class="row"><label>減らしたい体脂肪 <input type="number" id="fat" inputmode="decimal" value="1" min="0.1" max="50" step="any" style="width:5em"> kg</label></div>
+    <div class="row"><label>かける日数 <input type="number" id="days" inputmode="numeric" value="60" min="1" max="1000" style="width:6em"> 日</label></div>
+  </div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p><strong>消費カロリー（kcal）= メッツ × 時間（時間）× 体重（kg）</strong>で計算します。メッツは運動の強さで、静かに座っているときを1として、その何倍のエネルギーを使うかを表します。</p>
+<p>例：体重50kgの人が、ふつうの速さ（3メッツ）で30分歩くと、3 × 0.5 × 50 = <strong>75kcal</strong>です。</p>
+
+<h2>30分で消費するカロリーの早見表</h2>
+<!--gen:undo-table-->
+<p class="small">座っていても使うエネルギーを含んだ数字です。</p>
+
+<h2>「動いて増えた分」で考える</h2>
+<p>上の式には、<strong>何もしなくても使うエネルギー</strong>（1メッツ分）が入っています。やせるために効くのは、動いたことで増えた分です。このツールは両方を表示します。3メッツの散歩なら増えた分は3分の2、2メッツの料理なら半分です。</p>
+
+<h2>体脂肪1kgを減らすには</h2>
+<p>約<strong>7,000kcal</strong>が必要です。体重60kgの人がふつうの速さの散歩だけで減らすと、合計で約58時間かかります。運動だけで減らすのは時間がかかるので、食事を少し減らすことと組み合わせるのが現実的です。1日に必要なカロリーは<a href="{{base}}taisha/">基礎代謝の計算</a>で確かめられます。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>1万歩で何kcal消費しますか？</dt>
+  <dd>1歩を約70cmとすると7km、分速67mで約105分です。体重60kgなら約310kcalになります（歩幅で変わります）。</dd>
+  <dt>スマートウォッチの数字と違うのはなぜですか？</dt>
+  <dd>心拍数や年齢・性別を使って推定する機器が多く、式が違うためです。どちらも推定なので、同じ方法で比べ続けるのがおすすめです。</dd>
+  <dt>同じ運動でも人によって違いますか？</dt>
+  <dd>はい。体重が重いほど多くなり、強さや休憩の取り方、筋肉の量でも変わります。球技などは、休みをはさまずに続けた場合の目安です。</dd>
+</dl>
+
+<h2>出典と注意</h2>
+<ul class="small">
+  <li>厚生労働省 <a href="https://www.mhlw.go.jp/content/001194020.pdf" rel="noopener">健康づくりのための身体活動・運動ガイド2023（PDF）</a>（計算式、メッツ表、体脂肪1kgのエネルギー）。2026年12月確認</li>
+</ul>
+<p class="small">目安です。持病のある人や、運動で痛みや息苦しさが出る人は、医師に相談してから始めてください。</p>
+
+<script type="module">
+import { byKey, burn, minutesForFat } from '{{base}}assets/js/lib/undo.js';
+import { $, num, showError, tabs } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+let mode = 'burn';
+const n = (x) => Math.round(x).toLocaleString('ja-JP');
+function run() {
+  try {
+    const { name, mets } = byKey($('#act').value), weight = num($('#weight').value);
+    if (mode === 'burn') {
+      const r = burn({ mets, weight, minutes: num($('#minutes').value) });
+      out.innerHTML = `<span class="big">約${n(r.total)}kcal</span><br>うち、動いて増えた分 約${n(r.extra)}kcal<br><span class="small">${name}：${mets.toFixed(1)}メッツ</span>`;
+    } else {
+      const r = minutesForFat({ mets, weight, fat: num($('#fat').value), days: num($('#days').value) });
+      out.innerHTML = (r.minutes > 1440 ? '<span class="error">1日24時間では足りません。日数を増やすか、減らす量を小さくしてください。</span>' : `<span class="big">1日 約${n(r.minutes)}分</span>`) +
+        `<br>合計 ${n(r.kcal)}kcal ＝ 1日 約${n(r.perDay)}kcal<br><span class="small">食事の量を変えず、${name}（${mets.toFixed(1)}メッツ）だけで減らす場合。動いて増えた分で計算しています。</span>` +
+        (r.minutes > 120 && r.minutes <= 1440 ? '<p class="small">1日2時間を超えています。日数を延ばすか、食事の見直しと組み合わせてください。</p>' : '');
+    }
+  } catch (e) { showError(out, e.message); }
+}
+tabs($('#tool'));
+$('#tool').querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.tab; run(); }));
+$('#tool').addEventListener('input', run);
+$('#tool').addEventListener('change', run);
+run();
+</script>

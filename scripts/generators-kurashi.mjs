@@ -6,6 +6,8 @@ import { topPercent } from '../assets/js/lib/hensachi.js';
 import { sozokuPlan } from '../assets/js/lib/sozoku.js';
 import { rekinen } from '../assets/js/lib/zoyo.js';
 import { DOCS, inshi } from '../assets/js/lib/inshi.js';
+import { ACTIVITIES, byKey, burn } from '../assets/js/lib/undo.js';
+import { feetInches, convert } from '../assets/js/lib/tani.js';
 
 const n = (x) => Math.round(x).toLocaleString('ja-JP');
 export const table = (head, rows) => `<div class="table-wrap"><table><thead><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>\n${rows
@@ -19,7 +21,17 @@ const sozokuTable = (spouse) => table(['遺産の額', '子1人', '子2人', '�
 const yenMan = (x) => (x >= 1e8 ? `${x / 1e8}億円` : `${n(x / 1e4)}万円`);
 const inshiYen = (doc, amount) => `${n(inshi({ doc, amount, date: '2026-12-25' }).tax)}円`;
 
+const f1 = (x) => x.toLocaleString('ja-JP', { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+/** 2組を横に並べた対応表（スマホで縦に長くしないため）。 */
+const pairs = (a, b, list, fn) => { const h = Math.ceil(list.length / 2); return table([a, b, a, b], list.slice(0, h).map((x, i) => [x, fn(x), ...(list[i + h] === undefined ? ['', ''] : [`<strong>${list[i + h]}</strong>`, fn(list[i + h])])])); };
+
 export const kurashiGenerators = {
+  'undo-options': () => Object.entries(ACTIVITIES).map(([g, list]) => `<optgroup label="${g}">${list.map(([k, name]) => `<option value="${k}">${name}</option>`).join('')}</optgroup>`).join(''),
+  'undo-table': () => table(['運動・家事', '50kg', '60kg', '70kg'], ['walk', 'walk4', 'jog', 'run', 'bike', 'stairs', 'radio1', 'squat', 'swim', 'crawl', 'yoga', 'vacuum', 'weed', 'snow'].map((k) => { const { name, mets } = byKey(k); return [name, ...[50, 60, 70].map((weight) => n(burn({ mets, weight, minutes: 30 }).total))]; })),
+  'tani-inch': () => pairs('インチ', 'cm', [1, 2, 3, 5, 6, 7, 8, 10, 12, 13, 14, 15, 16, 20, 24, 27, 32, 43, 55, 65], (x) => f1(x * 2.54)),
+  'tani-height': () => pairs('身長', 'cm', ["5'0\"", "5'2\"", "5'4\"", "5'6\"", "5'8\"", "5'10\"", "6'0\"", "6'2\""], (x) => { const [a, b] = x.split("'").map(parseFloat); return f1(feetInches(a, b)); }),
+  'tani-pound': () => pairs('ポンド', 'kg', [1, 2, 5, 10, 20, 50, 100, 120, 140, 160, 180, 200], (x) => f1(convert('weight', x, 'lb').kg)),
+  'tani-temp': () => pairs('°F', '°C', [0, 32, 50, 60, 70, 80, 90, 100, 212, 300, 325, 350, 375, 400, 425, 450], (x) => f1(convert('temp', x, 'f').c)),
   'sozoku-spouse': () => sozokuTable(true),
   'sozoku-child': () => sozokuTable(false),
   'zoyo-table': () => table(['もらった額', '父母・祖父母から', 'それ以外から'], [110, 150, 200, 300, 400, 500, 700, 1000, 1500, 2000, 3000].map((m) => [`${n(m)}万円`, ...['special', 'general'].map((k) => `${n(rekinen({ [k]: m * 10000 }).tax)}円`)])),
