@@ -1,0 +1,75 @@
+<section class="tool" id="tool">
+  <label for="text" class="small">文章を貼り付けてください（入力内容は送信されません）</label>
+  <textarea id="text" style="min-height:140px">ﾔﾏﾀﾞ　ﾀﾛｳ　様
+ＴＥＬ：０３－１２３４－５６７８</textarea>
+  <div class="row"><label>変え方 <select id="preset"><!--gen:zenhan-presets--></select></label></div>
+  <details><summary>文字の種類ごとに選ぶ・ひらがな⇔カタカナ</summary>
+    <!--gen:zenhan-targets-->
+    <div class="row"><label>ひらがな・カタカナ <select id="kanaType"><option value="">そのまま</option><option value="kata">ひらがな → カタカナ</option><option value="hira">カタカナ → ひらがな</option></select></label></div>
+  </details>
+  <div class="result" id="out" aria-live="polite"></div>
+  <label for="res" class="small">結果</label>
+  <textarea id="res" readonly style="min-height:140px"></textarea>
+  <div class="row"><button type="button" id="copy">結果をコピー</button></div>
+</section>
+
+<p>貼り付けた文章の<strong>全角と半角を、まとめて変換</strong>します。英字・数字・記号・スペース・カタカナ・句読点を、種類ごとに「半角に」「全角に」「そのまま」から選べます。半角カナの全角への変換と、ひらがな⇔カタカナの変換もできます。</p>
+
+<h2>よくある使いどころ</h2>
+<ul>
+  <li><strong>「全角で入力してください」と言われる入力欄</strong>：住所の番地や名前を「すべて全角」で変えてから貼り付ける</li>
+  <li><strong>「半角で入力してください」と言われる入力欄</strong>：電話番号・郵便番号・メールアドレスを「すべて半角」にする</li>
+  <li><strong>名簿やデータの表記をそろえる</strong>：「英数字・記号は半角、カタカナは全角」にすると、半角カナと全角英数字が直ります</li>
+  <li><strong>銀行の振込データなどの半角カナ</strong>：「すべて半角」にします。使える文字や小さい文字の扱いは提出先ごとに違うので、指定を確認してください</li>
+</ul>
+
+<h2>変換の例</h2>
+<!--gen:zenhan-table-->
+
+<h2>変えない文字</h2>
+<ul>
+  <li>漢字、丸数字（①）、㈱や㎡のような1文字の記号は、そのまま残します</li>
+  <li>「〜」（波ダッシュ）や「−」「‐」「―」のような、横棒に似た記号の一部は変えません。全角の「－」と「～」は、半角の「-」「~」になります</li>
+  <li>半角の形がない「ヰ・ヱ・ヮ・ヵ・ヶ」は、全角のまま残ります</li>
+  <li>ひらがなには半角の形がありません。半角にしたいときは、先に「ひらがな → カタカナ」を選びます</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>全角と半角は、何が違いますか？</dt>
+  <dd>もとは文字の表示の幅の違いで、全角は漢字と同じ幅、半角はその半分ほどの幅です。コンピューターでは別の文字として扱われるので、「１」と「1」は検索や並べ替えで一致しないことがあります。</dd>
+  <dt>半角カナは使わないほうがよいですか？</dt>
+  <dd>環境によって文字化けや入力エラーの原因になることがあるので、指定がなければ全角がおすすめです。</dd>
+  <dt>濁点（ﾞ）はどう数えられますか？</dt>
+  <dd>半角カナの「ｶﾞ」は2文字、全角の「ガ」は1文字です。文字数に上限がある入力欄では、<a href="{{base}}mojisu/">文字数カウント</a>で確認してください。</dd>
+  <dt>改行や重なっている行も直せますか？</dt>
+  <dd><a href="{{base}}seiri/">改行・重複行の削除</a>を使ってください。全角と半角をそろえてから重なりを消すと、表記の違う同じ行がまとまります。</dd>
+</dl>
+
+<script type="module">
+import { convert, TARGETS, PRESETS } from '{{base}}assets/js/lib/zenhan.js';
+import { $ } from '{{base}}assets/js/ui.js';
+const keys = Object.keys(TARGETS);
+function run() {
+  const o = { kanaType: $('#kanaType').value };
+  for (const k of keys) o[k] = $(`#${k}`).value;
+  const r = convert($('#text').value, o);
+  $('#res').value = r.text;
+  $('#out').innerHTML = `<span class="big">${r.changed.toLocaleString('ja-JP')}文字を変換しました</span>`;
+}
+$('#preset').addEventListener('change', () => {
+  const p = PRESETS[$('#preset').value];
+  if (p) for (const k of keys) $(`#${k}`).value = p.opts[k];
+  run();
+});
+$('#tool').addEventListener('input', (e) => {
+  if (keys.includes(e.target.id)) $('#preset').value = '';
+  if (e.target.id !== 'preset') run();
+});
+$('#tool').addEventListener('change', run);
+$('#copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('#res').value); $('#copy').textContent = 'コピーしました'; } catch { $('#res').select(); $('#copy').textContent = '長押しでコピーしてください'; }
+  setTimeout(() => { $('#copy').textContent = '結果をコピー'; }, 1500);
+});
+run();
+</script>
