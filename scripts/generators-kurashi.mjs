@@ -41,6 +41,7 @@ import { renkyu, bridge, md } from '../assets/js/lib/calendar.js';
 import { stack } from '../assets/js/lib/tanka.js';
 import { GROUPS as SLEEP, guideText, bedtime, clock } from '../assets/js/lib/suimin.js';
 import { ribo } from '../assets/js/lib/ribo.js';
+import { convert as zenhanConvert, TARGETS as ZENHAN_TARGETS, PRESETS as ZENHAN_PRESETS } from '../assets/js/lib/zenhan.js';
 
 const n = (x) => Math.round(x).toLocaleString('ja-JP');
 const cityOptions = (pick) => CITIES.map(([tz, name]) => `<option value="${tz}"${tz === pick ? ' selected' : ''}>${name}</option>`).join('');
@@ -139,6 +140,9 @@ export const kurashiGenerators = {
     return table(['場所', '1月', '7月'], CITIES.slice(1).map(([tz, name]) => [name, ...[0, 6].map((mo) => h(tzDiff('Asia/Tokyo', tz, Date.UTC(2027, mo, 15))))]));
   },
   'kinzoku-table': () => table(['入社（4月1日）', '2027年3月末まで'], [2025, 2024, 2023, 2022, 2021, 2017, 2012, 2007, 2002, 1997, 1992, 1987].map((y) => [`${y}年`, `${period(`${y}-04-01`, '2027-03-31').years}年`])),
+  'zenhan-presets': () => `${Object.entries(ZENHAN_PRESETS).map(([k, p]) => `<option value="${k}">${p.label}</option>`).join('')}<option value="">自分で選ぶ</option>`,
+  'zenhan-targets': () => Object.entries(ZENHAN_TARGETS).map(([k, label]) => `<div class="row"><label>${label} <select id="${k}">${[['han', '半角に'], ['zen', '全角に'], ['', 'そのまま']].map(([v, t]) => `<option value="${v}"${ZENHAN_PRESETS.standard.opts[k] === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label></div>`).join('\n'),
+  'zenhan-table': () => table(['もとの文字', 'すべて半角', 'すべて全角'], ['ＡＢＣ１２３', 'abc123', 'パソコン', 'ﾃﾞｰﾀ', '（税込）', 'No.1!'].map((s) => [s, zenhanConvert(s, ZENHAN_PRESETS.han.opts).text, zenhanConvert(s, ZENHAN_PRESETS.zen.opts).text])),
   'calendar-months': () => Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}">${i + 1}月</option>`).join(''),
   'renkyu-2026': () => renkyuTable(2026),
   'renkyu-2027': () => renkyuTable(2027),

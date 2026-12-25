@@ -98,6 +98,7 @@ export const keywords = {
   rieki: '粗利 原価 値入 マージン 売価 仕入れ 飲食店',
   password: '乱数 セキュリティ ランダム 文字列',
   seiri: '改行 空白 重複 ソート 並べ替え リスト テキスト',
+  zenhan: '半角カナ 全角カタカナ 英数字 ひらがな カタカナ変換 文字幅',
   iro: 'カラーコード hex rgb cmyk 16進数 配色 コントラスト',
   jisa: '海外 世界 時刻 サマータイム 夏時間 ニューヨーク ハワイ',
   sabun: '比較 diff 違い 校正 テキスト',
@@ -109,7 +110,7 @@ export const keywords = {
 };
 
 // 入力をリンクにするボタンを出さないツール。名前やパスワードなど、他人に渡すと困る入力や長い文章が入るもの。
-export const noShare = ['password', 'qr', 'kuji', 'mojisu', 'romaji', 'seiri', 'sabun'];
+export const noShare = ['password', 'qr', 'kuji', 'mojisu', 'romaji', 'seiri', 'sabun', 'zenhan'];
 
 export const related = {
   calendar: ['eigyobi', 'days', 'yukyu', 'wareki'],
@@ -117,14 +118,15 @@ export const related = {
   suimin: ['jikan', 'timer', 'taisha', 'alcohol'],
   ribo: ['loan', 'risoku', 'kuriage', 'entai'],
   jisa: ['jikan', 'days', 'hayasa', 'timer'],
-  sabun: ['seiri', 'mojisu', 'romaji'],
+  sabun: ['seiri', 'mojisu', 'romaji', 'zenhan'],
+  zenhan: ['seiri', 'mojisu', 'romaji', 'sabun'],
   kinzoku: ['taishoku', 'yukyu', 'gakureki', 'days'],
   kakyu: ['nenkingaku', 'nenkin', 'zaishoku', 'izoku'],
   madoguchi: ['kogaku', 'iryohi', 'nenkinzei', 'shobyo'],
   nencho: ['nenshu', 'shotokuzei', 'iryohi', 'jutaku', 'furusato'],
   rieki: ['percent', 'shohizei', 'jigyo', 'warikan'],
   password: ['qr', 'shinsu', 'kuji', 'mojisu'],
-  seiri: ['mojisu', 'romaji', 'heikin', 'qr', 'sabun'],
+  seiri: ['zenhan', 'mojisu', 'romaji', 'sabun', 'heikin'],
   iro: ['shinsu', 'qr', 'hiritsu', 'percent'],
   shotokuzei: ['nenshu', 'jigyo', 'nenkinzei', 'iryohi', 'nencho'],
   nenkinzei: ['nenkingaku', 'zaishoku', 'shotokuzei', 'izoku', 'madoguchi'],
@@ -184,8 +186,8 @@ export const related = {
   age: ['wareki', 'gakureki', 'yakudoshi', 'nenkin', 'days'],
   yakudoshi: ['age', 'wareki', 'days'],
   percent: ['shohizei', 'warikan', 'hensachi', 'hiritsu', 'rieki', 'tanka'],
-  mojisu: ['romaji', 'age', 'qr', 'seiri', 'sabun'],
-  romaji: ['mojisu', 'wareki', 'qr', 'seiri', 'sabun'],
+  mojisu: ['zenhan', 'romaji', 'seiri', 'sabun', 'qr'],
+  romaji: ['zenhan', 'mojisu', 'wareki', 'seiri', 'sabun'],
   tsubo: ['shaku', 'tani', 'loan', 'percent', 'menseki'],
   shaku: ['tsubo', 'tani', 'bmi', 'percent', 'menseki'],
   bmi: ['taisha', 'undo', 'age', 'shaku'],
@@ -773,6 +775,14 @@ export const tools = [
     updated: '2026-12-25',
   },
   {
+    slug: 'zenhan',
+    category: 'text',
+    title: '全角⇔半角の変換',
+    h1: '全角⇔半角の変換ツール（半角カナ・英数字・記号・ひらがな⇔カタカナ）',
+    description: '文章の全角と半角をまとめて変換します。英字・数字・記号・スペース・カタカナを種類ごとに選べ、半角カナから全角への変換や、ひらがな⇔カタカナにも対応。貼り付けるとすぐ結果が出て、入力した内容は送信されません。',
+    updated: '2026-12-25',
+  },
+  {
     slug: 'seiri',
     category: 'text',
     title: '改行・重複行の削除',
@@ -809,7 +819,7 @@ export const tools = [
     category: 'work',
     title: '勤続年数の計算',
     h1: '勤続年数・在籍期間の計算（○年○か月・退職金の年数）',
-    description: '入社日と退職日から、勤続年数を○年○か月○日で計算します。退職金の税金で使う切り上げの年数、勤続10年・20年になる日、いくつかの会社の期間の合計にも対応。入社年ごとの早見表と、場面ごとの数え方の違いつき。',
+    description: '入社日と退職日から、勤続年数を○年○か月○日で計算します。退職金の税金で使う切り上げの年数、勤続10年・20年がそろう日、いくつかの会社の期間の合計にも対応。入社年ごとの早見表と、場面ごとの数え方の違いつき。',
     updated: '2026-12-25',
   },
   {

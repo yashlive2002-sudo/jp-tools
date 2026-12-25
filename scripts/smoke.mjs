@@ -166,6 +166,8 @@ const scenarios = {
   'rieki#cost': async (pg) => { await pg.click('[data-tab="cost"]'); return '原価は 700円 まで'; },
   password: async () => 'とても強い',
   'password#err': async (pg) => { for (const id of ['lower', 'upper', 'digit', 'sym']) await pg.uncheck(`#${id}`); return '使う文字を1つ以上'; },
+  zenhan: async (pg) => { if ((await pg.inputValue('#res')) !== 'ヤマダ　タロウ　様\nTEL:03-1234-5678') throw new Error('変換の結果が違う: ' + await pg.inputValue('#res')); return '文字を変換しました'; },
+  'zenhan#zen': async (pg) => { await pg.selectOption('#preset', 'han'); await pg.selectOption('#preset', 'zen'); await pg.click('summary'); await pg.selectOption('#kanaType', 'hira'); if ((await pg.inputValue('#res')).split('\n')[0] !== 'やまだ\u3000たろう\u3000様') throw new Error('全角・ひらがなの結果が違う'); return '文字を変換しました'; },
   seiri: async (pg) => { if ((await pg.inputValue('#res')) !== 'りんご\nみかん\nぶどう') throw new Error('整理の結果が違う'); return '5行 → 3行'; },
   iro: async () => '26, 115, 232',
   'iro#err': async (pg) => { await pg.fill('#code', 'zzz'); return 'のように入れてください'; },

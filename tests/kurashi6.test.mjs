@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CITIES, offset, instant, local, diff as tzDiff, diffText } from '../assets/js/lib/jisa.js';
 import { diff, compare } from '../assets/js/lib/sabun.js';
-import { period, sum, ceilYears, anniversary } from '../assets/js/lib/kinzoku.js';
+import { period, sum, ceilYears, anniversary, completes } from '../assets/js/lib/kinzoku.js';
 import { tools, keywords } from '../site.config.mjs';
 
 test('時差：夏時間と、日付をまたぐ時刻', () => {
@@ -23,6 +23,11 @@ test('勤続年数：両端を含む、月末、うるう年、合計', () => {
   const f = (a, b) => { const p = period(a, b); return [p.years, p.months, p.days]; };
   assert.deepEqual(f('2020-04-01', '2026-03-31'), [6, 0, 0]); assert.deepEqual(f('2020-04-01', '2026-04-01'), [6, 0, 1]); assert.deepEqual(f('2020-04-15', '2020-05-14'), [0, 1, 0]); assert.deepEqual(f('2024-01-31', '2024-02-28'), [0, 0, 29]); assert.deepEqual(f('2024-01-31', '2024-02-29'), [0, 1, 0]); assert.deepEqual(f('2026-01-01', '2026-01-01'), [0, 0, 1]); assert.equal(period('2024-01-01', '2024-12-31').total, 366);
   assert.equal(ceilYears(period('2016-04-01', '2026-06-10')), 11); assert.equal(ceilYears(period('2016-04-01', '2026-03-31')), 10);
-  const s = sum([period('2020-04-01', '2022-09-20'), period('2023-01-01', '2024-03-15')]); assert.deepEqual([s.years, s.months, s.days], [3, 8, 5]); assert.equal(anniversary('2024-02-29', 1), '2025-03-01'); assert.throws(() => period('2026-01-02', '2026-01-01'));
+  const s = sum([period('2020-04-01', '2022-09-20'), period('2023-01-01', '2024-03-15')]); assert.deepEqual([s.years, s.months, s.days], [3, 8, 5]); assert.equal(anniversary('2024-02-29', 1), '2025-03-01');
+  // 「勤続n年がそろう日」まで在籍すると、ちょうどn年になる
+  for (const [start, n, day] of [['2016-04-01', 10, '2026-03-31'], ['2024-02-29', 1, '2025-02-28'], ['2023-03-01', 1, '2024-02-29'], ['2020-01-01', 5, '2024-12-31']]) {
+    assert.equal(completes(start, n), day);
+    const x = period(start, day); assert.deepEqual([x.years, x.months, x.days], [n, 0, 0]);
+  } assert.throws(() => period('2026-01-02', '2026-01-01'));
 });
 test('すべてのツールに検索用の言葉がある', () => { for (const t of tools) assert.ok(keywords[t.slug], t.slug); for (const k of Object.keys(keywords)) assert.ok(tools.some((t) => t.slug === k), k); });

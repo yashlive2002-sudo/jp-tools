@@ -27,3 +27,5 @@ export function sum(list) {
 export const ceilYears = (p) => p.years + (p.months || p.days ? 1 : 0);
 /** 勤続 n 年になる日（入社日の n 年後の同じ日）。 */
 export const anniversary = (start, n) => new Date(addMonths(start, n * 12)).toISOString().slice(0, 10);
+/** 勤続 n 年がそろう日（この日まで在籍すると n 年ちょうど。入社日も1日と数えるので、n 年後の同じ日の前日）。 */
+export const completes = (start, n) => new Date(addMonths(start, n * 12) - DAY).toISOString().slice(0, 10);

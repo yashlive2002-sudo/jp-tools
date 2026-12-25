@@ -34,7 +34,7 @@
 </dl>
 
 <script type="module">
-import { period, sum, ceilYears, anniversary } from '{{base}}assets/js/lib/kinzoku.js';
+import { period, sum, ceilYears, completes } from '{{base}}assets/js/lib/kinzoku.js';
 import { $, showError, todayISO } from '{{base}}assets/js/ui.js';
 const out = $('#out'), S = [...document.querySelectorAll('.s')], E = [...document.querySelectorAll('.e')];
 E[0].value = todayISO();
@@ -44,7 +44,7 @@ function run() {
   try {
     const list = S.map((s, i) => [s.value, E[i].value]).filter(([a, b], i) => i === 0 || a || b).map(([a, b]) => period(a, b));
     const p = list.length > 1 ? sum(list) : list[0], next = [1, 3, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50].find((n) => n > p.years);
-    let ann = ''; if (list.length === 1 && next) { const [y, m, d] = anniversary(S[0].value, next).split('-').map(Number); ann = row(`勤続${next}年になる日`, `${y}年${m}月${d}日`); }
+    let ann = ''; if (list.length === 1 && next) { const [y, m, d] = completes(S[0].value, next).split('-').map(Number); ann = row(`勤続${next}年がそろう日`, `${y}年${m}月${d}日`); }
     out.innerHTML = `<span class="big">${list.length > 1 ? '合計 ' : ''}${text(p)}</span>
       <div class="table-wrap" style="margin-top:8px"><table><tbody>${list.length > 1 ? list.map((x, i) => row(`${i + 1}つ目`, text(x))).join('') : ''}${row('月の数', `${p.totalMonths.toLocaleString('ja-JP')}か月`)}${row('日数', `${p.total.toLocaleString('ja-JP')}日`)}${list.length === 1 ? row('退職所得控除の年数', `${ceilYears(p)}年`) : ''}${ann}</tbody></table></div>`;
   } catch (e) { showError(out, e.message); }
