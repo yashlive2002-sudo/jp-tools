@@ -1,0 +1,63 @@
+<section class="tool" id="tool">
+  <div class="row"><label>厚生年金の月額（基礎年金は入れない） <input type="number" id="kosei" inputmode="decimal" value="10" min="0" step="any" style="width:6em"> 万円</label></div>
+  <div class="row"><label>月給（額面） <input type="number" id="pay" inputmode="decimal" value="45" min="0" step="any" style="width:6em"> 万円</label></div>
+  <div class="row"><label>直近1年のボーナス <input type="number" id="bonus" inputmode="decimal" value="180" min="0" step="any" style="width:6em"> 万円</label></div>
+  <p class="small">年金の額は、年金証書や年金額改定通知書の「厚生年金」の年額を12で割ってください。</p>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>厚生年金を受け取りながら会社で働くと、<strong>年金と給料の合計が月65万円</strong>（2026年度）を超えた場合に、超えた分の<strong>半分</strong>だけ厚生年金が止まります。これを在職老齢年金といいます。</p>
+
+<h2>止まる額の早見表（1か月）</h2>
+<!--gen:zaishoku-table-->
+<p class="small">左の列は、ボーナス込みの年収を12で割った額です。横は厚生年金の月額（基礎年金を除く）です。</p>
+
+<h2>計算のしかた</h2>
+<ul>
+  <li>給料 ＝ 月給（標準報酬月額）＋ 直近1年のボーナス ÷ 12</li>
+  <li>厚生年金 ＋ 給料 が65万円以下 → <strong>全額もらえる</strong></li>
+  <li>65万円を超える → 超えた分 ÷ 2 が止まる</li>
+</ul>
+<p>例：厚生年金15万円、給料60万円なら、合計75万円。10万円超えているので、5万円が止まり、10万円を受け取れます。</p>
+
+<h2>知っておきたいこと</h2>
+<ul>
+  <li><strong>基礎年金は止まりません</strong>。いくら働いても全額受け取れます</li>
+  <li>対象は、厚生年金に入って働く人と、70歳以上で厚生年金のある会社に勤める人です。自営業の収入、家賃、株の利益は関係ありません</li>
+  <li>65万円は<strong>2026年4月からの基準</strong>です。基準は年度ごとに見直されます</li>
+  <li>働きながら納めた保険料は、65歳以上なら毎年10月分から年金に反映されます</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>止まった年金は、あとで戻ってきますか？</dt>
+  <dd>戻りません。会社を辞めたり給料が下がったりすると、そのあとの分から止まる額が変わります。</dd>
+  <dt>受け取りを繰り下げれば、止まらずに増やせますか？</dt>
+  <dd>繰り下げて増えるのは、働いていなければ止まらずに受け取れたはずの分だけです。止まる分は増額の対象になりません。</dd>
+  <dt>年金が全部止まると、家族の加算はどうなりますか？</dt>
+  <dd>厚生年金が全額止まると、配偶者や子の加給年金も止まります。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>日本年金機構 <a href="https://www.nenkin.go.jp/service/jukyu/seido/roureinenkin/zaishoku/20150401-01.html" rel="noopener">在職老齢年金の計算方法</a>、<a href="https://www.nenkin.go.jp/service/jukyu/seido/roureinenkin/zaishoku/20140421.html" rel="noopener">在職中の年金（在職老齢年金制度）</a>、<a href="https://www.nenkin.go.jp/service/jukyu/seido/roureinenkin/kuriage-kurisage/20140421-02.html" rel="noopener">年金の繰下げ受給</a></li>
+</ul>
+<p class="small">2026年（令和8年）12月確認。月給は、実際には「標準報酬月額」という区切りのよい額で計算するため、少しずれることがあります。月給は上限の65万円までで計算しています。厚生年金基金に入っていた人は計算が変わります。</p>
+
+<script type="module">
+import { zaishoku } from '{{base}}assets/js/lib/nenkin3.js';
+import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+const man = (s) => ($(s).value.trim() === '' ? 0 : Math.round(num($(s).value) * 10000));
+const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
+function run() {
+  try {
+    const kosei = man('#kosei'), r = zaishoku({ kosei, pay: man('#pay'), bonus: man('#bonus') });
+    out.innerHTML = `<span class="big">${r.stop ? `厚生年金は月 ${yen(r.pay)}` : '年金は止まりません'}</span><div>${r.stop ? (r.pay ? `月${yen(r.stop)}が止まります` : '厚生年金は全額止まります') : `厚生年金 月${yen(kosei)}を全額受け取れます`}</div>
+      <div class="table-wrap" style="margin-top:8px"><table><tbody>${row('厚生年金（月）', yen(kosei))}${row('給料（ボーナス込みの月割り）', yen(r.total))}${row('合計', yen(r.sum))}${row('止まる額（月）', yen(r.stop))}</tbody></table></div>
+      <div class="small">今のボーナスなら、月給${yen(r.free)}までは止まりません。</div>`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+run();
+</script>

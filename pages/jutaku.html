@@ -1,0 +1,89 @@
+<section class="tool" id="tool">
+  <div class="row"><label>家の種類 <select id="house"><option value="new">新築（建売・新築マンションも）</option><option value="used">中古</option></select></label></div>
+  <div class="row"><label>省エネ性能など <select id="kind"><option value="nintei">認定住宅（長期優良・低炭素）</option><option value="zeh">ZEH水準省エネ住宅</option><option value="shoene" selected>省エネ基準適合住宅</option><option value="other">そのほか・わからない</option></select></label></div>
+  <div class="row"><label>住み始める年 <select id="year"></select></label> <label><select id="month" aria-label="住み始める月"></select> 月</label></div>
+  <div class="row"><label><input type="checkbox" id="young"> 子育て世帯・若い夫婦（下の説明を参照）</label></div>
+  <div class="row" id="small-row"><label><input type="checkbox" id="small"> 床面積が40㎡以上50㎡未満</label></div>
+  <div class="row" id="early-row"><label><input type="checkbox" id="early"> <span id="early-text"></span></label></div>
+  <div class="row"><label>借りる額 <input type="number" id="principal" inputmode="decimal" value="3500" min="100" step="any"> 万円</label></div>
+  <div class="row"><label>金利 <input type="number" id="rate" inputmode="decimal" value="1" min="0" max="10" step="any" style="width:5em"> %</label> <label><input type="number" id="years" inputmode="numeric" value="35" min="10" max="50" style="width:5em"> 年で返す</label></div>
+  <div class="row"><label>1年の所得税 <input type="number" id="tax" inputmode="decimal" placeholder="空欄でも可" min="0" step="any" style="width:7.5em"> 万円</label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>住宅ローン控除は、<strong>年末のローン残高の0.7%</strong>が所得税から引かれる制度です。家の性能と住み始める年によって、上限と年数が変わります。</p>
+
+<h2>1年に引ける上限（2026年に住み始める場合）</h2>
+<!--gen:jutaku-table-->
+<p class="small">「子育て・若い夫婦」は、床面積50㎡以上の家が対象です。</p>
+
+<h2>「子育て世帯・若い夫婦」とは</h2>
+<p>住み始めた年の12月31日の時点で、次のどれかに当てはまる人です。</p>
+<ul>
+  <li>40歳未満で、配偶者がいる</li>
+  <li>40歳以上で、40歳未満の配偶者がいる</li>
+  <li>19歳未満の子など、扶養親族がいる</li>
+</ul>
+
+<h2>使うための主な条件</h2>
+<ul>
+  <li>家を取得した日から<strong>6か月以内</strong>に住み始め、その年の12月31日まで住み続けている</li>
+  <li>床面積が50㎡以上で、その年の合計所得が2,000万円以下</li>
+  <li>40㎡以上50㎡未満でも使える場合がある。その年の合計所得は1,000万円以下に限られる</li>
+  <li>ローンの返済期間が<strong>10年以上</strong></li>
+  <li>生計を共にしている親族などから買った家や、もらった家ではない</li>
+</ul>
+<p>床面積は、広告ではなく<strong>登記事項証明書</strong>の数字で判断します。マンションは広告の面積より小さくなることが多いので、50㎡前後の家は契約の前に確かめてください。</p>
+
+<h2>引ききれなかった分は？</h2>
+<p>控除額が所得税より多いときは、残りを<strong>翌年の住民税</strong>から引ける場合があります。住民税から引ける額には上限があるので、市区町村のページで確認してください。このツールの「所得税から引ける額」には、住民税の分は入っていません。</p>
+
+<h2>手続き</h2>
+<ul>
+  <li><strong>1年目</strong>：会社員も確定申告が必要です。税金が戻るだけの申告は、翌年1月1日から出せます</li>
+  <li><strong>2年目から</strong>：会社員は年末調整で受けられます</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>省エネ基準を満たさない新築は対象外ですか？</dt>
+  <dd>2024年以後に住み始める新築は、原則として対象外です。ただし、2023年12月31日までに建築確認を受けた家などは、2,000万円までを10年間使えます。省エネ基準適合住宅も、2028年からは同じように原則対象外になります。</dd>
+  <dt>中古の家は、2026年から変わったのですか？</dt>
+  <dd>はい。省エネ性能のある中古住宅は、控除を受けられる期間が10年から13年に延びました。認定住宅とZEH水準の家は、上限も上がっています。</dd>
+  <dt>夫婦で別々にローンを組んだときは？</dt>
+  <dd>それぞれが自分のローンの残高で控除を受けます。このツールでは、1人分ずつ計算してください。</dd>
+  <dt>繰上返済をすると損ですか？</dt>
+  <dd>年末の残高が減るので控除も減ります。金利が0.7%より低いと、控除の期間中は返さないほうが得になることがあります。返済期間の合計が10年未満になると、控除を受けられなくなるので注意してください。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1211-1.htm" rel="noopener">No.1211-1 住宅の新築等をし、令和4年以降に居住の用に供した場合</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1211-3.htm" rel="noopener">No.1211-3 中古住宅を取得し、令和4年以降に居住の用に供した場合</a></li>
+</ul>
+<p class="small">2026年（令和8年）12月確認。元利均等・ボーナス払いなし・金利が変わらない場合の目安です。家と土地の代金がローンの残高より少ないときは、代金をもとに計算します。不動産会社がリフォームして売る「買取再販住宅」と、増改築の場合は対象外です。</p>
+
+<script type="module">
+import { jutaku } from '{{base}}assets/js/lib/jutaku.js';
+import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+$('#year').innerHTML = [2022, 2023, 2024, 2025, 2026, 2027, 2028, 2029, 2030].map((y) => `<option value="${y}"${y === 2026 ? ' selected' : ''}>${y}年</option>`).join('');
+$('#month').innerHTML = Array.from({ length: 12 }, (_, i) => `<option${i === 11 ? ' selected' : ''}>${i + 1}</option>`).join('');
+const man = (n) => `${(n / 10000).toLocaleString('ja-JP', { maximumFractionDigits: 2 })}万円`;
+function run() {
+  try {
+    const house = $('#house').value, kind = $('#kind').value, year = Number($('#year').value);
+    const early = house === 'new' && ((kind === 'other' && year >= 2024) || (kind === 'shoene' && year >= 2028));
+    $('#early-row').hidden = !early;
+    $('#early-text').textContent = kind === 'other' ? '2023年12月までに建築確認を受けた（または2024年6月までに建てられた）' : '2027年12月までに建築確認を受けた（または2028年6月までに建てられた）';
+    $('#small-row').hidden = year < 2026;
+    const t = $('#tax').value.trim(), tax = t === '' ? undefined : Math.round(num(t) * 10000);
+    const r = jutaku({ principal: Math.round(num($('#principal').value) * 10000), rate: num($('#rate').value), years: num($('#years').value), month: Number($('#month').value), tax, house, kind, year, young: $('#young').checked, small: year >= 2026 && $('#small').checked, early: early && $('#early').checked });
+    if (!r.years) { out.innerHTML = '<span class="big">控除の対象外です</span><div>この年に住み始める新築は、省エネ性能の条件を満たす必要があります。</div>'; return; }
+    out.innerHTML = `<span class="big">${r.years}年間で 約${man(tax === undefined ? r.total : r.used)}</span><div>${tax === undefined ? '控除額の合計（所得税が十分にある場合）' : '所得税から引ける額の合計'}</div>${tax !== undefined && r.used < r.total ? `<div>引ききれない分 ${man(r.total - r.used)}は、一部を翌年の住民税から引ける場合があります</div>` : ''}<div>1年の上限 ${man(r.max)}（借入限度額 ${man(r.limit)}）</div>
+      <div class="table-wrap" style="margin-top:8px"><table><thead><tr><th>年</th><th>年末の残高</th><th>控除額</th></tr></thead><tbody>${r.rows.map((x) => `<tr><th>${x.year}</th><td>${man(Math.round(x.balance / 10000) * 10000)}</td><td>${yen(x.used)}</td></tr>`).join('')}</tbody></table></div>`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+$('#tool').addEventListener('change', run);
+run();
+</script>
