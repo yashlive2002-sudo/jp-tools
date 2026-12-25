@@ -1,0 +1,62 @@
+<section class="tool" id="tool">
+  <div class="row"><label>お酒 <select id="d1"></select></label> <label><input type="number" id="n1" inputmode="decimal" value="2" min="0" step="any" style="width:4em" aria-label="1つ目の杯数"> 杯・本</label></div>
+  <div class="row"><label>お酒 <select id="d2"></select></label> <label><input type="number" id="n2" inputmode="decimal" value="0" min="0" step="any" style="width:4em" aria-label="2つ目の杯数"> 杯・本</label></div>
+  <details><summary>量と度数を自分で入れる</summary>
+    <div class="row"><label><input type="number" id="ml" inputmode="decimal" placeholder="0" min="0" step="any" style="width:6em"> ml</label> <label>度数 <input type="number" id="pc" inputmode="decimal" placeholder="5" min="0" max="100" step="any" style="width:5em"> %</label></div>
+  </details>
+  <div class="row"><label>1週間に飲む日数 <input type="number" id="days" inputmode="numeric" value="7" min="0" max="7" style="width:4em"> 日</label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>お酒に含まれる<strong>純アルコール量</strong>（グラム）を計算します。体への影響は、お酒の量ではなく純アルコール量で考えます。</p>
+
+<h2>お酒の種類別の早見表</h2>
+<!--gen:alcohol-table-->
+<p class="small">度数は代表的な値です。缶やびんの表示に合わせて、上の入力欄で計算してください。</p>
+
+<h2>計算のしかた</h2>
+<p>純アルコール量（g）＝ 量（ml）× 度数 ÷ 100 × 0.8</p>
+<p>例：ビール500ml（5%）なら、500 × 0.05 × 0.8 ＝ <strong>20g</strong> です。</p>
+
+<h2>目安になる量</h2>
+<ul>
+  <li><strong>生活習慣病のリスクを高める量</strong>：1日あたり男性40g以上、女性20g以上</li>
+  <li>この量は「ここまでなら飲んでよい」という意味ではありません。厚生労働省のガイドラインも、個人の許容量を示すものではないとしています</li>
+  <li>高血圧や男性の食道がんなどは、少しの量でもリスクが上がるという研究があります。大腸がんは、1日20g（週150g）ほどからリスクが上がるとされています</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>度数の低いお酒なら安心ですか？</dt>
+  <dd>量が多ければ、純アルコール量は増えます。3%の500ml缶（12g）と、7%の350ml缶（約20g）のように、量と度数の両方で比べてください。</dd>
+  <dt>何時間たてば運転できますか？</dt>
+  <dd>アルコールが抜ける時間は、体質・体格・体調で大きく変わるため、このツールでは計算しません。お酒を飲んだら運転しないでください。翌朝に残っていることもあります。</dd>
+  <dt>飲まないほうがよいのは、どんなときですか？</dt>
+  <dd>20歳未満の人、妊娠中・授乳中の人は飲まないでください。薬を飲んでいる人や治療中の人は、医師に確認してください。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>厚生労働省 <a href="https://www.mhlw.go.jp/stf/newpage_38541.html" rel="noopener">健康に配慮した飲酒に関するガイドラインについて</a></li>
+</ul>
+<p class="small">2026年（令和8年）12月確認。飲酒の影響には個人差があります。飲む量を減らせないなどの悩みは、かかりつけ医や保健所、精神保健福祉センターに相談できます。</p>
+
+<script type="module">
+import { DRINKS, RISK, total } from '{{base}}assets/js/lib/alcohol.js';
+import { $, num, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+for (const [id, sel] of [['#d1', 1], ['#d2', 5]]) $(id).innerHTML = DRINKS.map(([name, , p], i) => `<option value="${i}"${i === sel ? ' selected' : ''}>${name.includes('%') || name.includes('度') ? name : `${name}（${p}%）`}</option>`).join('');
+const v = (s, d = 0) => ($(s).value.trim() === '' ? d : num($(s).value));
+const f = (x) => x.toLocaleString('ja-JP', { maximumFractionDigits: 1 });
+function run() {
+  try {
+    const pick = (s, n) => { const [, ml, p] = DRINKS[Number($(s).value)]; return [ml, p, v(n)]; };
+    const r = total([pick('#d1', '#n1'), pick('#d2', '#n2'), [v('#ml'), v('#pc', 5), 1]], v('#days'));
+    const over = r.day >= RISK.male ? '男性・女性とも、生活習慣病のリスクを高める量（男性40g・女性20g以上）です。' : r.day >= RISK.female ? '女性では、生活習慣病のリスクを高める量（20g以上）です。' : 'リスクを高める量（男性40g・女性20g以上）より少ない量です。少ないほどリスクは下がります。';
+    out.innerHTML = `<span class="big">純アルコール 約${f(r.day)}g</span><div>飲む日の1日分。1週間では約${f(r.week)}g</div><div class="small">${over}</div>`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+$('#tool').addEventListener('change', run);
+run();
+</script>

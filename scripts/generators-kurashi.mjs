@@ -20,6 +20,11 @@ import { entai, RATES } from '../assets/js/lib/entai.js';
 import { jigyo } from '../assets/js/lib/jigyo.js';
 import { convert as shinsu } from '../assets/js/lib/shinsu.js';
 import { factor } from '../assets/js/lib/yakusu.js';
+import { KINDS, limits, credit } from '../assets/js/lib/jutaku.js';
+import { zaishoku, izoku, shogai } from '../assets/js/lib/nenkin3.js';
+import { gakureki } from '../assets/js/lib/gakureki.js';
+import { DRINKS, grams } from '../assets/js/lib/alcohol.js';
+import { hms } from '../assets/js/lib/hayasa.js';
 
 const n = (x) => Math.round(x).toLocaleString('ja-JP');
 export const table = (head, rows) => `<div class="table-wrap"><table><thead><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>\n${rows
@@ -38,6 +43,13 @@ const f1 = (x) => x.toLocaleString('ja-JP', { maximumFractionDigits: 1, minimumF
 const pairs = (a, b, list, fn) => { const h = Math.ceil(list.length / 2); return table([a, b, a, b], list.slice(0, h).map((x, i) => [x, fn(x), ...(list[i + h] === undefined ? ['', ''] : [`<strong>${list[i + h]}</strong>`, fn(list[i + h])])])); };
 
 export const kurashiGenerators = {
+  'jutaku-table': () => ['new', 'used'].map((house) => `<h3>${house === 'new' ? '新築' : '中古'}</h3>${table(['', '上限', '子育て・若い夫婦', '期間'], Object.entries(KINDS).map(([kind, name]) => { const c = (young) => { const l = limits({ house, kind, year: 2026, young }); return l.years ? `${f1(credit(Infinity, l.limit) / 10000)}万円` : '対象外'; }; const y = limits({ house, kind, year: 2026 }).years; return [name, c(false), c(true), y ? `${y}年` : '―']; }))}`).join(''),
+  'zaishoku-table': () => table(['給料（月）', '年金5万円', '10万円', '15万円'], [40, 50, 55, 60, 65, 70, 80, 90].map((man) => [`${man}万円`, ...[5, 10, 15].map((k) => { const r = zaishoku({ kosei: k * 10000, pay: Math.min(man, 65) * 10000, bonus: Math.max(0, man - 65) * 120000 }); return r.stop ? (r.pay ? `<span style="white-space:nowrap">−${f1(r.stop / 10000)}万円</span>` : '全額停止') : '0円'; })])),
+  'izoku-table': () => table(['子の人数', '1年の額', '1か月あたり'], [1, 2, 3, 4].map((c) => { const r = izoku({ type: 'kokunen', who: 'wife', age: 40, children: c }); return [`${c}人`, `${n(r.kiso)}円`, `約${n(r.monthly)}円`]; })),
+  'shogai-table': () => table(['子の人数', '1級（1年）', '2級（1年）'], [0, 1, 2, 3].map((c) => [c ? `${c}人` : 'なし', ...[1, 2].map((grade) => { const r = shogai({ type: 'kokunen', grade, children: c }); return `${n(r.total)}円<br><span class="small">月 約${n(r.monthly)}円</span>`; })])),
+  'gakureki-table': () => table(['生まれた年', '中学 卒業', '高校 卒業', '大学 卒業'], Array.from({ length: 31 }, (_, i) => 2010 - i).map((y) => { const r = gakureki({ y, m: 4, d: 2 }).rows, c = (k) => `${r[k].year}年3月<br><span class="small">${r[k].wareki}</span>`; return [`${y}年度`, c(3), c(5), c(7)]; })),
+  'alcohol-table': () => table(['お酒', '度数', '純アルコール'], DRINKS.map(([name, ml, p]) => [`${name}<br><span class="small">${ml}ml</span>`, `${p}%`, `${f1(grams(ml, p))}g`])),
+  'pace-table': () => table(['1kmのペース', '10km', 'ハーフ', 'フル'], [240, 270, 300, 330, 341, 360, 390, 420, 450, 480].map((s) => [hms(s), ...[10, 21.0975, 42.195].map((km) => { const t = Math.round(s * km); return `${Math.floor(t / 3600)}:${String(Math.floor((t % 3600) / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`; })])),
   'kokunen-table': () => { const y = (r) => `${n((KISO_FULL_R8 * r) / 40)}円`; return table(['', '毎月払う額', '1年分で増える年金'], [['全額納付', `${n(PREMIUM_R8)}円`, y(1)], ...[...menjo({ income: 0 }).lines].reverse().map((l) => [l.name, `${n(l.pay)}円`, y(l.rate)]), ['学生納付特例・納付猶予', '0円', '0円'], ['未納', '0円', '0円']]); },
   'kokunen-limit': () => table(['扶養の人数', '全額免除・納付猶予', '半額免除・学生納付特例'], [0, 1, 2, 3].map((d) => { const r = menjo({ income: 0, dependents: d }); return [`${d}人`, `${n(r.lines[0].limit / 10000)}万円以下`, `${n(r.gakusei / 10000)}万円＋社会保険料など 以下`]; })),
   'kabu-table': () => table(['利益', '税金', '残る額'], [10000, 50000, 100000, 200000, 300000, 500000, 1000000, 3000000, 5000000, 10000000].map((g) => { const t = kabuTax(g).total; return [`${n(g / 10000)}万円`, `${n(t)}円`, `${n(g - t)}円`]; })),

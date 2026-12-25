@@ -1,0 +1,79 @@
+<section class="tool" id="tool">
+  <div class="row"><label>初めて病院に行った日に入っていた年金 <select id="type"><option value="kosei">厚生年金（会社員・公務員）</option><option value="kokunen">国民年金だけ（自営業・学生・扶養の配偶者など）</option></select></label></div>
+  <div class="row"><label>障害の等級 <select id="grade"><option value="1">1級</option><option value="2" selected>2級</option><option value="3">3級</option></select></label></div>
+  <div class="row"><label>子の人数（高校を卒業する年度まで） <input type="number" id="children" inputmode="numeric" value="0" min="0" max="20" style="width:5em"> 人</label></div>
+  <div id="kosei-rows">
+    <div class="row"><label><input type="checkbox" id="spouse"> 生計を維持している65歳未満の配偶者がいる</label></div>
+    <div class="row"><label>会社員の年数 <input type="number" id="years" inputmode="decimal" value="10" min="0" max="54" step="any" style="width:5em"> 年</label></div>
+    <div class="row"><label>平均の月給（額面） <input type="number" id="pay" inputmode="decimal" value="30" min="0" step="any" style="width:6em"> 万円</label></div>
+    <div class="row"><label>平均のボーナス（1年の合計） <input type="number" id="bonus" inputmode="decimal" value="60" min="0" step="any" style="width:6em"> 万円</label></div>
+  </div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>病気やけがで生活や仕事に制限があるときに受け取れる<strong>障害年金</strong>の目安を計算します。働いている世代でも対象になり、税金はかかりません。</p>
+
+<h2>障害基礎年金の額（2026年度）</h2>
+<!--gen:shogai-table-->
+
+<h2>どちらを受け取れるか</h2>
+<ul>
+  <li><strong>初診日</strong>（その病気やけがで初めて医師にかかった日）に入っていた年金で決まります</li>
+  <li>厚生年金に入っていた人は、1級・2級なら基礎年金と厚生年金の両方。3級は厚生年金だけです（最低でも年635,500円）</li>
+  <li>国民年金だけの人は、1級と2級が対象です。3級はありません</li>
+  <li>会社員の年数が25年に満たなくても、<strong>25年分</strong>として計算します</li>
+</ul>
+
+<h2>等級の目安</h2>
+<ul>
+  <li><strong>1級</strong>：人の助けがなければ、日常生活のことがほとんどできない</li>
+  <li><strong>2級</strong>：いつも助けが必要なわけではないが、日常生活がとても難しく、働いて収入を得ることができない</li>
+  <li><strong>3級</strong>：働くことに大きな制限がある</li>
+</ul>
+<p class="small">障害者手帳の等級とは別の基準です。実際の等級は、診断書などをもとに日本年金機構が決めます。</p>
+
+<h2>受け取るための条件</h2>
+<ul>
+  <li>初診日の前日の時点で、加入する期間の3分の2以上が納付か免除になっている</li>
+  <li>2036年3月末までに初診日があり、65歳未満なら、直近1年間に未納がなければよい</li>
+  <li>20歳になる前に初診日がある人は、納付の条件はありません（所得による制限があります）</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>さかのぼって受け取れますか？</dt>
+  <dd>障害認定日（原則として初診日から1年6か月後）に条件を満たしていれば、その翌月分から受け取れます。さかのぼれるのは5年分までです。</dd>
+  <dt>あとから症状が重くなったときは？</dt>
+  <dd>重くなってから請求できます。請求した月の翌月分からの支給になるので、早めに相談してください。請求できるのは65歳の誕生日の前々日までです。</dd>
+  <dt>働いていると、もらえませんか？</dt>
+  <dd>働いているだけで対象外になるわけではありません。仕事の内容や、職場で受けている配慮なども見て判断されます。</dd>
+  <dt>傷病手当金と両方もらえますか？</dt>
+  <dd>傷病手当金は最長1年6か月で、障害年金はその後に受け取り始める形が考えられます。同じ病気で重なる期間は、調整されることがあります。加入している健康保険に確認してください。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>日本年金機構 <a href="https://www.nenkin.go.jp/service/jukyu/seido/shougainenkin/jukyu-yoken/20150514.html" rel="noopener">障害基礎年金の受給要件・請求時期・年金額</a>、<a href="https://www.nenkin.go.jp/service/jukyu/seido/shougainenkin/jukyu-yoken/20150401-02.html" rel="noopener">障害厚生年金の受給要件・請求時期・年金額</a>、<a href="https://www.nenkin.go.jp/service/yougo/sagyo/ninteibi.html" rel="noopener">障害認定日</a></li>
+</ul>
+<p class="small">2026年（令和8年）12月確認。2026年度の額で、1956年4月2日以後に生まれた人が対象です。会社員の分は、入力した平均の月給がずっと続いたとした目安です。会社員の年数は、障害認定日のある月までを入れてください。</p>
+
+<script type="module">
+import { shogai } from '{{base}}assets/js/lib/nenkin3.js';
+import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+const v = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
+const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
+function run() {
+  try {
+    const type = $('#type').value, grade = Number($('#grade').value);
+    $('#kosei-rows').hidden = type === 'kokunen';
+    const r = shogai({ type, grade, children: v('#children'), spouse: $('#spouse').checked, years: v('#years'), pay: v('#pay') * 10000, bonus: v('#bonus') * 10000 });
+    out.innerHTML = r.total ? `<span class="big">1か月 約${yen(r.monthly)}</span><div>1年で 約${yen(r.total)}</div>
+      <div class="table-wrap" style="margin-top:8px"><table><thead><tr><th>内訳</th><th>1年の額</th></tr></thead><tbody>${grade < 3 ? row('障害基礎年金（子の加算を含む）', yen(r.kiso)) : ''}${type === 'kosei' ? row(`障害厚生年金（${r.floor ? '最低保障額' : '目安'}）`, yen(r.kosei)) : ''}${r.kakyu ? row('配偶者の加算', yen(r.kakyu)) : ''}</tbody></table></div>`
+      : '<span class="big">受け取れる年金はありません</span><div>国民年金だけの場合、対象になるのは1級と2級です。</div>';
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+$('#tool').addEventListener('change', run);
+run();
+</script>
