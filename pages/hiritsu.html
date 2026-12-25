@@ -1,0 +1,84 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="fourth">比の□を求める</button>
+    <button type="button" role="tab" data-tab="simple">簡単な比・分ける</button>
+    <button type="button" role="tab" data-tab="scale">縮尺</button>
+  </div>
+  <div data-panel="fourth">
+    <div class="row"><label><input type="number" id="a" inputmode="decimal" value="2" min="0" step="any" style="width:5em" aria-label="1つ目の数"></label> ： <label><input type="number" id="b" inputmode="decimal" value="3" min="0" step="any" style="width:5em" aria-label="2つ目の数"></label></div>
+    <div class="row">＝ <label><input type="number" id="c" inputmode="decimal" value="10" min="0" step="any" style="width:5em" aria-label="3つ目の数"></label> ： □</div>
+  </div>
+  <div data-panel="simple">
+    <div class="row"><label>比（空白か「:」で区切る） <input type="text" id="list" value="1920 : 1080" autocomplete="off"></label></div>
+    <div class="row"><label>この比で分ける合計（なくてもよい） <input type="number" id="total" inputmode="decimal" value="" min="0" step="any"></label></div>
+  </div>
+  <div data-panel="scale">
+    <div class="row"><label>求めるもの <select id="want"><option value="real">実際の長さ</option><option value="map">地図・図面の長さ</option><option value="scale">縮尺</option></select></label></div>
+    <div class="row" id="s-row"><label>縮尺 1 ： <input type="number" id="s" inputmode="numeric" value="25000" min="1" step="any"></label></div>
+    <div class="row" id="map-row"><label>地図・図面の長さ <input type="number" id="map" inputmode="decimal" value="4" min="0" step="any" style="width:6em"> cm</label></div>
+    <div class="row" id="real-row"><label>実際の長さ <input type="number" id="real" inputmode="decimal" value="1" min="0" step="any" style="width:6em"></label> <label><select id="ru" aria-label="実際の長さの単位"><option value="100000">km</option><option value="100">m</option><option value="1">cm</option></select></label></div>
+  </div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>比の計算をまとめてできます。<strong>「2：3 ＝ 10：□」の□</strong>、いちばん簡単な整数の比、合計を比で分ける計算、地図や図面の縮尺に対応しています。</p>
+
+<h2>比の□の求め方</h2>
+<p>「内側の2つをかけた数」と「外側の2つをかけた数」は同じになります。2：3 ＝ 10：□ なら、3 × 10 ＝ 2 × □ なので、□ ＝ 30 ÷ 2 ＝ <strong>15</strong> です。</p>
+<ul>
+  <li><strong>料理</strong>：2人分でしょうゆ30mLなら、5人分は 2：30 ＝ 5：□ で 75mL</li>
+  <li><strong>めんつゆ</strong>：つゆ1に水3で薄めるなら、つゆ50mLに水は 1：3 ＝ 50：□ で 150mL</li>
+  <li><strong>写真のサイズ</strong>：横1920・縦1080の画像を横1200にすると、縦は 675</li>
+</ul>
+
+<h2>合計を比で分ける</h2>
+<p>1,000円を2：3で分けるなら、合計を 2 ＋ 3 ＝ 5 で割り、それぞれの数をかけます。1,000 ÷ 5 ＝ 200 なので、400円と600円です。</p>
+
+<h2>縮尺と実際の長さ</h2>
+<!--gen:scale-table-->
+<ul>
+  <li>実際の長さ ＝ 地図の長さ × 縮尺の数字</li>
+  <li>面積は、縮尺の数字を<strong>2回</strong>かけます。1：100の図面の1㎠は、実際には1㎡です</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>「比」と「割合」は何が違いますか？</dt>
+  <dd>2：3のように並べて表すのが比、「3は2の1.5倍」「150%」のように1つの数で表すのが割合です。</dd>
+  <dt>画面の16：9は、どうやって出ますか？</dt>
+  <dd>1920：1080 を、両方を割り切れるいちばん大きい数の120で割ると、16：9 になります。</dd>
+  <dt>図面をコピーしたら、縮尺が合いません。</dt>
+  <dd>拡大・縮小して印刷すると縮尺が変わります。図面に長さが書かれている部分を測って「縮尺」を求めると、本当の縮尺がわかります。</dd>
+</dl>
+
+<script type="module">
+import { fourth, simplify, share, real, onMap, scaleOf } from '{{base}}assets/js/lib/hi.js';
+import { $, num, showError, tabs } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+let mode = 'fourth';
+const f = (x, d = 4) => x.toLocaleString('ja-JP', { maximumFractionDigits: d });
+const len = (cm) => (cm >= 100000 ? `${f(cm / 100000)}km` : cm >= 100 ? `${f(cm / 100)}m` : `${f(cm)}cm`);
+function run() {
+  try {
+    if (mode === 'fourth') {
+      const [a, b, c] = ['#a', '#b', '#c'].map((s) => num($(s).value)), x = fourth(a, b, c);
+      out.innerHTML = `<span class="big">□ ＝ ${f(x)}</span><div>${f(a)}：${f(b)} ＝ ${f(c)}：${f(x)}</div><div class="small">${f(b)} × ${f(c)} ÷ ${f(a)}</div>`;
+    } else if (mode === 'simple') {
+      const list = $('#list').value.replace(/[０-９．]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0)).split(/[\s:：,、]+/).filter(Boolean).map(Number);
+      const s = simplify(list), t = $('#total').value.trim();
+      out.innerHTML = `<span class="big">${s.map((x) => x.toLocaleString('ja-JP')).join('：')}</span>${list.length === 2 ? `<div>1：${f(list[1] / list[0])}（${f((list[1] / list[0]) * 100, 2)}%）</div>` : ''}${t === '' ? '' : `<div>${f(num(t))}を分けると <strong>${share(num(t), list).map((x) => f(x, 2)).join(' と ')}</strong></div>`}`;
+    } else {
+      const want = $('#want').value, act = () => num($('#real').value) * Number($('#ru').value);
+      $('#s-row').hidden = want === 'scale'; $('#map-row').hidden = want === 'map'; $('#real-row').hidden = want === 'real';
+      if (want === 'real') { const x = real(num($('#map').value), num($('#s').value)); out.innerHTML = `<span class="big">実際は ${len(x)}</span><div>${f(x, 2)}cm</div>`; }
+      else if (want === 'map') { const x = onMap(act(), num($('#s').value)); out.innerHTML = `<span class="big">地図・図面では ${f(x)}cm</span><div>${f(x * 10)}mm</div>`; }
+      else out.innerHTML = `<span class="big">縮尺 1：${f(scaleOf(num($('#map').value), act()), 2)}</span>`;
+    }
+  } catch (e) { showError(out, e.message); }
+}
+tabs($('#tool'));
+$('#tool').querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.tab; run(); }));
+$('#tool').addEventListener('input', run);
+$('#tool').addEventListener('change', run);
+run();
+</script>

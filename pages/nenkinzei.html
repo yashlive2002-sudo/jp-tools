@@ -1,0 +1,72 @@
+<section class="tool" id="tool">
+  <div class="row"><label>年金の額（1年・額面） <input type="number" id="income" inputmode="decimal" value="200" min="0" step="any" style="width:5em"> 万円</label></div>
+  <div class="row"><label>年齢（12月31日の時点） <select id="senior"><option value="1">65歳以上</option><option value="0">65歳未満</option></select></label></div>
+  <div class="row"><label>介護・健康保険料（1年） <input type="number" id="shakai" inputmode="decimal" value="15" min="0" step="any" style="width:5em"> 万円</label></div>
+  <div class="row"><label><input type="checkbox" id="spouse"> 配偶者控除を使う（配偶者の所得が62万円以下）</label></div>
+  <div class="row"><label>そのほかの控除（1年） <input type="number" id="other" inputmode="decimal" value="0" min="0" step="any" style="width:5em"> 万円</label></div>
+  <p class="small">保険料の15万円は仮の額です。「年金振込通知書」や納入通知書の額を1年分に直して入れてください。</p>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>年金にも所得税と住民税がかかります。ただし<strong>65歳以上は年110万円まで</strong>の年金なら所得が0円になり、そのほかの控除もあるので、税金がかからない人も多くいます。遺族年金と障害年金には税金がかかりません。</p>
+
+<h2>年金の額と税金の早見表（65歳以上・1人暮らし）</h2>
+<!--gen:nenkinzei-table-->
+<p class="small">介護・健康保険料を引かずに計算した、多めの目安です。保険料を払っていると、税金はこれより少なくなります。</p>
+
+<h2>年金の「所得」の計算</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>年金の額（1年）</th><th>65歳以上</th><th>65歳未満</th></tr></thead>
+  <tbody>
+    <tr><th>60万円以下</th><td>0円</td><td>0円</td></tr>
+    <tr><th>110万円以下</th><td>0円</td><td>年金 − 60万円</td></tr>
+    <tr><th>130万円未満</th><td>年金 − 110万円</td><td>年金 − 60万円</td></tr>
+    <tr><th>330万円未満</th><td>年金 − 110万円</td><td>年金×75% − 27.5万円</td></tr>
+    <tr><th>410万円未満</th><td colspan="2">年金×75% − 27.5万円</td></tr>
+    <tr><th>770万円未満</th><td colspan="2">年金×85% − 68.5万円</td></tr>
+    <tr><th>1,000万円未満</th><td colspan="2">年金×95% − 145.5万円</td></tr>
+    <tr><th>1,000万円以上</th><td colspan="2">年金 − 195.5万円</td></tr>
+  </tbody>
+</table></div>
+<p class="small">年金以外の所得が1,000万円以下の人の表です。</p>
+
+<h2>確定申告は必要？</h2>
+<ul>
+  <li>年金が<strong>年400万円以下</strong>で、年金以外の所得が<strong>20万円以下</strong>なら、所得税の確定申告はいりません</li>
+  <li>医療費が多かった年や、生命保険料などの控除を使いたいときは、申告すると税金が戻ることがあります</li>
+  <li>確定申告がいらない人でも、住民税の申告が必要な場合があります。市区町村に確認してください</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>働いた給料もあるときは？</dt>
+  <dd>給料の所得と年金の所得を足して計算します。このツールは、収入が年金だけの人向けです。</dd>
+  <dt>企業年金や個人年金も入れますか？</dt>
+  <dd>会社の企業年金は、公的年金と合計して入れてください。生命保険会社などと個人で契約した個人年金は計算のしかたが違うので、入れないでください。</dd>
+  <dt>介護保険料は、いくら引かれますか？</dt>
+  <dd>市区町村と所得で変わります。65歳になると年金から引かれるようになります（最初のうちは納付書で払うことがあります）。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1600.htm" rel="noopener">No.1600 公的年金等の課税関係</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1199.htm" rel="noopener">No.1199 基礎控除</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2260.htm" rel="noopener">No.2260 所得税の税率</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1191.htm" rel="noopener">No.1191 配偶者控除</a></li>
+</ul>
+<p class="small">2026年（令和8年）12月確認。2026年分の税金の目安です。配偶者控除は70歳未満の額で計算しています。配偶者が70歳以上なら、税金はこれより少なくなります。住民税がかからない基準は東京23区などの額で、地域によって低いことがあります。</p>
+
+<script type="module">
+import { nenkinTax } from '{{base}}assets/js/lib/shotokuzei.js';
+import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+const man = (s) => ($(s).value.trim() === '' ? 0 : Math.round(num($(s).value) * 10000));
+const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
+function run() {
+  try {
+    const shakai = man('#shakai'), r = nenkinTax({ income: man('#income'), senior: $('#senior').value === '1', shakai, spouse: $('#spouse').checked, other: man('#other') });
+    out.innerHTML = `<span class="big">${r.tax + r.jumin ? `税金 約${yen(r.tax + r.jumin)}` : '税金はかかりません'}</span><div>1か月あたりの手取り 約${yen(r.net / 12)}</div>
+      <div class="table-wrap" style="margin-top:8px"><table><tbody>${row('年金の所得', yen(r.shotoku))}${row('所得税', yen(r.tax))}${row('住民税（目安）', yen(r.jumin))}${row('介護・健康保険料', yen(shakai))}${row('1年の手取り', yen(r.net))}</tbody></table></div>`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+$('#tool').addEventListener('change', run);
+run();
+</script>

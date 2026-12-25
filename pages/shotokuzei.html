@@ -1,0 +1,82 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="shotoku">所得と控除から</button>
+    <button type="button" role="tab" data-tab="kazei">課税所得から</button>
+  </div>
+  <div data-panel="shotoku">
+    <div class="row"><label>所得の合計 <input type="number" id="shotoku" inputmode="decimal" value="400" min="0" step="any"> 万円</label></div>
+    <div class="row"><label>控除の合計（基礎控除を除く） <input type="number" id="kojo" inputmode="decimal" value="80" min="0" step="any"> 万円</label></div>
+    <p class="small">給料の人の「所得」は、源泉徴収票の「給与所得控除後の金額」です。控除は、社会保険料・配偶者・扶養・生命保険料・iDeCoなどの合計です。</p>
+  </div>
+  <div data-panel="kazei"><div class="row"><label>課税される所得 <input type="number" id="kazei" inputmode="numeric" value="3000000" min="0"> 円</label></div></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>所得税は、<strong>所得から控除を引いた残り（課税所得）</strong>に、5〜45%の率をかけて計算します。率が高くなるのは、段の境目を<strong>超えた部分だけ</strong>です。</p>
+
+<h2>所得税の速算表</h2>
+<!--gen:shotokuzei-rates-->
+<p class="small">所得税 ＝ 課税所得（1,000円未満切り捨て）× 率 − 控除額。これに2.1%の復興特別所得税などを足します。</p>
+
+<h2>課税所得別の税額</h2>
+<!--gen:shotokuzei-table-->
+
+<h2>計算の例（課税所得700万円）</h2>
+<ul>
+  <li>7,000,000円 × 23% − 636,000円 ＝ <strong>974,000円</strong></li>
+  <li>復興特別所得税：974,000円 × 2.1% ＝ 20,454円</li>
+  <li>合計 994,454円 → 100円未満を切り捨てて <strong>994,400円</strong></li>
+</ul>
+
+<h2>「税率が上がると手取りが減る」は誤解です</h2>
+<p>課税所得が330万円を超えると率は10%から20%に上がりますが、20%がかかるのは超えた部分だけです。課税所得が1万円増えて段をまたいでも、増える税金は最大でも約2,000円で、<strong>手取りが逆に減ることはありません</strong>。</p>
+
+<h2>基礎控除（2026年分・2027年分）</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>所得の合計</th><th>基礎控除</th></tr></thead>
+  <tbody>
+    <tr><th>489万円以下</th><td>104万円</td></tr>
+    <tr><th>489万円超〜655万円</th><td>67万円</td></tr>
+    <tr><th>655万円超〜2,350万円</th><td>62万円</td></tr>
+    <tr><th>2,350万円超〜2,400万円</th><td>48万円</td></tr>
+    <tr><th>2,400万円超〜2,450万円</th><td>32万円</td></tr>
+    <tr><th>2,450万円超〜2,500万円</th><td>16万円</td></tr>
+    <tr><th>2,500万円超</th><td>0円</td></tr>
+  </tbody>
+</table></div>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>2027年から「防衛特別所得税」が増えるのですか？</dt>
+  <dd>2027年分から1%の防衛特別所得税が始まりますが、復興特別所得税が2.1%から1.1%に下がります。合計は2.1%のままで、毎年の税額は変わりません。</dd>
+  <dt>控除が1万円増えると、税金はいくら減りますか？</dt>
+  <dd>1万円 × 自分の税率（＋2.1%分）です。税率10%の人なら約1,000円、20%の人なら約2,000円減ります。</dd>
+  <dt>住民税も同じ率ですか？</dt>
+  <dd>違います。住民税の所得割は、所得にかかわらず約10%です。このツールには入っていません。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2260.htm" rel="noopener">No.2260 所得税の税率</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1199.htm" rel="noopener">No.1199 基礎控除</a></li>
+</ul>
+<p class="small">2026年（令和8年）12月確認。給料や事業の所得など、合わせて計算する所得の税額です。退職金、不動産や株を売った利益は別に計算します。住宅ローン控除などの税額控除は、出た税額からさらに引きます。</p>
+
+<script type="module">
+import { incomeTax, fromShotoku } from '{{base}}assets/js/lib/shotokuzei.js';
+import { $, num, yen, showError, tabs } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+let mode = 'shotoku';
+const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
+function run() {
+  try {
+    const kojo = $('#kojo').value.trim() === '' ? 0 : Math.round(num($('#kojo').value) * 10000);
+    const r = mode === 'shotoku' ? fromShotoku(Math.round(num($('#shotoku').value) * 10000), kojo) : incomeTax(num($('#kazei').value));
+    out.innerHTML = `<span class="big">所得税 ${yen(r.total)}</span><div>${r.kazei ? `いちばん上の部分にかかる率は ${r.rate}%` : '課税される所得がないので、税金はかかりません'}</div>
+      <div class="table-wrap" style="margin-top:8px"><table><tbody>${mode === 'shotoku' ? row('基礎控除', yen(r.kiso)) : ''}${row('課税される所得', yen(r.kazei))}${row('所得税', yen(r.base))}${row('復興特別所得税など（2.1%）', yen(r.fukko))}${row('合計（100円未満切り捨て）', yen(r.total))}</tbody></table></div>`;
+  } catch (e) { showError(out, e.message); }
+}
+tabs($('#tool'));
+$('#tool').querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.tab; run(); }));
+$('#tool').addEventListener('input', run);
+run();
+</script>

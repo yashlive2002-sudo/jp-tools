@@ -1,0 +1,82 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="text">URL・文字</button>
+    <button type="button" role="tab" data-tab="wifi">Wi-Fi</button>
+  </div>
+  <div data-panel="text"><label for="text" class="small">URLや文字を入れてください（入力内容は送信されません）</label><textarea id="text" style="min-height:90px">https://yashlive2002-sudo.github.io/jp-tools/</textarea></div>
+  <div data-panel="wifi">
+    <div class="row"><label>ネットワーク名（SSID） <input type="text" id="ssid" value="my-wifi" autocomplete="off" autocapitalize="off" spellcheck="false"></label></div>
+    <div class="row"><label>パスワード <input type="text" id="pass" value="password123" autocomplete="off" autocapitalize="off" spellcheck="false"></label></div>
+    <div class="row"><label>種類 <select id="sec"><option value="WPA">WPA・WPA2・WPA3（ふつうはこれ）</option><option value="WEP">WEP</option><option value="nopass">パスワードなし</option></select></label></div>
+    <div class="row"><label><input type="checkbox" id="hidden"> ネットワーク名を隠している</label></div>
+  </div>
+  <div class="row"><label>汚れへの強さ <select id="ec"><option value="L">低い（小さく作れる）</option><option value="M" selected>ふつう</option><option value="Q">高い</option><option value="H">とても高い</option></select></label></div>
+  <div class="result" id="out" aria-live="polite"><div id="img" style="max-width:260px;margin:0 auto"></div><div id="info" class="small" style="text-align:center;margin-top:8px"></div></div>
+  <div class="row"><button type="button" id="png">画像（PNG）を保存</button> <button type="button" class="secondary" id="svg">SVGを保存</button></div>
+</section>
+
+<p>URLや文字、Wi-Fiの設定から<strong>QRコード</strong>を作って、画像で保存できます。登録はいらず、<strong>有効期限もありません</strong>。入力した内容は、お使いのブラウザの中だけで処理します。</p>
+
+<h2>印刷するときのコツ</h2>
+<ul>
+  <li><strong>まわりの白い余白</strong>を切らないでください。読み取りに必要な部分で、保存した画像には含まれています</li>
+  <li>名刺やチラシでは<strong>2cm角以上</strong>を目安に。文字が多いほど模様が細かくなるので、大きくします</li>
+  <li>色を変えるときは、明るい背景に濃い色の模様にします。白黒を反転すると、読めないことがあります</li>
+  <li>配る前に、<strong>別のスマホ2台ほど</strong>で実際に読み取って確かめましょう</li>
+</ul>
+
+<h2>「汚れへの強さ」の選び方</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>レベル</th><th>直せる汚れの割合</th><th>向いている使い方</th></tr></thead>
+  <tbody>
+    <tr><th>低い（L）</th><td>約7%</td><td>画面に表示する、文字が多い</td></tr>
+    <tr><th>ふつう（M）</th><td>約15%</td><td>チラシ、名刺、ポスター</td></tr>
+    <tr><th>高い（Q）</th><td>約25%</td><td>汚れやすい場所</td></tr>
+    <tr><th>とても高い（H）</th><td>約30%</td><td>屋外、こすれる物</td></tr>
+  </tbody>
+</table></div>
+
+<h2>Wi-FiのQRコード</h2>
+<p>来客やお店で、パスワードを打たずにつないでもらえます。スマホの標準のカメラで読み取ると、接続の確認が出ます。<strong>読み取った人にはパスワードがわかる</strong>ので、来客用のネットワークで作り、外から見える場所には貼らないようにしましょう。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>商用でも無料で使えますか？</dt>
+  <dd>このツールで作った画像は、名刺や広告などにも自由に使えます。</dd>
+  <dt>作ったQRコードが使えなくなることはありますか？</dt>
+  <dd>QRコードそのものに期限はありません。リンク先のページがなくなったり、URLが変わったりすると開けなくなります。</dd>
+  <dt>読み取られた回数はわかりますか？</dt>
+  <dd>わかりません。URLをそのまま模様にしているだけなので、記録は残りません。</dd>
+  <dt>何文字まで入りますか？</dt>
+  <dd>「ふつう」で、日本語なら約200文字、英数字なら約660文字までです。短いほど読み取りやすくなります。</dd>
+</dl>
+<p class="small">QRコードは、株式会社デンソーウェーブの登録商標です。</p>
+
+<script type="module">
+import { encode, svg, wifi } from '{{base}}assets/js/lib/qr.js';
+import { $, tabs, showError } from '{{base}}assets/js/ui.js';
+let mode = 'text', now = null;
+function run() {
+  try {
+    const t = mode === 'text' ? $('#text').value.trim() : wifi({ ssid: $('#ssid').value, pass: $('#pass').value, type: $('#sec').value, hidden: $('#hidden').checked });
+    now = encode(t, $('#ec').value);
+    $('#img').innerHTML = svg(now).replace('<svg ', '<svg role="img" aria-label="作成したQRコード" style="display:block;width:100%" ');
+    $('#info').textContent = `${now.size}×${now.size}マス（型番${now.version}）`;
+  } catch (e) { now = null; $('#img').innerHTML = ''; showError($('#info'), e.message); }
+  $('#png').disabled = $('#svg').disabled = !now;
+}
+function save(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
+$('#svg').addEventListener('click', () => { if (now) save(new Blob([svg(now)], { type: 'image/svg+xml' }), 'qrcode.svg'); });
+$('#png').addEventListener('click', () => {
+  if (!now) return;
+  const k = Math.ceil(1000 / (now.size + 8)), w = (now.size + 8) * k, c = document.createElement('canvas'), g = c.getContext('2d');
+  c.width = c.height = w; g.fillStyle = '#fff'; g.fillRect(0, 0, w, w); g.fillStyle = '#000';
+  now.modules.forEach((r, y) => r.forEach((x, i) => { if (x) g.fillRect((i + 4) * k, (y + 4) * k, k, k); }));
+  c.toBlob((b) => save(b, 'qrcode.png'));
+});
+tabs($('#tool'));
+$('#tool').querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.tab; run(); }));
+$('#tool').addEventListener('input', run);
+$('#tool').addEventListener('change', run);
+run();
+</script>

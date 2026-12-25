@@ -20,6 +20,10 @@ import { entai, RATES } from '../assets/js/lib/entai.js';
 import { jigyo } from '../assets/js/lib/jigyo.js';
 import { convert as shinsu } from '../assets/js/lib/shinsu.js';
 import { factor } from '../assets/js/lib/yakusu.js';
+import { RATES as TAX_RATES, incomeTax, nenkinTax } from '../assets/js/lib/shotokuzei.js';
+import { risoku } from '../assets/js/lib/risoku.js';
+import { SHAPES } from '../assets/js/lib/zukei.js';
+import { real } from '../assets/js/lib/hi.js';
 import { calcShoyo, SHOYO_RATES, SHOYO_TABLES } from '../assets/js/lib/shoyo.js';
 import { KINDS, limits, credit } from '../assets/js/lib/jutaku.js';
 import { zaishoku, izoku, shogai } from '../assets/js/lib/nenkin3.js';
@@ -28,6 +32,7 @@ import { DRINKS, grams } from '../assets/js/lib/alcohol.js';
 import { hms } from '../assets/js/lib/hayasa.js';
 
 const n = (x) => Math.round(x).toLocaleString('ja-JP');
+const shapeTable = (dim) => table(['図形', '公式'], Object.values(SHAPES).filter((d) => d[4] === dim).map((d) => [d[0], d[2]]));
 export const table = (head, rows) => `<div class="table-wrap"><table><thead><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>\n${rows
   .map(([h, ...c]) => `<tr><th>${h}</th>${c.map((x) => `<td>${x}</td>`).join('')}</tr>`).join('\n')}\n</tbody></table></div>`;
 
@@ -101,4 +106,11 @@ export const kurashiGenerators = {
     return [i === 0 ? `${next}km未満` : next ? `${from}km以上${next}km未満` : `${from}km以上`, limit ? `${n(limit)}円` : 'なし（全額課税）'];
   })),
   'hensachi-table': () => table(['偏差値', '上から', '1,000人中'], [80, 75, 70, 65, 60, 55, 50, 45, 40, 35, 30].map((h) => { const p = topPercent(h); return [h, `${p < 1 ? p.toFixed(2) : p.toFixed(1)}%`, `約${n(Math.max(1, p * 10))}番`]; })),
+  'shotokuzei-rates': () => table(['課税所得', '率', '控除額'], TAX_RATES.map(([max, rate, sub], i) => [max === Infinity ? `${n(TAX_RATES[i - 1][0] / 10000)}万円以上` : `${n(max / 10000)}万円未満`, `${rate}%`, `${n(sub)}円`])),
+  'shotokuzei-table': () => table(['課税所得', '所得税', '1万円増えたら'], [50, 100, 150, 195, 250, 330, 400, 500, 600, 695, 800, 900, 1200, 1800, 2500, 4000].map((m) => { const r = incomeTax(m * 10000); return [`${n(m)}万円`, `${n(r.total)}円`, `＋${n(r.rate * 102.1)}円`]; })),
+  'nenkinzei-table': () => table(['年金（1年）', '所得税', '住民税', '1か月の手取り'], [110, 150, 155, 160, 180, 200, 220, 250, 300, 350, 400].map((m) => { const r = nenkinTax({ income: m * 10000 }); return [`${n(m)}万円`, `${n(r.tax)}円`, `${n(r.jumin)}円`, `${f1(r.net / 120000)}万円`]; })),
+  'risoku-table': () => table(['金利（年）', '税引き前', '税引き後'], [0.1, 0.2, 0.3, 0.5, 0.75, 1, 1.25, 1.5, 2, 3].map((r) => { const x = risoku({ principal: 1000000, rate: r, months: 12 }); return [`${r}%`, `${n(x.interest)}円`, `${n(x.net)}円`]; })),
+  'menseki-table': () => shapeTable(2),
+  'taiseki-table': () => shapeTable(3),
+  'scale-table': () => table(['縮尺', '図の1cm', '使われるもの'], [[50, '部屋の図面'], [100, '家の間取り図'], [500, '敷地の図'], [2500, '市街地の詳しい地図'], [10000, '街歩きの地図'], [25000, '登山などの地形図'], [50000, '広い範囲の地形図'], [200000, '県くらいの範囲の地図']].map(([s, use]) => { const cm = real(1, s); return [`1：${n(s)}`, cm >= 100000 ? `${cm / 100000}km` : `${cm / 100}m`, use]; })),
 };

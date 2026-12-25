@@ -1,0 +1,100 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="timer">タイマー</button>
+    <button type="button" role="tab" data-tab="watch">ストップウォッチ</button>
+    <button type="button" role="tab" data-tab="until">あと何日</button>
+  </div>
+  <div data-panel="timer">
+    <div class="row"><label><input type="number" id="h" inputmode="numeric" value="0" min="0" max="99" style="width:3.6em"> 時間</label> <label><input type="number" id="m" inputmode="numeric" value="3" min="0" style="width:3.6em"> 分</label> <label><input type="number" id="s" inputmode="numeric" value="0" min="0" style="width:3.6em"> 秒</label></div>
+    <div class="row"><button type="button" class="secondary" data-min="1">1分</button> <button type="button" class="secondary" data-min="3">3分</button> <button type="button" class="secondary" data-min="5">5分</button> <button type="button" class="secondary" data-min="10">10分</button> <button type="button" class="secondary" data-min="25">25分</button></div>
+    <div class="row"><label><input type="checkbox" id="sound" checked> 終わったら音を鳴らす</label></div>
+  </div>
+  <div data-panel="until">
+    <div class="row"><label>日付 <input type="date" id="date"></label> <label>時刻 <input type="time" id="time" value="00:00"></label></div>
+  </div>
+  <div class="result"><div id="face" role="timer" style="font-size:3rem;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;line-height:1.4">03:00</div><div id="out" aria-live="polite" style="text-align:center"></div></div>
+  <div class="row" id="ctrl"><button type="button" id="go">スタート</button> <button type="button" class="secondary" id="lap">ラップ</button> <button type="button" class="secondary" id="reset">リセット</button></div>
+  <ol id="laps" class="small"></ol>
+</section>
+
+<p>アプリを入れずに、ブラウザで使える<strong>タイマー・ストップウォッチ・カウントダウン</strong>です。料理、勉強、運動、イベントまでの残り日数の確認に使えます。</p>
+
+<h2>使い方</h2>
+<ul>
+  <li><strong>タイマー</strong>：時間を入れるか、よく使う時間のボタンを押して「スタート」。終わると画面と音で知らせます</li>
+  <li><strong>ストップウォッチ</strong>：100分の1秒まで表示します。「ラップ」で途中の時間を残せます</li>
+  <li><strong>あと何日</strong>：日付と時刻を入れると、残りの日数・時間・分・秒を表示します</li>
+</ul>
+
+<h2>スマホで使うときの注意</h2>
+<ul>
+  <li><strong>画面を開いたまま</strong>使ってください。画面を消したり、ほかのアプリに切り替えたりすると、音が鳴らないことがあります</li>
+  <li>時間は時計をもとに計算しているので、画面に戻れば正しい残り時間が表示されます</li>
+  <li>マナーモードや音量の設定によって、音が出ないことがあります。火を使う料理など、鳴らないと困る場面ではスマホ本体のタイマーも使ってください</li>
+</ul>
+
+<h2>集中したいときの時間の区切り方</h2>
+<p>25分作業して5分休むのを繰り返す方法は「ポモドーロ・テクニック」と呼ばれます。4回繰り返したら、15〜30分の長めの休みをとるのが基本の形です。合わなければ、続けやすい長さに変えてかまいません。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>ページを閉じるとどうなりますか？</dt>
+  <dd>止まります。残り時間は保存されません。</dd>
+  <dt>「あと何日」は、今日を数えますか？</dt>
+  <dd>今この瞬間から、指定した時刻までの残り時間です。今日を1日目として数えるときや、2つの日付の間の日数を知りたいときは、日数計算のツールを使ってください。</dd>
+</dl>
+
+<script type="module">
+import { clock, clockCs, duration, until } from '{{base}}assets/js/lib/timer.js';
+import { $, num, showError, tabs, todayISO } from '{{base}}assets/js/ui.js';
+const out = $('#out'), face = $('#face'), go = $('#go');
+let mode = 'timer', running = false, tick = 0, audio = null;
+let left = 180000, end = 0;            // タイマー：残り（止まっている間）と、終わる時刻
+let base = 0, started = 0, laps = [];  // ストップウォッチ：ためた時間と、始めた時刻
+$('#date').value = `${Number(todayISO().slice(0, 4)) + 1}-01-01`;
+const v = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
+const elapsed = () => base + (running ? Date.now() - started : 0);
+function beep() {
+  if (!audio) return;
+  for (let i = 0; i < 6; i++) { const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * 0.4; o.frequency.value = 880; g.gain.setValueAtTime(0.25, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.3); o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 0.3); }
+}
+function draw() {
+  if (mode === 'timer') {
+    const ms = running ? end - Date.now() : left;
+    if (running && ms <= 0) { stop(); left = 0; face.textContent = '00:00'; out.textContent = '時間です'; if ($('#sound').checked) beep(); return; }
+    face.textContent = clock(ms, true);
+  } else if (mode === 'watch') face.textContent = clockCs(elapsed());
+  else {
+    const t = Date.parse(`${$('#date').value}T${$('#time').value || '00:00'}`);
+    if (Number.isNaN(t)) { face.textContent = '--'; showError(out, '日付を入れてください'); return; }
+    const r = until(t, Date.now());
+    face.textContent = `${r.days.toLocaleString('ja-JP')}日`;
+    out.textContent = `${r.past ? '過ぎてから' : 'あと'} ${r.days.toLocaleString('ja-JP')}日 ${r.hours}時間 ${r.minutes}分 ${r.seconds}秒`;
+  }
+}
+function stop() { running = false; clearInterval(tick); go.textContent = 'スタート'; }
+function start(ms) { running = true; clearInterval(tick); tick = setInterval(draw, ms); if (mode !== 'until') go.textContent = '一時停止'; draw(); }
+function set() { stop(); try { left = duration(v('#h'), v('#m'), v('#s')); out.textContent = ''; } catch (e) { left = 0; showError(out, e.message); } draw(); }
+function reset() { laps = []; $('#laps').innerHTML = ''; base = 0; out.textContent = ''; if (mode === 'timer') set(); else { stop(); draw(); } }
+go.addEventListener('click', () => {
+  if (running) { if (mode === 'timer') left = Math.max(0, end - Date.now()); else base = elapsed(); stop(); draw(); return; }
+  if (mode === 'timer') {
+    if (left <= 0) { set(); if (left <= 0) return; }
+    if ($('#sound').checked) { try { audio ??= new AudioContext(); audio.resume(); } catch { audio = null; } } // 音は、ボタンを押したときに準備しないと鳴らせない
+    out.textContent = ''; end = Date.now() + left; start(200);
+  } else { started = Date.now(); start(40); }
+});
+$('#lap').addEventListener('click', () => {
+  if (!running) return;
+  const t = elapsed(); laps.push(t);
+  $('#laps').insertAdjacentHTML('beforeend', `<li>${clockCs(t)}（＋${clockCs(t - (laps.at(-2) ?? 0))}）</li>`);
+});
+$('#reset').addEventListener('click', reset);
+$('#tool').querySelectorAll('[data-min]').forEach((b) => b.addEventListener('click', () => { $('#h').value = 0; $('#m').value = b.dataset.min; $('#s').value = 0; set(); }));
+['#h', '#m', '#s'].forEach((s) => $(s).addEventListener('input', set));
+['#date', '#time'].forEach((s) => $(s).addEventListener('input', draw));
+tabs($('#tool'));
+const show = () => { $('#ctrl').hidden = mode === 'until'; $('#lap').hidden = mode !== 'watch'; };
+$('#tool').querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { stop(); mode = b.dataset.tab; show(); reset(); if (mode === 'until') start(500); }));
+show(); set();
+</script>
