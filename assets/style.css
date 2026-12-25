@@ -19,7 +19,7 @@ h3{font-size:1rem;margin:1.4em 0 .3em}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
 label{font-size:.95rem}
 input,select,textarea,button{font:inherit;color:inherit}
-input[type=number],input[type=date],input[type=text],select{padding:8px 10px;border:1px solid #c5cfcb;border-radius:8px;background:#fff;min-height:44px}
+input[type=number],input[type=date],input[type=month],input[type=text],select{padding:8px 10px;border:1px solid #c5cfcb;border-radius:8px;background:#fff;min-height:44px}
 input[type=number]{width:8em}
 /* 16px未満だと、iPhoneで入力欄に触れるたびに画面が拡大される */
 input,select,textarea{font-size:16px;max-width:100%}
@@ -32,6 +32,8 @@ button.secondary{background:var(--accent-soft);color:var(--accent)}
 .tabs button{background:var(--accent-soft);color:var(--accent)}
 .tabs button[aria-selected=true]{background:var(--accent);color:#fff}
 .result{background:var(--accent-soft);border-radius:10px;padding:12px 14px;margin-top:12px;min-height:3em;overflow-wrap:anywhere}
+.result table{overflow-wrap:break-word}
+.result td{word-break:keep-all}
 .result .big{font-size:1.5rem;font-weight:700}
 .result .error{color:var(--warn)}
 .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}

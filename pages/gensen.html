@@ -1,0 +1,87 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="fee">報酬から</button>
+    <button type="button" role="tab" data-tab="net">受け取りたい額から</button>
+  </div>
+  <div data-panel="fee"><div class="row"><label>報酬（税抜） <input type="number" id="fee" inputmode="numeric" value="100000" min="1"> 円</label></div></div>
+  <div data-panel="net"><div class="row"><label>振り込まれてほしい額 <input type="number" id="net" inputmode="numeric" value="100000" min="1"> 円</label></div></div>
+  <div class="row"><label>消費税 <select id="tax"><option value="10">10%</option><option value="8">8%</option><option value="0">請求しない</option></select></label></div>
+  <div class="row" id="sep-row"><label><input type="checkbox" id="separate" checked> 請求書で消費税を分けて書く</label></div>
+  <div class="row"><label>報酬の種類 <select id="kind"><option value="normal">原稿・デザイン・講演・税理士など</option><option value="shoshi">司法書士・土地家屋調査士・海事代理士</option></select></label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>源泉徴収される額は、報酬の<strong>10.21%</strong>です。1回の支払いが100万円を超えると、超えた分は<strong>20.42%</strong>になります。</p>
+
+<h2>源泉徴収の早見表</h2>
+<!--gen:gensen-table-->
+<p class="small">消費税10%を請求書で分けて書いた場合です。</p>
+
+<h2>計算のしかた</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>1回の支払額（A）</th><th>源泉徴収税額</th></tr></thead>
+  <tbody>
+    <tr><td>100万円以下</td><td>A × 10.21%</td></tr>
+    <tr><td>100万円超</td><td>（A − 100万円）× 20.42% ＋ 102,100円</td></tr>
+  </tbody>
+</table></div>
+<ul>
+  <li>1円未満は切り捨てます</li>
+  <li>司法書士・土地家屋調査士・海事代理士への報酬は、1回の支払いごとに<strong>1万円を引いてから</strong>10.21%をかけます</li>
+  <li>10.21%は、所得税10%に復興特別所得税0.21%を足したものです。2027年からは防衛特別所得税が加わりますが、復興特別所得税が下がるので<strong>合計の率は変わりません</strong></li>
+</ul>
+
+<h2>消費税は分けて書くと、引かれる額が減る</h2>
+<p>請求書で報酬と消費税を分けて書いていれば、<strong>税抜の報酬だけ</strong>に源泉徴収できます。分けていないと、税込の額にかかります。</p>
+<ul>
+  <li>「報酬100,000円、消費税10,000円」→ 10,210円</li>
+  <li>「報酬110,000円（税込）」だけ → 11,231円</li>
+</ul>
+<p>最後に納める税金は確定申告で精算するので、どちらでも同じです。先に引かれる額が変わります。インボイスの登録をしていない人の請求書でも、分けて書いてあれば同じ扱いです。</p>
+
+<h2>源泉徴収される報酬・されない報酬</h2>
+<ul>
+  <li><strong>される</strong>：原稿料、講演料、デザイン料、弁護士・税理士・司法書士などの報酬、モデル・芸能の出演料、外交員の報酬など</li>
+  <li><strong>されない例</strong>：会社（法人）が受け取る報酬。支払う人が、従業員に給料を払っていない個人の場合</li>
+  <li>「謝礼」「取材費」「車代」という名前でも、中身が報酬なら対象になります。支払う側が交通機関やホテルに直接払った交通費・宿泊費は、含めなくてよいことになっています</li>
+</ul>
+<p>源泉徴収が必要な報酬は決まっていて、フリーランスの仕事すべてではありません。判断に迷うときは、支払う側や税務署に確認してください。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>引かれた税金は戻ってきますか？</dt>
+  <dd>確定申告で、1年間の本当の税額と比べて精算します。引かれすぎていれば還付されます。1年間に引かれた額を記録しておきましょう。</dd>
+  <dt>支払った側は、いつまでに納めますか？</dt>
+  <dd>原則として、支払った月の<strong>翌月10日</strong>までです。税理士などの報酬は、納期の特例を受けていれば年2回にまとめられますが、原稿料や講演料は対象になりません。</dd>
+  <dt>請求書に源泉徴収の額を書かなければいけませんか？</dt>
+  <dd>源泉徴収をする義務は支払う側にあります。書いておくと、振り込まれる額の行き違いを防げます。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/gensen/2795.htm" rel="noopener">No.2795 原稿料や講演料等</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/gensen/2798.htm" rel="noopener">No.2798 弁護士や税理士等</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/gensen/2801.htm" rel="noopener">No.2801 司法書士等</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/gensen/2792.htm" rel="noopener">No.2792 源泉徴収が必要な報酬</a></li>
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shohi/6929.htm" rel="noopener">No.6929 消費税等と源泉所得税</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/gensen/2502.htm" rel="noopener">No.2502 源泉徴収義務者とは</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2260.htm" rel="noopener">No.2260 所得税の税率</a>（2027年からの合計の率）</li>
+</ul>
+<p class="small">2026年（令和8年）12月確認。消費税の1円未満は切り捨てて計算しています。ホステス・外交員・プロスポーツ選手などの報酬は計算が違うため、このツールの対象外です。</p>
+
+<script type="module">
+import { invoice, feeForNet } from '{{base}}assets/js/lib/gensen.js';
+import { $, num, yen, showError, tabs } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+let mode = 'fee';
+function run() {
+  try {
+    const taxRate = Number($('#tax').value), o = { taxRate, separate: $('#separate').checked, kind: $('#kind').value };
+    $('#sep-row').hidden = taxRate === 0;
+    const r = mode === 'fee' ? invoice({ fee: num($('#fee').value), ...o }) : feeForNet({ net: num($('#net').value), ...o });
+    const row = (k, v) => `<tr><th>${k}</th><td>${v}</td></tr>`;
+    out.innerHTML = (mode === 'fee' ? `<span class="big">振り込まれる額 ${yen(r.net)}</span>` : `<span class="big">報酬（税抜）を ${yen(r.fee)} に</span>`) +
+      `<div class="table-wrap" style="margin-top:8px"><table><tbody>${row('報酬（税抜）', yen(r.fee))}${taxRate ? row(`消費税（${taxRate}%）`, yen(r.tax)) + row('請求額の合計', yen(r.total)) : ''}${row('源泉徴収税額', `−${yen(r.withheld)}`)}${row('振り込まれる額', yen(r.net))}</tbody></table></div>`;
+  } catch (e) { showError(out, e.message); }
+}
+tabs($('#tool'));
+$('#tool').querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.tab; run(); }));
+$('#tool').addEventListener('input', run);
+$('#tool').addEventListener('change', run);
+run();
+</script>

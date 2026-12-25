@@ -8,6 +8,10 @@ import { rekinen } from '../assets/js/lib/zoyo.js';
 import { DOCS, inshi } from '../assets/js/lib/inshi.js';
 import { ACTIVITIES, byKey, burn } from '../assets/js/lib/undo.js';
 import { feetInches, convert } from '../assets/js/lib/tani.js';
+import { invoice } from '../assets/js/lib/gensen.js';
+import { ASSETS, straightRate } from '../assets/js/lib/genka.js';
+import { BUILDINGS } from '../assets/js/lib/joto.js';
+import { pension } from '../assets/js/lib/nenkingaku.js';
 
 const n = (x) => Math.round(x).toLocaleString('ja-JP');
 export const table = (head, rows) => `<div class="table-wrap"><table><thead><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>\n${rows
@@ -26,6 +30,13 @@ const f1 = (x) => x.toLocaleString('ja-JP', { maximumFractionDigits: 1, minimumF
 const pairs = (a, b, list, fn) => { const h = Math.ceil(list.length / 2); return table([a, b, a, b], list.slice(0, h).map((x, i) => [x, fn(x), ...(list[i + h] === undefined ? ['', ''] : [`<strong>${list[i + h]}</strong>`, fn(list[i + h])])])); };
 
 export const kurashiGenerators = {
+  'gensen-table': () => table(['報酬（税抜）', '源泉徴収', '振り込まれる額'], [10000, 30000, 50000, 100000, 200000, 300000, 500000, 1000000, 1500000, 2000000].map((fee) => { const r = invoice({ fee }); return [`${n(fee)}円`, `${n(r.withheld)}円`, `${n(r.net)}円`]; })),
+  // 同じ年数が並ぶので、値に番号を付けて区別する
+  'genka-options': () => { let i = 0; return Object.entries(ASSETS).map(([g, list]) => `<optgroup label="${g}">${list.map(([name, y]) => `<option value="${y}:${(i += 1)}">${name}：${y}年</option>`).join('')}</optgroup>`).join(''); },
+  'genka-life': () => table(['もの', '耐用年数'], Object.values(ASSETS).flat().map(([name, y]) => [name, `${y}年`])),
+  'genka-rate': () => pairs('年数', '償却率', [2, 3, 4, 5, 6, 7, 8, 10, 15, 20, 22, 24, 47, 50], (y) => (straightRate(y) / 1000).toFixed(3)),
+  'joto-structures': () => Object.entries(BUILDINGS).map(([k, [name]]) => `<option value="${k}">${name}</option>`).join(''),
+  'nenkingaku-table': () => table(['平均の年収', '20年', '30年', '40年'], [200, 300, 400, 500, 600, 700].map((man) => [`${man}万円`, ...[20, 30, 40].map((y) => `${f1(pension({ paidYears: 40, koseiYears: y, pay: (man * 10000) / 12 }).monthly / 10000)}万円`)])),
   'undo-options': () => Object.entries(ACTIVITIES).map(([g, list]) => `<optgroup label="${g}">${list.map(([k, name]) => `<option value="${k}">${name}</option>`).join('')}</optgroup>`).join(''),
   'undo-table': () => table(['運動・家事', '50kg', '60kg', '70kg'], ['walk', 'walk4', 'jog', 'run', 'bike', 'stairs', 'radio1', 'squat', 'swim', 'crawl', 'yoga', 'vacuum', 'weed', 'snow'].map((k) => { const { name, mets } = byKey(k); return [name, ...[50, 60, 70].map((weight) => n(burn({ mets, weight, minutes: 30 }).total))]; })),
   'tani-inch': () => pairs('インチ', 'cm', [1, 2, 3, 5, 6, 7, 8, 10, 12, 13, 14, 15, 16, 20, 24, 27, 32, 43, 55, 65], (x) => f1(x * 2.54)),

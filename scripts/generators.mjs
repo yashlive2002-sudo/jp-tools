@@ -64,8 +64,7 @@ const prepayTable = (head, items) => {
 const eerTable = (sex) => `<div class="table-wrap"><table><thead><tr><th>年齢</th><th>低い</th><th>ふつう</th><th>高い</th></tr></thead><tbody>\n${AGE_GROUPS.map((g) =>
   `<tr><th>${g.label}</th>${g[sex].eer.map((v) => `<td>${v === null ? '—' : v.toLocaleString('ja-JP')}</td>`).join('')}</tr>`).join('\n')}\n</tbody></table></div>`;
 
-export const generators = {
-  ...kurashiGenerators,
+const mainGenerators = {
   'nenkin-table': () => `<div class="table-wrap"><table><thead><tr><th>受け取り<br>始める年齢</th><th>増減率</th><th>基礎年金<br>満額の月額</th><th>65歳開始と<br>総額が並ぶ年齢</th></tr></thead><tbody>\n${Array.from({ length: 16 }, (_, i) => {
     const m = (i - 5) * 12, p = adjustPermille(m), be = breakevenAge(m);
     return `<tr><th>${60 + i}歳</th><td>${m ? rateText(p) : '—'}</td><td>${Math.floor(adjusted(KISO_FULL_R8, p) / 12).toLocaleString('ja-JP')}円</td><td>${be ? ageText(be) : '—'}</td></tr>`;
@@ -378,3 +377,8 @@ export const generators = {
   'build-year': () => String(buildYear()),
   'build-fy': () => String(fiscalYear(jstNow())),
 };
+
+// 2つのファイルで名前が重なると、別のページの表が出てしまうため、ビルドを止める。
+const dup = Object.keys(kurashiGenerators).filter((k) => k in mainGenerators);
+if (dup.length) throw new Error(`generator の名前が重複しています: ${dup.join(', ')}`);
+export const generators = { ...mainGenerators, ...kurashiGenerators };

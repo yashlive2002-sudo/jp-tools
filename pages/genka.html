@@ -1,0 +1,88 @@
+<section class="tool" id="tool">
+  <div class="row"><label>買ったもの <select id="asset"><!--gen:genka-options--><option value="0">年数を自分で入れる</option></select></label></div>
+  <div class="row" id="life-row"><label>耐用年数 <input type="number" id="life" inputmode="numeric" value="4" min="2" max="50" style="width:5em"> 年</label></div>
+  <div class="row"><label>買った金額 <input type="number" id="cost" inputmode="numeric" value="450000" min="1"> 円</label></div>
+  <div class="row"><label>使い始めた月 <input type="month" id="start"></label></div>
+  <div class="row"><label>事業で使う割合 <input type="number" id="business" inputmode="decimal" value="100" min="1" max="100" step="any" style="width:5em"> %</label></div>
+  <div class="row"><label><input type="checkbox" id="used"> 中古で買った</label></div>
+  <div class="row" id="used-row" hidden><label>新品のときからの経過 <input type="number" id="uy" inputmode="numeric" value="3" min="0" max="100" style="width:4em"> 年</label><label><input type="number" id="um" inputmode="numeric" value="0" min="0" max="11" style="width:4em"> か月</label></div>
+  <div class="row"><label>計算方法 <select id="method"><option value="straight">定額法（個人はふつうこちら）</option><option value="declining">定率法（届出をした人）</option></select></label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>仕事で使うパソコンや車など、<strong>10万円以上</strong>のものは、買った年に全額を経費にせず、決められた年数（耐用年数）に分けて経費にします。これが減価償却です。このツールは個人事業主・フリーランス向けに、1月から12月までの1年ごとの経費を計算します。</p>
+
+<h2>金額で変わる扱い</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>1つの金額</th><th>経費にする方法</th></tr></thead>
+  <tbody>
+    <tr><th>10万円未満</th><td>その年に全額</td></tr>
+    <tr><th>10万円以上20万円未満</th><td>3年に分けて3分の1ずつ（一括償却資産）も選べる</td></tr>
+    <tr><th>10万円以上40万円未満</th><td><strong>青色申告</strong>なら、その年に全額にできる特例がある（年の合計300万円まで）</td></tr>
+    <tr><th>それ以外</th><td>減価償却（このツールの計算）</td></tr>
+  </tbody>
+</table></div>
+<p>青色申告の特例の「40万円未満」は、<strong>2026年4月1日以後に買ったもの</strong>からです。2026年3月31日までに買ったものは30万円未満でした。特例の期限は2029年3月31日です。金額は、消費税を納めていない人（免税事業者）は<strong>税込</strong>で判定します。</p>
+
+<h2>主な耐用年数</h2>
+<!--gen:genka-life-->
+<p class="small">一般の事業で使う場合です。運送業・レンタカーの車などは年数が違います。</p>
+
+<h2>定額法の計算</h2>
+<p><strong>1年の償却費 = 買った金額 × 償却率</strong>（年の途中から使った年は、使った月数 ÷ 12をかける）</p>
+<p>例：45万円のパソコン（4年、償却率0.250）を7月から使った場合、最初の年は 450,000 × 0.250 × 6 ÷ 12 = <strong>56,250円</strong>、次の年からは112,500円です。最後は帳簿に1円を残します。</p>
+<!--gen:genka-rate-->
+<p class="small">定額法の償却率（2007年4月1日以後に買ったもの）。</p>
+
+<h2>中古で買ったときの年数</h2>
+<ul>
+  <li>耐用年数をすべて過ぎている：耐用年数 × 20%</li>
+  <li>一部が過ぎている：（耐用年数 − 経過年数）＋ 経過年数 × 20%</li>
+</ul>
+<p>1年未満は切り捨て、2年より短ければ2年にします。4年落ちの普通自動車なら（6 − 4）＋ 0.8 = 2.8 → <strong>2年</strong>です。この計算（簡便法）は、使い始めた年の申告でしか選べません。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>買った月と使い始めた月が違うときは？</dt>
+  <dd><strong>使い始めた月</strong>から計算します。12月に買って1月から使った場合、最初の経費は翌年分です。</dd>
+  <dt>自宅でも使うパソコンはどうしますか？</dt>
+  <dd>償却費のうち、事業で使う割合だけが経費になります。帳簿に残る額は、全体の償却費を引いて計算します。</dd>
+  <dt>定率法を選べますか？</dt>
+  <dd>個人はふつう定額法です。定率法にするには、税務署への届出が必要です。建物、2016年4月1日以後に買った建物附属設備・構築物は、定額法しか使えません。</dd>
+  <dt>送料や設置費は含めますか？</dt>
+  <dd>はい。買った代金に、送料・購入手数料・使い始めるための費用を足した額で計算します。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2100.htm" rel="noopener">No.2100 減価償却のあらまし</a>（<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/pdf/2100_01.pdf" rel="noopener">耐用年数表</a>・<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/pdf/2100_02.pdf" rel="noopener">償却率等表</a>）、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2106.htm" rel="noopener">No.2106 定額法と定率法</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/hojin/5404.htm" rel="noopener">No.5404 中古資産の耐用年数</a></li>
+</ul>
+<p class="small">2026年（令和8年）12月確認。1円未満は切り上げて計算しています。2012年4月1日以後に買った資産が対象です。会社（法人）は決算の月で区切るため、結果が変わります。</p>
+
+<script type="module">
+import { schedule, usedLife } from '{{base}}assets/js/lib/genka.js';
+import { $, num, yen, showError, todayISO } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+$('#start').value = todayISO().slice(0, 7);
+function run() {
+  try {
+    const custom = $('#asset').value === '0', used = $('#used').checked;
+    $('#life-row').hidden = !custom; $('#used-row').hidden = !used;
+    const base = custom ? num($('#life').value) : Number($('#asset').value.split(':')[0]);
+    if (!Number.isInteger(base) || base < 2 || base > 50) throw new Error('耐用年数は2〜50年の整数で入れてください');
+    const blank = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
+    const life = used ? usedLife(base, blank('#uy') * 12 + blank('#um')) : base;
+    const m = /^(\d{4})-(\d{2})$/.exec($('#start').value);
+    if (!m) throw new Error('使い始めた月を「2026-12」の形で入れてください');
+    const cost = num($('#cost').value), business = num($('#business').value), method = $('#method').value;
+    const rows = schedule({ cost, life, year: Number(m[1]), month: Number(m[2]), method, business });
+    const show = business < 100;
+    out.innerHTML = `<span class="big">${rows[0].year}年の経費 ${yen(rows[0].expense)}</span><br>耐用年数 ${life}年${used ? `（新品なら${base}年）` : ''}` +
+      (cost < 100000 ? '<br><strong>10万円未満なので、減価償却せずに全額をその年の経費にできます。</strong>' : cost < 400000 ? '<br><strong>青色申告なら、全額をその年の経費にできる特例があります（買った時期の条件は下の説明へ）。</strong>' : '') +
+      `<div class="table-wrap" style="margin-top:8px"><table><thead><tr><th>年</th>${show ? '<th>償却費</th>' : ''}<th>経費</th><th>残り</th></tr></thead><tbody>${rows.map((r) => `<tr><th>${r.year}年${r.months < 12 ? `<br><span class="small">${r.months}か月</span>` : ''}</th>${show ? `<td>${yen(r.dep)}</td>` : ''}<td>${yen(r.expense)}</td><td>${yen(r.book)}</td></tr>`).join('')}</tbody></table></div>`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+$('#tool').addEventListener('change', run);
+run();
+</script>
