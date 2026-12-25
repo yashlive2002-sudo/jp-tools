@@ -67,7 +67,7 @@ function run() {
     if (start === null) throw new Error('始まる日を入れてください');
     const rows = touban({ names, duties, start, unit, count: num($('#count').value) }), t = $('#title').value.trim(), n = rows.length;
     const h = Math.min(12, Math.floor((262 / (n + 1)) * 10) / 10 - 0.3);
-    const note = unit === 'weekday' && !hasHolidayData(rows.at(-1).end) ? '<p class="small">2028年から先は祝日のデータがないため、祝日も当番の日に入っています。</p>' : '';
+    const note = unit === 'weekday' && !(hasHolidayData(start) && hasHolidayData(rows.at(-1).end)) ? '<p class="small">祝日のデータは2026年と2027年の分だけです。それ以外の年は、祝日も当番の日に入っています。</p>' : '';
     out.innerHTML = `<p style="margin:0 0 8px">${fullCycle(names.length, duties.length)}回で、全員が全部の係を同じ回数ずつ受け持ちます。</p>${note}<div id="sheet" style="--mw:${70 + duties.length * 54}px;--h:${h}mm;--f:${h > 7 ? 11 : h > 5 ? 9 : 8}pt">${t ? `<h3>${esc(t)}</h3>` : ''}<table><thead><tr><th>${unit === 'week' ? '週' : '日'}</th>${duties.map((d) => `<th>${esc(d)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr><th>${r.label}</th>${r.who.map((w) => `<td>${esc(w)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   } catch (e) { showError(out, e.message); }
 }

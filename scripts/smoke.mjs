@@ -321,6 +321,7 @@ const scenarios = {
   'jikan#night': async (pg) => { await pg.fill('#start', '2200'); await pg.fill('#end', '7:00'); await pg.fill('#wage', '1200'); return '9,600円'; },
   'jikan#sum': async (pg) => { await pg.click('[data-tab="sum"]'); return '合計 22時間10分'; },
   'jikan#conv': async (pg) => { await pg.click('[data-tab="conv"]'); return '465分 ／ 7.75時間'; },
+  tsukin: async (pg) => { await pg.fill('#km', '50'); await pg.fill('#parking', '8000'); await pg.fill('#paid', '40300'); return '3,000円 が課税'; },
   nenpi: async (pg) => { await pg.fill('#people', '4'); await pg.fill('#extra', '3000'); return '1人あたり 1,284円'; },
   'nenpi#commute': async (pg) => { await pg.click('[data-tab="commute"]'); return '月 7,300円'; },
   'nenpi#economy': async (pg) => { await pg.click('[data-tab="economy"]'); return '燃費 15 km/L'; },
