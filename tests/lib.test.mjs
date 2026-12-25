@@ -16,6 +16,7 @@ import { TYPES as Y_TYPES, addMonths, grant, yukyuPlan } from '../assets/js/lib/
 import { shobyoDaily, shobyoPlan } from '../assets/js/lib/shobyo.js';
 import { passportRomaji, toRomaji } from '../assets/js/lib/romaji.js';
 import { CLASSES, limit, copay, kogaku } from '../assets/js/lib/kogaku.js';
+import { iryohiKojo, selfMedKojo, genzei } from '../assets/js/lib/iryohi.js';
 import { sankyuPlan, teate, dueFromLmp, gestation } from '../assets/js/lib/sankyu.js';
 import { DAILY_MAX, DAILY_MIN, wageDaily as ikujiDaily, amount, ikujiPlan } from '../assets/js/lib/ikuji.js';
 
@@ -1304,4 +1305,42 @@ test('ローマ字: ふつうの変換', () => {
   assert.equal(toRomaji('とうきょうと しんじゅくく'), 'toukyouto shinjukuku');
   assert.equal(toRomaji('こんや、ぱんを たべる。'), "kon'ya, pan'o taberu. ");
   assert.equal(toRomaji('しんぶん\nラーメン ファイル ヴァイオリン 2こ'), 'shinbun\nraamen fairu vaiorin 2ko');
+});
+
+test('ローマ字：長音を省いたあとの母音は書く', () => {
+  assert.equal(passportRomaji('おおうち').hepburn, 'OUCHI');
+  assert.equal(passportRomaji('おおおか').hepburn, 'OOKA');
+  assert.equal(passportRomaji('おおうら').hepburn, 'OURA');
+  assert.equal(passportRomaji('ゆううつ').hepburn, 'YUUTSU');
+  assert.equal(passportRomaji('おおうち').spelled, 'OOUCHI');
+});
+
+test('医療費控除：10万円と所得の5%、200万円の上限', () => {
+  assert.deepEqual(iryohiKojo({ paid: 300000, shotoku: 3560000 }), { net: 300000, threshold: 100000, deduction: 200000 });
+  assert.equal(iryohiKojo({ paid: 300000, reimbursed: 250000, shotoku: 3560000 }).deduction, 0);
+  assert.equal(iryohiKojo({ paid: 100000, shotoku: 1500000 }).deduction, 25000);
+  assert.equal(iryohiKojo({ paid: 100000, shotoku: 1999999 }).threshold, 99999);
+  assert.equal(iryohiKojo({ paid: 100000, shotoku: 2000000 }).threshold, 100000);
+  assert.equal(iryohiKojo({ paid: 5000000, shotoku: 5000000 }).deduction, 2000000);
+  assert.equal(iryohiKojo({ paid: 100000, reimbursed: 200000, shotoku: 0 }).net, 0);
+  assert.throws(() => iryohiKojo({ paid: NaN, shotoku: 1 }), /医療費/);
+  assert.throws(() => iryohiKojo({ paid: -1, shotoku: 1 }), /医療費/);
+});
+
+test('セルフメディケーション税制：12,000円を超える分、88,000円まで', () => {
+  assert.equal(selfMedKojo({ paid: 20000 }), 8000);
+  assert.equal(selfMedKojo({ paid: 12000 }), 0);
+  assert.equal(selfMedKojo({ paid: 150000 }), 88000);
+});
+
+test('医療費控除で減る税金：税率の境目をまたぐ場合', () => {
+  // 課税所得400万円（税率20%）で8,000円の控除：厚労省の資料の例は所得税1,600円・住民税800円（復興特別所得税を除く）
+  assert.deepEqual(genzei({ kazei: 4000000, deduction: 8000 }), { shotoku: 1700, jumin: 800, total: 2500 });
+  // 200万円から10万円引くと、195万円をまたぐ
+  assert.equal(genzei({ kazei: 2000000, deduction: 100000 }).shotoku, 104600 - 96900);
+  assert.deepEqual(genzei({ kazei: 0, deduction: 100000 }), { shotoku: 0, jumin: 0, total: 0 });
+});
+
+test('医療費控除：所得税がかからなくても住民税は減ることがある', () => {
+  assert.deepEqual(genzei({ kazei: 0, juminKazei: 500000, deduction: 100000 }), { shotoku: 0, jumin: 10000, total: 10000 });
 });
