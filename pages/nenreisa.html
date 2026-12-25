@@ -1,0 +1,53 @@
+<section class="tool" id="tool">
+  <div class="row"><label>1人目の生年月日 <input type="date" id="a" value="1990-05-10"></label></div>
+  <div class="row"><label>2人目の生年月日 <input type="date" id="b" value="1994-02-20"></label></div>
+  <div class="row"><label>いつの年齢 <input type="date" id="on"></label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>2人の生年月日から、<strong>年齢差</strong>を年・月・日で計算します。学年でいくつ違うか、これから先のそれぞれの年齢もわかります。夫婦、きょうだい、親子、友だちとの差を調べるのに使えます。</p>
+
+<h2>「○歳差」と「○学年差」は違う</h2>
+<p>年齢の差は、誕生日が来たかどうかで1年の中でも変わります。3歳8か月違いの2人なら、4歳差に見える時期と、3歳差に見える時期があります。学年の差は4月2日から翌年4月1日生まれまでを1つの学年として数えるので、変わりません。</p>
+<ul>
+  <li><strong>同い年でも学年が違う</strong>：2000年2月生まれと2000年6月生まれは、同じ年の生まれですが1学年違います</li>
+  <li><strong>生まれ年が違っても同じ学年</strong>：1999年6月生まれと2000年2月生まれは同級生です</li>
+</ul>
+
+<h2>生まれ年の差と、年齢の比</h2>
+<p>親の年齢が子どもの2倍になる日は、一生に1度だけです。<strong>子どもが生まれたときの親の年齢</strong>に、子どもがなったときがその日です。30歳のときの子なら、子が30歳、親が60歳でちょうど2倍になります。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>4月1日生まれは、どちらの学年ですか？</dt>
+  <dd>前の年の4月2日以降に生まれた人と同じ学年です。4月2日生まれから次の学年になります。</dd>
+  <dt>うるう年の2月29日生まれは？</dt>
+  <dd>うるう年でない年は、3月1日に1歳増えるものとして計算しています。法律では前日の終わりに年をとるとされ、どちらの数え方でも年齢差は変わりません。</dd>
+  <dt>きょうだいの学費が重なる年を知りたい</dt>
+  <dd>2人それぞれの入学年と卒業年を、<a href="{{base}}gakureki/">入学・卒業年の計算</a>で出して比べられます。</dd>
+  <dt>入力した生年月日は送信されますか？</dt>
+  <dd>いいえ。計算はお使いのブラウザの中だけで行います。</dd>
+</dl>
+
+<script type="module">
+import { compare } from '{{base}}assets/js/lib/nenreisa.js';
+import { parseISODate } from '{{base}}assets/js/lib/dates.js';
+import { $, todayISO, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+$('#on').value = todayISO();
+const day = (t) => { const d = new Date(t); return `${d.getUTCFullYear()}年${d.getUTCMonth() + 1}月${d.getUTCDate()}日`; };
+const old = (x) => (x === null ? '生まれる前' : `${x}歳`);
+function run() {
+  const [a, b, on] = ['#a', '#b', '#on'].map((s) => parseISODate($(s).value));
+  if (a === null || b === null || on === null) return showError(out, '日付を選んでください。');
+  const r = compare(a, b, on);
+  const gap = [r.years && `${r.years}年`, r.months && `${r.months}か月`, r.days && `${r.days}日`].filter(Boolean).join('');
+  const table = r.future.length ? `<table style="margin-top:8px"><thead><tr><th>いつ</th><th>1人目</th><th>2人目</th></tr></thead><tbody>${r.future.map((f) => `<tr><td>${day(f.t)}</td><td>${old(f.a)}</td><td>${old(f.b)}</td></tr>`).join('')}</tbody></table>` : '';
+  out.innerHTML = `<span class="big">${r.older ? `${gap}差` : '同じ誕生日'}</span><br>
+    ${r.older ? `${r.older === 'a' ? '1人目' : '2人目'}が年上（${r.total.toLocaleString('ja-JP')}日早く生まれた）<br>` : ''}学年は <strong>${r.grade ? `${r.grade}学年差` : '同じ'}</strong><br>
+    ${day(on)}の年齢：1人目 <strong>${old(r.now.a)}</strong>・2人目 <strong>${old(r.now.b)}</strong>
+    ${r.double ? `<br>年上の人が年下の人のちょうど2倍になる日：${day(r.double)}` : ''}${table}`;
+}
+$('#tool').addEventListener('input', run);
+run();
+</script>
