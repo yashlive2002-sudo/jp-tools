@@ -1,0 +1,89 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="kabe">壁紙</button>
+    <button type="button" role="tab" data-tab="paint">ペンキ</button>
+    <button type="button" role="tab" data-tab="floor">床</button>
+  </div>
+  <div data-panel="kabe paint">
+    <div class="row"><label>壁の長さの合計 <input type="number" id="around" inputmode="decimal" step="any" min="0" value="12.6" style="width:6em"> m</label></div>
+    <div class="row"><label>壁の高さ <input type="number" id="height" inputmode="decimal" step="any" min="0" value="2.4" style="width:6em"> m</label></div>
+    <p class="small">貼る・塗る壁の分だけを足します。部屋の壁全部なら（たて＋よこ）×2 が長さの合計です。</p>
+  </div>
+  <div data-panel="kabe">
+    <div class="row"><label>壁紙の有効幅 <input type="number" id="width" inputmode="decimal" step="any" min="0" value="90" style="width:5em"> cm</label></div>
+    <div class="row"><label>柄のくり返し（無地は0） <input type="number" id="repeat" inputmode="decimal" step="any" min="0" value="0" style="width:5em"> cm</label></div>
+    <div class="row"><label>上下の切りしろの合計 <input type="number" id="cut" inputmode="decimal" step="any" min="0" value="10" style="width:5em"> cm</label></div>
+  </div>
+  <div data-panel="paint">
+    <div class="row"><label>塗らない窓・ドアの面積 <input type="number" id="open" inputmode="decimal" step="any" min="0" value="4.8" style="width:5em"> ㎡</label></div>
+    <div class="row"><label>天井も塗るなら、その面積 <input type="number" id="ceiling" inputmode="decimal" step="any" min="0" value="0" style="width:5em"> ㎡</label></div>
+    <div class="row"><label>1缶で塗れる面積 <input type="number" id="canArea" inputmode="decimal" step="any" min="0" value="10" style="width:5em"> ㎡</label></div>
+    <p class="small">缶に書いてある、2回塗りの面積を入れます。</p>
+  </div>
+  <div data-panel="floor">
+    <div class="row"><label>部屋 <input type="number" id="w" inputmode="decimal" step="any" min="0" value="2.7" style="width:5em"> m</label> <label>× <input type="number" id="d" inputmode="decimal" step="any" min="0" value="3.6" style="width:5em" aria-label="部屋の奥行き"> m</label></div>
+    <div class="row"><label>床材1枚 <input type="number" id="tw" inputmode="decimal" step="any" min="0" value="45" style="width:5em"> cm</label> <label>× <input type="number" id="td" inputmode="decimal" step="any" min="0" value="45" style="width:5em" aria-label="床材の長さ"> cm</label></div>
+    <div class="row"><label>1箱の枚数 <input type="number" id="box" inputmode="numeric" min="1" value="20" style="width:5em"> 枚</label> <label>予備 <input type="number" id="spare" inputmode="decimal" step="any" min="0" value="5" style="width:4.5em"> %</label></div>
+  </div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>壁紙（クロス）を貼る、壁を塗る、床材を敷く前に、<strong>何メートル・何缶・何箱買えばよいか</strong>を計算します。壁紙は面積で割るのではなく、実際に貼る「たての枚数」で数えるので、足りなくなりにくい計算です。</p>
+
+<h2>壁紙の必要な長さ（部屋の広さ別）</h2>
+<!--gen:naiso-kabe-->
+<p class="small">天井の高さ2.4m、有効幅90cm、切りしろ10cm、無地の壁紙で、壁の全部に貼る場合です。部屋の大きさは1畳を0.91m×1.82mとした目安で、窓やドアの分は引いていません。</p>
+
+<h2>壁紙の計算方法</h2>
+<ol>
+  <li>たてに貼る枚数 ＝ 壁の長さ ÷ 有効幅（端数は切り上げ）</li>
+  <li>1枚の長さ ＝ 壁の高さ ＋ 切りしろ</li>
+  <li>必要な長さ ＝ 枚数 × 1枚の長さ</li>
+</ol>
+<p>例：壁の長さ12.6m、高さ2.4mなら、12.6÷0.9＝14枚、1枚は2.4＋0.1＝2.5mなので、14×2.5＝<strong>35m</strong>です。</p>
+<ul>
+  <li><strong>有効幅</strong>：となりの壁紙と重ねて切る分を除いた幅です。商品のページに、全体の幅とは別に書いてあります</li>
+  <li><strong>柄のくり返し</strong>：柄を合わせるときは、1枚の長さをくり返しの倍数まで切り上げます。くり返し64cmなら、2.5mの壁でも2.56m使います</li>
+  <li><strong>窓やドア</strong>：上下に短く貼る部分が残り、切れ端も合わせにくいので、引かずに数えておくと安全です。余りは補修用に取っておけます</li>
+</ul>
+
+<h2>ペンキの計算方法</h2>
+<p>塗る面積 ＝ 壁の長さ × 高さ − 窓やドアの面積 です。例：12.6×2.4−4.8＝25.44㎡。これを1缶で塗れる面積で割り、端数は切り上げます。1缶で塗れる面積は商品によって違い、下地がざらざらしていると少なくなります。</p>
+
+<h2>床材の計算方法</h2>
+<p>部屋の幅と奥行きを、それぞれ床材の長さで割って切り上げ、かけ合わせます。例：2.7m×3.6mの部屋に45cm角なら、6枚×8枚＝48枚です。切りまちがいや、柱のまわりの分として、予備を足します。斜めに敷くときや、柄の向きをそろえるときは、予備を多めにしてください。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>一面だけ壁紙を変えるときは？</dt>
+  <dd>その壁の幅だけを「壁の長さの合計」に入れます。幅3.6mの壁なら4枚、高さ2.4mで10mです。</dd>
+  <dt>賃貸の部屋でも貼れますか？</dt>
+  <dd>元に戻せるかどうかで変わります。はがせる種類でも下の壁紙を傷めることがあるので、先に大家さんや管理会社に確認してください。</dd>
+  <dt>部屋が長方形ではないときは？</dt>
+  <dd>壁紙とペンキは、壁の長さを全部足して入れます。床は、長方形に分けて計算し、枚数を足してください。面積の計算は<a href="{{base}}menseki/">面積の計算</a>が使えます。</dd>
+</dl>
+
+<script type="module">
+import { wallpaper, paint, floor } from '{{base}}assets/js/lib/naiso.js';
+import { $, num, tabs, showError } from '{{base}}assets/js/ui.js';
+tabs($('#tool'));
+const out = $('#out'), v = (id) => num($(id).value), f = (x, d = 2) => x.toLocaleString('ja-JP', { maximumFractionDigits: d });
+function run() {
+  const mode = $('[data-tab][aria-selected="true"]').dataset.tab;
+  try {
+    if (mode === 'kabe') {
+      const r = wallpaper({ around: v('#around'), height: v('#height'), width: v('#width') / 100, repeat: v('#repeat') / 100, spare: v('#cut') / 100 });
+      out.innerHTML = `<span class="big">壁紙 ${f(r.total)}m</span><br>1枚 ${f(r.each)}m × ${r.sheets}枚<br><span class="small">1m単位で買うなら ${Math.ceil(r.total - 1e-9)}m。貼りまちがいに備えて、1枚分（${f(r.each)}m）ほど足すと安心です。</span>`;
+    } else if (mode === 'paint') {
+      const r = paint({ around: v('#around'), height: v('#height'), open: v('#open'), ceiling: v('#ceiling'), canArea: v('#canArea') });
+      out.innerHTML = `<span class="big">${r.cans}缶</span><br>塗る面積 ${f(r.area)}㎡（${f(r.area / v('#canArea'))}缶分を切り上げ）`;
+    } else {
+      const r = floor({ w: v('#w'), d: v('#d'), tw: v('#tw') / 100, td: v('#td') / 100, spare: v('#spare'), box: v('#box') });
+      out.innerHTML = `<span class="big">${r.need}枚（${r.boxes}箱）</span><br>並べる枚数 ${r.cols}枚 × ${r.rows}枚 ＝ ${r.grid}枚、予備 ${r.need - r.grid}枚<br><span class="small">部屋の面積 ${f(r.area)}㎡</span>`;
+    }
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+$('#tool').addEventListener('click', (e) => { if (e.target.dataset.tab) run(); });
+run();
+</script>

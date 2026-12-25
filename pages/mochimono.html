@@ -1,0 +1,79 @@
+<style>
+#sheet{color:#000}#sheet h3{margin:.2em 0 .5em}#sheet h4{margin:.8em 0 .2em;font-size:.95rem;border-bottom:1px solid #888}#sheet label{display:flex;gap:8px;align-items:flex-start;padding:5px 0;line-height:1.4;break-inside:avoid}
+#sheet input{flex:none;width:1.2em;height:1.2em;margin:.1em 0 0}#sheet input:checked+span{color:#777;text-decoration:line-through}#sheet section{break-inside:avoid}
+@media print{
+  body>:not(main),main>:not(#tool),#tool>:not(#out),#out>:not(#sheet){display:none!important}
+  body,main,#tool,#out{margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;max-width:none!important}
+  #sheet h3{font-size:18pt;margin:0 0 4mm}.cols{columns:2;column-gap:10mm}#sheet h4{font-size:12pt;margin:0 0 1mm}#sheet section{margin:0 0 4mm}#sheet label{font-size:11.5pt;padding:.9mm 0}
+}
+</style>
+<section class="tool" id="tool">
+  <div class="row"><label>場面 <select id="kind"><option value="trip">国内旅行</option><option value="abroad">海外旅行</option><option value="hospital">入院</option><option value="birth">出産の入院</option><option value="move">引っ越しの当日</option><option value="bousai">非常持ち出し袋</option><option value="camp">キャンプ</option></select></label>
+  <label id="nightsRow"><input type="number" id="nights" inputmode="numeric" min="1" max="30" value="2" style="width:4.5em" aria-label="泊数"> 泊</label></div>
+  <div class="row"><label>題名 <input type="text" id="title" value="国内旅行の持ち物" maxlength="40" style="width:15em"></label></div>
+  <details><summary>持ち物を足す・消す</summary>
+  <p class="small">1行に1つ。「■」で始まる行は見出しになります。場面や泊数を変えると、最初の内容に戻ります。</p>
+  <textarea id="list" aria-label="持ち物の一覧" style="min-height:260px"></textarea></details>
+  <div class="row"><button type="button" id="print">印刷する</button></div>
+  <div class="result" id="out"></div>
+</section>
+
+<p>旅行・入院・引っ越しなどの<strong>持ち物リスト</strong>です。スマホの画面で押して印をつけるか、A4に印刷してチェックできます。いらない物を消したり、自分の物を足したりしてから使えます。</p>
+
+<h2>使い方</h2>
+<ol>
+  <li>場面を選ぶ。旅行とキャンプは泊数を入れると、下着や着替えの数が変わる</li>
+  <li>「持ち物を足す・消す」を開いて、自分に合わせて直す</li>
+  <li>かばんに入れたら印をつける。紙で使うときは「印刷する」を押す</li>
+</ol>
+<p>印や直した内容は、ページを閉じると消えます。「この入力のリンクをコピー」で作ったリンクを残しておくと、続きから使えます。家族に送って、同じリストを見ることもできます。</p>
+
+<h2>忘れると困る物（場面別）</h2>
+<!--gen:mochimono-top-->
+
+<h2>忘れ物を減らすコツ</h2>
+<ul>
+  <li><strong>前の日までに入れられる物と、当日の朝に使う物を分ける</strong>。スマホの充電器、めがね、薬は当日の朝まで使うので、忘れやすい物です</li>
+  <li>当日に入れる物だけを書いた紙を、玄関のドアの内側にはる</li>
+  <li>帰りの荷造りでも同じリストを使うと、宿への忘れ物が減ります</li>
+  <li>入院や出産のときは、病院からもらう案内を優先します。寝巻きやタオルを借りられる病院もあります</li>
+</ul>
+
+<h2>非常持ち出し袋は、年に1〜2回見直す</h2>
+<p>水や食べ物、電池、薬には期限があります。衣替えや防災の日（9月1日）など、日を決めて中身を確かめてください。背負って歩ける重さにして、家に置いておく備えとは分けておきます。何日後が期限かは<a href="{{base}}days/">日数の計算</a>で確かめられます。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>1枚に収まりますか？</dt>
+  <dd>最初のリストは、どれもA4縦の1枚に収まります。たくさん足すと2枚になります。</dd>
+  <dt>モバイルバッテリーは、飛行機で預けられますか？</dt>
+  <dd>預けられません。機内に持ち込みます。容量や個数の制限があるので、乗る前に航空会社の案内を確認してください。</dd>
+  <dt>入れた内容は送信されますか？</dt>
+  <dd>いいえ。すべてブラウザの中で動きます。リンクを作ったときも、内容はリンクの中に入るだけです。</dd>
+</dl>
+
+<script type="module">
+import { LISTS, template, parse } from '{{base}}assets/js/lib/mochimono.js';
+import { $, num, showError, esc } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+const page = document.createElement('style'); page.textContent = '@page{size:A4 portrait;margin:12mm}'; document.head.append(page);
+function render() {
+  try {
+    let k = 0;
+    const g = parse($('#list').value);
+    out.innerHTML = `<div id="sheet"><h3>${esc($('#title').value)}</h3><div class="cols">${g.map((x) => `<section>${x.title ? `<h4>${esc(x.title)}</h4>` : ''}${x.items.map((s) => `<label><input type="checkbox" id="c${k++}"><span>${esc(s)}</span></label>`).join('')}</section>`).join('')}</div></div><p class="small" id="left"></p>`;
+    count();
+  } catch (e) { showError(out, e.message); }
+}
+function count() { const a = out.querySelectorAll('input').length, b = out.querySelectorAll('input:checked').length; $('#left').textContent = b === a ? `全部そろいました（${a}個）` : `あと${a - b}個（全部で${a}個）`; }
+function fill() {
+  const l = LISTS[$('#kind').value]; $('#nightsRow').hidden = !l.nights;
+  try { $('#list').value = template($('#kind').value, num($('#nights').value)); render(); } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', (e) => {
+  const id = e.target.id;
+  if (id === 'kind') { $('#title').value = `${LISTS[$('#kind').value].name}の持ち物`; fill(); } else if (id === 'nights') fill(); else if (out.contains(e.target)) count(); else render();
+});
+$('#print').addEventListener('click', () => window.print());
+fill();
+</script>
