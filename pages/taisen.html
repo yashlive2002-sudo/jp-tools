@@ -1,0 +1,87 @@
+<style>
+#sheet{background:#fff;color:#000;border:1px solid #c5cfcb;border-radius:8px;padding:8px;overflow-x:auto}#sheet h3{margin:0 0 6px;text-align:center;font-size:1.05rem}#sheet svg{display:block;width:100%;min-width:var(--sw);height:auto}
+#sheet table{background:#fff;font-size:.78rem;width:100%}#sheet .lg{min-width:var(--mw);table-layout:fixed}#sheet .lg td,#sheet .lg th{text-align:center;padding:6px 2px;overflow-wrap:anywhere;line-height:1.2}#sheet .lg th:first-child{width:22%}#sheet .x{background:#ddd}
+#sheet ol{margin:8px 0 0;padding-left:1.6em;font-size:.85rem}#sheet .g{display:inline-block;margin-right:1em}
+@media print{
+  body>:not(main),main>:not(#tool),#tool>:not(#out),#out>:not(#sheet){display:none!important}
+  body,main,#tool,#out,#sheet{margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;max-width:none!important;overflow:visible!important}
+  #sheet h3{font-size:15pt;margin:0 0 3mm}#sheet svg{min-width:0;width:var(--pw);margin:0 auto}#sheet .lg{min-width:0;font-size:9pt}#sheet .lg td,#sheet .lg th{height:8mm;padding:0 1mm}#sheet .x{-webkit-print-color-adjust:exact;print-color-adjust:exact}#sheet ol{font-size:10pt}#sheet li{break-inside:avoid}
+}
+</style>
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="tour">トーナメント</button>
+    <button type="button" role="tab" data-tab="league">リーグ戦（総当たり）</button>
+  </div>
+  <div class="row"><label for="title">大会の名前（なくてもよい）</label><input type="text" id="title" value="" maxlength="30"></div>
+  <div class="row"><label for="names">チーム・選手の名前（1行に1つ。<span data-panel="tour">2〜32</span><span data-panel="league">2〜12</span>組）</label><textarea id="names" style="min-height:150px">Aチーム
+Bチーム
+Cチーム
+Dチーム
+Eチーム
+Fチーム</textarea></div>
+  <div class="row" data-panel="tour"><label>並べ方 <select id="mode"><option value="order">書いた順に上から</option><option value="strong">強い順に書いた（シード）</option><option value="random">抽選で決める</option></select></label></div>
+  <div class="row"><button type="button" id="print">印刷する</button> <button type="button" class="secondary" id="redo">抽選し直す</button></div>
+  <div class="result" id="out"></div>
+</section>
+
+<p>名前を入れるだけで、<strong>トーナメント表</strong>と<strong>リーグ戦の対戦表</strong>を無料で作って印刷できます。人数が8や16ちょうどでなくても、1回戦のない組（不戦勝）を自動で割り当てます。</p>
+
+<h2>組の数と試合の数</h2>
+<!--gen:taisen-kazu-->
+<p>トーナメントは、1試合で1組が負けて抜けるので、試合の数は<strong>組の数 − 1</strong>です（3位決定戦をするなら1つ増えます）。リーグ戦は、<strong>組の数 ×（組の数 − 1）÷ 2</strong>です。「節」は、全部の組が同時に試合をするときの回数です。</p>
+
+<h2>トーナメントの並べ方</h2>
+<ul>
+  <li><strong>書いた順に上から</strong>：自分たちで抽選した結果を、そのまま表にするとき</li>
+  <li><strong>強い順に書いた（シード）</strong>：1番目と2番目は決勝まで、1〜4番目は準決勝まで当たりません。1回戦のない組は、上の順位から割り当てます</li>
+  <li><strong>抽選で決める</strong>：このページで、かたよりなく並べます。「抽選し直す」で別の並びになります</li>
+</ul>
+
+<h2>リーグ戦の順番の決め方</h2>
+<p>1組を固定し、残りの組を1つずつ回していく「円卓法」という方法で、どの組も1つの節に1回だけ試合をするように並べています。組の数が奇数のときは、毎回1組が休みになり、休みの回数は全部の組で同じです。</p>
+<p>コートが1面しかないときは、表の上から順に1試合ずつ行います。節の終わりと次の節の始めで、同じ組が続けて試合をすることがあるので、休けいを入れてください。</p>
+
+<h2>かかる時間の見積もり</h2>
+<p class="formula">時間 ＝ 試合の数 × 1試合の時間（入れ替えを含む）÷ コートの数</p>
+<p>例：8組のトーナメントは7試合。1試合15分、入れ替え5分、コート2面なら、7 × 20 ÷ 2 ＝ 70分が目安です。準決勝と決勝は同時にできない分、これより少し長くなります。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>どちらの形式がよいですか？</dt>
+  <dd>時間が短いのはトーナメント、どの組も同じ数だけ試合ができるのはリーグ戦です。組が多いときは、4組ずつのリーグ戦の後、1位どうしでトーナメントにする方法もあります。</dd>
+  <dt>リーグ戦で勝ち数が並んだときは？</dt>
+  <dd>決まった順番はないので、大会の前に決めておきます。直接の対戦の結果、得失点差、総得点の順に見ることが多いです。</dd>
+  <dt>結果を書き込めますか？</dt>
+  <dd>印刷して手で書き込む形です。リーグ戦の表には、勝敗と順位の欄があります。</dd>
+</dl>
+
+<script type="module">
+import { parseTeams, roundRobin, tournament, bracketSvg } from '{{base}}assets/js/lib/taisen.js';
+import { shuffle } from '{{base}}assets/js/lib/kuji.js';
+import { $, tabs, showError, esc } from '{{base}}assets/js/ui.js';
+tabs($('#tool'));
+const out = $('#out'), page = document.createElement('style'); page.textContent = '@page{size:A4 portrait;margin:10mm}'; document.head.append(page);
+let order = null;
+function run() {
+  const league = $('[data-tab][aria-selected="true"]').dataset.tab === 'league', mode = $('#mode').value;
+  $('#redo').hidden = league || mode !== 'random';
+  try {
+    const names = parseTeams($('#names').value, league ? 12 : 32), t = $('#title').value.trim(), head = t ? `<h3>${esc(t)}</h3>` : '';
+    if (league) {
+      const rr = roundRobin(names), n = names.length;
+      const rows = names.map((x, i) => `<tr><th>${i + 1} ${esc(x)}</th>${names.map((_, j) => (i === j ? '<td class="x"></td>' : '<td></td>')).join('')}<td></td><td></td><td></td><td></td></tr>`).join('');
+      out.innerHTML = `<p style="margin:0 0 8px">${n * (n - 1) / 2}試合、${rr.length}節</p><div id="sheet">${head}<table class="lg" style="--mw:${140 + (n + 4) * 30}px"><thead><tr><th></th>${names.map((_, i) => `<th>${i + 1}</th>`).join('')}<th>勝</th><th>分</th><th>負</th><th>順位</th></tr></thead><tbody>${rows}</tbody></table><ol>${rr.map((r) => `<li>${r.games.map(([a, b]) => `<span class="g">${esc(a)} − ${esc(b)}</span>`).join('')}${r.rest ? `<span class="g">（休み：${esc(r.rest)}）</span>` : ''}</li>`).join('')}</ol></div>`;
+      return;
+    }
+    if (mode === 'random') { if (!order || order.length !== names.length || order.some((x) => !names.includes(x))) order = shuffle(names); }
+    const b = tournament(mode === 'random' ? order : names, mode === 'strong'), v = bracketSvg(b), bye = 2 ** b.rounds - names.length;
+    out.innerHTML = `<p style="margin:0 0 8px">${b.matches.length}試合${bye ? `、1回戦のない組が${bye}組` : ''}（緑の数字は試合の順番）</p><div id="sheet" style="--sw:${Math.round(v.w * 2.3)}px;--pw:${v.print}mm">${head}${v.svg}</div>`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#redo').addEventListener('click', () => { order = null; run(); });
+$('#print').addEventListener('click', () => window.print());
+$('#tool').addEventListener('input', run);
+$('#tool').addEventListener('click', (e) => { if (e.target.dataset.tab) run(); });
+run();
+</script>
