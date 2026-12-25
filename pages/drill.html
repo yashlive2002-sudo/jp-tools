@@ -1,0 +1,82 @@
+<style>
+#sheet .qs{display:grid;grid-template-columns:repeat(2,1fr);gap:.9em 1em;list-style:none;padding:0;margin:.8em 0;font-size:1.1rem}
+#sheet .qs li{margin:0;white-space:nowrap}#sheet .qs small{display:inline-block;min-width:2.2em;opacity:.7}
+#sheet .masu{border-collapse:collapse;width:100%;table-layout:fixed}#sheet .masu th,#sheet .masu td{border:1px solid currentColor;text-align:center;padding:0;height:2.1em;font-size:.9rem}
+#sheet b{color:#b3261e}
+@page{margin:12mm}
+@media print{
+  body>:not(main),main>:not(#tool),#tool>:not(#out){display:none!important}
+  body,main,#tool,#out{margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;max-width:none!important}
+  #sheet{color:#000}
+  #sheet .qs{grid-template-columns:repeat(var(--cols,2),1fr);gap:1.7em 2em;font-size:14pt}
+  #sheet .masu th,#sheet .masu td{height:15mm;font-size:14pt}
+  #sheet b{color:#000}
+}
+</style>
+<section class="tool" id="tool">
+  <div class="row"><label>問題の種類 <select id="kind"><!--gen:drill-options--></select></label></div>
+  <div class="row" id="countRow"><label>問題の数 <select id="count"><option>10</option><option selected>20</option><option>30</option><option>40</option></select> 問</label></div>
+  <div class="row"><label>プリントの番号 <input type="number" id="seed" inputmode="numeric" value="1" min="1" max="9999" style="width:5em"></label> <button type="button" id="new">別の問題にする</button></div>
+  <div class="row"><label><input type="checkbox" id="ans"> 答えを表示する</label></div>
+  <div class="row"><button type="button" id="print">印刷する</button></div>
+  <div class="result" id="out" aria-live="polite"><div id="sheet"></div></div>
+</section>
+
+<p>たし算・ひき算・九九・わり算の<strong>計算プリントを作って印刷</strong>できます。会員登録はいりません。「別の問題にする」を押すたびに、新しい問題になります。</p>
+
+<h2>使い方</h2>
+<ol>
+  <li>問題の種類と数を選ぶ</li>
+  <li>「印刷する」を押すと、<strong>問題の部分だけ</strong>がA4に印刷される</li>
+  <li>答え合わせ用に、「答えを表示する」を入れてもう一度印刷する</li>
+</ol>
+<p>同じ種類・数・番号を入れると、<strong>いつでも同じ問題</strong>が出ます。プリントの上に番号が入るので、答えをあとから出せます。印刷できる機械がないときは、「PDFとして保存」を選んでコンビニで印刷する方法もあります。</p>
+
+<h2>種類と学年の目安</h2>
+<!--gen:drill-kinds-->
+<p class="small">習う時期は、学校や教科書によって前後します。</p>
+
+<h2>九九の表</h2>
+<!--gen:kuku-table-->
+<p class="small">左がかけられる数、上がかける数です（3の段は、左が3の行）。</p>
+
+<h2>百ます計算のやり方</h2>
+<p>上の数と左の数を計算して、交わるますに答えを書きます。ひき算は「上の数 − 左の数」です。全部で100問あるので、はじめは時間を気にせず、最後まで正しく解くことから始めるのがおすすめです。慣れたら、<a href="{{base}}timer/">タイマー・ストップウォッチ</a>で時間を計ると伸びがわかります。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>同じ問題が2回出ることはありますか？</dt>
+  <dd>1枚の中では、できるだけ重ならないように作っています。ただし「くり上がり」「くり下がり」は36通りしかないので、40問にすると4問が重なります。3＋5と5＋3は、別の問題として数えます。</dd>
+  <dt>学校や塾で配ってもいいですか？</dt>
+  <dd>はい。家庭でも、学校・塾・学童でも、作ったプリントは自由に印刷して配れます。</dd>
+  <dt>分数の計算もできますか？</dt>
+  <dd>プリントはありませんが、<a href="{{base}}bunsu/">分数の計算</a>で、途中の式と答えを確認できます。</dd>
+</dl>
+
+<script type="module">
+import { drill, masu, KINDS, MAX_SEED } from '{{base}}assets/js/lib/drill.js';
+import { $, num, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+function run() {
+  const kind = $('#kind').value, m = kind.startsWith('masu'), ans = $('#ans').checked;
+  $('#countRow').hidden = m;
+  try {
+    const seed = num($('#seed').value), count = Number($('#count').value), op = { masuadd: '+', masusub: '−', masumul: '×' }[kind];
+    const name = $('#kind').selectedOptions[0].textContent;
+    const head = `<p>${name}${ans ? '【答え】' : ''}　No.${seed}</p><p>名前＿＿＿＿＿＿　　月　　日　　　分　　秒</p>`;
+    let body;
+    if (m) {
+      const g = masu({ op, seed });
+      body = `<table class="masu"><tbody><tr><th>${op}</th>${g.top.map((t) => `<th>${t}</th>`).join('')}</tr>${g.side.map((s, i) => `<tr><th>${s}</th>${g.answers[i].map((x) => `<td>${ans ? `<b>${x}</b>` : ''}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    } else {
+      const list = drill({ kind, count, seed });
+      body = `<ol class="qs" style="--cols:${count > 20 ? 3 : 2}">${list.map((p, i) => `<li><small>(${i + 1})</small>${p.a} ${p.op} ${p.b} ＝ ${ans ? `<b>${p.answer}</b>` : ''}</li>`).join('')}</ol>`;
+    }
+    out.innerHTML = `<div id="sheet">${head}${body}</div>`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#new').addEventListener('click', () => { const s = $('#seed'); s.value = 1 + Math.floor(Math.random() * MAX_SEED); s.dispatchEvent(new Event('input', { bubbles: true })); });
+$('#print').addEventListener('click', () => window.print());
+$('#tool').addEventListener('input', run);
+run();
+</script>

@@ -49,6 +49,9 @@ import { equalOff } from '../assets/js/lib/point.js';
 import { kaigo } from '../assets/js/lib/kaigo.js';
 import { keizoku, rate as keizokuRate } from '../assets/js/lib/koyokeizoku.js';
 import { kyoiku, TYPES as KYOIKU } from '../assets/js/lib/kyoiku.js';
+import { saishushoku, TOTAL_DAYS, need as saishuNeed } from '../assets/js/lib/saishushoku.js';
+import { A as KAMI_A, B as KAMI_B, OTHERS, ENVELOPES, NAMES as KAMI, fit as kamiFit } from '../assets/js/lib/kami.js';
+import { KINDS as DRILL } from '../assets/js/lib/drill.js';
 import { parse as bunsuParse, decimal } from '../assets/js/lib/bunsu.js';
 import { kyufu } from '../assets/js/lib/jitan.js';
 import { GROUPS as PFC, target as pfcTarget, fromKcal } from '../assets/js/lib/pfc.js';
@@ -58,6 +61,7 @@ import { ribo } from '../assets/js/lib/ribo.js';
 import { convert as zenhanConvert, TARGETS as ZENHAN_TARGETS, PRESETS as ZENHAN_PRESETS } from '../assets/js/lib/zenhan.js';
 
 const n = (x) => Math.round(x).toLocaleString('ja-JP');
+const kamiOptions = (pick) => KAMI.map((x) => `<option value="${x}"${x === pick ? ' selected' : ''}>${x}</option>`).join('');
 const cityOptions = (pick) => CITIES.map(([tz, name]) => `<option value="${tz}"${tz === pick ? ' selected' : ''}>${name}</option>`).join('');
 const shapeTable = (dim) => table(['図形', '公式'], Object.values(SHAPES).filter((d) => d[4] === dim).map((d) => [d[0], d[2]]));
 export const table = (head, rows) => `<div class="table-wrap"><table><thead><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>\n${rows
@@ -188,11 +192,23 @@ export const kurashiGenerators = {
       <div class="row"><label>始まり <input type="text" id="s${k}" value="${a}" autocomplete="off" style="width:5em"></label><label>終わり <input type="text" id="e${k}" value="${b}" autocomplete="off" style="width:5em"></label></div>
       <div class="row"><label>休憩 <input type="number" id="r${k}" inputmode="numeric" min="0" value="${r}" style="width:5em"> 分</label><label>月に <input type="number" id="d${k}" inputmode="numeric" min="0" max="31" value="${d}" style="width:4.5em"> 日</label></div></fieldset>${k === 'C' ? '</details>' : ''}`).join('\n    '),
   'baito-table': () => table(['時給', '週10時間', '週15時間', '週20時間', '週28時間'], [1000, 1050, 1100, 1150, 1200, 1250, 1300, 1400, 1500].map((w) => [`${n(w)}円`, ...[10, 15, 20, 28].map((h) => `${n(monthlyFromWeek(w, h))}円`)])),
-  'kenpei-table': () => table(['敷地', '50/100', '60/200', '80/300'], [60, 80, 100, 120, 150, 165, 200, 250, 300].map((site) => [`${site}㎡`, ...[[50, 100], [60, 200], [80, 300]].map(([ken, yo]) => { const r = kenpeiLimits({ site, ken, yo }); return `${n(r.foot)}／${n(r.floor)}`; })])),
+  'kenpei-table': () => table(['敷地', '50/100', '60/200', '80/300'], [60, 80, 100, 120, 150, 165, 200, 250, 300].map((site) => [`${site}㎡`, ...[[50, 100], [60, 200], [80, 300]].map(([ken, yo]) => { const r = kenpeiLimits({ site, ken, yo }); return `${r.foot.toLocaleString('ja-JP')}／${r.floor.toLocaleString('ja-JP')}`; })])),
   'point-table': () => pairs('還元', '値引きなら', ['0.5%', '1%', '1.5%', '2%', '3%', '5%', '7%', '10%', '15%', '20%', '25%', '30%'], (r) => `${equalOff(parseFloat(r)).toFixed(2)}%`),
   'kaigo-table': () => table(['月給', '30日', '93日'], [15, 20, 25, 30, 35, 40, 45, 50, 55, 60].map((m) => { const f = (start, end, used) => kaigo({ monthly: m * 10000, start, end, used }); const one = f(Date.UTC(2027, 3, 1), Date.UTC(2027, 3, 30), 0).total; const three = f(Date.UTC(2027, 3, 1), Date.UTC(2027, 5, 3), 30).total; return [`${m}万円`, `${n(one)}円`, `${n(one + three)}円`]; })),
   'koyokeizoku-table': () => table(['60歳前', '50%', '60%', '65%', '70%'], [20, 25, 30, 35, 40, 45, 50].map((m) => [`${m}万円`, ...[50, 60, 65, 70].map((x) => { const r = keizoku({ before: m * 10000, now: m * 100 * x }); return r.pay ? n(r.pay) : 'なし'; })])),
   'koyokeizoku-rate': () => table(['割合', '2025年4月以後', '2025年3月以前'], [75, 74, 73, 72, 71, 70, 69, 68, 67, 66, 65, 64, 63, 62, 61].map((x) => [x === 75 ? '75%以上' : x === 61 ? '61%以下' : `${x}%`, ...['new', 'old'].map((k) => `${keizokuRate(x, k).toFixed(2)}%`)])),
   'kyoiku-types': () => table(['種類', '修了', '就職', '賃金増'], Object.values(KYOIKU).map((t) => { let sum = 0, max = 0; return [t.name.replace('教育訓練', ''), ...['main', 'get', 'raise'].map((k) => { const x = k === 'main' ? t : t[k]; if (!x) return '—'; sum += x.rate; max += x.max; return `${sum}%<br>（${max / 10000}万円）`; })]; })),
   'kyoiku-table': () => table(['費用', '一般', '特定一般', '特定（就職）'], [3, 5, 10, 20, 30, 40, 50, 60].map((m) => { const g = (type) => kyoiku({ type, fee: m * 10000 }); return [`${m}万円`, `${n(g('ippan').main)}円`, `${n(g('tokutei').main)}円`, `${n(g('tokutei').total)}円`]; })),
+  'saishushoku-days': () => TOTAL_DAYS.map((d) => `<option value="${d}">${d}日</option>`).join(''),
+  'saishushoku-need': () => table(['給付日数', '60%になる残り', '70%になる残り'], TOTAL_DAYS.map((d) => { const r = saishuNeed(d); return [`${d}日`, `${r.r60}〜${r.r70 - 1}日`, `${r.r70}日以上`]; })),
+  'saishushoku-table': () => table(['月給', '残り30日', '残り60日', '残り90日'], [15, 20, 25, 30, 35, 40, 50].map((m) => [`${m}万円`, ...[30, 60, 90].map((left) => `${n(saishushoku({ monthly: m * 10000, age: 35, total: 90, left }).pay)}`)])),
+  'kami-options-a4': () => kamiOptions('A4'),
+  'kami-options-a3': () => kamiOptions('A3'),
+  'kami-ab': () => table(['番号', 'A判', 'B判'], KAMI_A.map(([, w, h], i) => [String(i), `A${i}：${w}×${h}`, `B${i}：${KAMI_B[i][1]}×${KAMI_B[i][2]}`])),
+  'kami-zoom': () => { const s = ['A3', 'B4', 'A4', 'B5', 'A5']; return table(['もと', ...s], s.map((a) => [a, ...s.map((b) => (a === b ? '—' : `${kamiFit(a, b).percent}%`))])); },
+  'kami-others': () => table(['もの', '大きさ（mm）'], OTHERS.map(([x, w, h]) => [x, `${w}×${h}`])),
+  'kami-envelopes': () => table(['封筒', '大きさ（mm）', '入る紙'], ENVELOPES.map(([x, w, h, use]) => [x, `${w}×${h}`, use])),
+  'drill-options': () => `${Object.entries(DRILL).map(([k, [name]]) => `<option value="${k}"${k === 'kuku' ? ' selected' : ''}>${name}</option>`).join('')}<option value="masuadd">百ます計算（たし算）</option><option value="masusub">百ます計算（ひき算）</option><option value="masumul">百ます計算（かけ算）</option>`,
+  'drill-kinds': () => table(['学年', '種類'], ['1年生', '2年生', '3年生'].map((g) => [g, Object.values(DRILL).filter((d) => d[1] === g).map((d) => d[0]).join('、')])),
+  'kuku-table': () => table(['×', ...Array.from({ length: 9 }, (_, i) => i + 1)], Array.from({ length: 9 }, (_, i) => [i + 1, ...Array.from({ length: 9 }, (_, j) => (i + 1) * (j + 1))])),
 };
