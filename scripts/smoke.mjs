@@ -339,6 +339,22 @@ async function shareCheck(pg, slug) {
   return errs;
 }
 
+// 答えが画面の外にあるとき、下の帯に答えが出て、押すと答えが見えるか
+const PEEK = ['tedori', 'nenshu', 'kakei', 'zangyo', 'nencho', 'jigyo'];
+async function peekCheck(pg) {
+  await pg.setViewportSize({ width: 360, height: 420 });
+  const input = pg.locator('.tool input[type=number]:visible').first();
+  if (await pg.isVisible('#peek')) return ['操作していないのに、答えの帯が出ている'];
+  await input.focus(); await pg.keyboard.press('ArrowUp'); await pg.waitForTimeout(150);
+  if (!(await pg.isVisible('#peek'))) return ['答えの帯が出ない'];
+  const a = (await pg.textContent('#peek span')).trim(), b = (await pg.textContent('#out .big')).trim();
+  await pg.click('#peek'); await pg.waitForTimeout(900);
+  const errs = a === b ? [] : [`帯の答えが違う: ${a} / ${b}`];
+  if (await pg.isVisible('#peek')) errs.push('答えの所へ動いても、帯が消えない');
+  await pg.setViewportSize({ width: 360, height: 844 });
+  return errs;
+}
+
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 360, height: 844 }, deviceScaleFactor: 1 });
 let failed = 0;
@@ -355,6 +371,7 @@ async function run(slug) {
     if (!txt.includes(expect)) errs.push(`結果に「${expect}」がない: ${txt.slice(0, 80)}`);
   }
   if (tools.some((t) => t.slug === slug.split('#')[0]) && !noShare.includes(slug.split('#')[0])) errs.push(...await shareCheck(pg, slug.split('#')[0]));
+  if (PEEK.includes(slug)) errs.push(...await peekCheck(pg));
   const og = await pg.getAttribute('meta[property="og:image"]', 'content');
   const ogRes = og && await pg.request.get(og.replace(site.baseUrl.replace(/\/$/, '') + '/', origin));
   if (!ogRes || !ogRes.ok() || ogRes.headers()['content-type'] !== 'image/png') errs.push(`OGP画像が開けない: ${og}`);

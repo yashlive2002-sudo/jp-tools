@@ -18,6 +18,7 @@
 npm test && npm run check && node scripts/smoke.mjs
 ```
 ツールを足したら `site.config.mjs` の `related` に、そのツールと、関係の深い相手側の両方を入れる（内部リンクになる）。
+検索結果に出る題名は `h1`（20〜36字。検索で使われる言葉を入れる）、サイト内の一覧に出る短い名前は `title`。答えは結果欄の中に `class="big"` で書く（画面の外にあるときに、下の帯 `assets/js/peek.js` に出る）。
 ツールを足したら `site.config.mjs` の `keywords` に、検索用の言葉（題名にない言い方）を必ず書く（ないとテストが落ちる）。名前・パスワード・長い文章を入れるツールは `noShare` にも入れる（入力をリンクにするボタンが出なくなる）。
 新しいツールを足したら `scripts/smoke.mjs` の `scenarios` にも操作と期待する結果を足す。
 ツールを足したり title・カテゴリを変えたりしたら `node scripts/ogp.mjs` でOGP画像（`assets/ogp/*.png`）を作り直してコミットする（古いと check が ⚠ で知らせる）。
