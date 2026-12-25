@@ -1,0 +1,99 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="trip">ガソリン代</button>
+    <button type="button" role="tab" data-tab="commute">車通勤（1か月）</button>
+    <button type="button" role="tab" data-tab="economy">燃費を出す</button>
+  </div>
+  <div data-panel="trip">
+    <div class="row"><label>距離（片道） <input type="number" id="km" inputmode="decimal" value="100" min="0" step="any" style="width:6em"> km</label><label><input type="checkbox" id="round" checked> 往復</label></div>
+  </div>
+  <div data-panel="commute">
+    <div class="row"><label>片道の通勤距離 <input type="number" id="oneway" inputmode="decimal" value="12" min="0" step="any" style="width:6em"> km</label></div>
+    <div class="row"><label>1か月の出勤日数 <input type="number" id="days" inputmode="decimal" value="20" min="1" max="31" step="any" style="width:5em"> 日</label></div>
+  </div>
+  <div data-panel="trip commute">
+    <div class="row"><label>燃費 <input type="number" id="eco" inputmode="decimal" value="15" min="0" step="any" style="width:6em"> km/L</label></div>
+    <div class="row"><label>ガソリンの単価 <input type="number" id="price" inputmode="decimal" value="160" min="0" step="any" style="width:6em"> 円/L</label></div>
+  </div>
+  <div data-panel="trip">
+    <div class="row"><label>高速代・駐車場代など <input type="number" id="extra" inputmode="numeric" value="0" min="0" step="any" style="width:7em"> 円</label></div>
+    <div class="row"><label>割り勘する人数 <input type="number" id="people" inputmode="numeric" value="1" min="1" style="width:4em"> 人</label></div>
+  </div>
+  <div data-panel="economy">
+    <div class="row"><label>走った距離 <input type="number" id="ran" inputmode="decimal" value="450" min="0" step="any" style="width:6em"> km</label></div>
+    <div class="row"><label>給油した量 <input type="number" id="liters" inputmode="decimal" value="30" min="0" step="any" style="width:6em"> L</label></div>
+  </div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+<p class="small">単価160円・燃費15km/Lは入力の例です。お近くのスタンドの価格と、ご自分の車の燃費に直してください。</p>
+
+<h2>ガソリン代の計算式</h2>
+<p><strong>ガソリン代 = 走る距離（km）÷ 燃費（km/L）× 単価（円/L）</strong></p>
+<p>例：往復200kmを燃費15km/Lの車で走り、単価が160円なら、200 ÷ 15 × 160 = 約2,133円です。</p>
+
+<h2>距離と燃費ごとのガソリン代の早見表</h2>
+<!--gen:nenpi-table-->
+<p class="small">単価160円/Lの場合。単価が10円上がるごとに、どのマスも約6%増えます。</p>
+
+<h2>自分の車の燃費を調べる（満タン法）</h2>
+<ol>
+  <li>ガソリンを満タンにして、距離計（トリップメーター）を0に戻します</li>
+  <li>ふだんどおりに走ります</li>
+  <li>もう一度満タンにします。このとき入った量が、使った量です</li>
+  <li>走った距離 ÷ 入った量が、燃費（km/L）です</li>
+</ol>
+<p>カタログの燃費は、決まった条件で測った値です。渋滞、短い距離の移動、エアコン、荷物の重さ、タイヤの空気圧などで変わり、実際の燃費はカタログより低くなるのがふつうです。計算には、満タン法で出した値を使うと実際に近くなります。</p>
+
+<h2>車通勤の通勤手当はいくらまで非課税？</h2>
+<p>車や自転車で通勤する人の通勤手当は、<strong>片道の距離</strong>で決まる額まで税金がかかりません。超えた分は給料として課税されます。</p>
+<!--gen:nenpi-commute-->
+<p>会社の近くなどの一定の駐車場を使う場合は、月5,000円を上限に駐車場代の分が加わります。有料道路を使う場合は、合理的な料金を加えた額（最高15万円）までです。通勤手当を実際にいくら出すかは、会社の決まりによります。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>友人とのドライブでは、何を割り勘にすればいいですか？</dt>
+  <dd>ガソリン代・高速代・駐車場代を人数で割るのが基本です。車を出した人の分を少なくするなど、細かく分けたいときは<a href="{{base}}warikan/">割り勘計算</a>が使えます。</dd>
+  <dt>高速道路と一般道で燃費は変わりますか？</dt>
+  <dd>変わります。止まったり走り出したりが少ない道のほうが、燃費はよくなります。高速道路でも、速度を上げすぎると空気の抵抗が増えて悪くなります。</dd>
+  <dt>電気自動車の充電代も計算できますか？</dt>
+  <dd>電費（km/kWh）を燃費の欄に、1kWhの単価を単価の欄に入れると、同じ式で目安が出ます。家の電気の単価は<a href="{{base}}denki/">電気代の計算</a>で確かめられます。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small"><li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/gensen/2585.htm" rel="noopener">No.2585 マイカー・自転車通勤者の通勤手当</a></li></ul>
+<p class="small">2026年12月確認。</p>
+
+<script type="module">
+import { fuelEconomy, tripCost, commute } from '{{base}}assets/js/lib/nenpi.js';
+import { $, num, yen, showError, tabs } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+let mode = 'trip';
+const f1 = (n) => n.toLocaleString('ja-JP', { maximumFractionDigits: 1 });
+function run() {
+  try {
+    if (mode === 'economy') {
+      const km = num($('#ran').value), l = num($('#liters').value);
+      out.innerHTML = `<span class="big">燃費 ${f1(fuelEconomy(km, l))} km/L</span><br>100km走るのに ${f1((l / km) * 100)} L`;
+      return;
+    }
+    const economy = num($('#eco').value), price = num($('#price').value);
+    if (mode === 'commute') {
+      const oneWay = num($('#oneway').value);
+      const r = commute({ oneWay, days: num($('#days').value), economy, price });
+      out.innerHTML = `<span class="big">1か月 約${yen(r.month)}</span><br>1年では約${yen(r.year)} ／ 月に${f1(r.km)}km・${f1(r.liters)}L` +
+        `<br>通勤手当が非課税になる上限：${r.limit ? `月 ${yen(r.limit)}` : 'なし（片道2km未満は全額課税）'}`;
+      return;
+    }
+    const back = $('#round').checked;
+    const extra = $('#extra').value.trim() === '' ? 0 : num($('#extra').value), people = num($('#people').value);
+    const r = tripCost({ km: num($('#km').value) * (back ? 2 : 1), economy, price, extra, people });
+    out.innerHTML = `<span class="big">ガソリン代 約${yen(r.fuel)}</span>${back ? '（往復）' : '（片道）'}<br>使う量 ${f1(r.liters)}L ／ 1kmあたり ${f1(r.perKm)}円` +
+      (extra ? `<br>高速代などを足した合計 ${yen(r.total)}` : '') + (people > 1 ? `<br><strong>1人あたり ${yen(Math.ceil(r.each))}</strong>（${people}人・1円未満切り上げ）` : '');
+  } catch (e) { showError(out, e.message); }
+}
+tabs($('#tool'));
+$('#tool').querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.tab; run(); }));
+$('#tool').addEventListener('input', run);
+$('#tool').addEventListener('change', run);
+run();
+</script>

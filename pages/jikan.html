@@ -1,0 +1,98 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="work">勤務時間</button>
+    <button type="button" role="tab" data-tab="sum">足し算・引き算</button>
+    <button type="button" role="tab" data-tab="conv">分・小数に変換</button>
+  </div>
+  <div data-panel="work">
+    <div class="row"><label>始まり <input type="text" id="start" value="9:00" autocomplete="off" style="width:6em"></label><label>終わり <input type="text" id="end" value="18:00" autocomplete="off" style="width:6em"></label></div>
+    <div class="row"><label>休憩 <input type="number" id="rest" inputmode="numeric" value="60" min="0" style="width:5em"> 分</label></div>
+    <div class="row"><label>時給（入れなくてもよい） <input type="number" id="wage" inputmode="numeric" min="0" step="any" style="width:6em"> 円</label></div>
+    <p class="small">900 や 1830 のように、数字だけでも入れられます。終わりが始まりより早い時刻なら、翌日として計算します。</p>
+  </div>
+  <div data-panel="sum">
+    <label for="list">時間を1行に1つずつ（引くときは前に「-」）</label>
+    <textarea id="list" style="min-height:150px">7:45
+8:15
+6時間30分
+-0:20</textarea>
+  </div>
+  <div data-panel="conv">
+    <div class="row"><label>時間 <input type="text" id="one" value="7:45" autocomplete="off" style="width:9em"></label></div>
+    <p class="small">1:30、1時間30分、90分、1.5時間 のどの書き方でも読み取ります。</p>
+  </div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<h2>3つの使い方</h2>
+<ul>
+  <li><strong>勤務時間</strong>：始まりと終わりの時刻、休憩から、働いた時間を出します。夜勤のように日をまたぐ場合も計算できます</li>
+  <li><strong>足し算・引き算</strong>：1週間や1か月の勤務時間、作業時間、動画の長さなどをまとめて合計します。表計算ソフトの列をそのまま貼り付けられます</li>
+  <li><strong>分・小数に変換</strong>：7時間45分を「465分」「7.75時間」に直します。時給の計算や、小数で入れる勤怠表に使えます</li>
+</ul>
+
+<h2>分を小数の時間に直す早見表</h2>
+<p>分を60で割ると、小数の時間になります。</p>
+<!--gen:jikan-table-->
+<p class="small">＝は割り切れる値、≒は小数第3位を四捨五入した値です。給料の計算では、四捨五入した小数より「分 ÷ 60」のまま計算するほうが、ずれが出ません。</p>
+
+<h2>時間を手で計算する方法</h2>
+<ul>
+  <li><strong>足し算</strong>：時間と分を別々に足し、分が60以上になったら60を引いて1時間くり上げます。7:45＋8:30なら15時間75分なので、16時間15分です</li>
+  <li><strong>引き算</strong>：分が足りないときは、1時間を60分に直して借ります。18:00−9:20なら17:60−9:20で、8時間40分です</li>
+  <li><strong>Excelで合計が24時間を超えるとき</strong>：表示形式を「<strong>[h]:mm</strong>」にします。「h:mm」のままだと、25時間が1:00と表示されます</li>
+</ul>
+
+<h2>休憩時間の決まり</h2>
+<p>労働基準法では、働く時間が<strong>6時間を超えるなら45分以上、8時間を超えるなら1時間以上</strong>の休憩を、仕事の途中に与えることになっています（第34条）。ちょうど6時間なら休憩がなくても違反ではなく、ちょうど8時間なら45分以上です。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>9:00〜18:00で休憩1時間だと何時間ですか？</dt>
+  <dd>9時間から1時間を引いて、8時間（480分）です。</dd>
+  <dt>勤務時間は15分単位で切り捨ててもいいですか？</dt>
+  <dd>毎日の働いた時間を切り捨てて賃金を減らすことは、原則としてできません。このツールは1分単位で計算します。残業代は<a href="{{base}}zangyo/">残業代の計算</a>で目安がわかります。</dd>
+  <dt>「深夜」の時間は何ですか？</dt>
+  <dd>22時から翌5時までの時間です。この間に働くと、賃金が25%以上上乗せされます。このツールは休憩をどこで取ったかがわからないため、休憩を引かずに表示しています。</dd>
+  <dt>入力した内容はどこかに送られますか？</dt>
+  <dd>いいえ。計算はお使いのブラウザの中だけで行います。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small"><li>厚生労働省 <a href="https://www.mhlw.go.jp/web/t_doc?dataId=73022000&amp;dataType=0&amp;pageNo=1" rel="noopener">労働基準法</a>（第34条 休憩、第37条 割増賃金）</li></ul>
+<p class="small">2026年12月確認。</p>
+
+<script type="module">
+import { parseDuration, parseClock, durationText, colonText, toDecimal, workTime, sumDurations } from '{{base}}assets/js/lib/jikan.js';
+import { $, num, yen, showError, tabs } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+let mode = 'work';
+const dec = (min) => { const d = toDecimal(min); return `${d.exact ? '' : '約'}${d.value.toLocaleString('ja-JP', { maximumFractionDigits: 2 })}時間`; };
+const forms = (min) => `${colonText(min)} ／ ${min.toLocaleString('ja-JP')}分 ／ ${dec(min)}`;
+function run() {
+  try {
+    if (mode === 'work') {
+      const rest = $('#rest').value.trim() === '' ? 0 : num($('#rest').value);
+      const r = workTime({ start: parseClock($('#start').value), end: parseClock($('#end').value), rest });
+      const wage = $('#wage').value.trim() === '' ? 0 : num($('#wage').value);
+      if (!(wage >= 0 && wage <= 1e7)) throw new Error('時給は0円以上、1,000万円以下で入れてください');
+      out.innerHTML = `<span class="big">${durationText(r.work)}</span><br>${forms(r.work)}` +
+        `<br>始まりから終わりまで ${durationText(r.stay)}${r.overnight ? '（終わりは翌日）' : ''}` +
+        (r.night ? `<br>深夜（22時〜5時）にかかる時間 ${durationText(r.night)}（休憩を含む）` : '') +
+        (wage ? `<br><strong>時給で計算すると ${yen(Math.round((wage * r.work) / 60))}</strong>（残業・深夜の割増は含みません）` : '') +
+        (rest < r.restNeeded ? `<p class="small">この勤務時間では、法律上${r.restNeeded}分以上の休憩が必要です。</p>` : '');
+    } else if (mode === 'sum') {
+      const r = sumDurations($('#list').value);
+      out.innerHTML = `<span class="big">合計 ${durationText(r.total)}</span><br>${forms(r.total)}<br>${r.count}件・平均 ${durationText(r.average)}`;
+    } else {
+      const m = parseDuration($('#one').value);
+      if (m === null) throw new Error('1:30、1時間30分、90分、1.5時間 のように入れてください');
+      out.innerHTML = `<span class="big">${durationText(m)}</span><br>${forms(m)}`;
+    }
+  } catch (e) { showError(out, e.message); }
+}
+tabs($('#tool'));
+$('#tool').querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.tab; run(); }));
+$('#tool').addEventListener('input', run);
+run();
+</script>
