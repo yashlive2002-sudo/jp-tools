@@ -1,0 +1,123 @@
+<section class="tool" id="tool">
+  <div class="row"><label>ボーナスの額面 <input type="number" id="bonus" inputmode="numeric" value="500000" min="0"> 円</label></div>
+  <div class="row"><label>前月の給料の額面 <input type="number" id="pay" inputmode="numeric" value="300000" min="0"> 円</label></div>
+  <div class="row"><label>扶養している家族の数 <input type="number" id="dep" inputmode="numeric" value="0" min="0" max="20"> 人</label></div>
+  <p class="small">所得税の「源泉控除対象配偶者」と「源泉控除対象親族（16歳以上の扶養親族など）」の合計です。16歳未満の子どもは数えません。</p>
+  <div class="row"><label>勤務先の都道府県 <select id="pref"><!--gen:pref-options--></select></label></div>
+  <div class="row">
+    <label>年齢
+      <select id="age">
+        <option value="under40">39歳以下</option>
+        <option value="40to64">40〜64歳（介護保険料あり）</option>
+        <option value="65to69">65〜69歳</option>
+        <option value="70over">70〜74歳（厚生年金なし）</option>
+      </select>
+    </label>
+  </div>
+  <div class="row"><label>支給される年 <select id="year"><option value="2026">2026年（令和8年）</option><option value="2027">2027年（令和9年）</option></select></label></div>
+  <details>
+    <summary>くわしい条件（任意）</summary>
+    <div class="row"><label>前月の給料のうち通勤手当（非課税分） <input type="number" id="commute" inputmode="numeric" value="0" min="0"> 円</label></div>
+    <div class="row"><label>前月の給料から引かれた社会保険料の合計 <input type="number" id="prev" inputmode="numeric" placeholder="自動で計算" min="0"> 円</label></div>
+    <p class="small">給与明細の健康保険・介護保険・支援金・厚生年金・雇用保険の合計です。入れると所得税がより正確になります。</p>
+    <div class="row"><label>今年度（4月〜）にもらった賞与の合計（今回を除く） <input type="number" id="prior" inputmode="numeric" value="0" min="0"> 円</label></div>
+    <div class="row">
+      <label>雇用保険
+        <select id="koyo"><option value="general">一般の事業</option><option value="agri">農林水産・清酒製造の事業</option><option value="construction">建設の事業</option></select>
+      </label>
+    </div>
+    <div class="row"><label><input type="checkbox" id="over6"> 賞与の計算期間が6か月を超える</label></div>
+  </details>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>ボーナス（賞与）からは、<strong>社会保険料と所得税</strong>が引かれます。<strong>住民税は引かれません</strong>。手取りは、多くの人で額面の8割前後です。</p>
+
+<h2>ボーナスの手取り早見表</h2>
+<!--gen:shoyo-table-->
+<p class="small">東京都の協会けんぽ、39歳以下、扶養なし、一般の事業、2026年の支給。前月の給料は通勤手当なしとして計算しています。</p>
+
+<h2>引かれるものの計算のしかた</h2>
+<h3>社会保険料</h3>
+<p>賞与の1,000円未満を切り捨てた「標準賞与額」に料率を掛け、本人はその半分を払います（雇用保険料は賞与の額そのものに掛けます）。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th></th><th>本人の負担</th></tr></thead>
+  <tbody>
+    <tr><th>健康保険</th><td>都道府県の料率の半分（東京都は4.925%）</td></tr>
+    <tr><th>介護保険（40〜64歳）</th><td>0.81%</td></tr>
+    <tr><th>子ども・子育て支援金</th><td>0.115%</td></tr>
+    <tr><th>厚生年金（70歳未満）</th><td>9.15%</td></tr>
+    <tr><th>雇用保険</th><td>0.5%（農林水産・清酒製造・建設は0.6%）</td></tr>
+  </tbody>
+</table></div>
+<ul>
+  <li>健康保険の標準賞与額は、<strong>年度（4月〜翌年3月）の合計573万円</strong>が上限です</li>
+  <li>厚生年金の標準賞与額は、<strong>1か月あたり150万円</strong>が上限です</li>
+</ul>
+
+<h3>所得税</h3>
+<p>賞与の所得税は、金額ではなく<strong>前月の給料</strong>で率が決まります。</p>
+<ol>
+  <li>前月の給料から社会保険料を引く</li>
+  <li>その額と扶養の人数を「算出率の表」に当てはめて、率を調べる</li>
+  <li>（賞与 − 社会保険料）× 率（1円未満は切り捨て）</li>
+</ol>
+<p>たとえば月給30万円・賞与50万円（東京都・扶養なし・2026年）なら、前月の給料は社会保険料を引いて255,930円なので率は4.084%。賞与から社会保険料73,450円を引いた426,550円に掛けて、所得税は17,420円、手取りは<strong>409,130円</strong>です。</p>
+<p>前月の給料がない場合や、賞与が前月の給料の10倍を超える場合（どちらも社会保険料を引いた額で比べます）は、月額表を使う別の計算になります。</p>
+
+<h2>率の早見表（甲欄・扶養0〜3人）</h2>
+<!--gen:shoyo-rate-table-->
+<p class="small">単位は万円。前月の給料（社会保険料を引いた後）が、その行の金額以上、次の行の金額未満のときの率です（2026年分）。扶養控除等申告書を出している会社の場合です。</p>
+
+<h2>社会保険料がかからない場合</h2>
+<ul>
+  <li><strong>退職する月の賞与</strong>：社会保険の資格を失う月に支払われた賞与には、健康保険・厚生年金の保険料がかかりません（たとえば月の途中で退職する場合）</li>
+  <li><strong>育児休業中</strong>：賞与を支払った月の末日を含んで、連続1か月を超える育児休業を取る場合は免除されます</li>
+</ul>
+<p>このツールは、この2つの場合の計算には対応していません。雇用保険料と所得税はかかります。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>ボーナスから住民税が引かれないのはなぜ？</dt>
+  <dd>会社員の住民税は、前の年の所得で決まった額を6月から翌年5月まで毎月の給料から引くためです。</dd>
+  <dt>引かれた所得税は、これで確定ですか？</dt>
+  <dd>いいえ。賞与の所得税は仮の額で、12月の年末調整で1年分を計算し直し、多く引かれていれば戻ります。</dd>
+  <dt>年4回以上ボーナスがある場合は？</dt>
+  <dd>年4回以上支給されるものは、社会保険では賞与ではなく毎月の給料（標準報酬月額）に含めます。このツールの社会保険料の計算は、年3回以下の賞与が対象です。</dd>
+  <dt>健康保険組合に入っている場合は？</dt>
+  <dd>料率や負担の割合が組合ごとに違います。給与明細の率で確かめてください。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/gensen/2523.htm" rel="noopener">No.2523 賞与に対する源泉徴収</a>、源泉徴収税額表「賞与に対する源泉徴収税額の算出率の表」（<a href="https://www.nta.go.jp/publication/pamph/gensen/zeigakuhyo2026/data/15-16.pdf" rel="noopener">令和8年分</a>・<a href="https://www.nta.go.jp/publication/pamph/gensen/zeigakuhyo2027/data/15-16.pdf" rel="noopener">令和9年分</a>）</li>
+  <li>日本年金機構 <a href="https://www.nenkin.go.jp/service/kounen/hokenryo/hoshu/20141203.html" rel="noopener">従業員に賞与を支給したときの手続き</a>、<a href="https://www.nenkin.go.jp/service/kounen/hokenryo/menjo/ikuji-menjo/20140327-05.html" rel="noopener">育児休業等を取得したときの保険料の免除</a></li>
+  <li>協会けんぽ <a href="https://www.kyoukaikenpo.or.jp/about/business/insurance_rate/rate_prefectures/r08" rel="noopener">令和8年度保険料率</a>、厚生労働省 <a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000108634.html" rel="noopener">雇用保険料率</a></li>
+</ul>
+<p class="small">2026年（令和8年）12月確認。料率は2026年度（令和8年度、2026年3月分〜。支援金は4月分〜）のものです。2027年3月以降に支給される賞与は、料率が変わる可能性があります。計算結果は目安です。</p>
+
+<script type="module">
+import { calcShoyo } from '{{base}}assets/js/lib/shoyo.js';
+import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+$('#pref').value = '東京都';
+if (new Date().getFullYear() >= 2027) $('#year').value = '2027';
+const v = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
+function run() {
+  try {
+    const bonus = num($('#bonus').value);
+    const r = calcShoyo({
+      bonus, pay: num($('#pay').value), commute: v('#commute'), prevShakai: $('#prev').value.trim() === '' ? undefined : num($('#prev').value),
+      pref: $('#pref').value, age: $('#age').value, koyo: $('#koyo').value, dependents: v('#dep'), year: Number($('#year').value), priorBonus: v('#prior'), over6: $('#over6').checked,
+    });
+    const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
+    const note = r.method === 'table' ? `所得税の率 ${(r.rate / 1000).toFixed(3)}%（前月の給料 社会保険料を引いて ${yen(r.prevAfter)}）`
+      : `${r.method === 'noprev' ? '前月の給料がない' : '賞与が前月の給料の10倍を超える'}ため、月額表を使う方法で計算した目安です（数百円ずれることがあります）。`;
+    out.innerHTML = `<span class="big">手取り ${yen(r.tedori)}</span><br>額面 ${yen(bonus)} から ${yen(r.shakai + r.tax)} 引かれます${bonus > 0 ? `（手取りは額面の${Math.floor((r.tedori / bonus) * 1000) / 10}%）` : ''}` +
+      `<div class="table-wrap"><table><tbody>${row($('#age').value === '40to64' ? '健康保険料（介護保険料を含む）' : '健康保険料', yen(r.kenko))}${row('子ども・子育て支援金', yen(r.shienkin))}${row('厚生年金保険料', yen(r.nenkin))}${row('雇用保険料', yen(r.koyo))}${row('所得税', yen(r.tax))}${row('住民税', '引かれません')}</tbody></table></div><div class="small">${note}</div>`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+$('#tool').addEventListener('change', run);
+run();
+</script>

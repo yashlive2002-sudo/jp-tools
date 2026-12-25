@@ -20,6 +20,7 @@ import { entai, RATES } from '../assets/js/lib/entai.js';
 import { jigyo } from '../assets/js/lib/jigyo.js';
 import { convert as shinsu } from '../assets/js/lib/shinsu.js';
 import { factor } from '../assets/js/lib/yakusu.js';
+import { calcShoyo, SHOYO_RATES, SHOYO_TABLES } from '../assets/js/lib/shoyo.js';
 import { KINDS, limits, credit } from '../assets/js/lib/jutaku.js';
 import { zaishoku, izoku, shogai } from '../assets/js/lib/nenkin3.js';
 import { gakureki } from '../assets/js/lib/gakureki.js';
@@ -43,6 +44,11 @@ const f1 = (x) => x.toLocaleString('ja-JP', { maximumFractionDigits: 1, minimumF
 const pairs = (a, b, list, fn) => { const h = Math.ceil(list.length / 2); return table([a, b, a, b], list.slice(0, h).map((x, i) => [x, fn(x), ...(list[i + h] === undefined ? ['', ''] : [`<strong>${list[i + h]}</strong>`, fn(list[i + h])])])); };
 
 export const kurashiGenerators = {
+  'shoyo-table': () => table(['賞与の額面', '月給25万円', '月給30万円', '月給40万円'], [20, 30, 40, 50, 60, 80, 100, 150].map((man) => [`${man}万円`,
+    ...[250000, 300000, 400000].map((pay) => { const r = calcShoyo({ bonus: man * 10000, pay, pref: '東京都', age: 'under40', year: 2026 }); return `${f1(r.tedori / 10000)}万円`; })])),
+  // 甲欄の扶養0〜3人。行は率、セルは前月の給与（社会保険料控除後）の下限。2026年分。
+  'shoyo-rate-table': () => table(['率', '0人', '1人', '2人', '3人'], SHOYO_RATES.map((rate, i) => [`${(rate / 1000).toFixed(3)}%`,
+    ...[0, 1, 2, 3].map((d) => (i === 0 ? `${SHOYO_TABLES[2026][d][0] / 10}未満` : `${(SHOYO_TABLES[2026][d][i - 1] / 10).toLocaleString('ja-JP')}〜`))])),
   'jutaku-table': () => ['new', 'used'].map((house) => `<h3>${house === 'new' ? '新築' : '中古'}</h3>${table(['', '上限', '子育て・若い夫婦', '期間'], Object.entries(KINDS).map(([kind, name]) => { const c = (young) => { const l = limits({ house, kind, year: 2026, young }); return l.years ? `${f1(credit(Infinity, l.limit) / 10000)}万円` : '対象外'; }; const y = limits({ house, kind, year: 2026 }).years; return [name, c(false), c(true), y ? `${y}年` : '―']; }))}`).join(''),
   'zaishoku-table': () => table(['給料（月）', '年金5万円', '10万円', '15万円'], [40, 50, 55, 60, 65, 70, 80, 90].map((man) => [`${man}万円`, ...[5, 10, 15].map((k) => { const r = zaishoku({ kosei: k * 10000, pay: Math.min(man, 65) * 10000, bonus: Math.max(0, man - 65) * 120000 }); return r.stop ? (r.pay ? `<span style="white-space:nowrap">−${f1(r.stop / 10000)}万円</span>` : '全額停止') : '0円'; })])),
   'izoku-table': () => table(['子の人数', '1年の額', '1か月あたり'], [1, 2, 3, 4].map((c) => { const r = izoku({ type: 'kokunen', who: 'wife', age: 40, children: c }); return [`${c}人`, `${n(r.kiso)}円`, `約${n(r.monthly)}円`]; })),
