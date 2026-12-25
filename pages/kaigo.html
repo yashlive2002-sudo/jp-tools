@@ -1,0 +1,78 @@
+<section class="tool" id="tool">
+  <div class="row"><label>休む前の月給（6か月の平均） <input type="number" id="monthly" inputmode="numeric" min="1" value="300000" style="width:7em"> 円</label></div>
+  <div class="row"><label>休み始める日 <input type="date" id="start" value="2027-02-01"></label></div>
+  <div class="row"><label>休みの最後の日 <input type="date" id="end" value="2027-03-31"></label></div>
+  <details><summary>2回目・3回目の休み、休み中の給料も入れる</summary>
+    <div class="row"><label>同じ家族でもう受け取った日数 <input type="number" id="used" inputmode="numeric" min="0" max="93" value="0" style="width:5em"> 日</label></div>
+    <div class="row"><label>休み中に会社から出る額（1か月） <input type="number" id="paid" inputmode="numeric" min="0" value="0" style="width:7em"> 円</label></div>
+  </details>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>家族の介護で仕事を休んだときに雇用保険から出る<strong>介護休業給付金</strong>の目安を計算します。月給は、保険料や税金が引かれる前の額で、残業代や通勤手当を含み、ボーナスを含みません。</p>
+
+<h2>介護休業給付金の早見表</h2>
+<!--gen:kaigo-table-->
+<p class="small">休み中に会社から給料が出ない場合。金額は2027年（令和9年）7月31日までの上限・下限で計算しています。</p>
+
+<h2>給付金のしくみ</h2>
+<ul>
+  <li><strong>額</strong>：休む前の賃金の1日分 × 日数 × 67%。1か月ごとの期間に区切り、途中の期間は30日、最後の期間は実際の日数で計算します</li>
+  <li><strong>期間</strong>：同じ家族について、合わせて93日まで。3回に分けて休めます</li>
+  <li><strong>上限</strong>：30日で366,222円（2027年7月31日まで。毎年8月1日に変わります）</li>
+  <li><strong>会社から給料が出るとき</strong>：休む前の賃金の13%を超えると給付金が減り、80%以上なら出ません</li>
+  <li><strong>税金</strong>：給付金に税金はかかりません</li>
+</ul>
+
+<h2>もらえる人の条件</h2>
+<ul>
+  <li>雇用保険に入っていて、休み始める前の2年間に、11日以上働いた月が12か月以上ある</li>
+  <li>けがや病気などで<strong>2週間以上、常に介護が必要な家族</strong>を介護するための休みである</li>
+  <li>家族とは、配偶者（事実婚を含む）、父母、子、配偶者の父母、祖父母、兄弟姉妹、孫です</li>
+  <li>1か月ごとの期間のうち、働いた日が10日以下である</li>
+  <li>休みが終わったあとに辞める予定ではない</li>
+</ul>
+<p>期間を決めて働いている人は、休み始める予定日の93日後から6か月たつまでに、契約が終わることが決まっていないことも条件です。</p>
+
+<h2>申請の期限</h2>
+<p>1回の休みが終わるごとに、ふつうは会社を通してハローワークに申請します。期限は、<strong>休みが終わった日の翌日から2か月たつ日の、その月の末日</strong>です。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>93日では介護が終わりません。どう使えばよいですか？</dt>
+  <dd>すべてを自分で介護するためだけでなく、介護サービスを決める、施設を探すなど、仕事を続ける準備の期間として分けて使う方法があります。一度に使い切る必要はありません。</dd>
+  <dt>10日だけの休みでも対象ですか？</dt>
+  <dd>対象です。「2週間以上」は介護が必要な状態の長さのことで、休む日数のことではありません。</dd>
+  <dt>きょうだいで同時に休んでも、それぞれもらえますか？</dt>
+  <dd>それぞれが条件を満たせば、両方が受け取れます。</dd>
+  <dt>93日を使ったあと、家族の状態が変わったら？</dt>
+  <dd>同じ家族については、状態が変わっても、もう一度93日分を受け取ることはできません。別の家族なら、新しく数えます。</dd>
+  <dt>休みの間の社会保険料や住民税は？</dt>
+  <dd>この計算には入れていません。休んでいる間の払い方は、勤め先に確認してください。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>厚生労働省 <a href="https://www.mhlw.go.jp/content/11600000/001741883.pdf" rel="noopener">介護休業給付の内容及び支給申請手続について（令和8年8月版）</a></li>
+  <li>厚生労働省 <a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000158665.html" rel="noopener">Q&amp;A〜介護休業給付〜</a></li>
+</ul>
+<p class="small">2026年12月確認。実際の額は、会社が出す賃金の証明書をもとにハローワークが決めます。</p>
+
+<script type="module">
+import { kaigo } from '{{base}}assets/js/lib/kaigo.js';
+import { parseISODate } from '{{base}}assets/js/lib/dates.js';
+import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out'), v = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
+const md = (t) => { const d = new Date(t); return `${d.getUTCMonth() + 1}/${d.getUTCDate()}`; };
+function run() {
+  try {
+    const paid = v('#paid'), r = kaigo({ monthly: num($('#monthly').value), start: parseISODate($('#start').value), end: parseISODate($('#end').value), used: v('#used'), paid });
+    if (r.over) throw new Error('同じ家族について93日分を受け取っているので、給付金は出ません');
+    out.innerHTML = `<span class="big">合計 約${yen(r.total)}</span><br>${r.days}日分。同じ家族で使える日数は、あと <strong>${r.left}日</strong>
+      <table style="margin-top:8px"><thead><tr><th>期間</th><th>日数</th><th>給付金</th></tr></thead><tbody>${r.periods.map((p) => `<tr><td>${md(p.from)}〜${md(p.to)}</td><td>${p.days}日</td><td>${yen(p.pay)}</td></tr>`).join('')}</tbody></table>
+      ${r.capped ? '<p class="small">月給が上限（546,600円）を超えているので、上限の額で計算しています。</p>' : ''}${paid ? '<p class="small">会社から出る額が休む前の賃金の13%を超えた分だけ、給付金が減ります。最後の期間は日割りで計算しています。</p>' : ''}`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+run();
+</script>

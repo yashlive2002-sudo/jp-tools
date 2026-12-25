@@ -1,0 +1,73 @@
+<section class="tool" id="tool">
+  <div class="row"><label>60歳になる前の月給（6か月の平均） <input type="number" id="before" inputmode="numeric" min="1" value="350000" style="width:7em"> 円</label></div>
+  <div class="row"><label>今の月給 <input type="number" id="now" inputmode="numeric" min="0" value="220000" style="width:7em"> 円</label></div>
+  <div class="row"><label>60歳になった日 <select id="kind"><option value="new">2025年4月1日以後</option><option value="old">2025年3月31日以前</option></select></label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>60歳を過ぎて給料が<strong>75%未満</strong>に下がったまま働く人に、雇用保険から出る<strong>高年齢雇用継続給付</strong>の目安を計算します。65歳になる月まで受け取れます。月給は、税金や保険料が引かれる前の額です。</p>
+
+<h2>給付金の早見表（1か月）</h2>
+<!--gen:koyokeizoku-table-->
+<p class="small">単位は円。左は60歳になる前の月給、上はそれと比べた今の月給の割合。60歳になった日が2025年4月1日以後の人の額です。</p>
+
+<h2>下がった割合と支給率</h2>
+<!--gen:koyokeizoku-rate-->
+<p class="small">「今の月給 ÷ 60歳になる前の月給」に応じて、今の月給にかける率です。</p>
+
+<h2>計算の決まり</h2>
+<ul>
+  <li>今の月給が<strong>64%以下</strong>に下がったら、今の月給の<strong>10%</strong>。64%を超えて75%未満なら、だんだん低くなります</li>
+  <li>60歳になった日（加入期間が5年になったのがそのあとなら、その日）が<strong>2025年3月31日以前</strong>の人は、61%以下で<strong>15%</strong>です</li>
+  <li>今の月給が<strong>397,369円以上</strong>の月は出ません。給付金と合わせてこの額を超えるときは、超えた分が減ります</li>
+  <li>計算した額が<strong>2,562円以下</strong>の月は出ません</li>
+  <li>60歳になる前の月給は、<strong>522,000円</strong>を上限として計算します</li>
+</ul>
+<p class="small">金額は2027年（令和9年）7月31日までのものです。毎年8月1日に変わります。</p>
+
+<h2>もらえる人の条件</h2>
+<ul>
+  <li>60歳以上65歳未満で、雇用保険に入って働いている</li>
+  <li>雇用保険に入っていた期間が、合わせて<strong>5年以上</strong>ある</li>
+  <li>月の初日から末日まで、続けて雇用保険に入っている</li>
+</ul>
+<p>失業保険を受け取ってから再就職した人には、「高年齢再就職給付金」という別の給付があります。支給日数を100日以上残して再就職したことなどが条件で、期間は1年か2年です。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>年金をもらっていると減りますか？</dt>
+  <dd>給付金は減りませんが、65歳になる前の老齢厚生年金を受け取っている人は、年金の一部が止まることがあります。止まるのは、給料（標準報酬月額）の最大4%です（2025年3月31日以前に条件を満たした人は最大6%）。</dd>
+  <dt>税金はかかりますか？</dt>
+  <dd>かかりません。</dd>
+  <dt>病気で休んで給料が減った月は？</dt>
+  <dd>休みや遅刻で減った分は、支払われたものとして割合を計算します。そのため、このツールの額より少なくなることがあります。</dd>
+  <dt>60歳で会社を変わっても受け取れますか？</dt>
+  <dd>失業保険を受け取らず、1年以内に次の会社で雇用保険に入れば、前の期間も通算されます。</dd>
+  <dt>申請はどうすればよいですか？</dt>
+  <dd>ふつうは会社を通してハローワークに出します。勤め先に、対象になるかを聞いてみてください。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>厚生労働省 <a href="https://www.mhlw.go.jp/content/11600000/001741882.pdf" rel="noopener">高年齢雇用継続給付の内容及び支給申請手続について（令和8年8月版）</a></li>
+  <li>厚生労働省 <a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000158464.html" rel="noopener">Q&amp;A〜高年齢雇用継続給付〜</a></li>
+</ul>
+<p class="small">2026年12月確認。</p>
+
+<script type="module">
+import { keizoku, LIMITS, RATES } from '{{base}}assets/js/lib/koyokeizoku.js';
+import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
+function run() {
+  try {
+    const kind = $('#kind').value, r = keizoku({ before: num($('#before').value), now: num($('#now').value), kind });
+    const why = { rate: '給料が75%未満に下がっていないので、対象になりません。', limit: `今の月給が${yen(LIMITS.limit)}以上なので、対象になりません。`, min: `計算した額が${yen(LIMITS.min)}以下なので、支給されません。`, cut: `給料と合わせて${yen(LIMITS.limit)}を超える分が減っています。` }[r.why];
+    out.innerHTML = `<span class="big">${r.pay ? `1か月 約${yen(r.pay)}` : '給付金は出ません'}</span>${why ? `<br>${why}` : ''}
+      <table style="margin-top:8px"><tbody>${row('給料の割合', `${r.x.toFixed(2)}%`)}${row('支給率', `${r.y.toFixed(2)}%`)}${r.pay ? row('給料と合わせて', yen(r.total)) + row('1年つづくと', yen(r.pay * 12)) : ''}</tbody></table>
+      ${r.capped ? `<p class="small">60歳になる前の月給は、上限の${yen(LIMITS.max)}で計算しています。</p>` : ''}${r.why === 'rate' ? '' : `<p class="small">${RATES[kind].flat}%以下に下がると、今の給料の${RATES[kind].top / 100}%になります。</p>`}`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+run();
+</script>
