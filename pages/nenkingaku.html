@@ -1,0 +1,72 @@
+<section class="tool" id="tool">
+  <p class="small">20歳から60歳までの予定を含めて入れてください。</p>
+  <div class="row"><label>国民年金・厚生年金に入った年数（20〜59歳） <input type="number" id="paid" inputmode="decimal" value="40" min="0" max="40" step="any" style="width:5em"> 年</label></div>
+  <div class="row"><label>会社員（厚生年金）だった年数（上の年数と重なってよい） <input type="number" id="kosei" inputmode="decimal" value="38" min="0" max="54" step="any" style="width:5em"> 年</label></div>
+  <div class="row"><label>会社員のときの平均の月給（額面） <input type="number" id="pay" inputmode="decimal" value="32" min="0" step="any" style="width:6em"> 万円</label></div>
+  <div class="row"><label>平均のボーナス（1年の合計） <input type="number" id="bonus" inputmode="decimal" value="80" min="0" step="any" style="width:6em"> 万円</label></div>
+  <details><summary>免除の期間・2003年3月以前の会社員の期間を入れる</summary>
+    <div class="row"><label>全額免除だった年数 <input type="number" id="exempt" inputmode="decimal" placeholder="0" min="0" max="40" step="any" style="width:5em"> 年</label></div>
+    <div class="row"><label>2003年3月以前の会社員の年数 <input type="number" id="old" inputmode="decimal" placeholder="0" min="0" max="54" step="any" style="width:5em"> 年</label></div>
+    <div class="row"><label>そのころの平均の月給 <input type="number" id="oldPay" inputmode="decimal" placeholder="0" min="0" step="any" style="width:6em"> 万円</label></div>
+    <p class="small">2003年3月以前の年数は、上の「会社員だった年数」に含めないでください。月給は今の賃金の水準に直した額を入れると、実際に近くなります。</p>
+  </details>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>65歳からの年金は、全員が受け取る<strong>基礎年金</strong>と、会社員・公務員だった人が上乗せで受け取る<strong>厚生年金</strong>の合計です。基礎年金は、40年間すべて納めると<strong>月70,608円（年847,300円）</strong>です（2026年度）。</p>
+
+<h2>会社員の年金の早見表（1か月あたり）</h2>
+<!--gen:nenkingaku-table-->
+<p class="small">基礎年金（40年納付）と厚生年金の合計。年収はボーナスなしの12等分で、働いた期間の平均です。税金や保険料を引く前の額。</p>
+
+<h2>計算のしかた</h2>
+<ul>
+  <li><strong>基礎年金（年）</strong>= 847,300円 × 納めた月数 ÷ 480。会社員の期間と、会社員に扶養されている配偶者（第3号）の期間も、納めた月数に入ります</li>
+  <li><strong>厚生年金（年）</strong>= 平均の月収（ボーナス込みの年収 ÷ 12）× 5.481 ÷ 1000 × 会社員の月数</li>
+  <li>2003年3月以前の期間は、ボーナスを含まない月給 × 7.125 ÷ 1000 × 月数で計算します</li>
+</ul>
+<p>例：平均の月収40万円で40年働くと、400,000 × 5.481 ÷ 1000 × 480 = 年1,052,352円。基礎年金と合わせて<strong>月およそ15万8,000円</strong>です。</p>
+
+<h2>金額を左右するポイント</h2>
+<ul>
+  <li><strong>10年ルール</strong>：納めた期間と免除の期間などを合わせて10年ないと、年金は受け取れません</li>
+  <li><strong>未納は0、免除は半分</strong>：全額免除の期間は、納めた場合の半分で計算されます（2009年4月以後の分）。学生納付特例と納付猶予は、あとから納めないと金額に入りません</li>
+  <li><strong>上限</strong>：厚生年金の計算に使う月給は65万円まで、ボーナスは1回150万円までです。それより多い人の年金は増えません</li>
+  <li><strong>受け取り始める時期</strong>：60〜75歳で選べ、遅らせるほど増えます。<a href="{{base}}nenkin/">繰上げ・繰下げの計算</a>で比べられます</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>ねんきん定期便の金額と違います。</dt>
+  <dd>50歳未満の人の定期便は、<strong>これまで納めた分だけ</strong>の金額です。このツールは将来の分も含めて入力するので、多くなります。正確な見込みは「ねんきんネット」で確かめられます。</dd>
+  <dt>60歳より後も働くと増えますか？</dt>
+  <dd>厚生年金に入って働けば増えます。60歳より後の会社員の期間も「会社員だった年数」に足してください（「国民年金・厚生年金に入った年数」は20〜59歳だけです）。このほか、加入が40年に満たない人には上乗せ（経過的加算）がありますが、この計算には入れていません。</dd>
+  <dt>この金額がそのまま振り込まれますか？</dt>
+  <dd>所得税・住民税・健康保険料・介護保険料が引かれることがあります。年金は2か月分ずつ、偶数月に振り込まれます。</dd>
+  <dt>将来も同じ金額ですか？</dt>
+  <dd>年金額は毎年、物価や賃金に合わせて見直されます。この計算は、2026年度の金額のまま変わらないとした目安です。</dd>
+</dl>
+
+<h2>出典と注意</h2>
+<ul class="small">
+  <li>日本年金機構 <a href="https://www.nenkin.go.jp/service/jukyu/seido/roureinenkin/jukyu-yoken/20150401-02.html" rel="noopener">老齢基礎年金の受給要件・支給開始時期・年金額</a>、<a href="https://www.nenkin.go.jp/service/jukyu/seido/roureinenkin/jukyu-yoken/20140421-01.html" rel="noopener">老齢厚生年金の受給要件・支給開始時期・年金額</a>、<a href="https://www.nenkin.go.jp/service/yougo/hagyo/hoshuhirei.html" rel="noopener">報酬比例部分</a>（いずれも令和8年4月分から）</li>
+</ul>
+<p class="small">2026年（令和8年）12月確認。1956年4月2日以後に生まれた人の額です。過去の給料を今の水準に直す「再評価」、経過的加算、加給年金、付加年金は入れていません。</p>
+
+<script type="module">
+import { pension } from '{{base}}assets/js/lib/nenkingaku.js';
+import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+const v = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
+function run() {
+  try {
+    const r = pension({ paidYears: v('#paid'), exemptYears: v('#exempt'), koseiYears: v('#kosei'), pay: v('#pay') * 10000, bonus: v('#bonus') * 10000, oldYears: v('#old'), oldPay: v('#oldPay') * 10000 });
+    if (!r.eligible) { out.innerHTML = '<span class="error">年金を受け取るには、納めた期間と免除の期間などが合わせて10年以上必要です。</span>'; return; }
+    out.innerHTML = `<span class="big">1か月 約${yen(Math.round(r.monthly / 100) * 100)}</span><br>1年で ${yen(r.annual)}<div class="table-wrap" style="margin-top:8px"><table><thead><tr><th></th><th>1か月</th><th>1年</th></tr></thead><tbody>` +
+      `<tr><th>基礎年金</th><td>${yen(r.kiso / 12)}</td><td>${yen(r.kiso)}</td></tr><tr><th>厚生年金</th><td>${yen(r.kosei / 12)}</td><td>${yen(r.kosei)}</td></tr></tbody></table></div>` +
+      (r.capped ? '<p class="small">月給65万円・ボーナス1回150万円（年2回）の上限で計算しています。</p>' : '');
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+run();
+</script>

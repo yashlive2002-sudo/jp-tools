@@ -1,0 +1,91 @@
+<section class="tool" id="tool">
+  <div class="row"><label>売った金額 <input type="number" id="price" inputmode="decimal" value="4000" min="0" step="any" style="width:7em"> 万円</label></div>
+  <div class="row"><label>売るためにかかった費用 <input type="number" id="cost" inputmode="decimal" value="140" min="0" step="any" style="width:7em"> 万円</label></div>
+  <div class="row"><label>売った月 <input type="month" id="sold"></label></div>
+  <div class="row"><label>買った月 <input type="month" id="bought" value="2010-04"></label></div>
+  <div class="row"><label><input type="checkbox" id="unknown"> 買った金額がわからない</label></div>
+  <div id="buy">
+    <div class="row"><label>土地を買った金額 <input type="number" id="land" inputmode="decimal" value="1500" min="0" step="any" style="width:7em"> 万円</label></div>
+    <div class="row"><label>建物を買った金額 <input type="number" id="building" inputmode="decimal" value="1500" min="0" step="any" style="width:7em"> 万円</label></div>
+    <div class="row"><label>建物の構造 <select id="structure"><!--gen:joto-structures--></select></label></div>
+  </div>
+  <div class="row"><label><input type="checkbox" id="home"> 自分が住んでいた家を売った（3,000万円の控除を使う）</label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>土地や建物を売ったときの税金は、<strong>売った金額ではなく「利益」</strong>にかかります。買ったときより安く売って利益がなければ、税金はかかりません。</p>
+
+<h2>税率は「5年」で大きく変わる</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>持っていた期間</th><th>所得税</th><th>住民税</th><th>合計</th></tr></thead>
+  <tbody>
+    <tr><th>5年以下（短期）</th><td>30.63%</td><td>9%</td><td><strong>39.63%</strong></td></tr>
+    <tr><th>5年超（長期）</th><td>15.315%</td><td>5%</td><td><strong>20.315%</strong></td></tr>
+    <tr><th>10年超のマイホーム（6,000万円まで）</th><td>10.21%</td><td>4%</td><td><strong>14.21%</strong></td></tr>
+  </tbody>
+</table></div>
+<p class="small">所得税には復興特別所得税（所得税の2.1%）を含みます。</p>
+<p>期間は、売った日ではなく<strong>売った年の1月1日</strong>の時点で数えます。2021年6月に買って2026年7月に売ると、丸5年を過ぎていても、2026年1月1日の時点では5年以下なので短期です。2027年1月1日以後に売れば長期になります。</p>
+
+<h2>利益の計算のしかた</h2>
+<p><strong>利益 = 売った金額 −（取得費 ＋ 売るための費用）</strong></p>
+<ul>
+  <li><strong>取得費</strong>：買った金額、買ったときの仲介手数料・登記費用・印紙代・不動産取得税、その後のリフォーム代など。<strong>建物は、古くなった分（減価償却費相当額）を引きます</strong></li>
+  <li><strong>売るための費用</strong>：仲介手数料、測量費、契約書の<a href="{{base}}inshi/">収入印紙</a>、取り壊し費用など</li>
+  <li>買った金額がわからないときや、実際の取得費が売った金額の5%より少ないときは、<strong>売った金額の5%</strong>を取得費にできます</li>
+</ul>
+<p>住んでいた建物の古くなった分は、「建物の金額 × 0.9 × 償却率 × 年数」で計算します（建物の金額の95%まで）。償却率は木造0.031、鉄筋コンクリート造0.015などです。</p>
+
+<h2>マイホームの3,000万円控除</h2>
+<p>自分が住んでいた家を売ったときは、持っていた期間に関係なく、利益から<strong>最高3,000万円</strong>を引けます。主な条件は次のとおりです。</p>
+<ul>
+  <li>住まなくなってから3年を過ぎる年の12月31日までに売る</li>
+  <li>前の年と、その前の年に同じ特例を使っていない</li>
+  <li>親子や夫婦など、特別な関係の人に売ったのではない</li>
+  <li>税金が0円になる場合も、<strong>確定申告が必要</strong></li>
+</ul>
+<p>持っていた期間が10年を超えていれば、控除した残りに低い税率（14.21%）も使えます。ただし、この控除を使うと、買い替えた家の<strong>住宅ローン控除が使えなくなる</strong>ことがあります。どちらが得か、先に比べてください。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>相続した家を売るときの「買った月」は？</dt>
+  <dd>亡くなった人が買った時期を、そのまま引き継ぎます。買った金額も、亡くなった人が買ったときの金額で計算します。</dd>
+  <dt>売買契約書がなくて、土地と建物の内訳がわかりません。</dt>
+  <dd>建物だけ古くなった分を引くので、内訳が必要です。消費税額から逆算する方法などがあります。税務署や税理士に相談してください。</dd>
+  <dt>確定申告はいつですか？</dt>
+  <dd>売った年の翌年の、2月16日から3月15日までです（土日に当たる場合は次の平日）。</dd>
+  <dt>賃貸に出していた建物も、この計算でいいですか？</dt>
+  <dd>違います。事業や賃貸に使っていた建物は、毎年の減価償却費の合計を引きます。このツールは住まいなど、事業に使っていない建物向けです。</dd>
+</dl>
+
+<h2>出典と注意</h2>
+<ul class="small">
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/joto/3202.htm" rel="noopener">No.3202 譲渡所得の計算のしかた</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/joto/3208.htm" rel="noopener">No.3208 長期</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/joto/3211.htm" rel="noopener">No.3211 短期</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/joto/3258.htm" rel="noopener">No.3258 取得費が分からないとき</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/joto/3261.htm" rel="noopener">No.3261 建物の取得費</a></li>
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/joto/3302.htm" rel="noopener">No.3302 マイホームを売ったときの特例</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/joto/3305.htm" rel="noopener">No.3305 軽減税率の特例</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/joto/3270.htm" rel="noopener">No.3270 相続や贈与で取得したとき</a></li>
+</ul>
+<p class="small">2026年（令和8年）12月確認。10年超のマイホームの住民税4%は、国税庁のページには載っていないため、お住まいの市区町村でも確認してください。目安の計算です。ほかの特例や国民健康保険料への影響は入れていません。金額が大きいので、申告の前に税務署や税理士に確認してください。</p>
+
+<script type="module">
+import { joto } from '{{base}}assets/js/lib/joto.js';
+import { $, num, yen, showError, todayISO } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+$('#sold').value = todayISO().slice(0, 7);
+const man = (n) => `${(Math.round(n / 1000) / 10).toLocaleString('ja-JP')}万円`;
+const v = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value) * 10000);
+const ym = (s) => { const m = /^(\d{4})-(\d{2})$/.exec($(s).value); return m && { year: Number(m[1]), month: Number(m[2]) }; };
+function run() {
+  try {
+    const unknown = $('#unknown').checked, home = $('#home').checked;
+    $('#buy').hidden = unknown;
+    if ($('#price').value.trim() === '') throw new Error('売った金額を入れてください');
+    const r = joto({ price: v('#price'), cost: v('#cost'), land: unknown ? 0 : v('#land'), building: unknown ? 0 : v('#building'), structure: $('#structure').value, unknown, home, bought: ym('#bought'), sold: ym('#sold') });
+    const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
+    const rows = (r.dep && !r.useRough ? row(`建物の古くなった分（${r.years}年）`, `−${man(r.dep)}`) : '') + row(`取得費${r.useRough ? '（売値の5%）' : ''}`, man(r.acquisition)) + row(r.gain < 0 ? '損失' : '利益', man(Math.abs(r.gain))) + (r.special ? row('3,000万円控除', `−${man(r.special)}`) : '');
+    out.innerHTML = (r.tax ? `<span class="big">税金 約${man(r.tax)}</span><br>${r.low ? '10年超のマイホームの軽減税率' : r.long ? '長期（5年超）の税率' : '<strong>短期（5年以下）の税率</strong>'}` : `<span class="big">税金はかかりません</span>${r.gain > 0 && r.special ? '<br>3,000万円控除を使うには確定申告が必要です' : ''}`) +
+      `<div class="table-wrap" style="margin-top:8px"><table><tbody>${rows}${r.tax ? row('所得税・復興特別所得税', yen(r.national)) + row('住民税', yen(r.jumin)) : ''}${row('手元に残る額', man(r.net))}</tbody></table></div><p class="small">手元に残る額は、住宅ローンの残りを返す前の額です。</p>`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+$('#tool').addEventListener('change', run);
+run();
+</script>
