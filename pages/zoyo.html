@@ -1,0 +1,103 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="rekinen">ふつうの贈与（暦年課税）</button>
+    <button type="button" role="tab" data-tab="seisan">相続時精算課税</button>
+  </div>
+  <div data-panel="rekinen">
+    <p class="small">1月〜12月の1年間に<strong>もらった額の合計</strong>を入れてください。税金を払うのは、もらった人です。</p>
+    <div class="row"><label>父母・祖父母からもらった額（その年の1月1日に18歳以上の人） <input type="number" id="special" inputmode="decimal" value="500" min="0" step="any" style="width:7em"> 万円</label></div>
+    <div class="row"><label>それ以外（夫婦・兄弟・義理の父母・他人から、または18歳未満の人） <input type="number" id="general" inputmode="decimal" value="0" min="0" step="any" style="width:7em"> 万円</label></div>
+  </div>
+  <div data-panel="seisan">
+    <p class="small">60歳以上の父母・祖父母から18歳以上の子・孫への贈与で、届出をした人が使えます。</p>
+    <div class="row"><label>今年もらった額（贈与する人1人分） <input type="number" id="amount" inputmode="decimal" value="3000" min="0" step="any" style="width:7em"> 万円</label></div>
+    <div class="row"><label>前の年までに使った特別控除 <input type="number" id="used" inputmode="decimal" value="0" min="0" max="2500" step="any" style="width:7em"> 万円</label></div>
+  </div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>1年間にもらった額の合計が<strong>110万円以下なら、贈与税はかからず申告もいりません</strong>。110万円は<strong>もらった人1人あたり</strong>の枠です。父から110万円、母から110万円もらうと合計220万円になり、110万円を超えた分に税金がかかります。</p>
+
+<h2>贈与税の早見表（1年間・暦年課税）</h2>
+<!--gen:zoyo-table-->
+<p class="small">「父母・祖父母から」は、もらった年の1月1日に18歳以上の人の場合です。</p>
+
+<h2>計算のしかた</h2>
+<p><strong>贈与税 =（もらった額の合計 − 110万円）× 税率 − 控除額</strong></p>
+<div class="table-wrap"><table>
+  <thead><tr><th>110万円を引いた額</th><th>父母・祖父母から<br>（特例税率）</th><th>それ以外<br>（一般税率）</th></tr></thead>
+  <tbody>
+    <tr><td>200万円以下</td><td>10%</td><td>10%</td></tr>
+    <tr><td>300万円以下</td><td rowspan="2">15%（10万円）</td><td>15%（10万円）</td></tr>
+    <tr><td>400万円以下</td><td>20%（25万円）</td></tr>
+    <tr><td>600万円以下</td><td>20%（30万円）</td><td>30%（65万円）</td></tr>
+    <tr><td>1,000万円以下</td><td>30%（90万円）</td><td>40%（125万円）</td></tr>
+    <tr><td>1,500万円以下</td><td>40%（190万円）</td><td>45%（175万円）</td></tr>
+    <tr><td>3,000万円以下</td><td>45%（265万円）</td><td>50%（250万円）</td></tr>
+    <tr><td>4,500万円以下</td><td>50%（415万円）</td><td rowspan="2">55%（400万円）</td></tr>
+    <tr><td>4,500万円超</td><td>55%（640万円）</td></tr>
+  </tbody>
+</table></div>
+<p class="small">カッコの中は控除額です。両方からもらったときは、合計額にそれぞれの税率で計算し、もらった額の割合で分けて足します。このツールは自動で計算します。</p>
+<p>例：父から500万円もらった場合、500万円 − 110万円 = 390万円。390万円 × 15% − 10万円 = <strong>48万5,000円</strong>です。</p>
+
+<h2>相続時精算課税とは</h2>
+<ul>
+  <li>贈与する人ごとに、<strong>毎年110万円</strong>の基礎控除と、合計<strong>2,500万円</strong>までの特別控除があり、超えた分は一律<strong>20%</strong>です</li>
+  <li>贈与した人が亡くなったとき、もらった財産（毎年110万円を引いた残り）を<strong>遺産に足して相続税を計算し直します</strong>。払った贈与税はそこから引かれます。税金がなくなるのではなく、相続のときにまとめて計算する制度です</li>
+  <li>一度選ぶと、その人からの贈与は<strong>ふつうの贈与（暦年課税）に戻せません</strong></li>
+  <li>特別控除は、期限までに申告した場合だけ使えます。2人以上から精算課税で贈与を受けた年は、110万円を分け合います</li>
+</ul>
+
+<h2>贈与税がかからないもの</h2>
+<ul>
+  <li>親などが、<strong>必要なときに必要な分だけ</strong>直接出す生活費や学費（預金したり、投資に回したりすると対象になります）</li>
+  <li>常識的な範囲の香典・お祝い・お見舞い・お年玉</li>
+  <li>結婚して20年を過ぎた夫婦の間で、住む家やその購入資金を贈る場合は、110万円とは別に最高<strong>2,000万円</strong>まで控除できます（申告が必要。同じ相手から一生に1回）</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>申告はいつまでですか？</dt>
+  <dd>もらった年の翌年、<strong>2月1日から3月15日</strong>までです（土日に当たる場合は次の平日）。</dd>
+  <dt>毎年110万円ずつなら、ずっと税金はかかりませんか？</dt>
+  <dd>贈与税はかかりません。ただし、最初に「10年間、毎年110万円ずつ渡す」と約束していると、まとめて贈与したとみなされることがあります。また、亡くなる前の一定期間（2026年末までに亡くなった場合は3年、その後段階的に延びて最長7年）の贈与は、相続税の計算で遺産に足されます。</dd>
+  <dt>親の口座からお金を借りた場合は？</dt>
+  <dd>返す約束があり、実際に返していれば贈与ではありません。返す時期を決めていない場合などは、贈与とみなされることがあります。</dd>
+  <dt>相続で受け取るのと、どちらが得ですか？</dt>
+  <dd>財産の額と家族の人数で変わります。<a href="{{base}}sozoku/">相続税の計算</a>で、遺産が基礎控除以下かどうかをまず確かめてください。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/zoyo/4408.htm" rel="noopener">No.4408 贈与税の計算と税率</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/zoyo/4402.htm" rel="noopener">No.4402 贈与税がかかる場合</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/zoyo/4405.htm" rel="noopener">No.4405 かからない場合</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/zoyo/4402_qa.htm" rel="noopener">No.4402 Q&amp;A（毎年の贈与）</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/zoyo/4420.htm" rel="noopener">No.4420 親から金銭を借りた場合</a></li>
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/sozoku/4103.htm" rel="noopener">No.4103 相続時精算課税</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/sozoku/4161.htm" rel="noopener">No.4161 贈与財産の加算</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/zoyo/4452.htm" rel="noopener">No.4452 夫婦の間の居住用不動産の贈与</a></li>
+</ul>
+<p class="small">2026年（令和8年）12月確認。住宅取得資金などの特例は入れていません。目安なので、申告の前に税務署や税理士に確認してください。</p>
+
+<script type="module">
+import { rekinen, seisan } from '{{base}}assets/js/lib/zoyo.js';
+import { $, num, yen, showError, tabs } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+let mode = 'rekinen';
+const opt = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value) * 10000);
+const man = (n) => `${(Math.round(n / 1000) / 10).toLocaleString('ja-JP')}万円`;
+function run() {
+  try {
+    if (mode === 'seisan') {
+      const r = seisan({ amount: opt('#amount'), used: opt('#used') });
+      out.innerHTML = `<span class="big">贈与税 ${yen(r.tax)}</span><br>110万円を引いた額 ${man(r.after)} ／ 使う特別控除 ${man(r.deduct)}<br>来年以降に残る特別控除 ${man(r.remaining)}` +
+        (r.after ? `<p class="small">贈与した人が亡くなったとき、${man(r.after)}を遺産に足して相続税を計算します。</p>` : '<p class="small">110万円以下の分は、相続税の計算にも足しません。</p>');
+      return;
+    }
+    const r = rekinen({ special: opt('#special'), general: opt('#general') });
+    out.innerHTML = r.tax
+      ? `<span class="big">贈与税 ${yen(r.tax)}</span><br>手元に残る額 ${yen(r.total - r.tax)}<br>もらった合計 ${man(r.total)} − 110万円 ＝ ${man(r.base)} に課税 ／ 税金の割合 ${((r.tax / r.total) * 100).toFixed(1)}%`
+      : `<span class="big">贈与税はかかりません</span>${r.left > 0 ? `<br>今年はあと ${man(r.left)} まで非課税でもらえます` : ''}`;
+  } catch (e) { showError(out, e.message); }
+}
+tabs($('#tool'));
+$('#tool').querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.tab; run(); }));
+$('#tool').addEventListener('input', run);
+run();
+</script>

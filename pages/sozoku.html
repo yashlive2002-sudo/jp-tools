@@ -1,0 +1,125 @@
+<section class="tool" id="tool">
+  <div class="row"><label>遺産の額（借金・葬式費用を引いた額） <input type="number" id="estate" inputmode="decimal" value="10000" min="0" step="any" style="width:7em"> 万円</label></div>
+  <div class="row"><label>相続人が受け取る死亡保険金 <input type="number" id="ins" inputmode="decimal" value="0" min="0" step="any" style="width:7em"> 万円</label></div>
+  <div class="row"><label><input type="checkbox" id="spouse" checked> 亡くなった人に配偶者（夫・妻）がいる</label></div>
+  <div class="row"><label>配偶者のほかの相続人 <select id="kind">
+    <option value="child">子ども</option><option value="parent">父母（子どもがいない場合）</option><option value="sibling">兄弟姉妹（子どもも父母もいない場合）</option>
+  </select></label><label><input type="number" id="count" inputmode="numeric" value="2" min="0" max="20" style="width:4em"> 人</label></div>
+  <div class="row" id="rate-row"><label>配偶者が受け取る割合 <input type="number" id="rate" inputmode="decimal" placeholder="法定相続分" min="0" max="100" step="any" style="width:8em"> %</label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>相続税は、遺産が<strong>基礎控除（3,000万円 ＋ 600万円 × 法定相続人の数）</strong>を超えたときにかかります。基礎控除以下なら、税金も申告も必要ありません。</p>
+
+<h2>相続税の早見表</h2>
+<h3>配偶者と子どもが相続する場合</h3>
+<!--gen:sozoku-spouse-->
+<p class="small">家族全員の税額の合計。配偶者が法定相続分（2分の1）を受け取り、税額軽減を使った場合。</p>
+<h3>子どもだけが相続する場合</h3>
+<!--gen:sozoku-child-->
+<p class="small">どちらの表も、死亡保険金・小規模宅地等の特例・そのほかの控除は入れていません。</p>
+
+<h2>計算のしかた</h2>
+<ol>
+  <li>遺産から借金と葬式費用を引き、非課税の財産（死亡保険金のうち500万円 × 法定相続人の数まで など）を除く</li>
+  <li><strong>基礎控除</strong>を引く（残りが課税遺産総額）</li>
+  <li>いったん<strong>法定相続分どおりに分けたことにして</strong>、1人ずつ下の税率をかける</li>
+  <li>全員分を合計する（相続税の総額）</li>
+  <li>総額を、<strong>実際に受け取った割合</strong>で割り振る</li>
+  <li>配偶者の税額軽減や2割加算などを反映する</li>
+</ol>
+<div class="table-wrap"><table>
+  <thead><tr><th>法定相続分で分けた額</th><th>税率</th><th>控除額</th></tr></thead>
+  <tbody>
+    <tr><td>1,000万円以下</td><td>10%</td><td>—</td></tr>
+    <tr><td>3,000万円以下</td><td>15%</td><td>50万円</td></tr>
+    <tr><td>5,000万円以下</td><td>20%</td><td>200万円</td></tr>
+    <tr><td>1億円以下</td><td>30%</td><td>700万円</td></tr>
+    <tr><td>2億円以下</td><td>40%</td><td>1,700万円</td></tr>
+    <tr><td>3億円以下</td><td>45%</td><td>2,700万円</td></tr>
+    <tr><td>6億円以下</td><td>50%</td><td>4,200万円</td></tr>
+    <tr><td>6億円超</td><td>55%</td><td>7,200万円</td></tr>
+  </tbody>
+</table></div>
+
+<h2>相続人と法定相続分</h2>
+<p>配偶者は、いつも相続人になります。そのほかの人は、<strong>子ども → 父母（祖父母）→ 兄弟姉妹</strong>の順で、上の順位の人が1人でもいれば下の順位の人は相続人になりません。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>相続人</th><th>配偶者</th><th>ほかの人（全員で）</th></tr></thead>
+  <tbody>
+    <tr><td>配偶者と子ども</td><td>2分の1</td><td>2分の1</td></tr>
+    <tr><td>配偶者と父母</td><td>3分の2</td><td>3分の1</td></tr>
+    <tr><td>配偶者と兄弟姉妹</td><td>4分の3</td><td>4分の1</td></tr>
+  </tbody>
+</table></div>
+<ul>
+  <li>子どもが先に亡くなっているときは、その子（孫）が代わりに相続人になります。人数には孫の数を入れてください（税額は、このツールの計算と少し変わることがあります）</li>
+  <li>相続を放棄した人がいても、税金の計算では<strong>放棄がなかったものとして</strong>人数を数えます</li>
+  <li>養子は、実子がいれば1人まで、いなければ2人までを人数に入れます</li>
+  <li>法定相続分は目安で、話し合いで違う分け方にできます</li>
+</ul>
+
+<h2>税金が大きく変わる3つの制度</h2>
+<ul>
+  <li><strong>配偶者の税額軽減</strong>：配偶者が受け取った額が、<strong>1億6,000万円</strong>か<strong>法定相続分</strong>の多いほうまでなら、配偶者に相続税はかかりません。使うには、税額が0円でも<strong>申告が必要</strong>です</li>
+  <li><strong>死亡保険金の非課税枠</strong>：相続人が受け取る保険金は、500万円 × 法定相続人の数まで非課税です</li>
+  <li><strong>小規模宅地等の特例</strong>：住んでいた土地などは、条件を満たすと評価額が大きく下がります。<strong>このツールには入っていない</strong>ので、自宅がある人は計算結果より税額が低くなることがあります。この特例も申告が必要です</li>
+</ul>
+<p>配偶者がすべて受け取ると今回の税金は減りますが、次にその配偶者が亡くなったとき（二次相続）は配偶者の軽減が使えず、子どもの税金が増えることがあります。2回分を合わせて考えるのが大切です。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>申告の期限はいつですか？</dt>
+  <dd>亡くなったことを知った日の翌日から<strong>10か月以内</strong>です。1月6日に亡くなった場合は11月6日が期限になります。納税の期限も同じです。</dd>
+  <dt>生前にもらった財産も関係しますか？</dt>
+  <dd>亡くなる前の一定期間に贈与された財産は、年110万円以下でも遺産に足して計算します。期間は、2026年末までに亡くなった場合は3年以内、2027年からは段階的に延びて、2031年以後は7年以内になります。足した分は、遺産の額に入れてください。<a href="{{base}}zoyo/">贈与税の計算</a>もあわせてご覧ください。</dd>
+  <dt>兄弟姉妹が相続すると税金が高いのはなぜですか？</dt>
+  <dd>配偶者・父母・子ども以外の人が受け取る場合は、税額が<strong>2割増し</strong>になるためです。このツールでは「兄弟姉妹」を選ぶと自動で加算します。</dd>
+  <dt>家や土地はいくらで計算しますか？</dt>
+  <dd>買った値段ではなく、相続税の評価額を使います。土地は路線価など、建物は固定資産税評価額がもとになります。</dd>
+  <dt>入力した内容はどこかに送られますか？</dt>
+  <dd>いいえ。計算はお使いのブラウザの中だけで行います。</dd>
+</dl>
+
+<h2>計算の前提と出典</h2>
+<p class="small">目安です。配偶者以外の人は、残りを同じ額ずつ受け取るとして計算します。小規模宅地等の特例、相続時精算課税、未成年者控除・障害者控除、贈与税額控除などは入れていません。実際の申告は、税務署や税理士に確認してください。</p>
+<ul class="small">
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/sozoku/4152.htm" rel="noopener">No.4152 相続税の計算</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/sozoku/4155.htm" rel="noopener">No.4155 税率</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/sozoku/4132.htm" rel="noopener">No.4132 相続人の範囲と法定相続分</a></li>
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/sozoku/4158.htm" rel="noopener">No.4158 配偶者の税額の軽減</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/sozoku/4157.htm" rel="noopener">No.4157 2割加算</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/sozoku/4114.htm" rel="noopener">No.4114 死亡保険金</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/sozoku/4161.htm" rel="noopener">No.4161 贈与財産の加算</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/sozoku/4205.htm" rel="noopener">No.4205 申告と納税</a></li>
+</ul>
+<p class="small">2026年（令和8年）12月確認。</p>
+
+<script type="module">
+import { sozokuPlan } from '{{base}}assets/js/lib/sozoku.js';
+import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+const NAMES = { child: '子ども', parent: '父母', sibling: '兄弟姉妹' };
+const man = (n) => `${(Math.round(n / 1000) / 10).toLocaleString('ja-JP')}万円`;
+const opt = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
+function run() {
+  try {
+    const spouse = $('#spouse').checked, kind = $('#kind').value, count = num($('#count').value);
+    $('#rate-row').hidden = !spouse || count === 0;
+    if ($('#estate').value.trim() === '') throw new Error('遺産の額を入れてください');
+    const r = sozokuPlan({
+      estate: num($('#estate').value) * 10000, insurance: opt('#ins') * 10000, spouse, kind, count,
+      spouseRate: $('#rate').value.trim() === '' ? undefined : num($('#rate').value),
+    });
+    const row = (k, v) => `<tr><th>${k}</th><td>${v}</td></tr>`;
+    if (r.taxable === 0) {
+      out.innerHTML = `<span class="big">相続税はかかりません</span><br>遺産 ${man(r.total)} が、基礎控除 ${man(r.basic)}（法定相続人${r.n}人）以下です。`;
+      return;
+    }
+    out.innerHTML = `<span class="big">家族の合計 約${man(r.payable)}</span><br>` +
+      `<div class="table-wrap" style="margin-top:8px"><table><tbody>` +
+      (spouse ? row('配偶者', `${yen(r.spouseTax)}<br><span class="small">受け取る額 ${man(r.spouseGets)}</span>`) : '') +
+      (count ? row(`${NAMES[kind]}${count > 1 ? '（1人あたり）' : ''}`, `${yen(r.eachTax)}<br><span class="small">受け取る額 ${man(r.eachGets)}${r.surcharge ? '・2割加算あり' : ''}</span>`) : '') +
+      row(`基礎控除（${r.n}人）`, man(r.basic)) + row('課税遺産総額', man(r.taxable)) + row('相続税の総額', yen(r.sum)) +
+      (r.exempt ? row('非課税の死亡保険金', man(r.exempt)) : '') + '</tbody></table></div>' +
+      (r.relief ? '<p class="small">配偶者の税額軽減を使った額です。使うには申告が必要です。</p>' : '');
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+$('#tool').addEventListener('change', run);
+run();
+</script>

@@ -1,0 +1,85 @@
+<section class="tool" id="tool">
+  <div class="row"><label>文書の種類 <select id="doc"><!--gen:inshi-options--></select></label></div>
+  <div class="row"><label>書いてある金額 <input type="number" id="amount" inputmode="numeric" value="55000" min="0" step="any"> 円</label></div>
+  <p class="small" id="hint"></p>
+  <div class="row"><label><input type="checkbox" id="none"> 金額を書いていない</label></div>
+  <div class="row" id="date-row"><label>作る日 <input type="date" id="date"></label></div>
+  <div class="row"><label>作る通数 <input type="number" id="copies" inputmode="numeric" value="1" min="1" style="width:5em"> 通</label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p><strong>5万円未満の領収書には、収入印紙はいりません</strong>。契約書は、金額が1万円未満なら非課税です。電子契約やPDFの領収書のように、<strong>紙で渡さないものには印紙税はかかりません</strong>。</p>
+
+<h2>領収書の印紙税（売上の代金）</h2>
+<!--gen:inshi-receipt-->
+<p>借入金や保険金、敷金の受け取りなど、<strong>売上の代金ではない領収書</strong>は、5万円以上なら金額にかかわらず200円です。</p>
+
+<h2>契約書の印紙税</h2>
+<!--gen:inshi-contract-->
+<p class="small">不動産の売買と建設工事の請負は、2027年（令和9年）3月31日までに作る契約書の軽減された額です。その後の扱いは、国税庁の案内で確認してください。</p>
+
+<h2>「書いてある金額」は税抜でよい？</h2>
+<p>不動産の売買契約書・請負契約書・領収書は、<strong>消費税額がはっきりわかる書き方</strong>をしていれば、消費税を除いた金額で判断します。</p>
+<ul>
+  <li>「合計53,900円（うち消費税4,900円）」→ 49,000円とみるので<strong>印紙は不要</strong></li>
+  <li>「合計53,900円（税込）」だけ → 53,900円とみるので<strong>200円の印紙が必要</strong></li>
+</ul>
+<p>借用書など、ほかの文書にはこの扱いはありません。消費税を納めていない免税事業者が作る文書も、税込の金額で判断します。</p>
+
+<h2>印紙が不要になる主な場合</h2>
+<ul>
+  <li>5万円未満の領収書、1万円未満の契約書</li>
+  <li><strong>営業に関係しない領収書</strong>：個人が自分の家具や車を売ったときの領収書や、医師・弁護士などが仕事で出す領収書</li>
+  <li><strong>電子データ</strong>：電子契約、メールで送るPDFの注文請書など</li>
+  <li>契約書を<strong>コピーしただけ</strong>の写し。ただし、写しに両者の署名や印があるなど、契約の証明として作ったものは課税されます</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>印紙を貼り忘れるとどうなりますか？</dt>
+  <dd>契約そのものは有効ですが、本来の税額の<strong>3倍</strong>にあたる過怠税がかかります。調査を受ける前に自分から申し出た場合は、1.1倍に軽くなります。</dd>
+  <dt>消印はどうすればいいですか？</dt>
+  <dd>印紙と紙の両方にかかるように、印鑑か署名で消します。消印がないと、貼った印紙と同じ額の過怠税がかかります。</dd>
+  <dt>契約書を2通作ると、2通とも必要ですか？</dt>
+  <dd>はい。お互いが1通ずつ持つ契約書は、2通とも課税されます。1通だけ作って、もう一方はコピーを持つ形なら1通分です。</dd>
+  <dt>工事の金額を変更したときの契約書は？</dt>
+  <dd>もとの契約書がわかるように書いてあれば、<strong>増えた分だけ</strong>の金額で判断します。減額なら、金額の記載がない文書として200円です。</dd>
+  <dt>アパートや土地を借りる契約書は？</dt>
+  <dd><strong>建物</strong>の賃貸借契約書には印紙税はかかりません。<strong>土地</strong>の賃貸借契約書は課税され、権利金や更新料など<strong>あとで返ってこないお金</strong>の額で判断します。地代や敷金は含みません。地代しか書いていない契約書は、金額の記載がない文書として200円です。</dd>
+  <dt>継続して取引するための基本契約書は？</dt>
+  <dd>「継続的取引の基本となる契約書」にあたる場合は、金額に関係なく1通4,000円です。契約期間が3か月以内で更新の定めがないものは除かれます。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/inshi/7140.htm" rel="noopener">No.7140 印紙税額の一覧表（その1）</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/inshi/7141.htm" rel="noopener">No.7141（その2）</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/inshi/7108.htm" rel="noopener">No.7108 軽減措置</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/inshi/7105.htm" rel="noopener">No.7105 領収書</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/inshi/7101.htm" rel="noopener">No.7101 土地の賃貸借など</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/inshi/7106.htm" rel="noopener">No.7106 建物の賃貸借</a></li>
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shohi/6925.htm" rel="noopener">No.6925 消費税等と印紙税</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/inshi/7120.htm" rel="noopener">No.7120 契約書の写し</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/inshi/7123.htm" rel="noopener">No.7123 金額の変更</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/inshi/7125.htm" rel="noopener">No.7125 営業に関しない受取書</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/inshi/7131.htm" rel="noopener">No.7131 納めなかったとき</a>、<a href="https://www.nta.go.jp/law/shitsugi/inshi/02/10.htm" rel="noopener">質疑応答事例（電磁的記録）</a></li>
+</ul>
+<p class="small">2026年（令和8年）12月確認。文書の種類は、題名ではなく中身で決まります。迷う場合は税務署に確認してください。</p>
+
+<script type="module">
+import { inshi, DOCS } from '{{base}}assets/js/lib/inshi.js';
+import { $, num, yen, showError, todayISO } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+$('#date').value = todayISO();
+const HINT = {
+  land: '消費税を分けて書いていれば、税抜の金額', build: '消費税を分けて書いていれば、税抜の金額', ukeoi: '消費税を分けて書いていれば、税抜の金額', receipt: '消費税を分けて書いていれば、税抜の金額',
+  receipt2: '受け取った金額', loan: '借りる金額', lease: '権利金・更新料など返ってこないお金の額（地代と敷金は含めない）。地代だけなら「金額を書いていない」を選択',
+};
+function run() {
+  try {
+    $('#hint').textContent = HINT[$('#doc').value];
+    const doc = $('#doc').value, none = $('#none').checked, copies = num($('#copies').value);
+    $('#date-row').hidden = !DOCS[doc].reduced; $('#amount').disabled = none;
+    if (!none && $('#amount').value.trim() === '') throw new Error('書いてある金額を入れてください');
+    if (!Number.isInteger(copies) || copies < 1 || copies > 10000) throw new Error('通数は1〜10,000の整数で入れてください');
+    const r = inshi({ doc, amount: none ? null : num($('#amount').value), date: $('#date').value });
+    out.innerHTML = r.tax === 0 ? `<span class="big">印紙はいりません</span><br>${yen(r.free)}未満なので非課税です。`
+      : `<span class="big">印紙税 ${yen(r.tax)}</span>（1通）` + (copies > 1 ? `<br><strong>${copies}通で ${yen(r.tax * copies)}</strong>` : '') +
+        (r.reduced ? `<br>軽減措置が使われた額です（もとの税額は ${yen(r.normal)}）` : '') + (r.noAmount ? '<br>金額の書いていない文書は200円です' : '');
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+$('#tool').addEventListener('change', run);
+run();
+</script>
