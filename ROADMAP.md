@@ -64,6 +64,7 @@
 - 日本語の文章の読みやすさチェック
 
 ## 済み
+- 2026-12-25 早見表の照合：182個のうち101個を別の式で計算し直した（残り81個は、説明の表と、公式資料の数字を並べた表が中心）。`calprint` と `daiyobi` の祝日は `holidays.js` を使うので、2028年分は一緒に入る。賃貸の初期費用（`chintai.js`）は、仲介手数料の法律の上限を国交省の原文で確認できていないため、書いていない。テストは `tests/kurashi13.test.mjs`
 - 2026-12-25 再就職手当（`saishushoku.js` の CAP）の上限も毎年8月1日に変わるので、`shitsugyo.js` と同時に更新。紙のサイズ（`kami.js`）と封筒は規格の寸法で、JISの原文はこの環境から開けず未照合。計算プリント（`drill.js`）は番号が同じなら同じ問題。テストは `tests/kurashi12.test.mjs`
 - 2026-12-25 介護休業給付金（`kaigo.js` の DAILY）と高年齢雇用継続給付（`koyokeizoku.js` の LIMITS）の上限・下限は毎年8月1日に変わるので、`shitsugyo.js`・`ikuji.js`・`jitan.js` と同時に更新。教育訓練給付金（`kyoiku.js`）は2024年10月以後に始めた講座だけ。場面ページは13個。テストは `tests/kurashi11.test.mjs`
 - 2026-12-25 バイト代（`baito.js`。割増率は `zangyo.js` と同じ労働基準法。週40時間を超えた分は計算しない）、年齢差（`nenreisa.js`）、建ぺい率・容積率（`kenpei.js`。前面道路の幅による容積率の制限は、国土交通省の原文を開けないため数字を載せていない）、ポイント還元（`point.js`）。テストは `tests/kurashi10.test.mjs`
