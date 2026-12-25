@@ -18,6 +18,7 @@ export function byPercent({ amount, from, to, base = 'total' }) {
 export const byParts = ({ amount, parts, base = 'total' }) => { if (!Number.isFinite(parts) || parts < 0 || parts > 1e6) throw new Error('水の割合は0以上で入れてください'); return byTimes({ amount, times: parts + 1, base }); };
 /** ml の表示。1未満は小数2けた、100未満は1けた、それ以上は整数。1000ml 以上は L も添える。 */
 export function ml(v) {
+  if (v > 0 && v < 0.01) return '0.01ml未満';
   const s = (v < 1 ? Math.round(v * 100) / 100 : v < 100 ? Math.round(v * 10) / 10 : Math.round(v)).toLocaleString('ja-JP');
   return `${s}ml${v >= 1000 ? `（${(Math.round(v) / 1000).toLocaleString('ja-JP')}L）` : ''}`;
 }

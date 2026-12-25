@@ -22,18 +22,29 @@ export function toFraction(x) {
 /** g・ml など細かい単位。10以上は整数、10未満は小数1けた。 */
 export const toFine = (x) => String(x >= 10 ? Math.round(x) : Math.round(x * 10) / 10);
 const NUM = String.raw`\d+と\d+/\d+|\d+/\d+|\d+(?:\.\d+)?`;
-const value = (s) => { const [a, b] = s.includes('と') ? s.split('と') : ['0', s]; const [n, d] = b.split('/'); if (d !== undefined && Number(d) === 0) throw new Error('分母が0の分数があります'); return Number(a) + Number(n) / Number(d ?? 1); };
+const value = (s) => { const [a, b] = s.includes('と') ? s.split('と') : ['0', s]; const [n, d] = b.split('/'); return Number(a) + Number(n) / Number(d ?? 1); };
+/** 量ではない数（後ろに付く言葉）。温度・時間・長さ・電力・種類・人数・「3倍濃縮」「6枚切り」「10個入り」など。 */
+const NOT_AMOUNT = /^\s*(?:cm|mm|℃|度|分間|分(?!の)|秒|時間|W|%|種|人分|人前|人用|等分|つ割|つに|倍|号|番|回|日|年|層|段|[^\s\d(、,]{0,3}(?:入り|切り(?!身|落|干)))/;
+/** 全角の英数字・記号、分数の文字、桁区切り、「1 1/2」「1・1/2」「1カップ半」を、読み取れる形にそろえる。①などの番号は変えない。 */
+function tidy(line) {
+  return line.replace(/[½⅓⅔¼¾]/g, (c, i) => (/[0-9０-９]/.test(line[i - 1] ?? '') ? 'と' : '') + FRAC[c])
+    .replace(/[！-］ａ-ｚ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0)).replace(/[\u3380-\u33ff]/g, (c) => c.normalize('NFKC'))
+    .replaceAll('⁄', '/').replaceAll('°C', '℃')
+    .replace(/\d{1,3}(?:,\d{3})+(?!\d)/g, (m) => m.replaceAll(',', ''))
+    .replace(/(?<![\d/.])(\d+)(?:\s+|\s*[・+&]\s*)(?=\d+\/\d)/g, '$1と')
+    .replace(/(?<![\d/.])(\d+)(カップ|個|本|缶|枚|袋|玉|束|合|杯|片|丁|株|房)半(?!分)/g, '$1と1/2$2');
+}
 /**
- * 1行の分量を k 倍にする。「2〜3個」は両方。かっこの中（1個200g など）や、温度・時間・長さ・電力は変えない。
+ * 1行の分量を k 倍にする。「2〜3個」は両方。かっこの中（1個200g など）と、量ではない数は変えない。
  * 戻り値は { text, changed }。
  */
 export function scaleLine(line, k) {
-  const s = line.replace(/[½⅓⅔¼¾]/g, (c, i) => (/[0-9０-９]/.test(line[i - 1] ?? '') ? 'と' : '') + FRAC[c]).normalize('NFKC').replaceAll('⁄', '/').replaceAll('°C', '℃');
   let changed = false;
-  const text = s.split(/(\([^)]*\))/).map((part, i) => (i % 2 ? part : part.replace(new RegExp(`(${NUM})(\\s*(?:[~〜∼～-]\\s*(?:${NUM}))?)(\\s*)(kg|mg|g|ml|mL|cc|L|l|グラム|リットル|cm|mm|℃|度|分間|分(?!の)|秒|時間|W|%)?`, 'g'), (m, a, rest, sp, unit = '') => {
-    if (/^(cm|mm|℃|度|分間|分|秒|時間|W|%)$/.test(unit)) return m;
+  const re = new RegExp(`(?<![A-Za-z]\\d*)(?<!\\d[./]?)(${NUM})(\\s*(?:[~〜∼～-]\\s*(?:${NUM}))?)(\\s*)(kg|mg|g|ml|mL|cc|L|l|グラム|リットル)?`, 'g');
+  const text = tidy(line).split(/(\([^)]*\))/).map((part, i) => (i % 2 ? part : part.replace(re, (m, a, rest, sp, unit = '', at) => {
+    if (NOT_AMOUNT.test(part.slice(at + m.length - sp.length - unit.length)) || /\/0+(?!\d)/.test(m)) return m;
     changed = true;
-    const f = (x) => { const v = value(x) * k; return !unit ? toFraction(v) : /^(kg|L|l|リットル)$/.test(unit) ? String(Math.round(v * 100) / 100) : toFine(v); };
+    const f = (x) => { const v = value(x) * k; return !unit ? toFraction(v) : /^(kg|L|l|リットル)$/.test(unit) ? (Math.round(v * 100) / 100).toLocaleString('ja-JP') : Number(toFine(v)).toLocaleString('ja-JP'); };
     return f(a) + rest.replace(new RegExp(NUM, 'g'), f) + sp + unit;
   }))).join('');
   return { text: text.replace(/([大小]さじ)少々/g, '少々'), changed };
