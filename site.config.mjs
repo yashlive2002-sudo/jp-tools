@@ -48,6 +48,8 @@ export const related = {
   age: ['wareki', 'yakudoshi', 'nenkin', 'days'],
   yakudoshi: ['age', 'wareki', 'days'],
   percent: ['shohizei', 'warikan', 'jikyu', 'denki'],
+  mojisu: ['romaji', 'age', 'percent'],
+  romaji: ['mojisu', 'wareki', 'age'],
   tsubo: ['shaku', 'loan', 'percent'],
   shaku: ['tsubo', 'bmi', 'percent'],
   bmi: ['taisha', 'age', 'shaku'],
@@ -102,6 +104,14 @@ export const tools = [
     h1: '文字数カウント（スペース・改行を除く文字数／原稿用紙換算）',
     description: '文章の文字数をその場で数えます。スペースや改行を除いた文字数、行数、バイト数、400字詰め原稿用紙の枚数も表示。',
     updated: '2026-12-11',
+  },
+  {
+    slug: 'romaji',
+    category: 'text',
+    title: 'ローマ字変換（ヘボン式・パスポート）',
+    h1: 'ローマ字変換ツール（ヘボン式・パスポートの名前の書き方）',
+    description: 'ふりがなを入れるとヘボン式ローマ字に変換します。パスポートの氏名の書き方（長音の「おう」、ん、っ、OH表記）に対応し、間違えやすいつづりの例と一覧表つき。文章をまとめて変換することもできます。',
+    updated: '2026-12-25',
   },
   {
     slug: 'tedori',
