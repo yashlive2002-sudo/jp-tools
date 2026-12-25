@@ -1,0 +1,126 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="future">将来いくらになる</button>
+    <button type="button" role="tab" data-tab="goal">毎月いくら必要</button>
+    <button type="button" role="tab" data-tab="draw">取り崩し</button>
+  </div>
+  <div data-panel="future">
+    <div class="row"><label>毎月の積立額 <input type="number" id="monthly" inputmode="numeric" value="30000" min="0" step="any"> 円</label></div>
+  </div>
+  <div data-panel="goal">
+    <div class="row"><label>目標の額 <input type="number" id="goal" inputmode="decimal" value="2000" min="0" step="any" style="width:6em"> 万円</label></div>
+  </div>
+  <div data-panel="future goal">
+    <div class="row"><label>最初に入れる額 <input type="number" id="initial" inputmode="decimal" value="0" min="0" step="any" style="width:6em"> 万円</label></div>
+    <div class="row"><label>期間 <input type="number" id="years" inputmode="numeric" value="20" min="1" max="60" style="width:5em"> 年</label></div>
+  </div>
+  <div data-panel="draw">
+    <div class="row"><label>今ある資産 <input type="number" id="principal" inputmode="decimal" value="2000" min="0" step="any" style="width:6em"> 万円</label></div>
+    <div class="row"><label>毎月取り崩す額 <input type="number" id="take" inputmode="numeric" value="100000" min="0" step="any"> 円</label></div>
+  </div>
+  <div class="row"><label>想定する利回り（年） <input type="number" id="rate" inputmode="decimal" value="3" min="-20" max="30" step="any" style="width:5em"> %</label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>利回りを決めて計算した<strong>シミュレーション</strong>です。実際の投資は値動きがあり、<strong>元本を下回ることもあります</strong>。利回りを1つに決めず、低め・高め・マイナスでも試して、幅で考えてください。</p>
+
+<h2>毎月の積立額と期間ごとの早見表</h2>
+<h3>年3%の場合</h3>
+<!--gen:tsumitate-3-->
+<h3>年5%の場合</h3>
+<!--gen:tsumitate-5-->
+<p class="small">1か月ごとの複利、毎月の終わりに積み立てた場合。税金・手数料は引いていません。</p>
+
+<h2>単利と複利の違い</h2>
+<ul>
+  <li><strong>単利</strong>：最初の元本にだけ利息がつきます。100万円を年3%で20年なら、利息は毎年3万円で合計60万円です</li>
+  <li><strong>複利</strong>：ついた利息にも、次の利息がつきます。100万円を年3%（1年複利）で20年なら、約180万6,000円になります</li>
+</ul>
+<p>期間が長いほど差が開きます。元本が2倍になる年数の目安は「<strong>72 ÷ 利回り（%）</strong>」で求められ、<strong>72の法則</strong>と呼ばれます。</p>
+<!--gen:tsumitate-72-->
+
+<h2>計算式</h2>
+<p>1か月の利率を r（年率 ÷ 12）、積み立てる回数を n とすると、</p>
+<p><strong>積立分 = 毎月の積立額 ×（(1 + r)<sup>n</sup> − 1）÷ r</strong><br><strong>最初に入れた分 = 最初の額 ×(1 + r)<sup>n</sup></strong></p>
+<p>例：毎月3万円を年3%で20年積み立てると、元本720万円に対して約985万円になります。</p>
+
+<h2>税金とNISAの枠</h2>
+<ul>
+  <li>特定口座など課税される口座では、売って出た利益に<strong>20.315%</strong>の税金がかかります。結果の「税引き後」は、最後にまとめて売った場合の計算です</li>
+  <li><strong>NISA口座</strong>の利益は非課税です。18歳以上の人が1年に入れられるのは<strong>つみたて投資枠120万円・成長投資枠240万円</strong>、全体で<strong>1,800万円</strong>（うち成長投資枠は1,200万円）までです</li>
+  <li>2027年1月からは18歳未満も使える「こどもNISA」が始まります。積立だけで、枠は年60万円・全体で600万円です（2026年12月時点の情報。詳しくは金融庁や金融機関の案内で確かめてください）</li>
+  <li>つみたて投資枠だけなら、毎月ちょうど10万円で年120万円になります</li>
+  <li>NISAで損が出ても、ほかの口座の利益と相殺することはできません</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>利回りは何%で計算すればいいですか？</dt>
+  <dd>将来の利回りは誰にもわかりません。預金ならその金利を、投資なら1つの数字に頼らず、0%・3%・5%のように複数で比べるのがおすすめです。過去の成績は将来を約束するものではありません。</dd>
+  <dt>投資信託の手数料はどう考えますか？</dt>
+  <dd>信託報酬のように毎年かかる費用は、利回りから引いて入れてください。利回り5%を見込み、信託報酬が年0.2%なら4.8%です。</dd>
+  <dt>銀行や証券会社の計算と少し違います</dt>
+  <dd>月の初めに積み立てるか終わりに積み立てるか、年率を月の率に直す方法、端数の扱いで少し差が出ます。</dd>
+  <dt>ローンの返済と積立、どちらを優先すべきですか？</dt>
+  <dd>繰上返済で減る利息は確実ですが、投資の利益は確実ではありません。<a href="{{base}}kuriage/">繰上返済の計算</a>で減る利息を確かめ、手元に残すお金も考えて決めてください。</dd>
+  <dt>入力した金額はどこかに送られますか？</dt>
+  <dd>いいえ。計算はお使いのブラウザの中だけで行います。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1535.htm" rel="noopener">No.1535 NISA制度</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1463.htm" rel="noopener">No.1463 株式等を譲渡したときの課税</a></li>
+  <li>大和総研 <a href="https://www.dir.co.jp/report/research/law-research/tax/20260526_025774.html" rel="noopener">こどもNISAの解説レポート</a>（こどもNISAの開始時期と枠）</li>
+</ul>
+<p class="small">2026年12月確認。このページは計算の道具で、特定の商品や投資をすすめるものではありません。</p>
+
+<script type="module">
+import { tsumitate, requiredMonthly, drawdown, NISA } from '{{base}}assets/js/lib/tsumitate.js';
+import { $, num, yen, showError, tabs } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+let mode = 'future';
+const opt = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
+const man = (n) => `${Math.round(n / 10000).toLocaleString('ja-JP')}万円`;
+function rowsTable(rows) {
+  const pick = rows.filter((r) => rows.length <= 10 || r.year % 5 === 0 || r.year === rows.length);
+  return `<div class="table-wrap" style="margin-top:8px"><table><thead><tr><th>年</th><th>入れた額</th><th>合計</th></tr></thead><tbody>${pick.map((r) => `<tr><th>${r.year}年後</th><td>${man(r.paid)}</td><td>${man(r.value)}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function detail(r) {
+  return `入れた額 ${yen(r.paid)} ／ ${r.gain >= 0 ? `増えた額 ${yen(r.gain)}` : `減った額 ${yen(-r.gain)}`}` +
+    (r.tax > 0 ? `<br>課税口座の場合の税引き後 ${yen(r.afterTax)}（税金 約${yen(r.tax)}）` : '');
+}
+function run() {
+  try {
+    const rate = num($('#rate').value);
+    if (mode === 'draw') {
+      const monthly = num($('#take').value);
+      const r = drawdown({ principal: num($('#principal').value) * 10000, monthly, rate });
+      if (r.months === Infinity) { out.innerHTML = '<span class="big">減りません</span><br>この利回りが続けば、毎月の利益が取り崩す額以上になります。'; return; }
+      if (r.over) { out.innerHTML = '<span class="big">200年以上もちます</span>'; return; }
+      const y = Math.floor(r.months / 12), m = r.months % 12;
+      out.innerHTML = `<span class="big">${y ? `${y}年` : ''}${m || !y ? `${m}か月` : ''}でなくなります</span><br>取り崩せる回数 ${r.months}回（最後に ${yen(r.rest)} 残ります）<br>受け取る合計 ${yen(r.months * monthly + r.rest)}`;
+      return;
+    }
+    const initial = opt('#initial') * 10000, years = num($('#years').value);
+    let monthly = opt('#monthly');
+    let head = '';
+    if (mode === 'goal') {
+      const goal = num($('#goal').value) * 10000;
+      monthly = requiredMonthly({ goal, initial, rate, years });
+      if (monthly === 0) { out.innerHTML = '<span class="big">積立なしで届きます</span><br>最初に入れる額だけで、目標の額になります。'; return; }
+      head = `<span class="big">毎月 ${yen(monthly)}</span><br>`;
+    }
+    const r = tsumitate({ monthly, initial, rate, years });
+    if (mode === 'future') head = `<span class="big">${years}年後 約${man(r.value)}</span>（${yen(r.value)}）<br>`;
+    const notes = [];
+    const first = monthly * 12 + initial;
+    if (r.paid > NISA.total) notes.push('入れた額の合計が、NISAの全体の枠1,800万円を超えます。');
+    if (first > NISA.tsumitateYear + NISA.growthYear) notes.push('1年目に入れる額が、NISAの1年の枠360万円を超えます。');
+    out.innerHTML = head + detail(r) + notes.map((n) => `<p class="small">${n}</p>`).join('') + rowsTable(r.rows);
+  } catch (e) { showError(out, e.message); }
+}
+tabs($('#tool'));
+$('#tool').querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.tab; run(); }));
+$('#tool').addEventListener('input', run);
+run();
+</script>

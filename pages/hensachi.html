@@ -1,0 +1,101 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="one">得点から偏差値</button>
+    <button type="button" role="tab" data-tab="need">必要な得点</button>
+    <button type="button" role="tab" data-tab="list">全員の得点から</button>
+  </div>
+  <div data-panel="one">
+    <div class="row"><label>自分の得点 <input type="number" id="score" inputmode="decimal" value="72" step="any" style="width:6em"> 点</label></div>
+  </div>
+  <div data-panel="need">
+    <div class="row"><label>目標の偏差値 <input type="number" id="target" inputmode="decimal" value="60" step="any" style="width:6em"></label></div>
+  </div>
+  <div data-panel="one need">
+    <div class="row"><label>平均点 <input type="number" id="mean" inputmode="decimal" value="60" step="any" style="width:6em"> 点</label></div>
+    <div class="row"><label>標準偏差 <input type="number" id="sd" inputmode="decimal" value="15" min="0" step="any" style="width:6em"> 点</label></div>
+  </div>
+  <div data-panel="one">
+    <div class="row"><label>受けた人数（入れなくてもよい） <input type="number" id="n" inputmode="numeric" min="1" style="width:7em"> 人</label></div>
+  </div>
+  <div data-panel="list">
+    <label for="scores">得点（改行・空白・カンマで区切る）</label>
+    <textarea id="scores" style="min-height:130px">85 72 64 90 55 72 48 66</textarea>
+  </div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<h2>偏差値の計算式</h2>
+<p><strong>偏差値 = 50 + 10 ×（得点 − 平均点）÷ 標準偏差</strong></p>
+<p>例：平均60点・標準偏差15点のテストで72点なら、50 + 10 × 12 ÷ 15 = <strong>58</strong>です。</p>
+<p>平均点ちょうどなら、どんなテストでも偏差値50になります。平均点の違うテストどうしで、集団の中の位置を比べられるのが偏差値の利点です。</p>
+
+<h2>偏差値と上位何%かの早見表</h2>
+<!--gen:hensachi-table-->
+<p class="small">得点の分布が正規分布（平均を中心に左右対称の山の形）のときの目安です。</p>
+
+<h2>標準偏差とは</h2>
+<p>得点の散らばりの大きさです。みんなの得点が平均に近ければ小さく、高い人と低い人に分かれていれば大きくなります。次の順で求めます。</p>
+<ol>
+  <li>平均点を出す</li>
+  <li>1人ずつ「得点 − 平均点」を2乗する</li>
+  <li>2乗した数の平均を出す（これを分散といいます）</li>
+  <li>分散の平方根が標準偏差</li>
+</ol>
+<p>Excelやスプレッドシートでは <strong>STDEV.P</strong> を使います。STDEV.S は一部の人の得点から全体を推測するときの式で、少し大きな値になります。このツールは STDEV.P と同じ計算です。</p>
+<p>同じ72点・平均60点でも、標準偏差が10点なら偏差値62、20点なら56です。<strong>点数の差が同じでも、散らばりが小さいテストほど偏差値は大きく動きます</strong>。</p>
+
+<h2>偏差値を見るときの注意</h2>
+<ul>
+  <li><strong>集団が違うと比べられません</strong>。受ける人の層が違う模試どうしでは、同じ学力でも偏差値が変わります</li>
+  <li>偏差値に上限や下限はありません。平均から大きく離れた得点なら、80を超えたり、マイナスになったりすることもあります</li>
+  <li>得点が2つの山に分かれるテストや、満点の人が多いテストでは、上位何%の目安が実際とずれます</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>標準偏差がわからないときは？</dt>
+  <dd>平均点だけでは、偏差値は計算できません。全員の得点がわかるなら「全員の得点から」で標準偏差も出せます。模試なら、成績表に書かれていることが多いです。</dd>
+  <dt>偏差値60は上位何%ですか？</dt>
+  <dd>約16%です。100人中16番くらいにあたります。</dd>
+  <dt>クラスの得点を入れても大丈夫ですか？</dt>
+  <dd>計算はお使いのブラウザの中だけで行い、入力はどこにも送りません。</dd>
+</dl>
+
+<script type="module">
+import { hensachi, scoreFor, topPercent, parseScores, analyze } from '{{base}}assets/js/lib/hensachi.js';
+import { $, num, showError, tabs } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+let mode = 'one';
+const f1 = (n) => (Math.round(n * 10) / 10 || 0).toLocaleString('ja-JP', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const pct = (p) => (p < 0.01 ? '0.01%未満' : p < 1 ? `約${p.toFixed(2)}%` : p > 99.9 ? '99.9%以上' : `約${p.toFixed(1)}%`);
+function run() {
+  try {
+    if (mode === 'list') {
+      const r = analyze(parseScores($('#scores').value));
+      const rows = r.rows.map((x, i) => [i + 1, x]).slice(0, 200);
+      out.innerHTML = `<span class="big">平均 ${f1(r.mean)}点</span><br>標準偏差 ${f1(r.sd)} ／ 中央値 ${f1(r.median)} ／ 最高 ${r.max} ／ 最低 ${r.min} ／ ${r.n}人` +
+        `<div class="table-wrap" style="margin-top:8px"><table><thead><tr><th>順番</th><th>得点</th><th>偏差値</th><th>順位</th></tr></thead><tbody>${rows.map(([i, x]) => `<tr><td>${i}</td><td>${x.score}</td><td>${f1(x.hensachi)}</td><td>${x.rank}位</td></tr>`).join('')}</tbody></table></div>` +
+        (r.n > 200 ? '<p class="small">表は最初の200人までです。</p>' : '');
+      return;
+    }
+    const mean = num($('#mean').value), sd = num($('#sd').value);
+    if (mode === 'need') {
+      const t = num($('#target').value);
+      out.innerHTML = `<span class="big">${f1(scoreFor(t, mean, sd))}点</span><br>偏差値${t}は、上から${pct(topPercent(t))}の位置の目安です`;
+      return;
+    }
+    const h = hensachi(num($('#score').value), mean, sd), p = topPercent(h);
+    let html = `<span class="big">偏差値 ${f1(h)}</span><br>上から${pct(p)}の位置（目安）`;
+    if ($('#n').value.trim() !== '') {
+      const n = num($('#n').value);
+      if (!Number.isInteger(n) || n < 1 || n > 1e8) throw new Error('人数は1人以上の整数で入れてください');
+      html += `<br>${n.toLocaleString('ja-JP')}人中 ${Math.min(n, Math.max(1, Math.round((n * p) / 100))).toLocaleString('ja-JP')}番くらい`;
+    }
+    out.innerHTML = html;
+  } catch (e) { showError(out, e.message); }
+}
+tabs($('#tool'));
+$('#tool').querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.tab; run(); }));
+$('#tool').addEventListener('input', run);
+run();
+</script>
