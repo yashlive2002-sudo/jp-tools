@@ -1,0 +1,67 @@
+<section class="tool" id="tool">
+  <div class="row"><label>図形 <select id="shape"></select></label></div>
+  <div class="row"><label>長さの単位 <select id="unit"><option value="cm">cm</option><option value="m">m</option><option value="mm">mm</option></select></label></div>
+  <div id="fields"></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>図形を選んで長さを入れると、<strong>面積・体積</strong>を計算します。土地の広さは㎡と坪、箱や水そうの大きさはリットルでも表示します。</p>
+
+<h2>面積の公式</h2>
+<!--gen:menseki-table-->
+
+<h2>体積の公式</h2>
+<!--gen:taiseki-table-->
+
+<h2>単位の関係</h2>
+<ul>
+  <li>1㎡ ＝ 10,000㎠。1a（アール）＝ 100㎡、1ha（ヘクタール）＝ 10,000㎡</li>
+  <li>1L ＝ 1,000㎤ ＝ 1,000mL。1㎥ ＝ 1,000L</li>
+  <li>長さを2倍にすると、面積は4倍、体積は8倍になります</li>
+</ul>
+
+<h2>使いどころ</h2>
+<ul>
+  <li><strong>水そう・プランター</strong>：内側のたて・横・高さを「直方体」に入れると、何リットル入るかがわかります</li>
+  <li><strong>荷物の大きさ</strong>：引っ越しやトランクルームは㎥で考えます。段ボール50cm × 40cm × 40cm は 0.08㎥です</li>
+  <li><strong>四角くない土地</strong>：三角形に分けて、「3辺の長さから」で1つずつ計算して足します</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>円周率はいくつで計算していますか？</dt>
+  <dd>3.14159…（約15桁）です。学校の問題で3.14を使うときは、答えが少し違います。</dd>
+  <dt>直径しかわかりません。</dt>
+  <dd>直径を2で割った長さが半径です。</dd>
+  <dt>台形の「上底」と「下底」は、どちらの辺ですか？</dt>
+  <dd>平行な2つの辺です。どちらを上底にしても答えは同じです。</dd>
+</dl>
+
+<script type="module">
+import { SHAPES, shape } from '{{base}}assets/js/lib/zukei.js';
+import { $, num, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+const group = (dim, label) => `<optgroup label="${label}">${Object.entries(SHAPES).filter(([, d]) => d[4] === dim).map(([k, d]) => `<option value="${k}">${d[0]}</option>`).join('')}</optgroup>`;
+$('#shape').innerHTML = group(2, '面積') + group(3, '体積');
+const f = (x) => (x !== 0 && x < 0.001 ? x.toPrecision(3) : x.toLocaleString('ja-JP', { maximumFractionDigits: x < 1 ? 4 : 2 }));
+const START = [10, 8, 6];
+function fields() {
+  const u = $('#unit').value;
+  $('#fields').innerHTML = SHAPES[$('#shape').value][1].map((name, i) => { const deg = name.includes('度'); return `<div class="row"><label>${deg ? '中心角' : name} <input type="number" inputmode="decimal" value="${deg ? 90 : START[i]}" min="0" step="any"> ${deg ? '度' : u}</label></div>`; }).join('');
+}
+function run() {
+  try {
+    const def = SHAPES[$('#shape').value], unit = $('#unit').value;
+    const r = shape($('#shape').value, [...$('#fields').querySelectorAll('input')].map((i) => num(i.value)), unit);
+    const m2 = r.value / 1e4, big = unit === 'm';
+    out.innerHTML = r.dim === 2
+      ? `<span class="big">${big ? `${f(m2)}㎡` : `${f(r.value)}㎠`}</span><div>${big ? `約${f(m2 * 0.3025)}坪・${f(m2 / 100)}a` : `${f(m2)}㎡`}</div>`
+      : `<span class="big">${big ? `${f(r.value / 1e6)}㎥` : `${f(r.value)}㎤`}</span><div>${f(r.value / 1000)}L${big ? '' : `・${f(r.value / 1e6)}㎥`}</div>`;
+    out.innerHTML += `<div class="small">${def[2]}</div>`;
+  } catch (e) { showError(out, e.message); }
+}
+fields(); run();
+$('#shape').addEventListener('change', () => { fields(); run(); });
+$('#unit').addEventListener('change', () => { const v = [...$('#fields').querySelectorAll('input')].map((i) => i.value); fields(); $('#fields').querySelectorAll('input').forEach((i, k) => { i.value = v[k]; }); run(); });
+$('#fields').addEventListener('input', run);
+</script>

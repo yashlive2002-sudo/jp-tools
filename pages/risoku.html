@@ -1,0 +1,61 @@
+<section class="tool" id="tool">
+  <div class="row"><label>預ける額 <input type="number" id="principal" inputmode="decimal" value="100" min="0" step="any"> 万円</label></div>
+  <div class="row"><label>金利（年・税引き前） <input type="number" id="rate" inputmode="decimal" value="1" min="0" max="100" step="any" style="width:6em"> %</label></div>
+  <div class="row"><label>期間 <input type="number" id="y" inputmode="numeric" value="1" min="0" max="50" style="width:5em"> 年</label> <label><input type="number" id="m" inputmode="numeric" value="0" min="0" max="11" style="width:5em"> か月</label></div>
+  <div class="row"><label>利息のつき方 <select id="type"><option value="simple">単利</option><option value="half">半年複利</option><option value="year">1年複利</option></select></label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>定期預金などの利息と、税金を引いて<strong>実際に受け取れる額</strong>を計算します。預金の利息には<strong>20.315%</strong>の税金がかかり、受け取るときに自動で引かれます。</p>
+
+<h2>100万円を1年預けたときの利息</h2>
+<!--gen:risoku-table-->
+
+<h2>計算のしかた</h2>
+<ul>
+  <li><strong>単利</strong>：元金 × 金利 × 年数。利息には利息がつきません</li>
+  <li><strong>複利</strong>：利息を元金に足して、次の利息を計算します。期間が長いほど差が開きます</li>
+  <li>税金は、所得税など15.315%と地方税5%です。それぞれ1円未満を切り捨てます</li>
+</ul>
+<p>例：100万円を年1%で1年預けると、利息は10,000円。税金は 1,531円 ＋ 500円 ＝ 2,031円で、受け取れるのは<strong>7,969円</strong>です。</p>
+
+<h2>金利を見るときの注意</h2>
+<ul>
+  <li>「年1.0%」の3か月ものなら、受け取る利息は1年分の4分の1です。キャンペーンの金利は、<strong>続く期間</strong>を確かめましょう</li>
+  <li>定期預金を途中で解約すると、約束の金利より低い金利になるのが一般的です</li>
+  <li>表示が「税引き後」になっていることもあります。税引き前にそろえて比べてください</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>預金の利息は確定申告が必要ですか？</dt>
+  <dd>いりません。国内の銀行の利息は、受け取るときに税金が引かれて終わりです（源泉分離課税）。確定申告に含めることもできません。</dd>
+  <dt>2027年から税金は上がりますか？</dt>
+  <dd>防衛特別所得税が加わりますが、復興特別所得税が下がるので、合計の20.315%は変わりません。</dd>
+  <dt>税金がかからない預金はありますか？</dt>
+  <dd>障害者手帳を持つ人などが使える「マル優」（元金350万円まで）や、財形住宅貯蓄・財形年金貯蓄（合わせて元金550万円まで）があります。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1310.htm" rel="noopener">No.1310 利息を受け取ったとき（利子所得）</a></li>
+</ul>
+<p class="small">2026年（令和8年）12月確認。月の数で計算した目安です。実際の利息は日数で計算され、利息を受け取るたびに税金が引かれる商品では、受け取る額が少し変わります。外貨預金の為替の損益は入っていません。</p>
+
+<script type="module">
+import { risoku } from '{{base}}assets/js/lib/risoku.js';
+import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+const v = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
+const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
+function run() {
+  try {
+    const months = v('#y') * 12 + v('#m'), r = risoku({ principal: Math.round(num($('#principal').value) * 10000), rate: num($('#rate').value), months, type: $('#type').value });
+    out.innerHTML = `<span class="big">税引き後の利息 ${yen(r.net)}</span><div>満期に受け取る額 ${yen(r.total)}</div>
+      <div class="table-wrap" style="margin-top:8px"><table><tbody>${row('利息（税引き前）', yen(r.interest))}${row('所得税など（15.315%）', `−${yen(r.tax.shotoku)}`)}${row('地方税（5%）', `−${yen(r.tax.chiho)}`)}${row('利息（税引き後）', yen(r.net))}</tbody></table></div>`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+$('#tool').addEventListener('change', run);
+run();
+</script>

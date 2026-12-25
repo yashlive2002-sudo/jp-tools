@@ -1,0 +1,82 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="pick">抽選</button>
+    <button type="button" role="tab" data-tab="order">順番決め</button>
+    <button type="button" role="tab" data-tab="team">チーム分け</button>
+    <button type="button" role="tab" data-tab="num">数字・サイコロ</button>
+  </div>
+  <div data-panel="pick order team"><label for="names" class="small">1行に1つずつ入れてください（入力内容は送信されません）</label><textarea id="names" style="min-height:150px">佐藤
+鈴木
+高橋
+田中
+伊藤
+渡辺</textarea></div>
+  <div data-panel="pick"><div class="row"><label>当たりの数 <input type="number" id="count" inputmode="numeric" value="1" min="1" style="width:5em"></label></div></div>
+  <div data-panel="team"><div class="row"><label>いくつに分ける <input type="number" id="teams" inputmode="numeric" value="2" min="2" style="width:5em"> 組</label></div></div>
+  <div data-panel="num">
+    <div class="row"><label><input type="number" id="min" inputmode="numeric" value="1" style="width:6em" aria-label="最小"> から</label> <label><input type="number" id="max" inputmode="numeric" value="100" style="width:6em" aria-label="最大"> まで</label></div>
+    <div class="row"><label>個数 <input type="number" id="n" inputmode="numeric" value="1" min="1" max="1000" style="width:5em"> 個</label> <label><input type="checkbox" id="unique" checked> 重複なし</label></div>
+    <div class="row"><button type="button" class="secondary" data-range="1,6">サイコロ</button> <button type="button" class="secondary" data-range="1,10">1〜10</button> <button type="button" class="secondary" data-range="1,100">1〜100</button></div>
+  </div>
+  <div class="row"><button type="button" id="go">決める</button> <button type="button" class="secondary" id="copy">結果をコピー</button></div>
+  <div class="result" id="out" aria-live="polite"><span class="small">「決める」を押すと、結果が出ます。</span></div>
+</section>
+
+<p>名前を入れてボタンを押すだけで、<strong>抽選・順番決め・チーム分け</strong>ができます。範囲を決めた数字（乱数）やサイコロにも使えます。</p>
+
+<h2>こんなときに</h2>
+<ul>
+  <li><strong>抽選</strong>：プレゼントの当選者、当番、おごる人を決める</li>
+  <li><strong>順番決め</strong>：発表の順番、面談の順番、席順</li>
+  <li><strong>チーム分け</strong>：人数の差が1人までになるように分ける</li>
+  <li><strong>数字</strong>：ビンゴの番号、番号札からの抽選、問題を解く順番</li>
+</ul>
+
+<h2>公平に決めるために</h2>
+<ul>
+  <li>ブラウザに備わっている<strong>暗号用の乱数</strong>を使い、どの人も同じ確率で選ばれるように計算しています</li>
+  <li>やり直すと結果は変わります。「1回だけ押す」など、<strong>先にルールを決めてから</strong>押すともめません</li>
+  <li>みんなの前で画面を見せながら押すか、押すところを録画しておくと安心です</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>同じ名前が2つあるとどうなりますか？</dt>
+  <dd>別の人として数えます。当たる確率を2倍にしたいときは、その名前を2回書いてください。</dd>
+  <dt>何人まで使えますか？</dt>
+  <dd>1,000人までです。</dd>
+  <dt>入れた名前はどこかに送られますか？</dt>
+  <dd>送りません。計算はすべてお使いのブラウザの中で行い、保存もしません。</dd>
+  <dt>法律や会社のルールで決められた抽選にも使えますか？</dt>
+  <dd>結果の記録や証明の機能はありません。証明が必要な抽選では、立ち会いや記録の方法を主催者の決まりに合わせてください。</dd>
+</dl>
+
+<script type="module">
+import { parseNames, pick, shuffle, teams, numbers } from '{{base}}assets/js/lib/kuji.js';
+import { $, num, esc, showError, tabs } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+let mode = 'pick', text = '';
+const HINT = '<span class="small">「決める」を押すと、結果が出ます。</span>';
+function run() {
+  try {
+    if (mode === 'num') {
+      const r = numbers({ min: num($('#min').value), max: num($('#max').value), count: num($('#n').value), unique: $('#unique').checked });
+      text = r.join('、'); out.innerHTML = `<span class="big">${r.join('、 ')}</span>${r.length > 1 ? `<div>合計 ${r.reduce((a, b) => a + b, 0).toLocaleString('ja-JP')}</div>` : ''}`;
+      return;
+    }
+    const list = parseNames($('#names').value);
+    if (mode === 'pick') { const r = pick(list, num($('#count').value)); text = r.join('\n'); out.innerHTML = `<div>${list.length}人の中から</div><span class="big">${r.map(esc).join('、 ')}</span>`; }
+    else if (mode === 'order') { const r = shuffle(list); text = r.map((x, i) => `${i + 1}. ${x}`).join('\n'); out.innerHTML = `<ol style="margin:0;padding-left:2em">${r.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>`; }
+    else { const r = teams(list, num($('#teams').value)); text = r.map((t, i) => `${i + 1}組：${t.join('、')}`).join('\n'); out.innerHTML = `<div class="table-wrap"><table><tbody>${r.map((t, i) => `<tr><th>${i + 1}組<br><span class="small">${t.length}人</span></th><td>${t.map(esc).join('、 ')}</td></tr>`).join('')}</tbody></table></div>`; }
+  } catch (e) { text = ''; showError(out, e.message); }
+}
+$('#go').addEventListener('click', run);
+$('#copy').addEventListener('click', async () => {
+  if (!text) return;
+  try { await navigator.clipboard.writeText(text); $('#copy').textContent = 'コピーしました'; } catch { $('#copy').textContent = 'コピーできませんでした'; }
+  setTimeout(() => { $('#copy').textContent = '結果をコピー'; }, 1500);
+});
+$('#tool').querySelectorAll('[data-range]').forEach((b) => b.addEventListener('click', () => { [$('#min').value, $('#max').value] = b.dataset.range.split(','); run(); }));
+tabs($('#tool'));
+$('#tool').querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.tab; text = ''; out.innerHTML = HINT; }));
+</script>
