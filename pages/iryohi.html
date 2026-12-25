@@ -1,0 +1,137 @@
+<section class="tool" id="tool">
+  <div class="row"><label>1年間に払った医療費（治療のための市販薬も含む） <input type="number" id="paid" inputmode="numeric" value="300000" min="0" step="any" style="width:8em"> 円</label></div>
+  <div class="row"><label>戻ったお金（保険金・高額療養費・出産育児一時金など） <input type="number" id="back" inputmode="numeric" value="0" min="0" step="any" style="width:8em"> 円</label></div>
+  <div class="tabs" role="tablist"><button type="button" role="tab" data-tab="income">年収で目安</button><button type="button" role="tab" data-tab="slip">源泉徴収票で計算</button></div>
+  <div data-panel="income">
+    <div class="row"><label>年収（額面） <input type="number" id="man" inputmode="decimal" value="500" min="100" max="2000" step="any" style="width:6em"> 万円</label></div>
+    <div class="row"><label>年齢 <select id="age">
+      <option value="under40">39歳以下</option>
+      <option value="40to64">40〜64歳</option>
+      <option value="65to69">65〜69歳</option>
+    </select></label></div>
+    <div class="row"><label><input type="checkbox" id="spouse"> 配偶者を扶養している（配偶者の給与が年136万円以下・70歳未満）</label></div>
+    <div class="row"><label>扶養している16〜18歳・23〜69歳の家族 <input type="number" id="general" inputmode="numeric" value="0" min="0" max="10" style="width:4em"> 人</label></div>
+    <div class="row"><label>扶養している19〜22歳の家族 <input type="number" id="student" inputmode="numeric" value="0" min="0" max="10" style="width:4em"> 人</label></div>
+  </div>
+  <div data-panel="slip">
+    <p class="small">源泉徴収票の金額をそのまま入れてください（収入が給与だけの人向け）。</p>
+    <div class="row"><label>給与所得控除後の金額（調整控除後） <input type="number" id="after" inputmode="numeric" placeholder="例 3560000" min="0" step="any" style="width:8em"> 円</label></div>
+    <div class="row"><label>所得控除の額の合計額 <input type="number" id="kojo" inputmode="numeric" placeholder="例 1760000" min="0" step="any" style="width:8em"> 円</label></div>
+  </div>
+  <details>
+    <summary>対象の市販薬が多い人：セルフメディケーション税制と比べる</summary>
+    <div class="row"><label>対象のスイッチOTC医薬品などの購入額 <input type="number" id="otc" inputmode="numeric" placeholder="0" min="0" step="any" style="width:8em"> 円</label></div>
+    <p class="small">健康診断や予防接種などを受けている人だけが使えます。</p>
+  </details>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>1月〜12月に払った医療費が多いと、<strong>確定申告で所得税が戻り、翌年度の住民税が安くなります</strong>。これが医療費控除です。控除額がそのまま戻るわけではなく、<strong>控除額 × 税率</strong>の分だけ税金が減ります。</p>
+
+<h2>医療費控除の計算式</h2>
+<p><strong>控除額 =（払った医療費 − 保険金などで戻った額）− 10万円</strong>（最高200万円）</p>
+<ul>
+  <li>総所得金額等が200万円未満の人は、10万円の代わりに<strong>総所得金額等の5%</strong>を引きます。10万円以下の医療費でも対象になることがあります</li>
+  <li>戻った額は、<strong>その給付の対象になった医療費からだけ</strong>引きます。引ききれなくても、ほかの医療費からは引きません（例：入院費8万円に保険金が10万円出たら、入院費は0円とし、余りの2万円は引かない）。上の入力欄には、引ける分だけを入れてください</li>
+  <li><strong>生計を一にする家族</strong>の分は、まとめて1人が申告できます。税率の高い人がまとめると、戻る額が大きくなることがあります</li>
+  <li>出産手当金は医療費を補うお金ではないので、引きません。出産育児一時金は引きます</li>
+</ul>
+
+<h2>医療費と年収ごとの減税額の早見表</h2>
+<!--gen:iryohi-table-->
+<p class="small">所得税と住民税の減る額の合計の目安です。独身・扶養なし・39歳以下・東京都の協会けんぽ・給与だけ・戻ったお金なし、2026年分として計算しています。</p>
+
+<h2>対象になるもの・ならないもの</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>対象になる例</th><th>対象にならない例</th></tr></thead>
+  <tbody>
+    <tr><td>医師・歯科医師の診療や治療の費用</td><td>健康診断の費用（原則）、医師への謝礼</td></tr>
+    <tr><td>治療のための薬（かぜ薬など）</td><td>ビタミン剤など、予防や健康増進のための薬</td></tr>
+    <tr><td>電車・バスでの通院費</td><td>自家用車のガソリン代・駐車場代。タクシー代（電車やバスが使えない場合を除く）</td></tr>
+    <tr><td>妊娠中の定期検診、入院中の病院の食事代</td><td>入院のために買った寝巻きや洗面具、出前・外食</td></tr>
+    <tr><td>子どもの成長のために必要な歯列矯正、金やポーセレンを使った歯の治療</td><td>見た目をよくするための歯列矯正</td></tr>
+    <tr><td>治療目的のあん摩・はり・きゅう・柔道整復の施術</td><td>疲れを取る、体調を整える目的の施術</td></tr>
+  </tbody>
+</table></div>
+<p>金額は、その年の1月1日から12月31日までに<strong>実際に払った分</strong>です。12月に受けた治療でも、支払いが1月なら翌年分になります。歯科ローンやクレジットで信販会社が立て替えた分は、立て替えた年の医療費です（金利・手数料は対象外）。</p>
+
+<h2>申告のしかたと期限</h2>
+<ul>
+  <li>年末調整では受けられないので、会社員も<strong>確定申告</strong>が必要です。「医療費控除の明細書」を作って申告書に付けます。健康保険から届く医療費通知を使うと記入を省けます</li>
+  <li>税金が戻るだけの申告（還付申告）は、<strong>翌年1月1日から5年間</strong>出せます。2026年分なら2027年1月1日から2031年12月31日までです</li>
+  <li>領収書は出さなくてよいですが、<strong>5年間は保管</strong>してください</li>
+  <li><strong>ふるさと納税のワンストップ特例を申し込んだ人</strong>が確定申告をすると、特例は無効になります。寄附の分も忘れずに申告書に書いてください（<a href="{{base}}furusato/">ふるさと納税の上限額</a>）</li>
+</ul>
+
+<h2>セルフメディケーション税制</h2>
+<p>健康診断・予防接種・がん検診などを受けている人が、対象の市販薬を年<strong>12,000円</strong>を超えて買った場合、超えた分（<strong>最高88,000円</strong>）を控除できます。ふつうの医療費控除と<strong>どちらか一方だけ</strong>を選びます。申告したあとで選び直すことはできません。対象の商品はレシートに印が付きます。品目は<a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000124853.html" rel="noopener">厚生労働省の一覧</a>で確認できます。2027年1月からは、対象の薬に検査薬などが加わります。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>10万円を超えないと意味がありませんか？</dt>
+  <dd>総所得金額等が200万円未満なら、その5%を超えれば対象です。また、市販薬が多い人はセルフメディケーション税制が使える場合があります。</dd>
+  <dt>高額療養費で戻ったお金はどうしますか？</dt>
+  <dd>その治療の医療費から引きます。まだ金額が決まっていないときは、見込み額を引いて申告し、違っていたら後で直します。戻る額は<a href="{{base}}kogaku/">高額療養費の計算</a>で目安がわかります。</dd>
+  <dt>住宅ローン控除で所得税が0円の場合は？</dt>
+  <dd>戻る所得税はありませんが、住民税が安くなることがあります。このツールの減税額は住宅ローン控除を考えていません。</dd>
+  <dt>入力した金額はどこかに送られますか？</dt>
+  <dd>いいえ。計算はお使いのブラウザの中だけで行います。</dd>
+</dl>
+
+<h2>計算の前提と出典</h2>
+<p class="small">収入が給与だけの人向けの目安です。所得税は復興特別所得税などを含み、年税額の100円未満を切り捨てて差を出します。住民税は税率10%で控除額の10%とした目安です。「年収で目安」は社会保険料を協会けんぽ（東京都）の2026年度の料率で見積もるため、正確に知りたい場合は「源泉徴収票で計算」を使ってください。株や不動産の所得、住宅ローン控除などは考えていません。</p>
+<ul class="small">
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1120.htm" rel="noopener">No.1120 医療費控除</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1122.htm" rel="noopener">No.1122 対象となる医療費</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1124.htm" rel="noopener">No.1124 出産費用</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1128.htm" rel="noopener">No.1128 歯の治療費</a>（令和8年4月1日現在法令等）</li>
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1129.htm" rel="noopener">No.1129 セルフメディケーション税制</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1131.htm" rel="noopener">No.1131 選択適用</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2030.htm" rel="noopener">No.2030 還付申告</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2260.htm" rel="noopener">No.2260 所得税の税率</a></li>
+  <li>厚生労働省 <a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000124853.html" rel="noopener">セルフメディケーション税制について</a></li>
+</ul>
+<p class="small">2026年12月確認。</p>
+
+<script type="module">
+import { iryohiKojo, selfMedKojo, genzei } from '{{base}}assets/js/lib/iryohi.js';
+import { calcNenshu, kisoKojo } from '{{base}}assets/js/lib/nenshu.js';
+import { $, num, yen, showError, tabs } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+let mode = 'income';
+const opt = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
+function income() {
+  if (mode === 'income') {
+    const r = calcNenshu({
+      income: Math.round(num($('#man').value) * 10000), pref: '東京都', age: $('#age').value,
+      spouse: $('#spouse').checked, general: opt('#general'), student: opt('#student'),
+    });
+    return { shotoku: r.shotoku, kazei: r.kazei, juminKazei: r.jumin.kazei ?? 0 };
+  }
+  const after = num($('#after').value), kojo = num($('#kojo').value);
+  if (!(after >= 0 && after <= 1e9) || !(kojo >= 0 && kojo <= 1e9)) throw new Error('源泉徴収票の2つの金額を入れてください');
+  // 住民税は基礎控除が43万円なので、所得税の基礎控除との差を足して見積もる
+  return { shotoku: after, kazei: Math.max(after - kojo, 0), juminKazei: Math.max(after - kojo + kisoKojo(after) - 430000, 0) };
+}
+function run() {
+  try {
+    const { shotoku, kazei, juminKazei } = income();
+    const paid = num($('#paid').value);
+    const r = iryohiKojo({ paid, reimbursed: opt('#back'), shotoku });
+    const g = genzei({ kazei, juminKazei, deduction: r.deduction });
+    const self = opt('#otc') ? selfMedKojo({ paid: opt('#otc') }) : 0;
+    const row = (k, v) => `<tr><th>${k}</th><td>${v}</td></tr>`;
+    const table = (rows) => `<div class="table-wrap" style="margin-top:8px"><table><tbody>${rows}</tbody></table></div>`;
+    let html = r.deduction
+      ? `<span class="big">税金が約${yen(g.total)}安くなります</span><br>医療費控除の額 ${yen(r.deduction)}` +
+        table(row('所得税（戻る額）', yen(g.shotoku)) + row('翌年度の住民税（減る額）', `約${yen(g.jumin)}`) + row('差し引く金額', yen(r.threshold)))
+      : `<span class="big">医療費控除は受けられません</span><br>戻ったお金を引いた医療費が ${yen(r.threshold)} 以下です`;
+    if (r.deduction && !g.total) html += '<p class="small">課税される所得がないため、減る税金はありません。</p>';
+    if (opt('#otc')) {
+      const s = genzei({ kazei, juminKazei, deduction: self });
+      html += `<p><strong>セルフメディケーション税制</strong>：控除額 ${yen(self)}、税金は約${yen(s.total)}安くなります。` +
+        (s.total > g.total ? 'こちらのほうが有利です。' : s.total < g.total ? 'ふつうの医療費控除のほうが有利です。' : '差はありません。') + '</p>';
+    }
+    out.innerHTML = html;
+  } catch (e) { showError(out, e.message); }
+}
+tabs($('#tool'));
+$('#tool').querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.tab; run(); }));
+$('#tool').addEventListener('input', run);
+$('#tool').addEventListener('change', run);
+run();
+</script>

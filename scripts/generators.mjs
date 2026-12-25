@@ -25,6 +25,7 @@ import { wageDaily as ikujiDaily, amount as ikujiAmount } from '../assets/js/lib
 import { kenpoGrade } from '../assets/js/lib/tedori.js';
 import { shobyoDaily } from '../assets/js/lib/shobyo.js';
 import { CLASSES, kogaku } from '../assets/js/lib/kogaku.js';
+import { iryohiKojo, genzei } from '../assets/js/lib/iryohi.js';
 import { BASIC, YOON } from '../assets/js/lib/romaji.js';
 import { sankyuPlan } from '../assets/js/lib/sankyu.js';
 import { MIN_WAGE_R8, MIN_WAGE_AVG_R8, workHours, convertPay } from '../assets/js/lib/jikyu.js';
@@ -304,6 +305,15 @@ export const generators = {
     return `<tr><th>${man}万円</th><td>${standard / 10000}万円</td><td>${d.toLocaleString('ja-JP')}円</td><td>${(d * 30).toLocaleString('ja-JP')}円</td></tr>`;
   }).join('\n')}\n</tbody></table></div>`,
   'romaji-table': romajiTable,
+  'iryohi-table': () => {
+    const incomes = [200, 300, 500, 700, 1000];
+    const rows = [15, 20, 30, 50, 100].map((man) => `<tr><th>${man}万円</th>${incomes.map((inc) => {
+      const n = calcNenshu({ income: inc * 10000, pref: '東京都', age: 'under40' });
+      const d = iryohiKojo({ paid: man * 10000, shotoku: n.shotoku }).deduction;
+      return `<td>${genzei({ kazei: n.kazei, juminKazei: n.jumin.kazei ?? 0, deduction: d }).total.toLocaleString('ja-JP')}円</td>`;
+    }).join('')}</tr>`);
+    return `<div class="table-wrap"><table><thead><tr><th>医療費</th>${incomes.map((i) => `<th>年収${i.toLocaleString('ja-JP')}万円</th>`).join('')}</tr></thead><tbody>\n${rows.join('\n')}\n</tbody></table></div>`;
+  },
   'kogaku-classes': () => {
     const f = (n) => n.toLocaleString('ja-JP');
     return `<div class="table-wrap"><table><thead><tr><th>区分</th><th>1か月の限度額</th><th>多数回該当</th><th>年間の上限</th></tr></thead><tbody>\n${Object.values(CLASSES).map((c) => {

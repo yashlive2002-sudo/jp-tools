@@ -69,9 +69,12 @@ function convertWord(word, { style, passport, last }) {
   const list = moras(word, passport);
   let out = '';
   let long = false;
+  let prevLong = false; // 直前の「う・お」を長音として扱ったか（長音は続けて2つ省かない：大内 → OUCHI）
   for (let i = 0; i < list.length; i++) {
     const { kana, r } = list[i];
     const next = list[i + 1];
+    const afterLong = prevLong;
+    prevLong = false;
     if (kana === 'っ') {
       const head = next?.r?.[0];
       if (!head || 'aiueon'.includes(head)) throw new Error('「っ」のあとに子音がないため変換できません');
@@ -85,11 +88,12 @@ function convertWord(word, { style, passport, last }) {
       if (!/[aiueo]/.test(v)) throw new Error('「ー」の前に伸ばす音がありません');
       if (!passport) out += v;
       else long = true;
-    } else if ((kana === 'う' && /[ou]$/.test(out)) || (kana === 'お' && out.endsWith('o'))) {
+    } else if (!afterLong && ((kana === 'う' && /[ou]$/.test(out)) || (kana === 'お' && out.endsWith('o')))) {
       // 長音。末尾の「おお」は省かない。
       if (kana === 'お' && last && i === list.length - 1) out += 'o';
       else {
         long = true;
+        prevLong = true;
         if (style === 'spelled') out += r;
         else if (style === 'oh' && out.endsWith('o')) out += 'h';
       }
