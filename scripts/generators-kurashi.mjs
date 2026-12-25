@@ -46,6 +46,9 @@ import { monthlyFromWeek } from '../assets/js/lib/baito.js';
 import { premium as kabePremium } from '../assets/js/lib/kabe.js';
 import { limits as kenpeiLimits } from '../assets/js/lib/kenpei.js';
 import { equalOff } from '../assets/js/lib/point.js';
+import { kaigo } from '../assets/js/lib/kaigo.js';
+import { keizoku, rate as keizokuRate } from '../assets/js/lib/koyokeizoku.js';
+import { kyoiku, TYPES as KYOIKU } from '../assets/js/lib/kyoiku.js';
 import { parse as bunsuParse, decimal } from '../assets/js/lib/bunsu.js';
 import { kyufu } from '../assets/js/lib/jitan.js';
 import { GROUPS as PFC, target as pfcTarget, fromKcal } from '../assets/js/lib/pfc.js';
@@ -187,4 +190,9 @@ export const kurashiGenerators = {
   'baito-table': () => table(['時給', '週10時間', '週15時間', '週20時間', '週28時間'], [1000, 1050, 1100, 1150, 1200, 1250, 1300, 1400, 1500].map((w) => [`${n(w)}円`, ...[10, 15, 20, 28].map((h) => `${n(monthlyFromWeek(w, h))}円`)])),
   'kenpei-table': () => table(['敷地', '50/100', '60/200', '80/300'], [60, 80, 100, 120, 150, 165, 200, 250, 300].map((site) => [`${site}㎡`, ...[[50, 100], [60, 200], [80, 300]].map(([ken, yo]) => { const r = kenpeiLimits({ site, ken, yo }); return `${n(r.foot)}／${n(r.floor)}`; })])),
   'point-table': () => pairs('還元', '値引きなら', ['0.5%', '1%', '1.5%', '2%', '3%', '5%', '7%', '10%', '15%', '20%', '25%', '30%'], (r) => `${equalOff(parseFloat(r)).toFixed(2)}%`),
+  'kaigo-table': () => table(['月給', '30日', '93日'], [15, 20, 25, 30, 35, 40, 45, 50, 55, 60].map((m) => { const f = (start, end, used) => kaigo({ monthly: m * 10000, start, end, used }); const one = f(Date.UTC(2027, 3, 1), Date.UTC(2027, 3, 30), 0).total; const three = f(Date.UTC(2027, 3, 1), Date.UTC(2027, 5, 3), 30).total; return [`${m}万円`, `${n(one)}円`, `${n(one + three)}円`]; })),
+  'koyokeizoku-table': () => table(['60歳前', '50%', '60%', '65%', '70%'], [20, 25, 30, 35, 40, 45, 50].map((m) => [`${m}万円`, ...[50, 60, 65, 70].map((x) => { const r = keizoku({ before: m * 10000, now: m * 100 * x }); return r.pay ? n(r.pay) : 'なし'; })])),
+  'koyokeizoku-rate': () => table(['割合', '2025年4月以後', '2025年3月以前'], [75, 74, 73, 72, 71, 70, 69, 68, 67, 66, 65, 64, 63, 62, 61].map((x) => [x === 75 ? '75%以上' : x === 61 ? '61%以下' : `${x}%`, ...['new', 'old'].map((k) => `${keizokuRate(x, k).toFixed(2)}%`)])),
+  'kyoiku-types': () => table(['種類', '修了', '就職', '賃金増'], Object.values(KYOIKU).map((t) => { let sum = 0, max = 0; return [t.name.replace('教育訓練', ''), ...['main', 'get', 'raise'].map((k) => { const x = k === 'main' ? t : t[k]; if (!x) return '—'; sum += x.rate; max += x.max; return `${sum}%<br>（${max / 10000}万円）`; })]; })),
+  'kyoiku-table': () => table(['費用', '一般', '特定一般', '特定（就職）'], [3, 5, 10, 20, 30, 40, 50, 60].map((m) => { const g = (type) => kyoiku({ type, fee: m * 10000 }); return [`${m}万円`, `${n(g('ippan').main)}円`, `${n(g('tokutei').main)}円`, `${n(g('tokutei').total)}円`]; })),
 };

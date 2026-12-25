@@ -1,0 +1,74 @@
+<section class="tool" id="tool">
+  <div class="row"><label>講座の種類 <select id="type"><option value="ippan">一般（20%）</option><option value="tokutei">特定一般（40%〜）</option><option value="senmon">専門実践（50%〜）</option></select></label></div>
+  <div class="row"><label>入学料 <input type="number" id="entrance" inputmode="numeric" min="0" value="0" style="width:7em"> 円</label></div>
+  <div class="row"><label><span id="feeName">受講料</span> <input type="number" id="fee" inputmode="numeric" min="0" value="200000" style="width:7em"> 円</label></div>
+  <div class="row" id="yearsRow"><label>期間 <select id="years"><option value="1">1年</option><option value="2">2年</option><option value="3">3年</option></select></label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>国が指定した講座を受けたときに、雇用保険から費用の一部が戻る<strong>教育訓練給付金</strong>の目安を計算します。どの種類の講座かは、講座の案内か、厚生労働省の「教育訓練講座検索システム」で確認できます。</p>
+
+<h2>3種類の講座と、戻る割合</h2>
+<!--gen:kyoiku-types-->
+<p class="small">2024年10月1日以後に始めた講座の場合。かっこの中は上限で、専門実践は1年あたりの額です。右の列は、左の分を含めた合計です。</p>
+<p>表の「修了」は修了したとき（専門実践は受講中も6か月ごと）、「就職」は資格を取って就職したとき、「賃金増」はさらに賃金が5%以上上がったときです。</p>
+
+<h2>費用別の早見表</h2>
+<!--gen:kyoiku-table-->
+<p class="small">「特定（就職）」は、特定一般の講座で資格を取り、修了から原則1年以内に雇用保険に入って働いている（働き始めた）場合の合計です。</p>
+
+<h2>もらえる人の条件</h2>
+<ul>
+  <li><strong>雇用保険に入っていた期間が3年以上</strong>。初めて使う人は、一般・特定一般なら1年以上、専門実践なら2年以上</li>
+  <li>会社を辞めた人は、原則として<strong>辞めた日の翌日から1年以内</strong>に講座を始める</li>
+  <li>前に受け取ったことがある人は、始める日の前の3年以内に受け取っていない</li>
+</ul>
+<p>特定一般と専門実践は、講座が始まる前にキャリアコンサルティングを受けるなどの手続きが必要です。申し込む前に、ハローワークで必要な書類と期限を確認してください。</p>
+
+<h2>費用に入るもの・入らないもの</h2>
+<ul>
+  <li><strong>入る</strong>：入学料と受講料（割引があれば、割引したあとの額）</li>
+  <li><strong>入らない</strong>：検定試験の受験料、必須でない教材費、交通費、パソコンなどの器材、クレジット会社への手数料</li>
+</ul>
+<p>一般教育訓練の受講料は、最大1年分までです。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>自分が使えるか調べるには？</dt>
+  <dd>ハローワークで、給付金を受けられるかを事前に確認できます。雇用保険に入っていた期間がはっきりしないときは、申し込む前に確認すると安心です。</dd>
+  <dt>途中でやめたらどうなりますか？</dt>
+  <dd>一般と特定一般は、修了しないと受け取れません。専門実践は、修了する見込みで受けている間、6か月ごとに受け取ります。</dd>
+  <dt>専門実践の80%はどんなときですか？</dt>
+  <dd>修了して資格を取り、就職したうえで、受講の前より賃金が5%以上上がったときです。就職までなら70%です。</dd>
+  <dt>少額の講座でも対象ですか？</dt>
+  <dd>計算した給付金が4,000円以下のときは、支給されません。一般教育訓練なら、費用が2万円以下だと対象外です。</dd>
+  <dt>4年の講座は計算できますか？</dt>
+  <dd>専門職大学や管理栄養士の課程など、最短4年の講座には別の上限があるため、このツールでは3年までを計算します。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>厚生労働省 <a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/jinzaikaihatsu/kyouiku.html" rel="noopener">教育訓練給付金</a></li>
+  <li>厚生労働省 <a href="https://www.mhlw.go.jp/content/001529629.pdf" rel="noopener">一般教育訓練給付金のご案内</a>・<a href="https://www.mhlw.go.jp/content/001529624.pdf" rel="noopener">特定一般教育訓練給付金のご案内</a>・<a href="https://www.mhlw.go.jp/content/001529622.pdf" rel="noopener">専門実践教育訓練給付金のご案内</a></li>
+</ul>
+<p class="small">2026年12月確認。</p>
+
+<script type="module">
+import { kyoiku } from '{{base}}assets/js/lib/kyoiku.js';
+import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out'), v = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
+const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
+function run() {
+  const type = $('#type').value, pro = type === 'senmon';
+  $('#yearsRow').hidden = !pro; $('#feeName').textContent = pro ? '受講料（半年分）' : '受講料';
+  try {
+    const r = kyoiku({ type, entrance: v('#entrance'), fee: v('#fee'), years: Number($('#years').value) });
+    out.innerHTML = !r.main ? '<span class="big">給付金は出ません</span><br>計算した額が4,000円以下のときは、支給されません。'
+      : `<span class="big">${r.get ? '最大 ' : ''}${yen(r.total)} 戻る</span><br>費用 ${yen(r.cost)} のうち、自分で払うのは <strong>${yen(r.own)}</strong>${r.get ? '（すべての条件を満たした場合）' : ''}
+      <table style="margin-top:8px"><tbody>${row(pro ? '受講中の合計' : '修了したとき', yen(r.main))}${r.get ? row('資格を取って就職（上乗せ）', yen(r.get)) : ''}${r.raise ? row('賃金が5%以上アップ（上乗せ）', yen(r.raise)) : ''}</tbody></table>
+      ${pro ? `<p class="small">受講中の内訳：${r.terms.map((t, i) => `${i + 1}期 ${yen(t.pay)}`).join('、')}</p>` : ''}`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+run();
+</script>
