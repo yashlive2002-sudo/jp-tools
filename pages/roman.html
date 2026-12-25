@@ -1,0 +1,46 @@
+<section class="tool" id="tool">
+  <div class="row"><label>数字またはローマ数字 <input type="text" id="x" value="2027" maxlength="30" style="width:11em" autocomplete="off" autocapitalize="characters"></label></div>
+  <p class="small">「2027」でも「MMXXVII」でも変換できます（1〜3999）。</p>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>ふつうの数字とローマ数字を、<strong>どちらの向きにも</strong>変換します。時計の文字盤、映画の製作年、本の章番号、記念品に入れる年号を読んだり書いたりするときに使えます。</p>
+
+<h2>ローマ数字の一覧（1〜20と、きりのよい数）</h2>
+<!--gen:roman-table-->
+
+<h2>西暦のローマ数字</h2>
+<!--gen:roman-years-->
+
+<h2>書き方の決まり</h2>
+<ul>
+  <li>使う文字は7つ：<strong>I＝1、V＝5、X＝10、L＝50、C＝100、D＝500、M＝1000</strong></li>
+  <li>大きい文字から順に並べて、足します。XVI＝10＋5＋1＝16</li>
+  <li>小さい文字を左に置くと、引き算です。IV＝4、IX＝9、XL＝40、XC＝90、CD＝400、CM＝900の6つだけを使います</li>
+  <li>同じ文字を並べるのは3つまで。V、L、Dは並べません</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>時計の「IIII」は間違いですか？</dt>
+  <dd>時計の文字盤では、4をIVではなくIIIIと書くことが昔からあります。ふつうの書き方ではIVです。このツールはIVだけを正しい書き方として扱います。</dd>
+  <dt>0はローマ数字でどう書きますか？</dt>
+  <dd>0を表す文字はありません。</dd>
+  <dt>4000以上はどう書きますか？</dt>
+  <dd>文字の上に線を引いて1,000倍を表す方法がありますが、ふつうの文字だけでは書けないので、このツールは3999までです。</dd>
+</dl>
+
+<script type="module">
+import { parts, toRoman, fromRoman } from '{{base}}assets/js/lib/roman.js';
+import { $, num, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+function run() {
+  try {
+    const s = $('#x').value.normalize('NFKC').trim(), isNum = /^[\d,.\-]+$/.test(s), n = isNum ? num(s) : fromRoman(s);
+    const r = toRoman(n);
+    out.innerHTML = `<span class="big">${isNum ? r : n.toLocaleString('ja-JP', { useGrouping: false })}</span><br>${n} ＝ ${r}<br><span class="small">${parts(n).map(([v, t]) => `${t}(${v})`).join('＋')}</span>`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+run();
+</script>

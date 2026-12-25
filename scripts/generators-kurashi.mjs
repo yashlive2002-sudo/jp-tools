@@ -40,6 +40,9 @@ import { hms } from '../assets/js/lib/hayasa.js';
 import { renkyu, bridge, md } from '../assets/js/lib/calendar.js';
 import { stack } from '../assets/js/lib/tanka.js';
 import { GROUPS as SLEEP, guideText, bedtime, clock } from '../assets/js/lib/suimin.js';
+import { kakei, ITEMS } from '../assets/js/lib/kakei.js';
+import { toRoman } from '../assets/js/lib/roman.js';
+import { parse as bunsuParse, decimal } from '../assets/js/lib/bunsu.js';
 import { ribo } from '../assets/js/lib/ribo.js';
 import { convert as zenhanConvert, TARGETS as ZENHAN_TARGETS, PRESETS as ZENHAN_PRESETS } from '../assets/js/lib/zenhan.js';
 
@@ -155,4 +158,9 @@ export const kurashiGenerators = {
   'suimin-table': () => table(['年代', '睡眠時間の目安'], Object.entries(SLEEP).map(([k, g]) => [g.label, guideText(k)])),
   'suimin-bed': () => table(['起きる', '6時間', '7時間', '8時間', '9時間'], [300, 330, 360, 390, 420, 450, 480].map((w) => [clock(w), ...[6, 7, 8, 9].map((h) => clock(bedtime(w, h, 15)))])),
   'ribo-table': () => table(['毎月の額', '手数料を足して払う', '手数料が含まれる'], [5000, 10000, 15000, 20000, 30000, 50000].map((pay) => [`${n(pay)}円`, ...['gankin', 'ganri'].map((method) => { const r = ribo({ balance: 300000, rate: 15, pay, method }); return `${n(r.interest)}円<br>${r.months}回`; })])),
+  'kakei-items': () => ITEMS.map(([k, name, v]) => `<div class="row"><label>${name} <input type="number" id="${k}" inputmode="numeric" min="0" value="${v}" style="width:6.5em"> 円</label></div>`).join('\n  '),
+  'kakei-table': () => table(['手取り（月）', '10%', '20%', '30%'], [18, 20, 22, 25, 28, 30, 35, 40, 50].map((m) => [`${m}万円`, ...[10, 20, 30].map((g) => `${f1((kakei({ income: m * 10000, costs: {}, goal: g }).target * 12) / 10000)}万円`)])),
+  'bunsu-table': () => pairs('分数', '小数', ['1/2', '1/3', '2/3', '1/4', '3/4', '1/5', '2/5', '3/5', '4/5', '1/6', '5/6', '1/7', '1/8', '3/8', '5/8', '7/8', '1/9', '1/10', '1/12', '1/16'], (x) => { const d = decimal(bunsuParse(x)); return d.exact ? d.head : `${(d.head + d.loop.repeat(4)).slice(0, 5)}…`; }),
+  'roman-table': () => pairs('数', 'ローマ数字', [...Array.from({ length: 20 }, (_, i) => i + 1), 30, 40, 50, 60, 70, 80, 90, 100, 200, 300, 400, 500, 600, 900, 1000, 2000], toRoman),
+  'roman-years': () => pairs('西暦', 'ローマ数字', [1980, 1985, 1990, 1995, 1999, 2000, 2005, 2010, 2015, 2020, 2024, 2025, 2026, 2027, 2028, 2030], toRoman),
 };

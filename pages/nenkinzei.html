@@ -1,10 +1,12 @@
 <section class="tool" id="tool">
   <div class="row"><label>年金の額（1年・額面） <input type="number" id="income" inputmode="decimal" value="200" min="0" step="any" style="width:5em"> 万円</label></div>
   <div class="row"><label>年齢（12月31日の時点） <select id="senior"><option value="1">65歳以上</option><option value="0">65歳未満</option></select></label></div>
-  <div class="row"><label>介護・健康保険料（1年） <input type="number" id="shakai" inputmode="decimal" value="15" min="0" step="any" style="width:5em"> 万円</label></div>
-  <div class="row"><label><input type="checkbox" id="spouse"> 配偶者控除を使う（配偶者の所得が62万円以下）</label></div>
+  <div class="row"><label>働いた給料（1年・額面） <input type="number" id="salary" inputmode="decimal" value="0" min="0" step="any" style="width:5em"> 万円</label></div>
+  <div class="row"><label>社会保険料（1年） <input type="number" id="shakai" inputmode="decimal" value="15" min="0" step="any" style="width:5em"> 万円</label></div>
+  <div class="row"><label>配偶者控除 <select id="spouse"><option value="">使わない</option><option value="1">使う（配偶者が70歳未満）</option><option value="old">使う（配偶者が70歳以上）</option></select></label></div>
+  <p class="small">配偶者控除は、配偶者の所得が1年に62万円以下のときに使えます。</p>
   <div class="row"><label>そのほかの控除（1年） <input type="number" id="other" inputmode="decimal" value="0" min="0" step="any" style="width:5em"> 万円</label></div>
-  <p class="small">保険料の15万円は仮の額です。「年金振込通知書」や納入通知書の額を1年分に直して入れてください。</p>
+  <p class="small">社会保険料は、介護保険料・健康保険料と、給料から引かれる厚生年金・雇用保険料の合計です。15万円は仮の額なので、「年金振込通知書」や給与明細の額を1年分に直して入れてください。</p>
   <div class="result" id="out" aria-live="polite"></div>
 </section>
 
@@ -40,7 +42,7 @@
 <h2>よくある質問</h2>
 <dl class="faq">
   <dt>働いた給料もあるときは？</dt>
-  <dd>給料の所得と年金の所得を足して計算します。このツールは、収入が年金だけの人向けです。</dd>
+  <dd>「働いた給料」に入れると、給料の所得と年金の所得を足して計算します。両方の所得があるときは、最大10万円の「所得金額調整控除」も引いています。厚生年金に入って働くと年金が減ることがあるので、<a href="{{base}}zaishoku/">在職老齢年金の計算</a>も確認してください。</dd>
   <dt>企業年金や個人年金も入れますか？</dt>
   <dd>会社の企業年金は、公的年金と合計して入れてください。生命保険会社などと個人で契約した個人年金は計算のしかたが違うので、入れないでください。</dd>
   <dt>介護保険料は、いくら引かれますか？</dt>
@@ -49,9 +51,9 @@
 
 <h2>出典</h2>
 <ul class="small">
-  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1600.htm" rel="noopener">No.1600 公的年金等の課税関係</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1199.htm" rel="noopener">No.1199 基礎控除</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2260.htm" rel="noopener">No.2260 所得税の税率</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1191.htm" rel="noopener">No.1191 配偶者控除</a></li>
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1600.htm" rel="noopener">No.1600 公的年金等の課税関係</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1199.htm" rel="noopener">No.1199 基礎控除</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1191.htm" rel="noopener">No.1191 配偶者控除</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1411.htm" rel="noopener">No.1411 所得金額調整控除</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2260.htm" rel="noopener">No.2260 所得税の税率</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1191.htm" rel="noopener">No.1191 配偶者控除</a></li>
 </ul>
-<p class="small">2026年（令和8年）12月確認。2026年分の税金の目安です。配偶者控除は70歳未満の額で計算しています。配偶者が70歳以上なら、税金はこれより少なくなります。住民税がかからない基準は東京23区などの額で、地域によって低いことがあります。</p>
+<p class="small">2026年（令和8年）12月確認。2026年分の税金の目安です。住民税がかからない基準は東京23区などの額で、地域によって低いことがあります。</p>
 
 <script type="module">
 import { nenkinTax } from '{{base}}assets/js/lib/shotokuzei.js';
@@ -61,9 +63,9 @@ const man = (s) => ($(s).value.trim() === '' ? 0 : Math.round(num($(s).value) * 
 const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
 function run() {
   try {
-    const shakai = man('#shakai'), r = nenkinTax({ income: man('#income'), senior: $('#senior').value === '1', shakai, spouse: $('#spouse').checked, other: man('#other') });
+    const shakai = man('#shakai'), r = nenkinTax({ income: man('#income'), senior: $('#senior').value === '1', shakai, spouse: $('#spouse').value === 'old' ? 'old' : $('#spouse').value === '1', salary: man('#salary'), other: man('#other') });
     out.innerHTML = `<span class="big">${r.tax + r.jumin ? `税金 約${yen(r.tax + r.jumin)}` : '税金はかかりません'}</span><div>1か月あたりの手取り 約${yen(r.net / 12)}</div>
-      <div class="table-wrap" style="margin-top:8px"><table><tbody>${row('年金の所得', yen(r.shotoku))}${row('所得税', yen(r.tax))}${row('住民税（目安）', yen(r.jumin))}${row('介護・健康保険料', yen(shakai))}${row('1年の手取り', yen(r.net))}</tbody></table></div>`;
+      <div class="table-wrap" style="margin-top:8px"><table><tbody>${row('年金の所得', yen(r.nenkin))}${r.kyuyo ? row('給料の所得', yen(r.kyuyo)) : ''}${row('所得税', yen(r.tax))}${row('住民税（目安）', yen(r.jumin))}${row('社会保険料', yen(shakai))}${row('1年の手取り', yen(r.net))}</tbody></table></div>`;
   } catch (e) { showError(out, e.message); }
 }
 $('#tool').addEventListener('input', run);

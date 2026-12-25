@@ -13,6 +13,9 @@
     <div class="row"><label>払った生命保険料（新契約） <input type="number" id="life" inputmode="numeric" value="0" min="0" style="width:7em"> 円</label></div>
     <div class="row"><label>払った介護医療保険料 <input type="number" id="care" inputmode="numeric" value="0" min="0" style="width:7em"> 円</label></div>
     <div class="row"><label>払った個人年金保険料（新契約） <input type="number" id="pension" inputmode="numeric" value="0" min="0" style="width:7em"> 円</label></div>
+    <div class="row"><label>払った生命保険料（旧契約） <input type="number" id="lifeOld" inputmode="numeric" value="0" min="0" style="width:7em"> 円</label></div>
+    <div class="row"><label>払った個人年金保険料（旧契約） <input type="number" id="pensionOld" inputmode="numeric" value="0" min="0" style="width:7em"> 円</label></div>
+    <p class="small">旧契約は、2011年12月31日までに契約した保険です。控除証明書に「旧制度」と書いてあります。</p>
     <div class="row"><label>払った地震保険料 <input type="number" id="jishin" inputmode="numeric" value="0" min="0" style="width:7em"> 円</label></div>
     <div class="row"><label>iDeCoなど、そのほかの控除 <input type="number" id="other" inputmode="numeric" value="0" min="0" style="width:7em"> 円</label></div>
     <div class="row"><label>住宅ローン控除（2年目から） <input type="number" id="loan" inputmode="numeric" value="0" min="0" style="width:7em"> 円</label></div>
@@ -56,7 +59,7 @@
 <ul class="small">
   <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/gensen/2662.htm" rel="noopener">No.2662 年末調整のしかた</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2030.htm" rel="noopener">No.2030 還付申告</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1180.htm" rel="noopener">No.1180 扶養控除</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1140.htm" rel="noopener">No.1140 生命保険料控除</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1145.htm" rel="noopener">No.1145 地震保険料控除</a></li>
 </ul>
-<p class="small">2026年（令和8年）12月確認。2026年分・2027年分の目安です。障害者控除・ひとり親控除・配偶者特別控除・特定親族特別控除は、額を「そのほかの控除」に入れてください。旧契約の生命保険は計算のしかたが違います。</p>
+<p class="small">2026年（令和8年）12月確認。2026年分・2027年分の目安です。障害者控除・ひとり親控除・配偶者特別控除・特定親族特別控除は、額を「そのほかの控除」に入れてください。</p>
 
 <script type="module">
 import { nencho, jishinKojo } from '{{base}}assets/js/lib/nencho.js';
@@ -67,7 +70,7 @@ const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
 function run() {
   try {
     const under23 = $('#under23').checked || v('#student') > 0;
-    const hoken = seimeiKojo({ general: v('#life'), care: v('#care'), pension: v('#pension') }, under23)[0] + jishinKojo(v('#jishin'));
+    const hoken = seimeiKojo({ general: v('#life'), care: v('#care'), pension: v('#pension'), oldGeneral: v('#lifeOld'), oldPension: v('#pensionOld') }, under23)[0] + jishinKojo(v('#jishin'));
     const r = nencho({ income: Math.round(num($('#income').value) * 10000), withheld: num($('#withheld').value), shakai: v('#shakai'), hoken, other: v('#other'), spouse: $('#spouse').checked, general: v('#general'), student: v('#student'), elder: v('#elder'), elderHome: v('#elderHome'), under23, loan: v('#loan') });
     out.innerHTML = `<span class="big">${r.refund > 0 ? `約${yen(r.refund)} 戻る` : r.refund < 0 ? `約${yen(-r.refund)} 足りない` : '過不足はありません'}</span>${r.refund < 0 ? '<div>この分が、追加で引かれます。</div>' : ''}
       <div class="table-wrap" style="margin-top:8px"><table><tbody>${row('給料の所得', yen(r.shotoku))}${row('控除の合計', yen(r.kojo))}${hoken ? row('うち保険料控除', yen(hoken)) : ''}${row('課税される所得', yen(r.kazei))}${r.loanUsed ? row('引いた住宅ローン控除', yen(r.loanUsed)) : ''}${row('1年の正しい所得税', yen(r.tax))}${row('所得税の率', `${r.rate}%`)}</tbody></table></div>`;
