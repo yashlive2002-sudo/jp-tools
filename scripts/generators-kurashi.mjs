@@ -57,6 +57,8 @@ import { chintai } from '../assets/js/lib/chintai.js';
 import { toKanji, yomi, mixed, STYLES as KANJI } from '../assets/js/lib/kanjisu.js';
 import { anbun, METHODS as ANBUN } from '../assets/js/lib/anbun.js';
 import { periods } from '../assets/js/lib/jikanwari.js';
+import { calcNenshu as juminNenshu } from '../assets/js/lib/nenshu.js';
+import { tokubetsu, hikazeiLimit } from '../assets/js/lib/juminzei.js';
 import { parse as bunsuParse, decimal } from '../assets/js/lib/bunsu.js';
 import { kyufu } from '../assets/js/lib/jitan.js';
 import { GROUPS as PFC, target as pfcTarget, fromKcal } from '../assets/js/lib/pfc.js';
@@ -86,6 +88,8 @@ const renkyuTable = (y) => table(['連休', '日数'], renkyu(y).map((r) => [`${
 const pairs = (a, b, list, fn) => { const h = Math.ceil(list.length / 2); return table([a, b, a, b], list.slice(0, h).map((x, i) => [x, fn(x), ...(list[i + h] === undefined ? ['', ''] : [`<strong>${list[i + h]}</strong>`, fn(list[i + h])])])); };
 
 export const kurashiGenerators = {
+  'juminzei-table': () => table(['年収', '独身', '配偶者を扶養', '配偶者と高校生'], [150, 200, 250, 300, 350, 400, 450, 500, 600, 700, 800, 1000].map((m) => [`${n(m)}万円`, ...[{}, { spouse: true }, { spouse: true, teen: 1 }].map((o) => { const { total } = juminNenshu({ income: m * 10000, pref: '東京都', age: 'under40', ...o }).jumin; return total ? `${n(total)}円<br><span class="small">月約${n(tokubetsu(total).month)}円</span>` : '0円'; })])),
+  'juminzei-hikazei': () => table(['扶養している人', '年収'], [0, 1, 2, 3, 4].map((k) => [k ? `${k}人` : 'なし（独身など）', `約${n(Math.floor((hikazeiLimit(k) + 1) / 1000) / 10)}万円以下`])),
   'kabe-premium': () => table(['年収（月の給料）', '40歳未満', '40〜64歳'], [1060000, 1200000, 1300000, 1500000, 1800000].map((pay) => [`${pay / 10000}万円（${n(Math.floor(pay / 12))}円）`, ...[30, 50].map((age) => `年${n(kabePremium({ pay, age }))}円`)])),
   'shoyo-table': () => table(['賞与の額面', '月給25万円', '月給30万円', '月給40万円'], [20, 30, 40, 50, 60, 80, 100, 150].map((man) => [`${man}万円`,
     ...[250000, 300000, 400000].map((pay) => { const r = calcShoyo({ bonus: man * 10000, pay, pref: '東京都', age: 'under40', year: 2026 }); return `${f1(r.tedori / 10000)}万円`; })])),
