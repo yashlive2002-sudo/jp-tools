@@ -1,0 +1,91 @@
+<style>
+#sheet{background:#fff}.rc{position:relative;background:#fff;color:#000;border:1px solid #888;padding:12px;font-size:.85rem;line-height:1.5}.rc+.rc{margin-top:10px}
+.rc h3{margin:0;text-align:center;font-size:1.2rem;letter-spacing:.4em}.rc p{margin:0;overflow-wrap:anywhere}.rc .no{text-align:right;font-size:.75rem}.rc .to{border-bottom:1px solid #000;font-size:1.05rem;min-width:55%;display:inline-block;margin:6px 0}
+.rc .amt{text-align:center;font-size:1.5rem;font-weight:700;border:1px solid #000;margin:6px 0;padding:4px;background:#f3f3f3}
+.rc .ft{display:flex;flex-wrap:wrap;gap:8px 10px;justify-content:space-between;align-items:flex-end;margin-top:8px}.rc .by{flex:1 1 9em}.rc table{width:auto;font-size:.7rem;margin:0;background:#fff}.rc th,.rc td{padding:1px 4px;white-space:nowrap;background:#fff;color:#000}.rc td{text-align:right}
+.rc .by{white-space:pre-line;font-size:.8rem;overflow-wrap:anywhere}.rc .st{flex:none;border:1px dashed #888;width:4.6em;height:5.4em;font-size:.65rem;text-align:center;padding-top:1.2em;color:#666}
+@media print{
+  body>:not(main),main>:not(#tool),#tool>:not(#out),#out>:not(#sheet){display:none!important}
+  body,main,#tool,#out,#sheet{margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;max-width:none!important}
+  .rc{height:89mm;box-sizing:border-box;padding:5mm 8mm;font-size:10.5pt;break-inside:avoid;overflow:hidden}.rc+.rc{margin-top:4mm}.rc h3{font-size:17pt}.rc .amt{font-size:19pt;padding:1mm;margin:1.5mm 0;-webkit-print-color-adjust:exact;print-color-adjust:exact}.rc .to{font-size:13pt;margin:0}.rc table{font-size:8.5pt}.rc .by{font-size:9.5pt;line-height:1.35}.rc .by.s{font-size:7.5pt}.rc .ft{margin-top:2mm;flex-wrap:nowrap;align-items:flex-start;gap:6mm}.rc table{flex:none}
+}
+</style>
+<section class="tool" id="tool">
+  <div class="row"><label for="to">宛名</label><input type="text" id="to" value="" maxlength="30" placeholder="例：株式会社さくら"></div>
+  <div class="row"><select id="kei" aria-label="敬称"><option>様</option><option>御中</option></select> <label>日付 <input type="date" id="date"></label></div>
+  <div class="row"><label>金額（税込、10%の分） <input type="number" id="std" inputmode="numeric" min="0" value="33000" style="width:7.5em"> 円</label></div>
+  <div class="row"><label>食品など軽減税率の分（税込） <input type="number" id="food" inputmode="numeric" min="0" value="" style="width:7.5em"> 円</label></div>
+  <div class="row"><label for="tada">但し書き</label><input type="text" id="tada" value="お品代として" maxlength="30"></div>
+  <div class="row"><label for="by">発行する人（住所・名前・電話）</label><textarea id="by" style="min-height:80px" maxlength="120"></textarea></div>
+  <details><summary>登録番号・消費税・印刷の設定</summary>
+    <div class="row"><label>登録番号（インボイス） <input type="text" id="reg" value="" maxlength="20" placeholder="T1234567890123" style="width:11em"></label></div>
+    <div class="row"><label><input type="checkbox" id="tax" checked> 消費税の額を分けて書く（免税事業者は外す）</label></div>
+    <div class="row"><label><input type="checkbox" id="biz" checked> 商売で受け取ったお金（フリマや会費の精算などは外す）</label></div>
+    <div class="row"><label>領収書の番号 <input type="text" id="no" value="" maxlength="20" style="width:8em"></label></div>
+  </details>
+  <div class="row"><label>印刷する枚数 <select id="copy"><option value="1">1枚</option><option value="2" selected>2枚（2枚目は控え）</option><option value="3">同じものを3枚</option></select></label> <button type="button" id="print">印刷する</button></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>必要なところを入れるだけで、<strong>領収書を作ってA4に印刷</strong>できます。税率ごとの消費税と、収入印紙がいるかどうかも自動で出ます。控えも一緒に印刷できます。</p>
+
+<h2>使い方</h2>
+<ol>
+  <li>宛名、日付、受け取った金額（税込）を入れる</li>
+  <li>「但し書き」に、何の代金かを書く。「お品代」より「文房具代として」のように具体的なほうが、受け取った人が経費の説明をしやすくなります</li>
+  <li>発行する人の名前と住所を入れて印刷し、名前の横に押印する（押印の欄はありません）</li>
+</ol>
+
+<h2>インボイス（適格請求書）にするときに書くこと</h2>
+<ul>
+  <li>発行する人の名前と、<strong>登録番号（T＋13桁の数字）</strong></li>
+  <li>取引の年月日</li>
+  <li>取引の内容（食品など軽減税率のものがあれば、それがわかるように）</li>
+  <li>税率ごとに分けて合計した金額と、適用した税率</li>
+  <li>税率ごとに分けた消費税の額</li>
+  <li>受け取る人（宛名）の名前</li>
+</ul>
+<p>インボイスを出せるのは、税務署長の登録を受けた事業者だけです。小売店・飲食店・タクシーなどは、宛名を省いたり、税率と消費税額のどちらか一方だけにしたりできます。軽減税率の分があるときは、但し書きに「食料品代ほか」のように内容を書いてください。</p>
+
+<h2>収入印紙はいくらから？</h2>
+<!--gen:inshi-receipt-->
+<p>商売で受け取った代金の領収書は、<strong>5万円以上</strong>で収入印紙が必要です。このとき、消費税の額を分けて書いてあれば、<strong>税抜の額</strong>で判定します。たとえば税込52,800円（うち消費税4,800円）なら、48,000円とみて印紙はいりません。「税込」とだけ書いた場合や、免税事業者の場合は、税込の額で判定します。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>消費税の端数はどう計算していますか？</dt>
+  <dd>税率ごとの合計から消費税を1回だけ計算し、1円未満を切り捨てています。請求書やレシートと端数の扱いが違うと1円ずれることがあるので、先に渡した書類の額に合わせてください。</dd>
+  <dt>会社員がフリマで売ったときも、印紙はいりますか？</dt>
+  <dd>商売（営業）ではない個人の領収書は、金額にかかわらず印紙税がかかりません。「商売で受け取ったお金」のチェックを外すと、印紙の欄が消えます。</dd>
+  <dt>控えは残したほうがよいですか？</dt>
+  <dd>インボイスの登録をしている事業者は、渡した領収書の写しを保存する義務があります。それ以外の人も、入金の記録として残しておくと安心です。</dd>
+  <dt>入れた名前や金額は送信されますか？</dt>
+  <dd>いいえ。お使いのブラウザの中だけで作り、どこにも送りません。保存もしないので、必要なら印刷の画面で「PDFとして保存」を選んでください。</dd>
+</dl>
+
+<h2>参考にした資料</h2>
+<ul class="small">
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shohi/6625.htm" rel="noopener">No.6625 適格請求書等の記載事項</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shohi/6498.htm" rel="noopener">No.6498 適格請求書等保存方式</a></li>
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/inshi/7105.htm" rel="noopener">No.7105 金銭又は有価証券の受取書、領収書</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/inshi/7124.htm" rel="noopener">No.7124 消費税額等が区分記載された契約書等の記載金額</a>（2026年12月確認）</li>
+</ul>
+
+<script type="module">
+import { receipt, regNo } from '{{base}}assets/js/lib/ryoshu.js';
+import { $, num, yen, showError, esc, todayISO } from '{{base}}assets/js/ui.js';
+const out = $('#out'), page = document.createElement('style'); page.textContent = '@page{size:A4 portrait;margin:10mm 12mm}'; document.head.append(page);
+$('#date').value = todayISO();
+const zero = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value)), v = (s) => esc($(s).value.trim());
+function run() {
+  try {
+    const date = $('#date').value, r = receipt({ std: zero('#std'), food: zero('#food'), date, showTax: $('#tax').checked, business: $('#biz').checked }), reg = regNo($('#reg').value), showTax = $('#tax').checked;
+    const [y, m, d] = date.split('-').map(Number), copy = Number($('#copy').value);
+    const rows = r.lines.map((l) => `<tr><th>${l.rate}%対象${l.food ? '※' : ''}</th><td>${yen(l.incl)}</td>${showTax ? `<td>消費税 ${yen(l.tax)}</td>` : ''}</tr>`).join('');
+    const one = (hikae) => `<div class="rc"><p class="no">${v('#no') ? `No.${v('#no')}　` : ''}${y}年${m}月${d}日</p><h3>領収書${hikae ? '（控）' : ''}</h3><p class="to">${v('#to') || '　　　　　　　　　　'}　${v('#kei')}</p><p class="amt">¥${r.total.toLocaleString('ja-JP')}−</p><p>但し　${v('#tada')}</p><p>上記の金額を領収しました。${r.lines.some((l) => l.food) ? '<small>（※は軽減税率の対象）</small>' : ''}</p>
+<div class="ft">${showTax || reg || r.lines.length > 1 ? `<table>${rows}</table>` : ''}<p class="by${$('#by').value.length > 70 || $('#by').value.split('\n').length > 5 ? ' s' : ''}">${v('#by')}${reg ? `\n登録番号 ${reg}` : ''}</p>${r.stamp && !hikae ? `<div class="st">収入印紙<br>${yen(r.stamp)}</div>` : ''}</div></div>`;
+    out.innerHTML = `<p style="margin:0 0 8px"><strong>${yen(r.total)}</strong>${showTax ? `（うち消費税${yen(r.tax)}）` : ''}　${r.stamp ? `収入印紙 <strong>${yen(r.stamp)}</strong> が必要です` : '収入印紙はいりません'}</p><div id="sheet">${Array.from({ length: copy }, (_, i) => one(copy === 2 && i === 1)).join('')}</div>`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#print').addEventListener('click', () => window.print());
+$('#tool').addEventListener('input', run);
+run();
+</script>

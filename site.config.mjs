@@ -27,6 +27,7 @@ export const categories = [
 // トップページの検索にだけ使う言葉（題名や説明にない言い方）。ツールを足したら必ず書く。
 export const keywords = {
   tsukin: '交通費 通勤費 マイカー通勤 車通勤 自転車通勤 ガソリン代 定期代 駐車場 距離 課税 いくらまで 改正 2026',
+  ryoshu: '領収証 レシート テンプレート 無料 控え 但し書き 書き方 フリーランス 個人事業 登録番号 収入印紙 お品代',
   taisen: '総当たり 組み合わせ表 大会 試合 スポーツ 卓球 テニス サッカー ドッジボール 将棋 シード 不戦勝 無料 テンプレート',
   touban: '掃除当番 給食当番 日直 ゴミ当番 シフト 家事 分担 ローテーション 係 クラス 町内会 無料 テンプレート',
   bingo: 'ビンゴゲーム 抽選機 忘年会 新年会 二次会 パーティー 子ども会 番号 乱数 無料 印刷 クリスマス',
@@ -148,9 +149,10 @@ export const keywords = {
 };
 
 // 入力をリンクにするボタンを出さないツール。名前やパスワードなど、他人に渡すと困る入力や長い文章が入るもの。
-export const noShare = ['taisen', 'touban', 'bingo', 'sekigae', 'amida', 'password', 'qr', 'kuji', 'mojisu', 'romaji', 'seiri', 'sabun', 'speech', 'zenhan'];
+export const noShare = ['ryoshu', 'taisen', 'touban', 'bingo', 'sekigae', 'amida', 'password', 'qr', 'kuji', 'mojisu', 'romaji', 'seiri', 'sabun', 'speech', 'zenhan'];
 
 export const related = {
+  ryoshu: ['inshi', 'shohizei', 'jigyo', 'gensen', 'kanjisu'],
   taisen: ['amida', 'kuji', 'timer', 'bingo', 'touban'],
   touban: ['sekigae', 'jikanwari', 'amida', 'calprint', 'taisen'],
   bingo: ['kuji', 'amida', 'warikan', 'timer', 'sekigae', 'taisen'],
@@ -219,16 +221,16 @@ export const related = {
   kokunen: ['nenkingaku', 'shogai', 'nenkin', 'jigyo', 'shitsugyo'],
   kabu: ['tsumitate', 'zoyo', 'iryohi', 'entai', 'risoku'],
   entai: ['jigyo', 'sozoku', 'zoyo', 'days'],
-  jigyo: ['gensen', 'genka', 'kokunen', 'entai', 'shotokuzei', 'anbun'],
+  jigyo: ['gensen', 'genka', 'kokunen', 'entai', 'shotokuzei', 'anbun', 'ryoshu'],
   shinsu: ['yakusu', 'heikin', 'tani', 'qr', 'iro', 'roman'],
   yakusu: ['shinsu', 'percent', 'heikin', 'warikan', 'hiritsu', 'bunsu', 'drill'],
-  gensen: ['genka', 'shohizei', 'iryohi', 'inshi', 'jigyo'],
+  gensen: ['genka', 'shohizei', 'iryohi', 'inshi', 'jigyo', 'ryoshu'],
   genka: ['gensen', 'shohizei', 'nenpi', 'inshi', 'jigyo'],
   fudosan: ['inshi', 'sozoku', 'loan', 'tsubo', 'kenpei'],
   nenkingaku: ['nenkin', 'zaishoku', 'nenshu', 'kokunen', 'nenkinzei', 'koyokeizoku'],
   sozoku: ['zoyo', 'izoku', 'taishoku', 'fudosan', 'entai'],
   zoyo: ['sozoku', 'tsumitate', 'loan', 'furusato', 'kabu'],
-  inshi: ['shohizei', 'loan', 'fudosan', 'sozoku', 'percent', 'kanjisu'],
+  inshi: ['shohizei', 'loan', 'fudosan', 'sozoku', 'percent', 'kanjisu', 'ryoshu'],
   tsumitate: ['kuriage', 'nenkingaku', 'zoyo', 'kabu', 'risoku', 'kakei'],
   jikan: ['zangyo', 'hayasa', 'jikyu', 'days', 'jisa', 'speech', 'baito'],
   nenpi: ['warikan', 'denki', 'genka', 'tedori', 'percent', 'tsukin'],
@@ -252,7 +254,7 @@ export const related = {
   sankyu: ['ikuji', 'shobyo', 'tedori', 'days', 'jitan'],
   loan: ['kuriage', 'jutaku', 'nenshu', 'tsumitate', 'tsubo', 'ribo', 'chintai'],
   kuriage: ['loan', 'jutaku', 'tsumitate', 'nenshu', 'taishoku'],
-  shohizei: ['percent', 'inshi', 'gensen', 'warikan', 'rieki', 'tanka'],
+  shohizei: ['percent', 'inshi', 'gensen', 'warikan', 'rieki', 'tanka', 'ryoshu'],
   denki: ['shohizei', 'nenpi', 'percent', 'tsubo', 'warikan', 'kakei'],
   warikan: ['nenpi', 'percent', 'shohizei', 'days', 'kuji', 'tanka', 'anbun', 'amida', 'sekigae', 'bingo'],
   wareki: ['age', 'gakureki', 'yakudoshi', 'days', 'roman', 'nenreisa', 'calprint'],
@@ -1223,6 +1225,14 @@ export const tools = [
     title: '通勤手当の非課税限度額',
     h1: '通勤手当の非課税限度額の計算（車・電車・駐車場代）',
     description: '通勤手当（交通費）がいくらまで非課税かを計算します。車・自転車は片道の距離と駐車場代、電車・バスは定期代から。超えて課税される額もわかります。2026年4月からの新しい限度額の距離別早見表つき。',
+    updated: '2026-12-25',
+  },
+  {
+    slug: 'ryoshu',
+    category: 'work',
+    title: '領収書の作成・印刷（インボイス対応）',
+    h1: '領収書の作成と印刷（無料・インボイス対応・控えつき）',
+    description: '宛名・金額・但し書きを入れるだけで、領収書を作ってA4に印刷できます。登録番号と税率ごとの消費税を書けばインボイスに対応。収入印紙が必要かどうかと額も自動で出ます。控えつき、入力は送信しません。',
     updated: '2026-12-25',
   },
 ];
