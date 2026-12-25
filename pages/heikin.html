@@ -1,0 +1,75 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="stats">平均・標準偏差</button>
+    <button type="button" role="tab" data-tab="weighted">加重平均</button>
+  </div>
+  <div data-panel="stats"><label>数字（改行・空白・カンマで区切る） <textarea id="nums" rows="5">2 4 4 4 5 5 7 9</textarea></label></div>
+  <div data-panel="weighted"><label>1行に「値 重み」 <textarea id="pairs" rows="5">500 100
+600 300</textarea></label>
+    <p class="small">例：500円で100株、600円で300株買ったときの平均の値段。</p></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>数字を貼り付けると、平均・中央値・最頻値・標準偏差をまとめて計算します。表計算ソフトの列をコピーして、そのまま貼り付けられます。</p>
+
+<h2>平均・中央値・最頻値の違い</h2>
+<ul>
+  <li><strong>平均</strong>：全部足して個数で割った値。飛び抜けた数字に引っぱられます</li>
+  <li><strong>中央値</strong>：小さい順に並べたときの真ん中の値。個数が偶数なら真ん中2つの平均</li>
+  <li><strong>最頻値</strong>：いちばん多く出てくる値。複数あることもあります</li>
+</ul>
+<p>例：5人の貯金が 100万・200万・300万・400万・4,000万円のとき、平均は<strong>1,000万円</strong>、中央値は<strong>300万円</strong>です。かけ離れた数字があるときは、中央値のほうが実感に近くなります。</p>
+
+<h2>標準偏差とは</h2>
+<p>数字の<strong>ばらつきの大きさ</strong>です。平均からの差を2乗して平均し、平方根をとります。0なら全部同じ数字です。計算には2種類あります。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>種類</th><th>割る数</th><th>使う場面</th><th>Excel</th></tr></thead>
+  <tbody>
+    <tr><th>全員分のデータ</th><td>個数 n</td><td>クラス全員のテストなど</td><td>STDEV.P</td></tr>
+    <tr><th>一部から推定</th><td>n − 1</td><td>アンケートや抜き取り検査など</td><td>STDEV.S</td></tr>
+  </tbody>
+</table></div>
+<p>テストの得点から1人ずつの偏差値を出したいときは、<a href="{{base}}hensachi/">偏差値の計算</a>が便利です。</p>
+
+<h2>加重平均とは</h2>
+<p><strong>（値 × 重み）の合計 ÷ 重みの合計</strong>です。個数や人数が違うものの平均を出すときに使います。</p>
+<p>例：500円で100株、600円で300株買った場合、（500 × 100 ＋ 600 × 300）÷ 400 = <strong>575円</strong>。単純に500円と600円の真ん中の550円にはなりません。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>2つのクラスの平均点から、全体の平均点を出せますか？</dt>
+  <dd>人数がわかれば出せます。「加重平均」に、1行に1クラスずつ「平均点 人数」を入れてください。</dd>
+  <dt>平均の速さも同じように計算できますか？</dt>
+  <dd>重みに「かかった時間」を入れれば正しく出ます。行き時速40km、帰り時速60kmで同じ道を往復した場合、平均は時速50kmではなく<strong>48km</strong>です（遅いほうが時間が長いため）。</dd>
+  <dt>「1,200」のような数字も読めますか？</dt>
+  <dd>はい、3桁ごとのカンマなら1つの数字として読みます。「100,200」は10万200と読むので、別々の数字なら空白か改行で区切ってください。</dd>
+  <dt>入力した数字はどこかに送られますか？</dt>
+  <dd>いいえ。計算はお使いのブラウザの中だけで行います。</dd>
+</dl>
+
+<script type="module">
+import { parseNumbers, stats, weighted } from '{{base}}assets/js/lib/heikin.js';
+import { $, showError, tabs } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+let mode = 'stats';
+const f = (x) => x.toLocaleString('ja-JP', { maximumFractionDigits: 4 });
+const row = (k, v) => `<tr><th>${k}</th><td>${v}</td></tr>`;
+function run() {
+  try {
+    if (mode === 'weighted') {
+      const r = weighted($('#pairs').value);
+      out.innerHTML = `<span class="big">加重平均 ${f(r.mean)}</span><br>（値×重み）の合計 ${f(r.total)} ÷ 重みの合計 ${f(r.weight)}<br><span class="small">重みを考えない単純な平均は ${f(r.simple)}</span>`;
+      return;
+    }
+    const s = stats(parseNumbers($('#nums').value));
+    const modes = s.modes.length ? `${s.modes.slice(0, 5).map(f).join('、')}${s.modes.length > 5 ? ' ほか' : ''}（${s.modeCount}回）` : 'なし（すべて1回ずつ）';
+    out.innerHTML = `<span class="big">平均 ${f(s.mean)}</span><div class="table-wrap" style="margin-top:8px"><table><tbody>` +
+      row('中央値', f(s.median)) + row('最頻値', modes) + row('標準偏差（全員分）', f(s.sdP)) + row('標準偏差（推定）', s.sdS === null ? '2個以上で計算できます' : f(s.sdS)) +
+      row('合計', f(s.sum)) + row('個数', `${f(s.n)}個`) + row('最小〜最大', `${f(s.min)} 〜 ${f(s.max)}（差 ${f(s.range)}）`) + '</tbody></table></div>';
+  } catch (e) { showError(out, e.message); }
+}
+tabs($('#tool'));
+$('#tool').querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.tab; run(); }));
+$('#tool').addEventListener('input', run);
+run();
+</script>

@@ -1,0 +1,88 @@
+<section class="tool" id="tool">
+  <div class="row"><label>種類 <select id="kind"><option value="length">長さ（インチ・フィート・マイル）</option><option value="weight">重さ（ポンド・オンス）</option><option value="temp">温度（華氏・摂氏）</option><option value="volume">容量（ガロン・オンス・合）</option><option value="speed">速さ（mph・ノット）</option><option value="height">身長（フィートとインチ）</option></select></label></div>
+  <div class="row" id="one"><label>数字 <input type="number" id="val" inputmode="decimal" value="1" step="any" style="width:8em"></label> <select id="from" aria-label="単位"></select></div>
+  <div class="row" id="two" hidden><label><input type="number" id="ft" inputmode="numeric" value="5" min="0" style="width:4em"> フィート</label><label><input type="number" id="inch" inputmode="decimal" value="7" min="0" step="any" style="width:5em"> インチ</label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p><strong>1インチは2.54cm、1フィートは30.48cm、1ポンドは約454g</strong>です。数字と単位を選ぶと、ほかの単位にまとめて換算します。</p>
+
+<h2>インチ → cm の早見表</h2>
+<!--gen:tani-inch-->
+<p>テレビやスマホの画面の「○インチ」は、画面の<strong>対角線の長さ</strong>です。縦横比が16:9の画面なら、横幅は対角線の約87%、高さは約49%になります。55インチのテレビは対角線が約140cm、横幅が約122cmです（枠は含みません）。</p>
+
+<h2>身長：フィート・インチ → cm</h2>
+<!--gen:tani-height-->
+
+<h2>ポンド → kg の早見表</h2>
+<!--gen:tani-pound-->
+
+<h2>華氏 → 摂氏の早見表</h2>
+<!--gen:tani-temp-->
+<p>式は <strong>摂氏 =（華氏 − 32）÷ 1.8</strong> です。だいたいの温度なら「30を引いて半分」で見当がつきます（80°Fなら約25°C、正しくは26.7°C）。海外のレシピのオーブン350°Fは、約180°Cです。</p>
+
+<h2>単位の一覧</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>単位</th><th>大きさ</th></tr></thead>
+  <tbody>
+    <tr><th>1インチ</th><td>2.54cm</td></tr>
+    <tr><th>1フィート（12インチ）</th><td>30.48cm</td></tr>
+    <tr><th>1ヤード（3フィート）</th><td>91.44cm</td></tr>
+    <tr><th>1マイル（1,760ヤード）</th><td>約1.609km</td></tr>
+    <tr><th>1海里</th><td>1.852km</td></tr>
+    <tr><th>1オンス</th><td>約28.35g</td></tr>
+    <tr><th>1ポンド（16オンス）</th><td>約453.6g</td></tr>
+    <tr><th>1米液量オンス</th><td>約29.57mL</td></tr>
+    <tr><th>1米カップ（8液量オンス）</th><td>約236.6mL</td></tr>
+    <tr><th>1米ガロン</th><td>約3.785L</td></tr>
+    <tr><th>1合</th><td>約180.4mL</td></tr>
+  </tbody>
+</table></div>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>アメリカのレシピの「1カップ」は、日本と同じですか？</dt>
+  <dd>違います。アメリカは約237mL、日本の計量カップは200mLです。日本のカップで量るなら、約1.2杯になります。</dd>
+  <dt>「オンス」が2つあるのはなぜですか？</dt>
+  <dd>重さのオンス（約28g）と、液体の量を表す液量オンス（アメリカで約30mL）があります。飲み物の「12 fl oz」は液量オンスで、約355mLです。</dd>
+  <dt>イギリスのガロンも同じですか？</dt>
+  <dd>違います。イギリスのガロンは約4.546Lで、アメリカより約2割大きくなります。このツールはアメリカの単位です。</dd>
+  <dt>尺や坪も換算できますか？</dt>
+  <dd><a href="{{base}}shaku/">尺・寸・間の換算</a>と<a href="{{base}}tsubo/">坪・㎡・畳の換算</a>をご利用ください。</dd>
+</dl>
+<p class="small">1インチ=2.54cm、1ポンド=0.45359237kg、1米ガロン=231立方インチ、1海里=1,852mは、定義で決まっている値です。画面には丸めた数字を表示しています。</p>
+
+<script type="module">
+import { UNITS, convert, feetInches, toFeetInches, show } from '{{base}}assets/js/lib/tani.js';
+import { $, num, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+// いちばん知りたい相手の単位
+const MAIN = { in: 'cm', ft: 'cm', yd: 'm', mi: 'km', nmi: 'km', mm: 'in', cm: 'in', m: 'ft', km: 'mi', oz: 'g', lb: 'kg', g: 'oz', kg: 'lb', t: 'lb', kan: 'kg', momme: 'g', f: 'c', c: 'f', floz: 'ml', cup: 'ml', pt: 'ml', gal: 'l', go: 'ml', sho: 'l', ml: 'floz', l: 'gal', mph: 'kmh', kn: 'kmh', kmh: 'mph', ms: 'kmh' };
+function setup() {
+  const kind = $('#kind').value, h = kind === 'height';
+  $('#one').hidden = h; $('#two').hidden = !h;
+  if (h) return;
+  const { units, from } = UNITS[kind];
+  $('#from').innerHTML = Object.entries(units).map(([k, [name]]) => `<option value="${k}"${k === from ? ' selected' : ''}>${name}</option>`).join('');
+}
+function run() {
+  try {
+    const kind = $('#kind').value;
+    if (kind === 'height') {
+      const ft = num($('#ft').value), inch = $('#inch').value.trim() === '' ? 0 : num($('#inch').value);
+      if (!(ft >= 0 && ft <= 1000 && inch >= 0 && inch <= 12000)) throw new Error('フィートとインチを0以上の数字で入れてください');
+      out.innerHTML = `<span class="big">${show(feetInches(ft, inch))}cm</span>`;
+      return;
+    }
+    const value = num($('#val').value), from = $('#from').value, r = convert(kind, value, from), { units } = UNITS[kind];
+    let html = Object.entries(units).filter(([k]) => k !== from).map(([k, [name]]) => `<tr><th>${name}</th><td>${show(r[k])}</td></tr>`).join('');
+    if (kind === 'length' && r.m < 1000) { const f = toFeetInches(r.cm); html += `<tr><th>フィートとインチで</th><td>${f.ft.toLocaleString('ja-JP')}フィート${f.inch}インチ</td></tr>`; }
+    const main = MAIN[from];
+    out.innerHTML = `${show(value)} ${units[from][0]} は<br><span class="big">${show(r[main])} ${units[main][0]}</span><div class="table-wrap" style="margin-top:8px"><table><tbody>${html}</tbody></table></div>`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#kind').addEventListener('change', setup);
+$('#tool').addEventListener('input', run);
+$('#tool').addEventListener('change', run);
+setup(); run();
+</script>
