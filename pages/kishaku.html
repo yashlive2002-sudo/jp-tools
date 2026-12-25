@@ -1,0 +1,71 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="times">○倍にうすめる</button>
+    <button type="button" role="tab" data-tab="percent">濃度（%）で</button>
+    <button type="button" role="tab" data-tab="parts">1：○で</button>
+  </div>
+  <div class="row" data-panel="times"><label>倍率 <input type="number" id="times" inputmode="decimal" step="any" min="1" value="500" style="width:6em"> 倍</label></div>
+  <div class="row" data-panel="percent"><label>原液 <input type="number" id="from" inputmode="decimal" step="any" min="0" value="10" style="width:5em"> %</label> <label>→ 作りたい濃度 <input type="number" id="to" inputmode="decimal" step="any" min="0" value="2" style="width:5.5em"> %</label></div>
+  <div class="row" data-panel="parts"><label>原液1に対して、水 <input type="number" id="parts" inputmode="decimal" step="any" min="0" value="4" style="width:5em"></label></div>
+  <div class="row"><select id="base" aria-label="決まっている量"><option value="total">できあがりの量</option><option value="stock">原液の量</option></select> <input type="number" id="amount" inputmode="decimal" step="any" min="0" value="2000" style="width:6em" aria-label="量"> <select id="unit" aria-label="単位"><option value="1">ml</option><option value="1000">L</option></select></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>液体肥料、洗剤、めんつゆ、濃縮飲料などを<strong>水でうすめるときの、原液と水の量</strong>を計算します。「500倍」「10%を2%に」「1：4」のどの書き方でも計算でき、手元の原液から作れる量も出せます。</p>
+
+<h2>倍率と量の早見表（原液の量）</h2>
+<!--gen:kishaku-hayami-->
+<p>表は原液の量です。水は、できあがりの量から原液を引いた分を入れます。1mlより少ない量は計りにくいので、できあがりの量を増やすか、スポイトや計量用の注射器を使います。</p>
+
+<h2>「3倍にうすめる」と「1：3」は違います</h2>
+<ul>
+  <li><strong>3倍にうすめる</strong>：できあがりの量が、原液の3倍。原液1に水<strong>2</strong></li>
+  <li><strong>1：3で割る</strong>：原液1に水<strong>3</strong>。できあがりは4倍</li>
+</ul>
+<p>めんつゆの「3倍濃縮」も、そのままの濃さに戻すには原液1に水2です。商品に「つゆ1：水3」のように書いてあるときは、その書き方のとおり「1：○で」を使ってください。</p>
+
+<h2>計算のしかた</h2>
+<p class="formula">原液 ＝ できあがりの量 ÷ 倍率　／　水 ＝ できあがりの量 − 原液</p>
+<p class="formula">倍率 ＝ 原液の濃度 ÷ 作りたい濃度</p>
+<p>例：500倍の液を2L作るなら、原液は 2,000 ÷ 500 ＝ 4ml、水は1,996mlです。10%の液を2%にするなら、10 ÷ 2 ＝ 5倍です。</p>
+
+<h2>洗剤・漂白剤・農薬をうすめるときの注意</h2>
+<ul>
+  <li><strong>商品の表示の倍率と使い方が、いちばん優先</strong>です。このツールは、表示の倍率を量に直すためのものです</li>
+  <li>塩素系の漂白剤は、<strong>酸性のものと混ぜると有毒な塩素ガスが出ます</strong>。使うときは必ず換気してください</li>
+  <li>厚生労働省は、家庭用の塩素系漂白剤で物を消毒するとき、次亜塩素酸ナトリウムの濃度を0.05%にうすめて拭き、その後に水拭きするよう案内しています。原液の濃度は商品で違うので、表示を見て「濃度（%）で」に入れてください</li>
+  <li>うすめた液は、飲み物の容器に入れないでください。まちがえて飲む事故のもとになります</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>原液と水のどちらを先に入れますか？</dt>
+  <dd>商品の表示に従ってください。泡立つ洗剤は、水を先に入れると泡で量がわかりにくくなるのを防げます。</dd>
+  <dt>粉をとかすときも使えますか？</dt>
+  <dd>「1,000倍」の粉なら、水1L（1,000g）に約1gが目安です。粉は体積ではなく重さで計るので、結果のmlをgに読みかえ、水はできあがりの量とほぼ同じと考えます。</dd>
+  <dt>アルコールもこの計算でよいですか？</dt>
+  <dd>目安にはなりますが、アルコールと水を混ぜると全体の体積が少し減り、濃度の表し方（体積か重さか）でも結果が変わります。正確な濃度が必要なときは、この計算を使わないでください。</dd>
+</dl>
+
+<h2>参考にした資料</h2>
+<ul class="small">
+  <li>厚生労働省 <a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/syoudoku_00001.html" rel="noopener">新型コロナウイルスの消毒・除菌方法について</a>（2026年12月確認）</li>
+</ul>
+
+<script type="module">
+import { byTimes, byPercent, byParts, ml } from '{{base}}assets/js/lib/kishaku.js';
+import { $, num, tabs, showError } from '{{base}}assets/js/ui.js';
+tabs($('#tool'));
+const out = $('#out');
+function run() {
+  const t = $('[data-tab][aria-selected="true"]').dataset.tab, base = $('#base').value;
+  try {
+    const amount = num($('#amount').value) * Number($('#unit').value);
+    const r = t === 'times' ? byTimes({ amount, times: num($('#times').value), base }) : t === 'percent' ? byPercent({ amount, from: num($('#from').value), to: num($('#to').value), base }) : byParts({ amount, parts: num($('#parts').value), base });
+    out.innerHTML = `<span class="big">原液 ${ml(r.stock)} ＋ 水 ${ml(r.water)}</span><br>できあがり ${ml(r.total)}（${(Math.round(r.times * 100) / 100).toLocaleString('ja-JP')}倍、原液1：水${(Math.round((r.times - 1) * 100) / 100).toLocaleString('ja-JP')}）${r.stock < 1 ? '<br><span class="small">原液が1mlより少なく、計りにくい量です。できあがりの量を増やすと計りやすくなります。</span>' : ''}`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+$('#tool').addEventListener('click', (e) => { if (e.target.dataset.tab) run(); });
+run();
+</script>
