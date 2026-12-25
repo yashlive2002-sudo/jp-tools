@@ -27,6 +27,8 @@ import { priceFor, fromPrice } from '../assets/js/lib/rieki.js';
 import { password } from '../assets/js/lib/password.js';
 import { parse as iroParse } from '../assets/js/lib/iro.js';
 import { pay as madoguchiPay } from '../assets/js/lib/madoguchi.js';
+import { CITIES, diff as tzDiff } from '../assets/js/lib/jisa.js';
+import { period } from '../assets/js/lib/kinzoku.js';
 import { SHAPES } from '../assets/js/lib/zukei.js';
 import { real } from '../assets/js/lib/hi.js';
 import { calcShoyo, SHOYO_RATES, SHOYO_TABLES } from '../assets/js/lib/shoyo.js';
@@ -37,6 +39,7 @@ import { DRINKS, grams } from '../assets/js/lib/alcohol.js';
 import { hms } from '../assets/js/lib/hayasa.js';
 
 const n = (x) => Math.round(x).toLocaleString('ja-JP');
+const cityOptions = (pick) => CITIES.map(([tz, name]) => `<option value="${tz}"${tz === pick ? ' selected' : ''}>${name}</option>`).join('');
 const shapeTable = (dim) => table(['図形', '公式'], Object.values(SHAPES).filter((d) => d[4] === dim).map((d) => [d[0], d[2]]));
 export const table = (head, rows) => `<div class="table-wrap"><table><thead><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>\n${rows
   .map(([h, ...c]) => `<tr><th>${h}</th>${c.map((x) => `<td>${x}</td>`).join('')}</tr>`).join('\n')}\n</tbody></table></div>`;
@@ -124,4 +127,11 @@ export const kurashiGenerators = {
   'rieki-table': () => table(['利益率', '原価率', '原価の何倍', '原価1,000円'], [10, 20, 25, 30, 35, 40, 50, 60, 70, 80].map((m) => { const p = priceFor(1000, m); return [`${m}%`, `${100 - m}%`, `${(fromPrice(1000, p).price / 1000).toFixed(2)}倍`, `${n(Math.ceil(p - 1e-9))}円`]; })),
   'password-table': () => table(['文字数', '数字だけ', '英小文字＋数字', '大小文字＋数字＋記号'], [6, 8, 10, 12, 16, 20].map((length) => [length, ...[['digit'], ['lower', 'digit'], ['lower', 'upper', 'digit']].map((use, i) => `${password({ length, use, symbols: i === 2 ? '!#$%&*+-=?@_' : '' }).bits}`)])),
   'iro-table': () => table(['色', '見本', 'HEX', 'RGB'], [['黒', '#000000'], ['白', '#FFFFFF'], ['灰色', '#808080'], ['赤', '#FF0000'], ['オレンジ', '#FFA500'], ['黄', '#FFFF00'], ['黄緑（lime）', '#00FF00'], ['緑（green）', '#008000'], ['水色（cyan）', '#00FFFF'], ['青', '#0000FF'], ['紺（navy）', '#000080'], ['紫（purple）', '#800080'], ['ピンク', '#FFC0CB'], ['茶（brown）', '#A52A2A'], ['ベージュ', '#F5F5DC'], ['金（gold）', '#FFD700'], ['銀（silver）', '#C0C0C0']].map(([name, h]) => [name, `<span style="display:inline-block;width:2.5em;height:1.4em;border:1px solid #999;background:${h}"></span>`, h, `<span style="white-space:nowrap">${iroParse(h).join(',')}</span>`])),
+  'jisa-options': () => cityOptions('Asia/Tokyo'),
+  'jisa-options-to': () => cityOptions('America/New_York'),
+  'jisa-table': () => {
+    const h = (m) => (m === 0 ? '0' : `${m > 0 ? '＋' : '−'}${Math.abs(m) / 60}時間`);
+    return table(['場所', '1月', '7月'], CITIES.slice(1).map(([tz, name]) => [name, ...[0, 6].map((mo) => h(tzDiff('Asia/Tokyo', tz, Date.UTC(2027, mo, 15))))]));
+  },
+  'kinzoku-table': () => table(['入社（4月1日）', '2027年3月末まで'], [2025, 2024, 2023, 2022, 2021, 2017, 2012, 2007, 2002, 1997, 1992, 1987].map((y) => [`${y}年`, `${period(`${y}-04-01`, '2027-03-31').years}年`])),
 };

@@ -1,0 +1,52 @@
+<section class="tool" id="tool">
+  <label for="a" class="small">前の文章（入力内容は送信されません）</label>
+  <textarea id="a" style="min-height:120px">集合は10時に東京駅です。
+持ち物は水筒と帽子です。</textarea>
+  <label for="b" class="small">後の文章</label>
+  <textarea id="b" style="min-height:120px">集合は10時30分に東京駅です。
+持ち物は水筒と帽子です。
+雨の場合は中止します。</textarea>
+  <div class="row"><label><input type="checkbox" id="space"> 空白の違いを無視する</label></div>
+  <div class="row"><label><input type="checkbox" id="only"> 違う行だけ表示する</label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+<style>.diff{list-style:none;margin:8px 0 0;padding:0}.diff li{padding:4px 8px;border-left:4px solid transparent;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff}.diff .del{border-color:#b3261e;background:#fdeceb}.diff .add{border-color:#1f6f5c;background:#e3f4ec}.diff del{background:#f6b8b3}.diff ins{background:#a5dcc3;text-decoration:none}</style>
+
+<p>2つの文章を貼り付けると、<strong>どこが変わったか</strong>を色で示します。行ごとに比べたうえで、変わった行は文字の単位でも違いを示します。</p>
+
+<h2>見方</h2>
+<ul>
+  <li><strong>赤い行（−）</strong>：前の文章にだけある行。濃い部分が消えた文字です</li>
+  <li><strong>緑の行（＋）</strong>：後の文章にだけある行。濃い部分が増えた文字です</li>
+  <li><strong>白い行</strong>：どちらにもある、同じ行です</li>
+</ul>
+
+<h2>こんなときに</h2>
+<ul>
+  <li>契約書や規約の、古い版と新しい版の違いを確かめる</li>
+  <li>直してもらった原稿の、どこが変わったかを見る</li>
+  <li>メールの下書きや設定ファイルの、書き間違いを探す</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>同じに見えるのに、違うと出ます。</dt>
+  <dd>全角と半角、行の終わりの空白、似た文字（「ー」と「−」など）が違うことがあります。空白の違いだけなら「空白の違いを無視する」を選んでください。</dd>
+  <dt>WordやPDFを直接比べられますか？</dt>
+  <dd>ファイルは読み込めません。文章をコピーして貼り付けてください。</dd>
+  <dt>大事な文章を入れても大丈夫ですか？</dt>
+  <dd>計算はすべてお使いのブラウザの中で行い、外には送りません。会社の決まりがある場合は、それに従ってください。</dd>
+</dl>
+
+<script type="module">
+import { compare } from '{{base}}assets/js/lib/sabun.js';
+import { $, esc } from '{{base}}assets/js/ui.js';
+const TAG = { '-': 'del', '+': 'ins' };
+function run() {
+  const r = compare($('#a').value, $('#b').value, { ignoreSpace: $('#space').checked }), same = !r.removed && !r.added;
+  const rows = $('#only').checked ? r.rows.filter((x) => x.type !== '=') : r.rows;
+  $('#out').innerHTML = `<span class="big">${same ? '2つの文章は同じです' : `違い：消えた行 ${r.removed}・増えた行 ${r.added}`}</span><ul class="diff">${rows.slice(0, 2000).map((x) => `<li class="${x.type === '-' ? 'del' : x.type === '+' ? 'add' : ''}">${x.type === '=' ? '　' : x.type === '-' ? '− ' : '＋ '}${x.parts.map(([k, v]) => (k === '=' ? esc(v) : `<${TAG[k]}>${esc(v)}</${TAG[k]}>`)).join('')}</li>`).join('')}</ul>${rows.length > 2000 ? '<div class="small">長いので、はじめの2,000行だけ表示しています。</div>' : ''}`;
+}
+$('#tool').addEventListener('input', run);
+run();
+</script>

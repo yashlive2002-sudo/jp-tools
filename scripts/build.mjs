@@ -2,7 +2,7 @@
 import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { site, categories, tools, related } from '../site.config.mjs';
+import { site, categories, tools, related, keywords, noShare } from '../site.config.mjs';
 import { guides } from '../guides.config.mjs';
 import { generators } from './generators.mjs';
 
@@ -15,7 +15,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const abs = (p) => new URL(p.replace(/^\//, ''), base).href;
 const rel = (p) => basePath + p.replace(/^\//, '');
 
-function layout({ path, title, description, body, jsonLd = [], scripts = '', ogp = 'top' }) {
+function layout({ path, title, description, body, jsonLd = [], scripts = '', ogp = 'top', tool = '' }) {
   const fullTitle = path === '' ? `${site.name}｜${site.tagline}` : `${title}｜${site.name}`;
   const ads = site.adsenseClient
     ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${esc(site.adsenseClient)}" crossorigin="anonymous"></script>`
@@ -56,7 +56,7 @@ ${verify}
 ${ads}
 ${ld}
 </head>
-<body>
+<body${tool ? ` data-tool="${tool}"` : ''}>
 <header class="site-header"><a class="logo" href="${rel('')}">${esc(site.name)}</a></header>
 <main>
 ${body}
@@ -100,7 +100,7 @@ const orgLd = { '@context': 'https://schema.org', '@type': 'WebSite', name: site
 // トップページ
 const cards = categories.map((c) => {
   const items = tools.filter((t) => t.category === c.id).map((t) =>
-    `<li class="card"><a href="${rel(`${t.slug}/`)}"><strong>${esc(t.title)}</strong><span>${esc(t.description)}</span></a></li>`).join('');
+    `<li class="card" data-slug="${t.slug}" data-k="${esc(keywords[t.slug] ?? '')}"><a href="${rel(`${t.slug}/`)}"><strong>${esc(t.title)}</strong><span>${esc(t.description)}</span></a></li>`).join('');
   return items ? `<section id="${c.id}"><h2>${esc(c.name)}</h2><ul class="cards">${items}</ul></section>` : '';
 }).join('');
 write('', layout({
@@ -109,8 +109,9 @@ write('', layout({
   // 全ツール名を並べると長すぎて検索結果で切れるので、代表的なものだけ書く。
   description: `${site.tagline}。給料の手取り、年金・給付金、住宅ローン、消費税、日付・年齢など、暮らしの計算が${tools.length}種類。`,
   body: `<h1>${esc(site.name)}</h1><p class="lead">${esc(site.tagline)}。</p>
-<div class="find"><input type="search" id="find" placeholder="ツールを探す（例: 手取り、育休、坪）" aria-label="ツールを探す" autocomplete="off"></div>
-<ul class="jump">${categories.filter((c) => tools.some((t) => t.category === c.id)).map((c) => `<li><a href="#${c.id}">${esc(c.name)}</a></li>`).join('')}</ul>
+<div class="find"><input type="search" id="find" placeholder="${tools.length}個から探す（例: 手取り、育休、坪）" aria-label="ツールを探す" autocomplete="off"></div>
+<div id="recent" hidden><h2>最近使ったツール</h2><ul class="jump"></ul><p class="small">このブラウザにだけ保存しています。<button type="button" class="link">消す</button></p></div>
+<ul class="jump" id="cats">${categories.filter((c) => tools.some((t) => t.category === c.id)).map((c) => `<li><a href="#${c.id}">${esc(c.name)}</a></li>`).join('')}</ul>
 <div class="scenes"><h2>場面から探す</h2><ul class="jump">${guides.map((g) => `<li><a href="${rel(`guide/${g.slug}/`)}">${esc(g.title)}</a></li>`).join('')}</ul></div>
 <p id="none" role="status" hidden>見つかりませんでした。別の言葉でお試しください。</p>
 ${cards}`,
@@ -124,9 +125,17 @@ function guideLinks(slug) {
   return hit.length ? `<h2>場面から探す</h2><ul class="jump">${hit.map((g) => `<li><a href="${rel(`guide/${g.slug}/`)}">${esc(g.title)}</a></li>`).join('')}</ul>` : '';
 }
 
+// 最後の入力欄のかたまりの下に、入力をリンクにするボタンを置く（assets/js/share.js）
+function withShare(html, slug) {
+  const start = html.lastIndexOf('<section class="tool"'), end = html.indexOf('</section>', start);
+  if (start < 0 || end < 0) throw new Error(`${slug}: <section class="tool"> がない`);
+  return `${html.slice(0, end)}<p class="share"><button type="button" class="link" id="share">この入力のリンクをコピー</button></p>${html.slice(end)}`;
+}
+
 // ツールページ
 for (const t of tools) {
-  const { body, scripts } = readPage(t.slug);
+  const { body: raw, scripts } = readPage(t.slug);
+  const body = noShare.includes(t.slug) ? raw : withShare(raw, t.slug);
   const cat = categories.find((c) => c.id === t.category);
   const picks = related[t.slug]?.map((slug) => tools.find((x) => x.slug === slug))
     ?? tools.filter((x) => x.slug !== t.slug && x.category === t.category).slice(0, 4);
@@ -149,8 +158,9 @@ ${body}
         { '@type': 'ListItem', position: 1, name: 'トップ', item: abs('') },
         { '@type': 'ListItem', position: 2, name: t.title, item: abs(`${t.slug}/`) } ] },
     ],
-    scripts,
+    scripts: `${scripts}\n<script type="module" src="${rel('assets/js/share.js')}"></script>`,
     ogp: t.slug,
+    tool: t.slug,
   }));
 }
 
