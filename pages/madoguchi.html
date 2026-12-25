@@ -1,0 +1,77 @@
+<section class="tool" id="tool">
+  <div class="row"><label>年齢 <select id="age"><option value="over75">75歳以上</option><option value="senior">70〜74歳</option><option value="adult">小学生〜69歳</option><option value="child">小学校に入る前</option></select></label></div>
+  <div id="old">
+    <div class="row"><label>世帯の75歳以上の人 <select id="people"><option value="1">1人</option><option value="2">2人以上</option></select></label></div>
+    <div class="row"><label>住民税の課税所得（いちばん多い人） <input type="number" id="kazei" inputmode="decimal" value="60" min="0" step="any" style="width:6em"> 万円</label></div>
+    <div class="row"><label>年金収入＋その他の所得（全員の合計） <input type="number" id="nenkin" inputmode="decimal" value="220" min="0" step="any" style="width:6em"> 万円</label></div>
+    <div class="row" id="shunyu-row"><label>収入の合計（年金・給料などの総額） <input type="number" id="shunyu" inputmode="decimal" value="400" min="0" step="any" style="width:6em"> 万円</label></div>
+    <p class="small">課税所得は、住民税の納税通知書にある「課税標準額」です。遺族年金・障害年金は入れません。</p>
+  </div>
+  <div class="row"><label>かかった医療費（10割） <input type="number" id="total" inputmode="numeric" value="10000" min="0" style="width:6em"> 円</label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>病院や薬局の窓口で払う割合は、<strong>年齢と所得</strong>で決まります。75歳以上は原則<strong>1割</strong>、一定以上の所得があると<strong>2割</strong>、現役並みの所得があると<strong>3割</strong>です。</p>
+
+<h2>年齢別の窓口負担</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>年齢</th><th>ふつう</th><th>所得が多い人</th></tr></thead>
+  <tbody>
+    <tr><th>小学校に入る前</th><td colspan="2">2割</td></tr>
+    <tr><th>小学生〜69歳</th><td colspan="2">3割</td></tr>
+    <tr><th>70〜74歳</th><td>2割</td><td>3割（現役並み）</td></tr>
+    <tr><th>75歳以上</th><td>1割</td><td>2割（一定以上）・3割（現役並み）</td></tr>
+  </tbody>
+</table></div>
+<p class="small">子どもの医療費は、市区町村の助成で、窓口の支払いがこれより少ないことがあります。</p>
+
+<h2>75歳以上の判定の基準</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>割合</th><th>課税所得</th><th>1人の世帯</th><th>2人以上</th></tr></thead>
+  <tbody>
+    <tr><th>3割</th><td>145万円以上</td><td>収入が約383万円以上</td><td>合計約520万円以上</td></tr>
+    <tr><th>2割</th><td>28万円以上</td><td>年金収入＋その他の所得が200万円以上</td><td>合計320万円以上</td></tr>
+    <tr><th>1割</th><td colspan="3">上のどちらにも当てはまらない人</td></tr>
+  </tbody>
+</table></div>
+<p class="small">人数は、同じ世帯の後期高齢者医療に入っている人で数えます。住民税非課税の世帯は、基本的に1割です。</p>
+
+<h2>1割から2割になると、いくら増える？</h2>
+<!--gen:madoguchi-table-->
+<p>2割になった人の増える額を月3,000円までに抑える措置は、<strong>2025年9月30日で終わりました</strong>。ただし1か月の上限（<a href="{{base}}kogaku/">高額療養費</a>）はあるので、大きな病気でも際限なく増えるわけではありません。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>自分が何割かは、どこでわかりますか？</dt>
+  <dd>資格確認書などに書かれている「一部負担金の割合」で確認できます。わからないときは、市区町村の後期高齢者医療の窓口に聞いてください。</dd>
+  <dt>夫婦で割合が違うことはありますか？</dt>
+  <dd>75歳以上の人どうしは、世帯でまとめて判定するので同じ割合になります。一方が74歳以下なら、別の制度なので違うことがあります。</dd>
+  <dt>株を売って利益が出た年は、割合が上がりますか？</dt>
+  <dd>確定申告をすると、所得に入って割合が上がることがあります。申告しない選択ができる場合は、税金の還付と医療費の増える分を比べてください。</dd>
+  <dt>65〜74歳でも後期高齢者医療に入ることはありますか？</dt>
+  <dd>一定の障害があり、広域連合の認定を受けた人は入れます。その場合は75歳以上と同じ基準です。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>厚生労働省 <a href="https://www.mhlw.go.jp/content/000937919.pdf" rel="noopener">医療費の一部負担（自己負担）割合について</a>、<a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/iryouhoken/newpage_21060.html" rel="noopener">後期高齢者の医療費の窓口負担割合の見直しについて</a></li>
+</ul>
+<p class="small">2026年（令和8年）12月確認。判定は目安です。正しい割合は、広域連合や健康保険が決めます。</p>
+
+<script type="module">
+import { over75, byAge, pay } from '{{base}}assets/js/lib/madoguchi.js';
+import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out'), man = (s) => Math.round(num($(s).value) * 10000);
+function run() {
+  const old = $('#age').value === 'over75';
+  $('#old').hidden = !old; $('#shunyu-row').hidden = !(num($('#kazei').value) >= 145);
+  try {
+    const total = num($('#total').value);
+    const r = old ? over75({ people: Number($('#people').value), kazei: man('#kazei'), nenkin: man('#nenkin'), shunyu: man('#shunyu') }) : { rate: byAge($('#age').value), why: $('#age').value === 'senior' ? '現役並みの所得がある人は3割です' : '所得に関係なく、年齢で決まります' };
+    out.innerHTML = `<span class="big">窓口負担は ${r.rate}割</span><div>${r.why}。</div><div>医療費${yen(total)}なら、窓口で <strong>${yen(pay(total, r.rate))}</strong></div><div class="small">1か月の上限を考えない額です。</div>`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+$('#tool').addEventListener('change', run);
+run();
+</script>

@@ -22,6 +22,11 @@ import { convert as shinsu } from '../assets/js/lib/shinsu.js';
 import { factor } from '../assets/js/lib/yakusu.js';
 import { RATES as TAX_RATES, incomeTax, nenkinTax } from '../assets/js/lib/shotokuzei.js';
 import { risoku } from '../assets/js/lib/risoku.js';
+import { kakyu } from '../assets/js/lib/kakyu.js';
+import { priceFor, fromPrice } from '../assets/js/lib/rieki.js';
+import { password } from '../assets/js/lib/password.js';
+import { parse as iroParse } from '../assets/js/lib/iro.js';
+import { pay as madoguchiPay } from '../assets/js/lib/madoguchi.js';
 import { SHAPES } from '../assets/js/lib/zukei.js';
 import { real } from '../assets/js/lib/hi.js';
 import { calcShoyo, SHOYO_RATES, SHOYO_TABLES } from '../assets/js/lib/shoyo.js';
@@ -113,4 +118,10 @@ export const kurashiGenerators = {
   'menseki-table': () => shapeTable(2),
   'taiseki-table': () => shapeTable(3),
   'scale-table': () => table(['縮尺', '図の1cm', '使われるもの'], [[50, '部屋の図面'], [100, '家の間取り図'], [500, '敷地の図'], [2500, '市街地の詳しい地図'], [10000, '街歩きの地図'], [25000, '登山などの地形図'], [50000, '広い範囲の地形図'], [200000, '県くらいの範囲の地図']].map(([s, use]) => { const cm = real(1, s); return [`1：${n(s)}`, cm >= 100000 ? `${cm / 100000}km` : `${cm / 100}m`, use]; })),
+  'kakyu-table': () => table(['年の差', '受け取る期間', '合計'], [1, 2, 3, 5, 7, 10].map((d) => { const r = kakyu({ self: '1961-06-10', spouse: `${1961 + d}-06-10` }); return [`${d}歳下`, `${r.months / 12}年`, `約${n(r.total / 10000)}万円`]; })),
+  'madoguchi-table': () => table(['1か月の医療費', '1割', '2割', '増える額'], [5000, 10000, 20000, 30000, 50000, 80000].map((t) => { const a = madoguchiPay(t, 1), b = madoguchiPay(t, 2); return [`${n(t)}円`, `${n(a)}円`, `${n(b)}円`, `＋${n(b - a)}円`]; })),
+  'nencho-table': () => table(['増えた控除', '税率5%', '税率10%', '税率20%'], [20000, 40000, 50000, 120000, 276000, 380000, 630000].map((k) => [`${f1(k / 10000)}万円`, ...[5, 10, 20].map((r) => `${n(Math.floor((k * r * 1021) / 10000000) * 100)}円`)])),
+  'rieki-table': () => table(['利益率', '原価率', '原価の何倍', '原価1,000円'], [10, 20, 25, 30, 35, 40, 50, 60, 70, 80].map((m) => { const p = priceFor(1000, m); return [`${m}%`, `${100 - m}%`, `${(fromPrice(1000, p).price / 1000).toFixed(2)}倍`, `${n(Math.ceil(p - 1e-9))}円`]; })),
+  'password-table': () => table(['文字数', '数字だけ', '英小文字＋数字', '大小文字＋数字＋記号'], [6, 8, 10, 12, 16, 20].map((length) => [length, ...[['digit'], ['lower', 'digit'], ['lower', 'upper', 'digit']].map((use, i) => `${password({ length, use, symbols: i === 2 ? '!#$%&*+-=?@_' : '' }).bits}`)])),
+  'iro-table': () => table(['色', '見本', 'HEX', 'RGB'], [['黒', '#000000'], ['白', '#FFFFFF'], ['灰色', '#808080'], ['赤', '#FF0000'], ['オレンジ', '#FFA500'], ['黄', '#FFFF00'], ['黄緑（lime）', '#00FF00'], ['緑（green）', '#008000'], ['水色（cyan）', '#00FFFF'], ['青', '#0000FF'], ['紺（navy）', '#000080'], ['紫（purple）', '#800080'], ['ピンク', '#FFC0CB'], ['茶（brown）', '#A52A2A'], ['ベージュ', '#F5F5DC'], ['金（gold）', '#FFD700'], ['銀（silver）', '#C0C0C0']].map(([name, h]) => [name, `<span style="display:inline-block;width:2.5em;height:1.4em;border:1px solid #999;background:${h}"></span>`, h, `<span style="white-space:nowrap">${iroParse(h).join(',')}</span>`])),
 };

@@ -1,0 +1,70 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="rate">利益率を出す</button>
+    <button type="button" role="tab" data-tab="price">売値を決める</button>
+    <button type="button" role="tab" data-tab="cost">原価の上限</button>
+  </div>
+  <div data-panel="rate price"><div class="row"><label>原価 <input type="number" id="cost" inputmode="decimal" value="700" min="0" step="any"> 円</label></div></div>
+  <div data-panel="rate cost"><div class="row"><label>売値 <input type="number" id="price" inputmode="decimal" value="1000" min="0" step="any"> 円</label></div></div>
+  <div data-panel="price cost"><div class="row"><label>ほしい利益率 <input type="number" id="margin" inputmode="decimal" value="30" min="0" max="99.9" step="any" style="width:6em"> %</label></div></div>
+  <div data-panel="rate"><div class="row"><label>値引きするなら（なくてもよい） <input type="number" id="off" inputmode="decimal" value="" min="0" max="100" step="any" style="width:5em"> %引き</label></div></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>原価と売値から<strong>利益率（粗利率）・原価率</strong>を計算します。ほしい利益率から売値を決める、売値から原価の上限を出す計算もできます。原価と売値は、<strong>両方とも税抜き</strong>など、同じ条件にそろえてください。</p>
+
+<h2>利益率と、原価にかける倍率の早見表</h2>
+<!--gen:rieki-table-->
+
+<h2>計算式</h2>
+<ul>
+  <li>利益 ＝ 売値 − 原価</li>
+  <li><strong>利益率</strong> ＝ 利益 ÷ <strong>売値</strong> × 100</li>
+  <li><strong>原価率</strong> ＝ 原価 ÷ 売値 × 100（利益率と足すと100%）</li>
+  <li>売値 ＝ 原価 ÷（1 − 利益率）</li>
+</ul>
+
+<h2>よくある間違い：原価に30%を足しても、利益率は30%にならない</h2>
+<p>原価700円に30%を足すと910円です。利益は210円なので、利益率は 210 ÷ 910 ＝ <strong>約23.1%</strong>。利益率30%にしたいなら、700 ÷ 0.7 ＝ <strong>1,000円</strong>で売ります。原価に対する利益の割合は「値入率」「マークアップ率」などと呼び、利益率とは別のものです。</p>
+
+<h2>値引きの重さ</h2>
+<p>原価700円・売値1,000円の商品を10%引きにすると、1個の利益は300円から200円に減ります。同じ利益を出すには<strong>1.5倍の数</strong>を売る必要があります。利益率が低い商品ほど、値引きの影響は大きくなります。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>飲食店の「原価率30%」とは？</dt>
+  <dd>売値のうち、食材の代金が30%という意味です。1,000円の料理なら食材は300円です。残りの700円から、人件費・家賃・光熱費などを払います。</dd>
+  <dt>フリマアプリの手数料はどう入れますか？</dt>
+  <dd>手数料と送料を原価に足してください。1,000円で売って手数料10%・送料210円・仕入れ400円なら、原価は 100 ＋ 210 ＋ 400 ＝ 710円です。</dd>
+  <dt>粗利と営業利益の違いは？</dt>
+  <dd>粗利は、売上から原価だけを引いたものです。そこから人件費や家賃などの経費を引いたものが営業利益です。このツールで出るのは粗利です。</dd>
+</dl>
+
+<script type="module">
+import { fromPrice, priceFor, costFor, discountTimes } from '{{base}}assets/js/lib/rieki.js';
+import { $, num, showError, tabs } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+let mode = 'rate';
+const f = (x, d = 1) => x.toLocaleString('ja-JP', { maximumFractionDigits: d });
+const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
+const table = (r) => `<div class="table-wrap" style="margin-top:8px"><table><tbody>${row('利益', `${f(r.profit)}円`)}${row('利益率（粗利率）', `${f(r.margin)}%`)}${row('原価率', `${f(r.costRate)}%`)}${r.markup === null ? '' : row('原価に対する利益', `${f(r.markup)}%`)}</tbody></table></div>`;
+function run() {
+  try {
+    if (mode === 'rate') {
+      const cost = num($('#cost').value), price = num($('#price').value), r = fromPrice(cost, price), off = $('#off').value.trim();
+      let more = '';
+      if (off !== '') {
+        const o = num(off); if (!(o >= 0 && o < 100)) throw new Error('値引きは0%以上、100%未満で入れてください');
+        const d = fromPrice(cost, price * (1 - o / 100)), t = discountTimes(cost, price, o);
+        more = `<div>${f(o)}%引きの ${f(d.price)}円 にすると、利益率 <strong>${f(d.margin)}%</strong>${t === null ? '。値引き後は利益が出ません' : `。同じ利益を出すには ${f(t, 2)}倍 の数を売る必要があります`}</div>`;
+      }
+      out.innerHTML = `<span class="big">利益率 ${f(r.margin)}%</span>${more}${table(r)}`;
+    } else if (mode === 'price') { const c = num($('#cost').value), p = priceFor(c, num($('#margin').value)); out.innerHTML = `<span class="big">売値 ${f(Math.ceil(p - 1e-9), 0)}円</span><div class="small">1円未満は切り上げ</div>${table(fromPrice(c, Math.ceil(p - 1e-9)))}`; }
+    else { const p = num($('#price').value), c = costFor(p, num($('#margin').value)); out.innerHTML = `<span class="big">原価は ${f(Math.floor(c + 1e-9), 0)}円 まで</span><div class="small">1円未満は切り捨て</div>${table(fromPrice(Math.floor(c + 1e-9), p))}`; }
+  } catch (e) { showError(out, e.message); }
+}
+tabs($('#tool'));
+$('#tool').querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.tab; run(); }));
+$('#tool').addEventListener('input', run);
+run();
+</script>
