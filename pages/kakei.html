@@ -1,0 +1,58 @@
+<section class="tool" id="tool">
+  <div class="row"><label>1か月の手取り <input type="number" id="income" inputmode="numeric" min="0" value="280000"> 円</label></div>
+  <!--gen:kakei-items-->
+  <div class="row"><label>目標の貯蓄率 <input type="number" id="goal" inputmode="decimal" min="0" max="100" value="20" style="width:5em"> %</label></div>
+  <details><summary>ボーナス・今の貯金も入れる</summary>
+    <div class="row"><label>ボーナスから貯金する額（1年） <input type="number" id="bonus" inputmode="numeric" min="0" value="0"> 円</label></div>
+    <div class="row"><label>今の貯金 <input type="number" id="saved" inputmode="numeric" min="0" value="0"> 円</label></div>
+  </details>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>1か月の手取りと支出から、<strong>手元に残る額と貯蓄率</strong>を計算します。目標まであといくら減らせばよいか、生活費6か月分の貯金がいつたまるかもわかります。支出の数字は入力の例なので、自分の家の額に直してください。</p>
+
+<h2>手取りと貯蓄率から見る、1年でたまる額</h2>
+<!--gen:kakei-table-->
+
+<h2>貯蓄率の計算</h2>
+<p><strong>貯蓄率（%）＝（手取り − 支出）÷ 手取り × 100</strong>。手取り28万円で支出が24万2,000円なら、残りは3万8,000円、貯蓄率は約13.6%です。</p>
+
+<h2>家計を見直す順番</h2>
+<ol>
+  <li><strong>毎月決まって出ていくお金から</strong>：家賃、携帯、保険、サブスクは、一度見直すと毎月ずっと効きます</li>
+  <li><strong>割合の大きい項目を見る</strong>：同じ10%を減らすなら、大きい項目のほうが効果があります</li>
+  <li><strong>先に貯金を分ける</strong>：給料が入った日に別の口座へ移し、残りで暮らすと続けやすくなります</li>
+</ol>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>貯蓄率は何%が目安ですか？</dt>
+  <dd>決まった正解はありません。手取りを「必要な支出50%、楽しみ30%、貯金20%」に分ける考え方が知られていますが、家賃の高い地域や子育て中は難しいこともあります。今の率より少し上を目標にすると続けやすくなります。</dd>
+  <dt>生活費の何か月分を貯めればよいですか？</dt>
+  <dd>病気や失業に備えるお金として、3か月〜6か月分がよく使われる目安です。ここでは6か月分で計算しています。会社員なら、<a href="{{base}}shobyo/">傷病手当金</a>や<a href="{{base}}shitsugyo/">失業給付</a>も受け取れます。</dd>
+  <dt>1年に1回の支払いは、どう入れますか？</dt>
+  <dd>車検、固定資産税、年払いの保険、旅行などは、1年分を12で割って入れてください。</dd>
+  <dt>積立投資は支出ですか？</dt>
+  <dd>貯蓄に含めるのがふつうです。支出には入れないでください。将来の額は<a href="{{base}}tsumitate/">積立のシミュレーション</a>で計算できます。</dd>
+</dl>
+
+<script type="module">
+import { kakei, ITEMS } from '{{base}}assets/js/lib/kakei.js';
+import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out'), v = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
+const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
+const names = Object.fromEntries(ITEMS.map(([k, name]) => [k, name]));
+const span = (m) => (m < 12 ? `${m}か月` : `${Math.floor(m / 12)}年${m % 12 ? `${m % 12}か月` : ''}`);
+function run() {
+  try {
+    const goal = v('#goal'), r = kakei({ income: v('#income'), costs: Object.fromEntries(ITEMS.map(([k]) => [k, v(`#${k}`)])), bonus: v('#bonus'), saved: v('#saved'), goal });
+    const head = r.rest < 0 ? `毎月 ${yen(-r.rest)} の赤字` : `毎月 ${yen(r.rest)} 残る（${r.rate.toFixed(1)}%）`;
+    const aim = r.cut > 0 ? `目標の${goal}%（${yen(r.target)}）まで、あと <strong>${yen(r.cut)}</strong>` : `目標の${goal}%（${yen(r.target)}）に届いています`;
+    out.innerHTML = `<span class="big">${head}</span><br>${aim}
+      <table style="margin-top:8px"><tbody>${row('支出の合計', yen(r.spend))}${row('1年でたまる額', r.year < 0 ? `−${yen(-r.year)}` : yen(r.year))}${row('生活費6か月分', yen(r.fund))}${row('それがたまるまで', r.months === null ? '今のままではたまりません' : r.months === 0 ? 'もうあります' : span(r.months))}</tbody></table>
+      <table style="margin-top:8px"><thead><tr><th>支出（多い順）</th><th>額</th><th>手取り比</th></tr></thead><tbody>${r.list.filter((x) => x.yen > 0).map((x) => `<tr><td>${names[x.key]}</td><td>${yen(x.yen)}</td><td>${x.share.toFixed(1)}%</td></tr>`).join('')}</tbody></table>`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+run();
+</script>
