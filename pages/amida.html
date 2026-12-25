@@ -1,0 +1,81 @@
+<style>
+.am{overflow-x:auto;background:#fff;border:1px solid #c5cfcb;border-radius:8px;padding:8px 0}.am .in{margin:0 auto}
+.am .r{display:flex}.am .r>*{flex:none;box-sizing:border-box;padding:4px 1px;margin:0;font-size:.75rem;line-height:1.3;text-align:center;overflow-wrap:anywhere;border-radius:4px}
+.am button{border:2px solid #fff;min-height:44px}.am .g{min-height:44px;font-weight:700}.am svg{display:block}
+</style>
+<section class="tool" id="tool">
+  <div class="row"><label for="names">名前（1行に1人、2〜20人）</label><textarea id="names" style="min-height:120px">佐藤
+鈴木
+高橋
+田中
+伊藤</textarea></div>
+  <div class="row"><label for="goals">行き先（1行に1つ。足りない分は「はずれ」）</label><textarea id="goals" style="min-height:80px">当たり</textarea></div>
+  <div class="row"><button type="button" id="make">新しいあみだくじを作る</button> <button type="button" class="secondary" id="all">全員の結果を見る</button></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>名前と行き先を入れるだけで作れる、<strong>無料のあみだくじ</strong>です。名前を押すと、線をたどって行き先が開きます。席替え、係や当番、プレゼント交換、発表の順番決めに使えます。</p>
+
+<h2>使い方</h2>
+<ol>
+  <li>名前を1行に1人ずつ入れる（番号だけでもかまいません）</li>
+  <li>行き先を入れる。「当たり」だけなら1人が当たり、残りは「はずれ」になる</li>
+  <li>「新しいあみだくじを作る」を押し、1人ずつ名前を押して結果を開く</li>
+</ol>
+
+<h2>用途別の行き先の入れ方</h2>
+<!--gen:amida-use-->
+
+<h2>紙のあみだくじは、公平ではない？</h2>
+<p>横線の本数が少ないと、<strong>当たりの真上の人が当たりやすく</strong>なります。線が少ないほど、横にずれる回数も少ないからです。次の表は、5人で当たりが真ん中（3番目）にあり、横線を1本ずつでたらめな場所に引いたときの、当たる確率です。</p>
+<!--gen:amida-kakuritsu-->
+<p>線を増やすと20%ずつに近づきます。このページのあみだくじは、線を引く前に<strong>行き先の並びそのものをかたよりなく混ぜている</strong>ので、線の数に関係なく、だれが当たる確率も同じです。行き先は、名前を押すまで「？」で隠れています。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>名前は送信されますか？</dt>
+  <dd>いいえ。あみだくじはブラウザの中で作っていて、名前も結果もどこにも送りません。</dd>
+  <dt>離れた人と一緒に使えますか？</dt>
+  <dd>画面を共有しながら使ってください。同じあみだくじを別のスマホで開くことはできません。結果は画面の写しで残せます。</dd>
+  <dt>2人が同じ行き先になることはありますか？</dt>
+  <dd>ありません。あみだくじは、どんな線の引き方でも、1人に1つずつ別の行き先になります。</dd>
+  <dt>人数が多いときは？</dt>
+  <dd>21人以上の抽選やチーム分けは、<a href="{{base}}kuji/">くじ引き・順番決め</a>を使ってください。</dd>
+</dl>
+
+<script type="module">
+import { amida, trace, fillGoals } from '{{base}}assets/js/lib/amida.js';
+import { $, showError, esc } from '{{base}}assets/js/ui.js';
+const out = $('#out'), C = ['#c62828', '#1565c0', '#2e7d32', '#ef6c00', '#6a1b9a', '#00838f', '#ad1457', '#5d4037', '#9e9d24', '#37474f'], R = 22;
+const lines = (id) => $(id).value.split(/\n/).map((s) => s.trim()).filter(Boolean);
+let game = null, open = new Set(), every = false;
+function draw() {
+  const { rows, bottom, result } = game, n = result.length, W = Math.max(48, Math.floor(262 / n)), H = (rows.length + 1) * R, x = (i) => W * i + W / 2, w = W * n;
+  const seen = new Set([...open].map((i) => trace(rows, i).at(-1)));
+  const line = (a, b, c, d, s, t) => `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${s}" stroke-width="${t}" stroke-linecap="round"/>`;
+  let svg = result.map((_, i) => line(x(i), 0, x(i), H, '#90a4a0', 2)).join('') + rows.map((r, k) => r.map((c) => line(x(c), (k + 1) * R, x(c + 1), (k + 1) * R, '#90a4a0', 2)).join('')).join('');
+  for (const i of open) {
+    const p = trace(rows, i), d = [`M${x(i)} 0`];
+    rows.forEach((_, k) => { d.push(`V${(k + 1) * R}`); if (p[k + 1] !== p[k]) d.push(`H${x(p[k + 1])}`); }); d.push(`V${H}`);
+    svg += `<path d="${d.join('')}" fill="none" stroke="${C[i % C.length]}" stroke-width="4" stroke-linejoin="round" opacity=".75"/>`;
+  }
+  const last = [...open].at(-1);
+  out.innerHTML = `${every ? '<span class="big">全員の結果</span>' : last === undefined ? '<strong>名前を押すと、行き先が開きます。</strong>' : `<span class="big">${esc(result[last].name)} → ${esc(result[last].goal)}</span>`}
+    <div class="am"><div class="in" style="width:${w}px"><div class="r">${result.map((p, i) => `<button type="button" data-i="${i}" style="width:${W}px;${open.has(i) ? `background:${C[i % C.length]}` : ''}">${esc(p.name)}</button>`).join('')}</div>
+    <svg width="${w}" height="${H}" viewBox="0 0 ${w} ${H}" role="img" aria-label="あみだくじの線">${svg}</svg>
+    <div class="r">${bottom.map((g, i) => `<div class="g" style="width:${W}px">${seen.has(i) ? esc(g) : '？'}</div>`).join('')}</div></div></div>
+    ${open.size === n ? `<table><thead><tr><th>名前</th><th>行き先</th></tr></thead><tbody>${result.map((p) => `<tr><td>${esc(p.name)}</td><td>${esc(p.goal)}</td></tr>`).join('')}</tbody></table>` : ''}`;
+}
+function make() {
+  open = new Set(); every = false;
+  try { const names = lines('#names'), goals = lines('#goals'); fillGoals(names.length, goals); game = amida(names, goals); draw(); } catch (e) { game = null; showError(out, e.message); }
+}
+$('#make').addEventListener('click', make);
+$('#all').addEventListener('click', () => { if (!game) make(); if (game) { open = new Set(game.result.keys()); every = true; draw(); } });
+out.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-i]'); if (!b) return;
+  const i = Number(b.dataset.i), s = $('.am').scrollLeft; open.delete(i); open.add(i); every = false; draw(); $('.am').scrollLeft = s; $(`[data-i="${i}"]`).focus({ preventScroll: true });
+});
+for (const id of ['#names', '#goals']) $(id).addEventListener('input', make);
+make();
+</script>
