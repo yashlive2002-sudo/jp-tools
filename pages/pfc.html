@@ -1,0 +1,73 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" data-tab="plan">1日の目安を出す</button>
+    <button type="button" data-tab="ate">食べた量を調べる</button>
+  </div>
+  <div class="row"><label>年齢など <select id="g"><!--gen:pfc-groups--></select></label></div>
+  <div data-panel="plan">
+    <div class="row"><label>1日のカロリー <input type="number" id="kcal" inputmode="numeric" min="300" max="10000" value="2000" style="width:6em"> kcal</label></div>
+    <div class="row"><label>たんぱく質 <input type="number" id="pp" inputmode="decimal" min="0" max="100" value="15" style="width:5em"> %</label></div>
+    <div class="row"><label>脂質 <input type="number" id="pf" inputmode="decimal" min="0" max="100" value="25" style="width:5em"> %</label></div>
+    <p class="small">炭水化物は、残りの割合になります。</p>
+  </div>
+  <div data-panel="ate">
+    <div class="row"><label>たんぱく質 <input type="number" id="gp" inputmode="decimal" min="0" step="any" value="70" style="width:6em"> g</label></div>
+    <div class="row"><label>脂質 <input type="number" id="gf" inputmode="decimal" min="0" step="any" value="60" style="width:6em"> g</label></div>
+    <div class="row"><label>炭水化物 <input type="number" id="gc" inputmode="decimal" min="0" step="any" value="250" style="width:6em"> g</label></div>
+  </div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>PFCは、たんぱく質（Protein）・脂質（Fat）・炭水化物（Carbohydrate）の頭文字です。<strong>1日のカロリーから、それぞれ何グラム食べればよいか</strong>を計算します。食品の栄養表示の数字を足して、食べた量のバランスを調べることもできます。</p>
+
+<h2>カロリー別の目安（たんぱく質15%・脂質25%・炭水化物60%）</h2>
+<!--gen:pfc-table-->
+
+<h2>年齢別の目標量（カロリーに占める割合）</h2>
+<!--gen:pfc-target-->
+<p class="small">男女とも同じです。範囲はおおむねの値で、必要なカロリーをとったうえでのバランスとされています。</p>
+
+<h2>計算のしかた</h2>
+<ul>
+  <li>たんぱく質は1gで<strong>4kcal</strong>、脂質は<strong>9kcal</strong>、炭水化物は<strong>4kcal</strong>として計算します</li>
+  <li>例：2,000kcalの15%をたんぱく質でとるなら、2,000×15%÷4＝75g</li>
+  <li>1日に必要なカロリーは、<a href="{{base}}taisha/">基礎代謝・必要カロリーの計算</a>で出せます</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>「糖質」と「炭水化物」は違いますか？</dt>
+  <dd>炭水化物は、糖質と食物繊維を合わせたものです。栄養表示で分かれているときは、足して入れてください。</dd>
+  <dt>お酒はどう数えますか？</dt>
+  <dd>国の目標量では、お酒のカロリーは炭水化物に含めています。お酒の量は<a href="{{base}}alcohol/">純アルコール量の計算</a>で確認できます。</dd>
+  <dt>足した合計が、表示のカロリーと少し違います</dt>
+  <dd>食品によって1gあたりのカロリーが少し違うためです。食物繊維が多い食品や、甘味料を使った食品では差が大きくなります。</dd>
+  <dt>病気で食事の制限があるときは？</dt>
+  <dd>腎臓病や糖尿病などで指導を受けている人は、医師や管理栄養士の指示を優先してください。</dd>
+</dl>
+
+<p class="small">出典：厚生労働省「日本人の食事摂取基準（2025年版）」<a href="https://www.mhlw.go.jp/content/10904750/001316465.pdf" rel="noopener">エネルギー産生栄養素バランス</a>。2026年（令和8年）12月確認。</p>
+
+<script type="module">
+import { fromKcal, fromGrams, NAMES } from '{{base}}assets/js/lib/pfc.js';
+import { $, num, showError, tabs } from '{{base}}assets/js/ui.js';
+tabs($('#tool'));
+const out = $('#out'), v = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
+let mode = 'plan';
+const f = (x) => (Math.round(x * 10) / 10).toLocaleString('ja-JP'), mark = { low: '少なめ', ok: '○', high: '多め' };
+function run() {
+  try {
+    const group = $('#g').value;
+    if (mode === 'plan') {
+      const r = fromKcal({ kcal: v('#kcal'), p: v('#pp'), f: v('#pf'), group });
+      out.innerHTML = `<span class="big">${r.map((x) => `${x.k.toUpperCase()} ${Math.round(x.g)}g`).join('・')}</span><table style="margin-top:8px"><thead><tr><th></th><th>量</th><th>目標</th><th></th></tr></thead><tbody>${r.map((x) => `<tr><th>${NAMES[x.k]}</th><td>${f(x.g)}g<br><span class="small">${f(x.pct)}%</span></td><td>${Math.ceil(x.range[0])}〜${Math.floor(x.range[1])}g<br><span class="small">${x.target.join('〜')}%</span></td><td>${mark[x.judge]}</td></tr>`).join('')}</tbody></table>`;
+      return;
+    }
+    const r = fromGrams({ p: v('#gp'), f: v('#gf'), c: v('#gc'), group });
+    out.innerHTML = `<span class="big">合計 ${Math.round(r.kcal).toLocaleString('ja-JP')}kcal</span><table style="margin-top:8px"><thead><tr><th></th><th>量</th><th>割合</th><th>目標</th><th></th></tr></thead><tbody>${r.rows.map((x) => `<tr><th>${NAMES[x.k]}</th><td>${f(x.g)}g</td><td>${x.pct}%</td><td>${x.target.join('〜')}%</td><td>${mark[x.judge]}</td></tr>`).join('')}</tbody></table>`;
+  } catch (e) { showError(out, e.message); }
+}
+document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.tab; run(); }));
+$('#tool').addEventListener('input', run);
+run();
+</script>

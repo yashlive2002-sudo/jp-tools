@@ -62,6 +62,7 @@
 - 日本語の文章の読みやすさチェック
 
 ## 済み
+- 2026-12-25 時短勤務と育児時短就業給付金（`jitan.js`。上限・下限は毎年8月1日に変わるので、`shitsugyo.js`・`ikuji.js` と同時に更新）、PFC（`pfc.js`）、縦横比（`aspect.js`）、原稿の時間（`speech.js`）。テストは `tests/kurashi9.test.mjs`
 - 2026-12-25 家計（`kakei.js`）、分数（`bunsu.js`）、ローマ数字（`roman.js`）。`nenkinTax` に給料・70歳以上の配偶者を追加、年末調整に旧契約の保険料。テストは `tests/kurashi8.test.mjs`。介護サービスの自己負担は、上限額の原文（www.wam.go.jp の介護保険最新情報）を読めず見送り。2割負担の範囲は2027年度の前までに見直しの結論が出る予定なので、作るならその後
 - 2026-12-25 全角⇔半角の変換（`zenhan.js`。文章全体への NFKC はかけず、種類ごとに変換。テストは `tests/zenhan.test.mjs`）
 - 2026-12-25 カレンダー（`calendar.js`。祝日は `holidays.js` の2026・2027年分。2028年分は暦要項が出る2027年2月に足し、ページの連休表も更新する）、単価（`tanka.js`）、睡眠（`suimin.js`）、リボ・分割（`ribo.js`）。テストは `tests/kurashi7.test.mjs`

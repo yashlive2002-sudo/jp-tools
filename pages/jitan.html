@@ -1,0 +1,74 @@
+<section class="tool" id="tool">
+  <div class="row"><label>時間に応じて減る給料（基本給など） <input type="number" id="basic" inputmode="numeric" min="0" value="280000"> 円</label></div>
+  <div class="row"><label>時短でも減らない手当 <input type="number" id="fixed" inputmode="numeric" min="0" value="0" style="width:6em"> 円</label></div>
+  <div class="row"><label>今の1日の労働時間 <input type="number" id="from" inputmode="decimal" min="1" max="12" step="0.25" value="8" style="width:5em"> 時間</label></div>
+  <div class="row"><label>時短のあとの時間 <input type="number" id="to" inputmode="decimal" min="1" max="12" step="0.25" value="6" style="width:5em"> 時間</label></div>
+  <div class="row"><label>都道府県 <select id="pref"><!--gen:pref-options--></select></label></div>
+  <div class="row"><label>年齢 <select id="age"><option value="under40">39歳以下</option><option value="40to64">40〜64歳</option></select></label></div>
+  <div class="row"><label><input type="checkbox" id="child" checked> 2歳未満の子を育てるための時短</label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>時短勤務にすると<strong>給料と手取りがいくらになるか</strong>を計算します。2歳未満の子を育てるための時短なら、雇用保険から出る<strong>育児時短就業給付金</strong>（2025年4月に始まった制度）も足して表示します。</p>
+
+<h2>育児時短就業給付金の早見表（月額）</h2>
+<!--gen:jitan-table-->
+<p class="small">時短を始める前の給料が左の額で、時短中の給料が時間に比例して減った場合です。</p>
+
+<h2>給付金の計算のしかた</h2>
+<ul>
+  <li>時短中の給料が、始める前の<strong>90%以下</strong>：その月の給料の<strong>10%</strong></li>
+  <li><strong>90%を超えて100%未満</strong>：給料と給付金の合計が前の給料を超えないように、10%より低い率になります</li>
+  <li>給料と給付金の合計が<strong>484,121円</strong>を超えるときは、超えた分が減ります</li>
+  <li>計算した額が<strong>2,562円以下</strong>の月は、支給されません</li>
+  <li>前の給料は、<strong>496,200円</strong>を上限として計算します</li>
+</ul>
+<p class="small">金額は2027年（令和9年）7月31日までのものです。毎年8月1日に変わります。</p>
+
+<h2>もらえる人の条件</h2>
+<ul>
+  <li>2歳未満の子を育てるために、1週間の所定労働時間を短くして働く、雇用保険の加入者</li>
+  <li>育児休業給付の対象になる育休から続けて（14日以内に）時短を始めた、または、時短を始める前の2年間に、11日以上働いた月が12か月以上ある</li>
+  <li>その月の初日から末日まで雇用保険に入っていて、育児休業給付や介護休業給付を受けていない</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>子が2歳になったあとは？</dt>
+  <dd>給付金は2歳になるまでです。時短勤務を続けても、給付金の分はなくなります。画面の「2歳未満の子を育てるための時短」を外すと、そのときの手取りがわかります。</dd>
+  <dt>給料が下がると、将来の年金も減りますか？</dt>
+  <dd>3歳未満の子を育てている間は、申し出ると、下がる前の給料で払ったものとして年金を計算してもらえます（養育期間の従前標準報酬月額のみなし措置）。会社を通して申し出ます。</dd>
+  <dt>社会保険料は、すぐに下がりますか？</dt>
+  <dd>すぐには変わりません。保険料のもとになる標準報酬月額が見直されてから下がります。ここの手取りは、見直されたあとの額です。それまでは、手取りがもっと少なくなります。</dd>
+  <dt>残業したり、手当が増えたりした月は？</dt>
+  <dd>その月に払われた給料で計算します。前の給料と同じか、それより多い月は支給されません。</dd>
+  <dt>育休中の給付金は？</dt>
+  <dd><a href="{{base}}ikuji/">育児休業給付金の計算</a>で計算できます。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>厚生労働省 <a href="https://www.mhlw.go.jp/content/11600000/001395102.pdf" rel="noopener">育児時短就業給付の内容と支給申請手続（令和8年8月1日時点版）</a></li>
+  <li>日本年金機構 <a href="https://www.nenkin.go.jp/service/kounen/hokenryo/menjo/20150120.html" rel="noopener">養育期間の従前標準報酬月額のみなし措置</a></li>
+</ul>
+<p class="small">2026年（令和8年）12月確認。手取りは、協会けんぽ・一般の事業・扶養0人として、社会保険料と所得税を引いた目安です。住民税は前の年の所得で決まるため、引いていません。</p>
+
+<script type="module">
+import { jitan } from '{{base}}assets/js/lib/jitan.js';
+import { calcTedori } from '{{base}}assets/js/lib/tedori.js';
+import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out'), v = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
+$('#pref').value = '東京都';
+function run() {
+  try {
+    const r = jitan({ basic: v('#basic'), fixed: v('#fixed'), from: v('#from'), to: v('#to') }), child = $('#child').checked, k = r.kyufu;
+    const net = (pay) => calcTedori({ pay, pref: $('#pref').value, age: $('#age').value, year: 2027 }).tedori;
+    const a = net(r.before), b = net(r.now), add = child ? k.pay : 0;
+    out.innerHTML = `<span class="big">手取り 約${yen(b + add)}</span><br>${add ? `給料の手取り ${yen(b)} ＋ 給付金 ${yen(add)}。` : ''}時短の前より 約${yen(a - b - add)} 少なくなります。${child && !k.pay ? `<br><span class="small">給付金は出ません：${k.reason}。</span>` : ''}
+      <table style="margin-top:8px"><thead><tr><th></th><th>時短前</th><th>時短後</th></tr></thead><tbody><tr><th>給料（額面）</th><td>${yen(r.before)}</td><td>${yen(r.now)}</td></tr><tr><th>給料の手取り</th><td>${yen(a)}</td><td>${yen(b)}</td></tr>${child ? `<tr><th>給付金</th><td>−</td><td>${yen(k.pay)}${k.rate && k.rate < 1000 ? `（${(k.rate / 100).toFixed(2)}%）` : ''}</td></tr>` : ''}<tr><th>合計</th><td>${yen(a)}</td><td>${yen(b + add)}</td></tr></tbody></table>`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+$('#tool').addEventListener('change', run);
+run();
+</script>

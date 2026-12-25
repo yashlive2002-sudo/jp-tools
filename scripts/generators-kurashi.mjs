@@ -43,6 +43,10 @@ import { GROUPS as SLEEP, guideText, bedtime, clock } from '../assets/js/lib/sui
 import { kakei, ITEMS } from '../assets/js/lib/kakei.js';
 import { toRoman } from '../assets/js/lib/roman.js';
 import { parse as bunsuParse, decimal } from '../assets/js/lib/bunsu.js';
+import { kyufu } from '../assets/js/lib/jitan.js';
+import { GROUPS as PFC, target as pfcTarget, fromKcal } from '../assets/js/lib/pfc.js';
+import { COMMON, PAPERS, need } from '../assets/js/lib/aspect.js';
+import { SPEEDS, chars } from '../assets/js/lib/speech.js';
 import { ribo } from '../assets/js/lib/ribo.js';
 import { convert as zenhanConvert, TARGETS as ZENHAN_TARGETS, PRESETS as ZENHAN_PRESETS } from '../assets/js/lib/zenhan.js';
 
@@ -163,4 +167,13 @@ export const kurashiGenerators = {
   'bunsu-table': () => pairs('分数', '小数', ['1/2', '1/3', '2/3', '1/4', '3/4', '1/5', '2/5', '3/5', '4/5', '1/6', '5/6', '1/7', '1/8', '3/8', '5/8', '7/8', '1/9', '1/10', '1/12', '1/16'], (x) => { const d = decimal(bunsuParse(x)); return d.exact ? d.head : `${(d.head + d.loop.repeat(4)).slice(0, 5)}…`; }),
   'roman-table': () => pairs('数', 'ローマ数字', [...Array.from({ length: 20 }, (_, i) => i + 1), 30, 40, 50, 60, 70, 80, 90, 100, 200, 300, 400, 500, 600, 900, 1000, 2000], toRoman),
   'roman-years': () => pairs('西暦', 'ローマ数字', [1980, 1985, 1990, 1995, 1999, 2000, 2005, 2010, 2015, 2020, 2024, 2025, 2026, 2027, 2028, 2030], toRoman),
+  'jitan-table': () => table(['前の給料', '8時間→7時間', '8時間→6時間', '8時間→5時間'], [18, 20, 23, 25, 28, 30, 35, 40, 45, 50].map((m) => [`${m}万円`, ...[7, 6, 5].map((h) => `${n(kyufu(m * 10000, Math.round((m * 10000 * h) / 8)).pay)}円`)])),
+  'pfc-groups': () => Object.entries(PFC).map(([k, g]) => `<option value="${k}"${k === 'a18' ? ' selected' : ''}>${g.label}</option>`).join(''),
+  'pfc-table': () => table(['1日', 'たんぱく質', '脂質', '炭水化物'], [1200, 1400, 1600, 1800, 2000, 2200, 2400, 2600, 2800, 3000].map((kcal) => [`${n(kcal)}kcal`, ...fromKcal({ kcal, p: 15, f: 25 }).map((x) => `${n(x.g)}g`)])),
+  'pfc-target': () => table(['年齢', 'たんぱく質', '脂質', '炭水化物', '飽和脂肪酸'], Object.entries(PFC).map(([k, g]) => { const t = pfcTarget(k); return [g.label, ...['p', 'f', 'c'].map((x) => `${t[x].join('〜')}%`), g.sat ? `${g.sat}%以下` : '−']; })),
+  'aspect-papers': () => Object.entries(PAPERS).map(([k, [name, a, b]]) => `<option value="${k}">${name}（${a}×${b}mm）</option>`).join(''),
+  'aspect-common': () => table(['比', '使われるもの', '例'], [[1, 1, 1080], [16, 9, 1920], [9, 16, 1080], [4, 3, 4032], [3, 2, 6000], [16, 10, 1920], [4, 5, 1080]].map(([a, b, w]) => [`${a}:${b}`, COMMON.find((c) => c[0] === a && c[1] === b)[2], `${w}×${(w * b) / a}`])),
+  'aspect-print': () => table(['用紙', '200dpi', '300dpi'], Object.entries(PAPERS).map(([k, [name]]) => [name, ...[200, 300].map((d) => { const x = need(k, d); return `${x.short}×${x.long}`; })])),
+  'speech-speeds': () => Object.entries(SPEEDS).map(([k, [name, v]]) => `<option value="${v}"${k === 'mid' ? ' selected' : ''}>${name}</option>`).join(''),
+  'speech-table': () => table(['時間', 'ゆっくり', 'ふつう', '速め'], [0.5, 1, 2, 3, 5, 7, 10, 15, 20, 30].map((m) => [m === 0.5 ? '30秒' : `${m}分`, ...[250, 300, 350].map((v) => `${n(chars(m * 60, v))}字`)])),
 };
