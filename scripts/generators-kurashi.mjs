@@ -13,6 +13,14 @@ import { ASSETS, straightRate } from '../assets/js/lib/genka.js';
 import { BUILDINGS } from '../assets/js/lib/joto.js';
 import { pension } from '../assets/js/lib/nenkingaku.js';
 
+import { menjo, PREMIUM_R8 } from '../assets/js/lib/kokunen.js';
+import { KISO_FULL_R8 } from '../assets/js/lib/nenkin.js';
+import { kabuTax } from '../assets/js/lib/kabu.js';
+import { entai, RATES } from '../assets/js/lib/entai.js';
+import { jigyo } from '../assets/js/lib/jigyo.js';
+import { convert as shinsu } from '../assets/js/lib/shinsu.js';
+import { factor } from '../assets/js/lib/yakusu.js';
+
 const n = (x) => Math.round(x).toLocaleString('ja-JP');
 export const table = (head, rows) => `<div class="table-wrap"><table><thead><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>\n${rows
   .map(([h, ...c]) => `<tr><th>${h}</th>${c.map((x) => `<td>${x}</td>`).join('')}</tr>`).join('\n')}\n</tbody></table></div>`;
@@ -30,6 +38,14 @@ const f1 = (x) => x.toLocaleString('ja-JP', { maximumFractionDigits: 1, minimumF
 const pairs = (a, b, list, fn) => { const h = Math.ceil(list.length / 2); return table([a, b, a, b], list.slice(0, h).map((x, i) => [x, fn(x), ...(list[i + h] === undefined ? ['', ''] : [`<strong>${list[i + h]}</strong>`, fn(list[i + h])])])); };
 
 export const kurashiGenerators = {
+  'kokunen-table': () => { const y = (r) => `${n((KISO_FULL_R8 * r) / 40)}円`; return table(['', '毎月払う額', '1年分で増える年金'], [['全額納付', `${n(PREMIUM_R8)}円`, y(1)], ...[...menjo({ income: 0 }).lines].reverse().map((l) => [l.name, `${n(l.pay)}円`, y(l.rate)]), ['学生納付特例・納付猶予', '0円', '0円'], ['未納', '0円', '0円']]); },
+  'kokunen-limit': () => table(['扶養の人数', '全額免除・納付猶予', '半額免除・学生納付特例'], [0, 1, 2, 3].map((d) => { const r = menjo({ income: 0, dependents: d }); return [`${d}人`, `${n(r.lines[0].limit / 10000)}万円以下`, `${n(r.gakusei / 10000)}万円＋社会保険料など 以下`]; })),
+  'kabu-table': () => table(['利益', '税金', '残る額'], [10000, 50000, 100000, 200000, 300000, 500000, 1000000, 3000000, 5000000, 10000000].map((g) => { const t = kabuTax(g).total; return [`${n(g / 10000)}万円`, `${n(t)}円`, `${n(g - t)}円`]; })),
+  'entai-table': () => table(['納める税金', '2か月', '6か月', '1年'], [100000, 300000, 500000, 1000000, 3000000].map((tax) => [`${n(tax / 10000)}万円`, ...['2026-05-16', '2026-09-16', '2027-03-16'].map((paid) => `${n(entai({ tax, legal: '2026-03-16', paid }).total)}円`)])),
+  'entai-rates': () => table(['期間', '2か月まで', 'そのあと'], Object.entries(RATES).reverse().map(([y, [a, b]]) => [`${y}年`, `${f1(a / 10)}%`, `${f1(b / 10)}%`])),
+  'jigyo-table': () => table(['もうけ', '青色（65万円）', '白色'], [100, 200, 300, 400, 500, 600, 800, 1000].map((man) => [`${n(man)}万円`, ...[650000, 0].map((aoiro) => { const r = jigyo({ sales: man * 10000, aoiro }); return `${f1((r.tax + r.jumin) / 10000)}万円`; })])),
+  'shinsu-table': () => table(['10進数', '2進数', '8進数', '16進数'], Array.from({ length: 32 }, (_, i) => { const r = shinsu(String(i), 10); return [r.dec, r.bin, r.oct, r.hex]; })),
+  primes: () => `<p>${Array.from({ length: 199 }, (_, i) => i + 2).filter((x) => factor(x)[0][0] === x).join('、 ')}</p>`,
   'gensen-table': () => table(['報酬（税抜）', '源泉徴収', '振り込まれる額'], [10000, 30000, 50000, 100000, 200000, 300000, 500000, 1000000, 1500000, 2000000].map((fee) => { const r = invoice({ fee }); return [`${n(fee)}円`, `${n(r.withheld)}円`, `${n(r.net)}円`]; })),
   // 同じ年数が並ぶので、値に番号を付けて区別する
   'genka-options': () => { let i = 0; return Object.entries(ASSETS).map(([g, list]) => `<optgroup label="${g}">${list.map(([name, y]) => `<option value="${y}:${(i += 1)}">${name}：${y}年</option>`).join('')}</optgroup>`).join(''); },

@@ -1,0 +1,110 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="menjo">免除になるか</button>
+    <button type="button" role="tab" data-tab="tsuino">追納</button>
+    <button type="button" role="tab" data-tab="fuka">付加保険料</button>
+  </div>
+  <div data-panel="menjo">
+    <div class="row"><label>前年の所得 <input type="number" id="income" inputmode="decimal" value="100" min="0" step="any"> 万円</label></div>
+    <div class="row"><label>扶養している人の数 <input type="number" id="dep" inputmode="numeric" value="0" min="0" max="20"> 人</label></div>
+    <div class="row"><label>前年に払った社会保険料など <input type="number" id="shakai" inputmode="decimal" value="0" min="0" step="any"> 万円</label></div>
+    <p class="small">所得は、給料だけの人なら源泉徴収票の「給与所得控除後の金額」、自営業なら売上から経費と青色申告特別控除を引いた額です。</p>
+  </div>
+  <div data-panel="tsuino">
+    <div class="row"><label>いつの分か <select id="fy"></select></label></div>
+    <div class="row"><label>納める月数 <input type="number" id="months" inputmode="numeric" value="12" min="1" max="480"> か月</label></div>
+    <div class="row"><label>その期間は <select id="from"><option value="none">学生納付特例・納付猶予</option><option value="full">全額免除</option></select></label></div>
+  </div>
+  <div data-panel="fuka"><div class="row"><label>付加保険料を納める月数 <input type="number" id="fmonths" inputmode="numeric" value="120" min="1" max="480"> か月</label></div></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>国民年金の保険料は<strong>月17,920円</strong>です（2026年度。2027年度は18,290円）。納めるのが難しいときは、放っておかずに<strong>免除か納付猶予</strong>を申請すると、年金の一部を受け取れたり、障害年金の対象のままでいられたりします。</p>
+
+<h2>免除・猶予・未納のちがい</h2>
+<!--gen:kokunen-table-->
+<p class="small">2026年度の額。年金は、1年分（12か月）で増える年額の目安です。一部免除は、減額された保険料を納めないと未納と同じ扱いになります。</p>
+<ul>
+  <li><strong>未納</strong>のままだと、年金が増えないだけでなく、障害年金や遺族年金を受け取れないことがあります</li>
+  <li>学生納付特例・納付猶予は、<strong>年金額には反映されません</strong>。あとから納める（追納）と増えます</li>
+</ul>
+
+<h2>免除になる所得の目安</h2>
+<!--gen:kokunen-limit-->
+<ul>
+  <li>免除は、<strong>本人・配偶者・世帯主</strong>のそれぞれが基準に入る必要があります。このツールで1人ずつ確かめてください</li>
+  <li>納付猶予（20歳以上50歳未満）は、世帯主の所得は見ません。基準は全額免除と同じです</li>
+  <li>学生は免除・猶予ではなく「学生納付特例」です。<strong>本人の所得だけ</strong>で決まります</li>
+  <li>失業したときは、前年の所得が多くても使える特例があります。離職票など、失業を確認できる書類を添えて申請します</li>
+</ul>
+<p class="small">半額・4分の3・4分の1免除と学生納付特例は、扶養1人につき38万円を足して計算しています。高齢の親や19〜22歳の子を扶養している場合などは、基準が上がることがあります。</p>
+
+<h2>まとめて払うと安くなる（2026年度の前納）</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th></th><th>口座振替</th><th>納付書・カード</th></tr></thead>
+  <tbody>
+    <tr><th>2年分</th><td>417,150円<br><span class="small">17,370円引き</span></td><td>418,510円<br><span class="small">16,010円引き</span></td></tr>
+    <tr><th>1年分</th><td>210,530円<br><span class="small">4,510円引き</span></td><td>211,220円<br><span class="small">3,820円引き</span></td></tr>
+    <tr><th>6か月分</th><td>106,300円<br><span class="small">1,220円引き</span></td><td>106,650円<br><span class="small">870円引き</span></td></tr>
+  </tbody>
+</table></div>
+
+<h2>産前産後・育児中は、納めたのと同じ扱いで免除</h2>
+<ul>
+  <li><strong>産前産後</strong>：予定日か出産日がある月の前月から4か月間（双子以上は3か月前から6か月間）</li>
+  <li><strong>育児</strong>（2026年10月から）：子が1歳になるまで。産前産後の免除を受けた母親は、続く9か月間。父親や養父母は、最大12か月間</li>
+</ul>
+<p>どちらも<strong>所得に関係なく</strong>使え、年金は満額納めたものとして計算されます。届け出が必要です。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>さかのぼって免除を申請できますか？</dt>
+  <dd>納付期限から2年を過ぎていない期間（申請する時点から2年1か月前まで）は申請できます。</dd>
+  <dt>追納はいつまでできますか？</dt>
+  <dd>追納が承認された月の前10年以内の、免除や猶予を受けた期間が対象です。3年度目以降は、当時の保険料に加算がつきます。未納だった期間は追納の対象ではありません。</dd>
+  <dt>追納した保険料は、税金の控除になりますか？</dt>
+  <dd>納めた年の社会保険料控除の対象になります。所得税や住民税が安くなるので、実際の負担はこのツールの額より軽くなります。</dd>
+  <dt>付加保険料は誰でも払えますか？</dt>
+  <dd>自営業などの第1号被保険者と、65歳未満の任意加入の人です。免除・猶予を受けている間（産前産後・育児の免除を除く）と、国民年金基金に入っている間は払えません。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>日本年金機構 <a href="https://www.nenkin.go.jp/service/kokunen/hokenryo/hokenryo.html" rel="noopener">国民年金保険料</a>、<a href="https://www.nenkin.go.jp/service/kokunen/hokenryo/zenno.html" rel="noopener">前納</a>、<a href="https://www.nenkin.go.jp/service/kokunen/hokenryo/fukanofu.html" rel="noopener">付加保険料の納付</a></li>
+  <li>日本年金機構 <a href="https://www.nenkin.go.jp/service/kokunen/menjo/20150428.html" rel="noopener">免除制度・納付猶予制度</a>、<a href="https://www.nenkin.go.jp/service/kokunen/menjo/20150331.html" rel="noopener">追納制度</a>、<a href="https://www.nenkin.go.jp/service/kokunen/menjo/20150514.html" rel="noopener">学生納付特例制度</a></li>
+  <li>日本年金機構 <a href="https://www.nenkin.go.jp/service/kokunen/menjo/20180810.html" rel="noopener">産前産後期間の免除</a>、<a href="https://www.nenkin.go.jp/service/kokunen/menjo/ikujimenjo.html" rel="noopener">育児免除制度</a></li>
+</ul>
+<p class="small">2026年（令和8年）12月確認。年金額は2026年度の満額（年847,300円）で計算した目安です。承認されるかどうかは、日本年金機構の審査で決まります。</p>
+
+<script type="module">
+import { menjo, tsuino, fuka, TSUINO_R8 } from '{{base}}assets/js/lib/kokunen.js';
+import { $, num, yen, showError, tabs } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+let mode = 'menjo';
+$('#fy').innerHTML = [...TSUINO_R8].reverse().map(([y, m]) => `<option value="${m}">${y}年度（1か月 ${yen(m)}）</option>`).join('');
+const v = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
+const yrs = (n) => `約${n.toLocaleString('ja-JP', { maximumFractionDigits: 1 })}年`;
+function run() {
+  try {
+    if (mode === 'menjo') {
+      const income = Math.round(num($('#income').value) * 10000);
+      const r = menjo({ income, dependents: v('#dep'), shakai: Math.round(v('#shakai') * 10000) });
+      out.innerHTML = `<span class="big">${r.hit ? `${r.hit.name}の基準に入ります` : '免除の基準を超えています'}</span>
+        <div>${r.hit ? `認められると、保険料は月${yen(r.hit.pay)}` : '保険料は月17,920円'}</div>
+        <div class="table-wrap" style="margin-top:8px"><table><thead><tr><th>区分</th><th>所得の上限</th><th>判定</th></tr></thead><tbody>${r.lines.map((l) => `<tr><th>${l.name}</th><td>${yen(l.limit)}</td><td>${income <= l.limit ? '○' : '×'}</td></tr>`).join('')}<tr><th>学生納付特例（学生だけ）</th><td>${yen(r.gakusei)}</td><td>${income <= r.gakusei ? '○' : '×'}</td></tr></tbody></table></div>
+        <div class="small">1人分の判定です。配偶者と世帯主がいる場合は、その人の所得でも確かめてください。</div>`;
+    } else if (mode === 'tsuino') {
+      const r = tsuino({ months: num($('#months').value), monthly: Number($('#fy').value), from: $('#from').value });
+      out.innerHTML = `<span class="big">年金が1年に ${yen(r.gain)} 増える</span><div>納める額 ${yen(r.cost)}</div><div>受け取り始めて ${yrs(r.years)}で、納めた額と同じになる</div><div class="small">65歳から受け取る場合の目安。税金が安くなる分は入れていません。</div>`;
+    } else {
+      const r = fuka(num($('#fmonths').value));
+      out.innerHTML = `<span class="big">年金が1年に ${yen(r.gain)} 増える</span><div>納める額 ${yen(r.cost)}（月400円）</div><div>受け取り始めて ${yrs(r.years)}で、納めた額と同じになる</div>`;
+    }
+  } catch (e) { showError(out, e.message); }
+}
+tabs($('#tool'));
+$('#tool').querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.tab; run(); }));
+$('#tool').addEventListener('input', run);
+$('#tool').addEventListener('change', run);
+run();
+</script>

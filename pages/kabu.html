@@ -1,0 +1,111 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="sell">売ったときの税金</button>
+    <button type="button" role="tab" data-tab="target">目標の利益から売値</button>
+    <button type="button" role="tab" data-tab="avg">買い増しの平均</button>
+  </div>
+  <div data-panel="sell target">
+    <div class="row"><label>種類 <select id="kind"><option value="1">株・ETF（1株の値段）</option><option value="10000">投資信託（1万口の値段）</option></select></label></div>
+    <div class="row"><label><span id="qty-label">株数</span> <input type="number" id="shares" inputmode="decimal" value="100" min="0" step="any"></label></div>
+    <div class="row"><label>買った値段（平均） <input type="number" id="buy" inputmode="decimal" value="2000" min="0" step="any"> 円</label></div>
+  </div>
+  <div data-panel="sell"><div class="row"><label>売る値段 <input type="number" id="price" inputmode="decimal" value="3000" min="0" step="any"> 円</label></div></div>
+  <div data-panel="target"><div class="row"><label>手元に残したい利益 <input type="number" id="goal" inputmode="numeric" value="100000" min="0"> 円</label></div></div>
+  <div data-panel="sell target">
+    <div class="row"><label>手数料（買い・売りの合計） <input type="number" id="fee" inputmode="numeric" value="0" min="0"> 円</label></div>
+    <div class="row"><label><input type="checkbox" id="nisa"> NISA口座</label></div>
+  </div>
+  <div data-panel="sell"><div class="row" id="loss-row"><label>ほかの株の損失・繰り越した損失 <input type="number" id="loss" inputmode="numeric" value="0" min="0"> 円</label></div></div>
+  <div data-panel="avg">
+    <div class="row"><label>1回目 <input type="number" id="n1" inputmode="decimal" value="100" min="0" step="any" aria-label="1回目の株数"> 株を</label> <label><input type="number" id="p1" inputmode="decimal" value="2000" min="0" step="any" aria-label="1回目の値段"> 円で</label></div>
+    <div class="row"><label>2回目 <input type="number" id="n2" inputmode="decimal" value="100" min="0" step="any" aria-label="2回目の株数"> 株を</label> <label><input type="number" id="p2" inputmode="decimal" value="1500" min="0" step="any" aria-label="2回目の値段"> 円で</label></div>
+    <div class="row"><label>3回目 <input type="number" id="n3" inputmode="decimal" value="" min="0" step="any" aria-label="3回目の株数"> 株を</label> <label><input type="number" id="p3" inputmode="decimal" value="" min="0" step="any" aria-label="3回目の値段"> 円で</label></div>
+  </div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>上場株式や投資信託を売って出た利益には、<strong>20.315%</strong>の税金がかかります。NISA口座なら0円です。</p>
+
+<h2>利益と税金の早見表</h2>
+<!--gen:kabu-table-->
+
+<h2>計算のしかた</h2>
+<ul>
+  <li>利益 ＝ 売った金額 −（買った金額 ＋ 買ったとき・売ったときの手数料）</li>
+  <li>税金 ＝ 利益 × 20.315%（所得税と復興特別所得税 15.315% ＋ 住民税 5%）</li>
+  <li>2027年からは防衛特別所得税が加わりますが、復興特別所得税が下がるので、<strong>合計の率は変わりません</strong></li>
+  <li>給料など、ほかの所得とは分けて計算します。年収が高くても率は同じです</li>
+</ul>
+
+<h2>何回かに分けて買ったとき</h2>
+<p>同じ銘柄を何度か買っていれば、買った値段は<strong>平均</strong>で計算します。1円未満は切り上げです。たとえば800円で5,000株、850円で2,000株を買うと、1株815円になります。</p>
+
+<h2>損が出たとき</h2>
+<ul>
+  <li>同じ年のほかの株の利益や、申告分離課税を選んだ配当から差し引けます</li>
+  <li>引ききれない損失は、確定申告をすれば<strong>翌年から3年間</strong>繰り越せます。売買のない年も、続けて申告が必要です</li>
+  <li>NISA口座の損失は、ほかの利益と差し引きできず、繰り越しもできません</li>
+</ul>
+
+<h2>確定申告は必要？</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>口座</th><th>確定申告</th></tr></thead>
+  <tbody>
+    <tr><th>特定口座（源泉徴収あり）</th><td>しなくてよい。売るたびに証券会社が税金を引く</td></tr>
+    <tr><th>特定口座（源泉徴収なし）</th><td>利益があれば原則必要。年間取引報告書を使って申告できる</td></tr>
+    <tr><th>一般口座</th><td>利益があれば原則必要。自分で計算する</td></tr>
+    <tr><th>NISA口座</th><td>いらない</td></tr>
+  </tbody>
+</table></div>
+<p>源泉徴収ありの口座でも、ほかの証券会社の損失と差し引きたいときや、損失を繰り越したいときは申告が必要です。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>利益が20万円以下なら申告しなくていいですか？</dt>
+  <dd>給料を1か所からもらっていて年末調整が済んでいる人は、給料と退職金以外の所得の合計が20万円以下なら、原則として所得税の確定申告はいりません。住民税の申告が必要かどうかは、市区町村に確認してください。</dd>
+  <dt>まだ売っていない「含み益」に税金はかかりますか？</dt>
+  <dd>かかりません。売って利益が確定したときにかかります。</dd>
+  <dt>配当や分配金の税金は？</dt>
+  <dd>上場株式の配当も、受け取るときに20.315%が引かれます。NISA口座での扱いは、受け取り方によって変わることがあるので証券会社に確認してください。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1463.htm" rel="noopener">No.1463 株式等を譲渡したときの課税</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1464.htm" rel="noopener">No.1464 取得費</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1466.htm" rel="noopener">No.1466 同一銘柄を2回以上購入したとき</a></li>
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1474.htm" rel="noopener">No.1474 損益通算と繰越控除</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1476.htm" rel="noopener">No.1476 特定口座制度</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1331.htm" rel="noopener">No.1331 上場株式等の配当等</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1900.htm" rel="noopener">No.1900 給与所得者で確定申告が必要な人</a></li>
+</ul>
+<p class="small">2026年（令和8年）12月確認。日本に住む個人が、上場株式や公募の投資信託を証券会社を通じて売った場合の計算です。投資をすすめるものではありません。実際に引かれる額は、証券会社の計算で少し変わることがあります。</p>
+
+<script type="module">
+import { sell, priceFor, average } from '{{base}}assets/js/lib/kabu.js';
+import { $, num, yen, showError, tabs } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+let mode = 'sell';
+const v = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
+const sign = (n) => (n < 0 ? `−${yen(-n)}` : yen(n));
+const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
+function run() {
+  try {
+    if (mode === 'avg') {
+      const r = average([1, 2, 3].map((i) => [v(`#n${i}`), v(`#p${i}`)]));
+      out.innerHTML = `<span class="big">平均 ${r.exact.toLocaleString('ja-JP', { maximumFractionDigits: 2 })}円</span><div>合計 ${r.shares.toLocaleString('ja-JP')}株・${yen(r.cost)}</div><div>税金の計算で使う1株の値段：${yen(r.tax)}（1円未満切り上げ）</div>`;
+      return;
+    }
+    const per = Number($('#kind').value), nisa = $('#nisa').checked;
+    $('#qty-label').textContent = per === 1 ? '株数' : '口数';
+    $('#loss-row').hidden = nisa;
+    const base = { shares: num($('#shares').value) / per, buy: num($('#buy').value), fee: v('#fee'), nisa };
+    const price = mode === 'sell' ? num($('#price').value) : priceFor({ ...base, target: num($('#goal').value) });
+    const r = sell({ ...base, price, loss: mode === 'sell' && !nisa ? v('#loss') : 0 });
+    out.innerHTML = (mode === 'sell' ? `<span class="big">税金 ${yen(r.tax.total)}</span><div>税金を引いた${r.profit < 0 ? '損失' : '利益'} <strong>${sign(r.profit)}</strong></div>` : `<span class="big">${yen(price)} 以上で売る</span><div>税金を引いた利益 <strong>${sign(r.profit)}</strong></div>`) +
+      `<div class="table-wrap" style="margin-top:8px"><table><tbody>${row('売った金額', yen(r.amount))}${row('買った金額', yen(r.cost))}${row('利益（手数料を引いた後）', sign(r.gain))}${nisa ? '' : row('所得税など（15.315%）', yen(r.tax.shotoku)) + row('住民税（5%）', yen(r.tax.jumin))}${row('手元に入る金額', yen(r.net))}</tbody></table></div>` +
+      (nisa && r.saved ? `<div class="small">NISAでなければ、税金は${yen(r.saved)}でした。</div>` : '') +
+      (r.gain < 0 ? `<div class="small">${nisa ? 'NISA口座の損失は、ほかの利益と差し引きできません。' : '確定申告をすると、この損失はほかの株の利益や配当と差し引きでき、残りは3年間繰り越せます。'}</div>` : r.leftLoss > 0 && !nisa ? `<div class="small">使いきれなかった損失 ${yen(r.leftLoss)}</div>` : '');
+  } catch (e) { showError(out, e.message); }
+}
+tabs($('#tool'));
+$('#tool').querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.tab; run(); }));
+$('#tool').addEventListener('input', run);
+$('#tool').addEventListener('change', run);
+run();
+</script>

@@ -1,0 +1,59 @@
+<section class="tool" id="tool">
+  <div class="row"><label>数 <input type="text" id="val" value="255" autocomplete="off" autocapitalize="off" spellcheck="false"></label></div>
+  <div class="row"><label>この数は <select id="from"><option value="10">10進数</option><option value="2">2進数</option><option value="8">8進数</option><option value="16">16進数</option></select></label></div>
+  <div class="row"><label>そのほかに表示する進数 <input type="number" id="base" inputmode="numeric" value="36" min="2" max="36"> 進数</label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>2進数・8進数・10進数・16進数を、まとめて変換します。大きな数もそのまま計算でき、マイナスの数は2の補数でも表示します。</p>
+
+<h2>0〜31の早見表</h2>
+<!--gen:shinsu-table-->
+
+<h2>変換のしかた</h2>
+<h3>10進数 → 2進数</h3>
+<p>2で割った余りを、下から順に並べます。13なら次のとおりです。</p>
+<ul>
+  <li>13 ÷ 2 ＝ 6 余り <strong>1</strong></li>
+  <li>6 ÷ 2 ＝ 3 余り <strong>0</strong></li>
+  <li>3 ÷ 2 ＝ 1 余り <strong>1</strong></li>
+  <li>1 ÷ 2 ＝ 0 余り <strong>1</strong></li>
+</ul>
+<p>下から読んで <strong>1101</strong> です。16進数にするときは、16で割った余りを並べます。</p>
+<h3>2進数 → 10進数</h3>
+<p>右の桁から 1、2、4、8、16… をかけて足します。1101 は 8 ＋ 4 ＋ 0 ＋ 1 ＝ 13 です。</p>
+<h3>2進数 ⇔ 16進数</h3>
+<p>右から4桁ずつ区切ると、16進数の1桁になります。1111 1010 は、F と A で <strong>FA</strong> です。</p>
+
+<h2>マイナスの数（2の補数）</h2>
+<p>コンピューターでは、マイナスの数を「2の補数」で表すことが多いです。プラスの数の0と1を入れかえて、1を足します。8ビットの −1 は 11111111、−128 は 10000000 です。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>16進数のA〜Fは、いくつですか？</dt>
+  <dd>Aが10、Bが11、Cが12、Dが13、Eが14、Fが15です。大文字でも小文字でも同じです。</dd>
+  <dt>「0x」や「0b」はつけたままで使えますか？</dt>
+  <dd>使えます。0x は16進数、0b は2進数、0o は8進数の目印です。上の「この数は」も合わせて選んでください。</dd>
+  <dt>小数は変換できますか？</dt>
+  <dd>整数だけに対応しています。</dd>
+</dl>
+
+<script type="module">
+import { convert, twos, group } from '{{base}}assets/js/lib/shinsu.js';
+import { $, num, esc, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+const row = (k, x) => `<tr><th>${k}</th><td style="word-break:break-all">${x}</td></tr>`;
+function run() {
+  try {
+    const r = convert($('#val').value, Number($('#from').value)), b = num($('#base').value);
+    if (!Number.isInteger(b) || b < 2 || b > 36) throw new Error('表示する進数は2〜36の整数で入れてください');
+    const from = $('#from').value, neg = r.value < 0n;
+    const bits = neg ? [8, 16, 32, 64].find((n) => twos(r.value, n)) : null;
+    out.innerHTML = `<span class="big" style="word-break:break-all">${from === '10' ? `2進数 ${esc(group(r.bin))}` : `10進数 ${esc(group(r.dec, 3).replace(/ /g, ','))}`}</span>
+      <div class="table-wrap" style="margin-top:8px"><table><tbody>${row('2進数', group(r.bin))}${row('8進数', r.oct)}${row('10進数', group(r.dec, 3).replace(/ /g, ','))}${row('16進数', r.hex)}${[2, 8, 10, 16].includes(b) ? '' : row(`${b}進数`, r.any(b))}${bits ? row(`2の補数（${bits}ビット）`, `${group(twos(r.value, bits))}<br>${BigInt(`0b${twos(r.value, bits)}`).toString(16).toUpperCase()}（16進数）`) : ''}</tbody></table></div>`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+$('#tool').addEventListener('change', run);
+run();
+</script>
