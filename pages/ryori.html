@@ -1,0 +1,70 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="scale">人数を変える</button>
+    <button type="button" role="tab" data-tab="spoon">大さじ・カップの換算</button>
+  </div>
+  <div data-panel="scale">
+    <div class="row"><label><input type="number" id="from" inputmode="decimal" step="any" min="0.5" value="2" style="width:4.5em"> 人分を</label> <label><input type="number" id="to" inputmode="decimal" step="any" min="0.5" value="3" style="width:4.5em"> 人分に</label></div>
+    <label for="list">材料（1行に1つ。レシピから貼り付けてもかまいません）</label>
+    <textarea id="list" style="min-height:190px">豚こま肉 200g
+玉ねぎ 1個（200g）
+しょうが 1かけ
+しょうゆ 大さじ2
+みりん 大さじ1と1/2
+砂糖 小さじ1/2
+水 100ml
+塩 少々</textarea>
+  </div>
+  <div data-panel="spoon">
+    <div class="row"><input type="number" id="v" inputmode="decimal" step="any" min="0" value="100" style="width:6em" aria-label="量"> <select id="unit" aria-label="単位"><option>ml</option><option>小さじ</option><option>大さじ</option><option>カップ</option><option>合</option></select></div>
+  </div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>レシピの材料を貼り付けて人数を入れると、<strong>全部の分量をまとめて換算</strong>します。「大さじ1と1/2」のような分数や「2〜3個」もそのまま読み取り、作りやすい分数で出します。大さじ・小さじ・カップ・mlの換算もできます。</p>
+
+<h2>大さじ・小さじ・カップの早見表</h2>
+<!--gen:ryori-spoon-->
+<p>小さじ1は5ml、大さじ1は15ml、計量カップ1は200ml、お米の1合は180mlです。炊飯器についてくるカップは1合（180ml）なので、料理用の200mlのカップと間違えないようにしてください。</p>
+
+<h2>人数を変えるときの倍率</h2>
+<!--gen:ryori-ninzu-->
+
+<h2>分量だけを変えても、うまくいかないもの</h2>
+<ul>
+  <li><strong>火を通す時間</strong>は、人数と同じ倍率にはなりません。様子を見ながら調整してください。このツールは、時間・温度・切る長さの数字は変えません</li>
+  <li><strong>煮物の水</strong>は、鍋の広さで蒸発する量が変わるため、人数を増やすときは計算より少なめから始めると、水っぽくなりにくくなります</li>
+  <li><strong>塩やしょうゆ</strong>は、少なめに入れて味を見てから足すと、濃くなりすぎるのを防げます</li>
+  <li><strong>お菓子やパン</strong>は、型の大きさに合わせます。丸い型は、直径18cmを15cmに変えると、量は約0.69倍です（15×15÷18÷18）</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>大さじ1は何グラムですか？</dt>
+  <dd>材料によって違います。水なら15gですが、油は水より軽く、しょうゆは水より重くなります。大さじは重さではなく体積の単位なので、このツールではグラムに直していません。商品の表示や、はかりで確かめてください。</dd>
+  <dt>かっこの中の数字が変わりません</dt>
+  <dd>「玉ねぎ 1個（200g）」のような書き方では、かっこの中が「1個の重さ」のことも「全部の重さ」のこともあります。まちがいを防ぐため、かっこの中は元のまま残します。</dd>
+  <dt>「1/3個」のような分数が正確ではないことがありますか？</dt>
+  <dd>計量スプーンや包丁で分けやすい、1/4・1/3・1/2・2/3・3/4に近いときだけ分数にします。ずれは0.04までです。それ以外は小数で出します。</dd>
+</dl>
+
+<script type="module">
+import { scale, convert, toFraction, toFine } from '{{base}}assets/js/lib/ryori.js';
+import { $, num, tabs, showError, esc } from '{{base}}assets/js/ui.js';
+tabs($('#tool'));
+const out = $('#out');
+function run() {
+  try {
+    if ($('[data-tab][aria-selected="true"]').dataset.tab === 'scale') {
+      const from = num($('#from').value), to = num($('#to').value), r = scale($('#list').value, from, to), same = r.filter((x) => !x.changed).length;
+      out.innerHTML = `<span class="big">${to}人分</span>（${Math.round(to / from * 100) / 100}倍）<ul>${r.map((x) => `<li>${esc(x.text)}</li>`).join('')}</ul>${same ? `<span class="small">数字がない行など、${same}行は元のままです。</span>` : ''}`;
+    } else {
+      const u = $('#unit').value, v = num($('#v').value), c = convert(v, u);
+      out.innerHTML = `<span class="big">${v}${u} ＝ ${u === 'ml' ? `大さじ約${toFraction(c['大さじ'])}` : `${toFine(c.ml)}ml`}</span><table>${Object.entries(c).filter(([k]) => k !== u).map(([k, x]) => `<tr><th>${k}</th><td>${k === 'ml' ? toFine(x) : `${toFraction(x)}（${Math.round(x * 100) / 100}）`}</td></tr>`).join('')}</table>`;
+    }
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+$('#tool').addEventListener('click', (e) => { if (e.target.dataset.tab) run(); });
+run();
+</script>

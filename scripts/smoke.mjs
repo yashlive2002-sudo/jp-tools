@@ -32,6 +32,8 @@ const scenarios = {
     const names = () => pg.$$eval('.card:not([hidden]) strong', (els) => els.map((e) => e.textContent).join('/'));
     await pg.fill('#find', 'ローン　繰上');
     if (!(await names()).startsWith('繰上返済')) throw new Error(`検索の結果が違う: ${await names()}`);
+    await pg.fill('#find', '引越し');
+    if (!(await names()).includes('持ち物リスト')) throw new Error('「引越し」で見つからない');
     await pg.fill('#find', 'zzz');
     if (await names() || !(await pg.isVisible('#none'))) throw new Error('見つからないときの案内が出ない');
     await pg.fill('#find', '');
@@ -225,6 +227,13 @@ const scenarios = {
   calprint: async (pg) => { await pg.fill('#from', '2027-05'); return '憲法記念日'; },
   'calprint#year': async (pg) => { await pg.selectOption('#kind', 'year'); await pg.fill('#from', '2027-04'); return '2027年4月〜2028年3月'; },
   chintai: async (pg) => { await pg.fill('#move', '2027-04-16'); return '初期費用 352,000円'; },
+  ryori: async (pg) => { await pg.fill('#to', '4'); return 'みりん 大さじ3'; },
+  'ryori#spoon': async (pg) => { await pg.click('[data-tab="spoon"]'); await pg.selectOption('#unit', 'カップ'); await pg.fill('#v', '1.5'); return '＝ 300ml'; },
+  yoshi: async (pg) => { await pg.fill('#size', '10'); return '横19 × 縦27マス'; },
+  'yoshi#kanji': async (pg) => { await pg.selectOption('#kind', 'kanji'); await pg.fill('#sample', '学校'); return '横9 × 縦13マス'; },
+  'yoshi#genko': async (pg) => { await pg.selectOption('#kind', 'genko'); return '20字 × 20行'; },
+  sekigae: async (pg) => { await pg.fill('#cols', '7'); return '空き'; },
+  'sekigae#ng': async (pg) => { await pg.fill('#rows', '4'); return '席が6つ足りません'; },
   amida: async (pg) => { await pg.fill('#goals', '1番\n2番\n3番\n4番\n5番'); await pg.click('[data-i="2"]'); return '高橋 → '; },
   'amida#all': async (pg) => { await pg.fill('#names', Array.from({ length: 20 }, (_, i) => `${i + 1}番`).join('\n')); await pg.click('#all'); return 'はずれ'; },
   naiso: async (pg) => { await pg.fill('#repeat', '64'); return '壁紙 35.84m'; },

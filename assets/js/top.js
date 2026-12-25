@@ -26,6 +26,7 @@ function run() {
     s.el.hidden = n === 0;
     shown += n;
   }
+  document.body.classList.toggle('searching', words.length > 0);
   document.querySelector('#cats').hidden = words.length > 0;
   recent.hidden = !hasRecent || words.length > 0;
   document.querySelector('#none').hidden = shown > 0;

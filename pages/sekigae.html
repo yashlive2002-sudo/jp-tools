@@ -1,0 +1,76 @@
+<style>
+#seat{color:#000}#seat h3{margin:.2em 0;text-align:center}#seat .kyotaku{width:40%;margin:6px auto 10px;border:1px solid #888;text-align:center;font-size:.85rem;padding:2px;background:#fff}
+#seat table{border-collapse:separate;border-spacing:3px;width:100%;table-layout:fixed;background:none}#seat td{border:1px solid #888;border-radius:4px;background:#fff;text-align:center;height:2.8em;padding:1px;font-size:.78rem;line-height:1.2;overflow-wrap:anywhere}
+#seat td.no{border-color:transparent;background:none}#seat td.vac{color:#999;border-style:dashed}
+#seat.rev{display:flex;flex-direction:column}
+@media print{
+  body>:not(main),main>:not(#tool),#tool>:not(#out),#out>:not(#seat){display:none!important}
+  body,main,#tool,#out{margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;max-width:none!important}
+  #seat{break-inside:avoid}#seat h3{font-size:18pt}#seat table{border-spacing:3mm 2.5mm}#seat td{height:var(--sh);font-size:var(--sf)}#seat .kyotaku{font-size:13pt;margin:2mm auto 4mm}
+}
+</style>
+<section class="tool" id="tool">
+  <div class="row"><label for="names">名前（1行に1人。番号だけでもよい）</label><textarea id="names" style="min-height:130px"></textarea></div>
+  <div class="row"><label>前からの列数 <input type="number" id="rows" inputmode="numeric" min="1" max="12" value="5" style="width:4.5em"></label> <label>横の席数 <input type="number" id="cols" inputmode="numeric" min="1" max="12" value="6" style="width:4.5em"></label></div>
+  <details><summary>前の席にする人・使わない席</summary>
+    <div class="row"><label>前の席にする人（「、」で区切る） <input type="text" id="front" value="" style="width:14em"></label></div>
+    <div class="row"><label>その人は、前から <input type="number" id="frontRows" inputmode="numeric" min="1" max="12" value="2" style="width:4em"> 列目まで</label></div>
+    <div class="row"><label>使わない席（例：5-1、5-6） <input type="text" id="empty" value="" style="width:10em"></label></div>
+    <p class="small">「5-1」は、前から5列目の、左から1番目の席です。</p>
+  </details>
+  <div class="row"><label>見る向き <select id="view"><option value="student">生徒から見た向き（教卓が上）</option><option value="teacher">教卓から見た向き（教卓が下）</option></select></label></div>
+  <div class="row"><button type="button" id="go">席替えをする</button> <button type="button" class="secondary" id="print">印刷する</button></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>名前と席の数を入れてボタンを押すだけの、<strong>無料の席替えツール</strong>です。目が悪い人を前のほうにする、使わない席を抜く、といった条件もつけられます。できた席順はA4横1枚に印刷できます。</p>
+
+<h2>使い方</h2>
+<ol>
+  <li>名前を1行に1人ずつ入れる（出席番号の数字だけでもかまいません）</li>
+  <li>前からの列数と、横の席数を入れる</li>
+  <li>「席替えをする」を押す。気に入らなければ、もう一度押すと別の並びになる</li>
+</ol>
+
+<h2>人数と席の並べ方の目安</h2>
+<!--gen:sekigae-seki-->
+<p>人数より席が多いときは、いちばん後ろの列の右側から空席になります。空ける場所を決めたいときは「使わない席」に書いてください。</p>
+
+<h2>公平にするための作り方</h2>
+<p>前の席の希望がある人を先に前の列へ置き、残りの人を残りの席へ、かたよりのない乱数で並べます。希望のない人どうしなら、どの席になる確率も同じです。ただし、<strong>前の回と同じ席や、同じとなりの人になることはあります</strong>。避けたいときは、もう一度押してください。</p>
+
+<h2>教卓から見た向きとは</h2>
+<p>先生が教卓に立って見ると、生徒から見た図とは<strong>前後も左右も逆</strong>になります。先生の手元に置く座席表は「教卓から見た向き」、教室にはる表は「生徒から見た向き」にすると、見まちがいが減ります。向きを変えても、席順は変わりません。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>名前は送信されますか？</dt>
+  <dd>いいえ。計算はブラウザの中だけで行い、名前も席順もどこにも送りません。ページを閉じると消えるので、必要なら印刷するか、PDFで保存してください。</dd>
+  <dt>会議や宴会の席決めにも使えますか？</dt>
+  <dd>はい。長い机が2列なら「前からの列数」を2にするなど、並びに合わせてください。くじ引きで決めたいときは<a href="{{base}}amida/">あみだくじ</a>や<a href="{{base}}kuji/">抽選・順番決め</a>もあります。</dd>
+  <dt>仲のよい人を離すことはできますか？</dt>
+  <dd>今はできません。離したい人の一方を「前の席にする人」に入れると、近くなることは減りますが、必ず離れるわけではありません。</dd>
+</dl>
+
+<script type="module">
+import { sekigae, parseList } from '{{base}}assets/js/lib/sekigae.js';
+import { $, num, showError, esc } from '{{base}}assets/js/ui.js';
+const out = $('#out'), page = document.createElement('style'); page.textContent = '@page{size:A4 landscape;margin:10mm}'; document.head.append(page);
+$('#names').value = Array.from({ length: 30 }, (_, i) => `${i + 1}番`).join('\n');
+let grid = null;
+function draw() {
+  const back = $('#view').value === 'teacher', g = back ? grid.map((r) => [...r].reverse()).reverse() : grid, n = grid.length;
+  const cell = (x) => (x === undefined ? '<td class="no"></td>' : x === null ? '<td class="vac">空き</td>' : `<td>${esc(x)}</td>`);
+  const desk = '<div class="kyotaku">教卓</div>', table = `<table>${g.map((r) => `<tr>${r.map(cell).join('')}</tr>`).join('')}</table>`;
+  out.innerHTML = `<div id="seat" style="--sh:${Math.min(24, Math.floor(140 / n - 2.5))}mm;--sf:${n > 8 || grid[0].length > 8 ? 11 : 15}pt"><h3>席順</h3>${back ? table + desk : desk + table}</div>`;
+}
+function make() {
+  try {
+    grid = sekigae({ names: parseList($('#names').value), rows: num($('#rows').value), cols: num($('#cols').value), front: parseList($('#front').value), frontRows: num($('#frontRows').value), empty: parseList($('#empty').value) }); draw();
+  } catch (e) { grid = null; showError(out, e.message); }
+}
+$('#go').addEventListener('click', make);
+$('#print').addEventListener('click', () => window.print());
+$('#tool').addEventListener('input', (e) => { if (e.target.id === 'view' && grid) draw(); else make(); });
+make();
+</script>
