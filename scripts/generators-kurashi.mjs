@@ -52,6 +52,8 @@ import { kyoiku, TYPES as KYOIKU } from '../assets/js/lib/kyoiku.js';
 import { saishushoku, TOTAL_DAYS, need as saishuNeed } from '../assets/js/lib/saishushoku.js';
 import { A as KAMI_A, B as KAMI_B, OTHERS, ENVELOPES, NAMES as KAMI, fit as kamiFit } from '../assets/js/lib/kami.js';
 import { KINDS as DRILL } from '../assets/js/lib/drill.js';
+import { nthDay, DOW } from '../assets/js/lib/daiyobi.js';
+import { chintai } from '../assets/js/lib/chintai.js';
 import { parse as bunsuParse, decimal } from '../assets/js/lib/bunsu.js';
 import { kyufu } from '../assets/js/lib/jitan.js';
 import { GROUPS as PFC, target as pfcTarget, fromKcal } from '../assets/js/lib/pfc.js';
@@ -211,4 +213,7 @@ export const kurashiGenerators = {
   'drill-options': () => `${Object.entries(DRILL).map(([k, [name]]) => `<option value="${k}"${k === 'kuku' ? ' selected' : ''}>${name}</option>`).join('')}<option value="masuadd">百ます計算（たし算）</option><option value="masusub">百ます計算（ひき算）</option><option value="masumul">百ます計算（かけ算）</option>`,
   'drill-kinds': () => table(['学年', '種類'], ['1年生', '2年生', '3年生'].map((g) => [g, Object.values(DRILL).filter((d) => d[1] === g).map((d) => d[0]).join('、')])),
   'kuku-table': () => table(['×', ...Array.from({ length: 9 }, (_, i) => i + 1)], Array.from({ length: 9 }, (_, i) => [i + 1, ...Array.from({ length: 9 }, (_, j) => (i + 1) * (j + 1))])),
+  'daiyobi-range': () => table(['日付', '第何か'], [1, 2, 3, 4, 5].map((k) => [`${7 * k - 6}日〜${Math.min(7 * k, 31)}日`, `第${k}`])),
+  'daiyobi-days': () => table(['記念日・祝日', '決め方', '2027年'], [['成人の日', 1, 2, 1], ['母の日', 5, 2, 0], ['父の日', 6, 3, 0], ['海の日', 7, 3, 1], ['敬老の日', 9, 3, 1], ['スポーツの日', 10, 2, 1], ['感謝祭（アメリカ）', 11, 4, 4]].map(([name, m, k, w]) => [name, `${m}月の第${k}${DOW[w]}曜日`, `${m}月${nthDay(2027, m, k, w)}日`])),
+  'chintai-table': () => table(['家賃', '敷1・礼1', '敷1・礼0', '敷0・礼0'], [4, 5, 6, 7, 8, 10, 12, 15].map((m) => [`${m}万円`, ...[[1, 1], [1, 0], [0, 0]].map(([shiki, rei]) => `${f1(chintai({ rent: m * 10000, shiki, rei, chukai: 1.1, hosho: 50, other: 40000, move: { y: 2027, m: 4, d: 1 }, nextMonth: false }).total / 10000)}万円`)])),
 };

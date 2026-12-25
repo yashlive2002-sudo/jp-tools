@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { saishushoku, need, CAP, TOTAL_DAYS } from '../assets/js/lib/saishushoku.js';
 import { A, B, ENVELOPES, fit, paper } from '../assets/js/lib/kami.js';
 import { drill, masu, KINDS } from '../assets/js/lib/drill.js';
+import { generators } from '../scripts/generators.mjs';
+import { genzei } from '../assets/js/lib/iryohi.js';
 import { kurashiGenerators } from '../scripts/generators-kurashi.mjs';
 
 const s = (o) => saishushoku({ monthly: 250000, age: 35, total: 90, left: 60, ...o });
@@ -56,4 +58,20 @@ test('百ます計算：10×10で、ひき算はマイナスにならない', ()
 });
 test('建ぺい率の早見表：上限を切り上げない', () => {
   assert.match(kurashiGenerators['kenpei-table'](), /<th>165㎡<\/th><td>82\.5／165<\/td>/);
+});
+test('間の早見表：910mmモジュールは半間が910mm、1間が1,820mm', () => {
+  const html = generators['ken-table']();
+  const rows = [...html.matchAll(/<tr><td>(半間|[\d.]+間)<\/td><td>.*?<\/td><td>([\d,.]+)cm<\/td><td>([\d,]+)mm<\/td>/g)];
+  assert.equal(rows.length, 9);
+  for (const [, ken, cm, mm] of rows) {
+    const k = ken === '半間' ? 0.5 : parseFloat(ken), num = (x) => Number(x.replaceAll(',', ''));
+    assert.equal(num(mm), k * 1820, ken); assert.ok(Math.abs(num(cm) * 10 / num(mm) - 1) < 0.002, ken);
+  }
+});
+test('医療費控除：住民税の所得割が0円になるときは、調整控除の分を引いた額まで', () => {
+  // 課税所得54万円の所得割は 54,000 − 2,500 ＝ 51,500円。これより多くは減らない
+  assert.equal(genzei({ kazei: 0, juminKazei: 540000, deduction: 900000 }).jumin, 51500);
+  assert.equal(genzei({ kazei: 0, juminKazei: 540000, deduction: 100000 }).jumin, 10000);
+  assert.equal(genzei({ kazei: 0, juminKazei: 30000, deduction: 900000 }).jumin, 1500);
+  assert.equal(genzei({ kazei: 0, juminKazei: 0, deduction: 900000 }).jumin, 0);
 });

@@ -1,0 +1,68 @@
+<section class="tool" id="tool">
+  <div class="row"><label>家賃 <input type="number" id="rent" inputmode="decimal" value="6" min="0" step="any" style="width:5.5em"> 万円</label></div>
+  <div class="row"><label>管理費・共益費（月） <input type="number" id="kanri" inputmode="numeric" value="3000" min="0" style="width:6em"> 円</label></div>
+  <div class="row"><label>敷金 <input type="number" id="shiki" inputmode="decimal" value="1" min="0" max="12" step="any" style="width:4em"> か月</label> <label>礼金 <input type="number" id="rei" inputmode="decimal" value="1" min="0" max="12" step="any" style="width:4em"> か月</label></div>
+  <div class="row"><label>仲介手数料（税込み） <input type="number" id="chukai" inputmode="decimal" value="1.1" min="0" max="12" step="any" style="width:4.5em"> か月</label></div>
+  <div class="row"><label>保証会社（家賃と管理費の） <input type="number" id="hosho" inputmode="decimal" value="50" min="0" max="200" step="any" style="width:4.5em"> %</label></div>
+  <div class="row"><label>火災保険・鍵の交換などの合計 <input type="number" id="other" inputmode="numeric" value="40000" min="0" style="width:6.5em"> 円</label></div>
+  <div class="row"><label>家賃が始まる日 <input type="date" id="move"></label></div>
+  <div class="row"><label><input type="checkbox" id="next" checked> 翌月分の家賃も先に払う</label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>部屋を借りるときに、契約までに払う<strong>初期費用の合計</strong>を計算します。最初に入っている数字は一例です。物件の案内や見積書の数字に変えて使ってください。</p>
+
+<h2>家賃別の初期費用の例</h2>
+<!--gen:chintai-table-->
+<p class="small">管理費なし、仲介手数料1.1か月、保証会社50%、保険と鍵などで4万円、前家賃1か月（月の初めに入居し、翌月分はなし）の場合の例です。引っ越しの代金と、家具・家電は入っていません。</p>
+
+<h2>初期費用の内訳</h2>
+<div class="table-wrap"><table><thead><tr><th>項目</th><th>内容</th><th>戻る？</th></tr></thead><tbody>
+<tr><th>敷金</th><td>家賃の不払いや、部屋を傷めたときに備えて預けるお金</td><td>退去のとき、差し引いた残りが戻る</td></tr>
+<tr><th>礼金</th><td>大家さんに払うお金</td><td>戻らない</td></tr>
+<tr><th>仲介手数料</th><td>不動産会社に払うお金</td><td>戻らない</td></tr>
+<tr><th>保証会社</th><td>連帯保証人の代わりになる会社に払うお金</td><td>戻らない</td></tr>
+<tr><th>前家賃</th><td>入居した月の日割り分と、翌月分の家賃</td><td>家賃として使われる</td></tr>
+<tr><th>火災保険・鍵の交換</th><td>契約のときにまとめて払うことが多い</td><td>戻らない</td></tr>
+</tbody></table></div>
+
+<h2>初期費用を下げる方法</h2>
+<ul>
+  <li><strong>月の初めより、月末近くに家賃が始まるようにする</strong>：日割りの家賃が少なくなります（翌月分を先に払うときも同じ）</li>
+  <li><strong>礼金なしの部屋を探す</strong>：礼金1か月は、2年住むと家賃を月に約4%上げたのと同じ負担です</li>
+  <li><strong>見積書の「その他」を1つずつ聞く</strong>：消毒や入居サポートなどは、外せるか確認する</li>
+  <li><strong>家賃が始まる日を相談する</strong>：今の部屋と重なる期間が短いほど、二重の家賃が減ります</li>
+</ul>
+<p>敷金も礼金もない部屋は、初めに払う額が少ない代わりに、退去のときの掃除代が決まっていたり、短い期間で出ると違約金がかかったりすることがあります。契約書で確認してください。</p>
+
+<h2>「礼金なし・家賃高め」とどちらが得？</h2>
+<p>結果に出る「2年住んだときの1か月あたり」を見比べると、条件の違う部屋を同じ物差しで比べられます。管理費と、戻らない費用を月に割って足した額です。長く住むほど、初めの費用の影響は小さくなります。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>敷金は全部戻りますか？</dt>
+  <dd>ふつうに住んでいて古くなった分は、原則として差し引かれません。わざと、または不注意で傷めた分と、契約で決めた掃除代などは引かれます。このツールでは、1か月あたりの計算に敷金を入れていません。</dd>
+  <dt>初期費用は分割で払えますか？</dt>
+  <dd>クレジットカードで払える不動産会社もあります。分割やリボ払いには手数料がかかるので、<a href="{{base}}ribo/">リボ払いの計算</a>で確認してください。</dd>
+  <dt>更新料は入っていますか？</dt>
+  <dd>入っていません。2年ごとに家賃1か月分などの更新料がある部屋は、2年より長く住むなら足して比べてください。</dd>
+</dl>
+
+<script type="module">
+import { chintai, perMonth } from '{{base}}assets/js/lib/chintai.js';
+import { $, num, yen, todayISO, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out'), v = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
+$('#move').value = todayISO();
+const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
+function run() {
+  try {
+    const d = /^(\d{4})-(\d{2})-(\d{2})$/.exec($('#move').value); if (!d) throw new Error('家賃が始まる日を入れてください');
+    const r = chintai({ rent: Math.round(v('#rent') * 10000), kanri: v('#kanri'), shiki: v('#shiki'), rei: v('#rei'), chukai: v('#chukai'), hosho: v('#hosho'), other: v('#other'), move: { y: +d[1], m: +d[2], d: +d[3] }, nextMonth: $('#next').checked }), i = r.items;
+    out.innerHTML = `<span class="big">初期費用 ${yen(r.total)}</span><br>家賃の約${r.times.toFixed(1)}か月分
+      <table style="margin-top:8px"><tbody>${row('敷金（預けるお金）', yen(i.shiki))}${row('礼金', yen(i.rei))}${row('仲介手数料', yen(i.chukai))}${row('保証会社', yen(i.hosho))}${row('保険・鍵など', yen(i.other))}${row(`日割りの家賃（${r.left}日分）`, yen(i.daily))}${i.next ? row('翌月分の家賃', yen(i.next)) : ''}</tbody></table>
+      <p>2年住んだときの1か月あたり：<strong>約${yen(perMonth(r, 2))}</strong>（毎月 ${yen(r.month)} ＋ 戻らない費用 ${yen(r.once)} を24か月で割った額）</p>`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+run();
+</script>

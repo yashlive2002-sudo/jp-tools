@@ -1,0 +1,82 @@
+<style>
+.cal{border-collapse:collapse;width:100%;table-layout:fixed}.cal th,.cal td{border:1px solid #999;padding:2px 3px;text-align:left;vertical-align:top;font-size:.8rem;background:none}
+.cal th{text-align:center}.cal td{height:3em}.cal i{display:block;font-style:normal;font-size:.55rem;line-height:1.15}
+.cal .sun,.cal .hol{color:#b3261e}.cal .sat{color:#1a5fa8}
+#pages h3{margin:.6em 0 .3em}.y12{display:grid;grid-template-columns:repeat(2,1fr);gap:.4em 1em}.y12 .cal th,.y12 .cal td{border:0;height:auto;padding:1px;text-align:center;font-size:.7rem}.y12 h4{margin:.3em 0;font-size:.85rem}
+@media print{
+  body>:not(main),main>:not(#tool),#tool>:not(#out){display:none!important}
+  body,main,#tool,#out{margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;max-width:none!important}
+  #pages{color:#000}
+  .pg{break-after:page;break-inside:avoid}.pg:last-child{break-after:auto}
+  .pg h3{font-size:20pt;margin:0 0 3mm}.m1 .cal td{height:25mm;font-size:14pt;padding:1.5mm}.m1 .cal th{font-size:11pt}.m1 .cal i{font-size:8pt}
+  .y12{grid-template-columns:repeat(3,1fr);gap:4mm 8mm}.y12 .cal th,.y12 .cal td{font-size:10pt;height:7mm;padding:0}.y12 h4{font-size:12pt;margin:0 0 1mm}
+}
+</style>
+<section class="tool" id="tool">
+  <div class="row"><label>形 <select id="kind"><option value="month">1か月を1枚に（A4横・書き込み用）</option><option value="year">1年を1枚に（A4縦）</option></select></label></div>
+  <div class="row"><label>始まりの月 <input type="month" id="from"></label></div>
+  <div class="row" id="countRow"><label>枚数 <select id="count"><option value="1">1か月分</option><option value="3">3か月分</option><option value="6">6か月分</option><option value="12">12か月分</option></select></label></div>
+  <div class="row"><label><input type="checkbox" id="mon"> 月曜日から始める</label></div>
+  <div class="row"><button type="button" id="print">印刷する</button></div>
+  <div class="result" id="out" aria-live="polite"><div id="pages"></div></div>
+</section>
+
+<p>A4の紙に印刷できる<strong>カレンダーを無料で作れます</strong>。予定を書き込める「1か月1枚」と、壁や手帳に貼れる「1年1枚」の2種類です。会員登録やダウンロードはいりません。2026年と2027年は、祝日と振替休日の名前も入ります。</p>
+
+<h2>使い方</h2>
+<ol>
+  <li>形と、始まりの月を選ぶ（年度のカレンダーなら4月にする）</li>
+  <li>「印刷する」を押すと、<strong>カレンダーの部分だけ</strong>が印刷される</li>
+  <li>紙の向きが合わないときは、印刷の画面で「横」か「縦」を選ぶ</li>
+</ol>
+
+<h2>家に印刷機がないとき</h2>
+<p>印刷の画面で、印刷先を<strong>「PDFとして保存」</strong>にすると、ファイルになります。それをコンビニの複合機のアプリなどに送れば印刷できます。スマホでも同じです。</p>
+
+<h2>きれいに印刷するコツ</h2>
+<ul>
+  <li>端が切れるときは、印刷の画面で「用紙に合わせる」を選ぶ</li>
+  <li>日付やサイトの名前が紙の端に出るときは、「ヘッダーとフッター」を外す</li>
+  <li>大きくしたいときは、A3に141%で拡大コピーする（<a href="{{base}}kami/">ほかの倍率</a>）</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>2028年からの祝日は入りますか？</dt>
+  <dd>まだ入りません。祝日は、国が日付を確定してから載せています。2028年の祝日は2027年2月ごろに発表される予定です。日付と曜日は2100年まで正しく出ます。</dd>
+  <dt>家族や職場で配ってもいいですか？</dt>
+  <dd>はい。家庭・学校・職場で、自由に印刷して配れます。</dd>
+  <dt>連休や曜日を調べるだけなら？</dt>
+  <dd><a href="{{base}}calendar/">カレンダー（祝日・連休つき）</a>のほうが見やすく、連休の一覧もあります。</dd>
+</dl>
+
+<script type="module">
+import { monthGrid, hasHolidays } from '{{base}}assets/js/lib/calendar.js';
+import { $, todayISO, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out'), W = ['日', '月', '火', '水', '木', '金', '土'];
+{ const [y, m] = todayISO().split('-').map(Number); $('#from').value = m === 12 ? `${y + 1}-01` : `${y}-${String(m).padStart(2, '0')}`; }
+const page = document.createElement('style'); document.head.append(page);
+const cls = (c) => (c.holiday ? 'hol' : c.dow === 0 ? 'sun' : c.dow === 6 ? 'sat' : '');
+function grid(y, m, mon, names) {
+  const head = Array.from({ length: 7 }, (_, i) => (i + (mon ? 1 : 0)) % 7);
+  return `<table class="cal"><thead><tr>${head.map((d) => `<th class="${d === 0 ? 'sun' : d === 6 ? 'sat' : ''}">${W[d]}</th>`).join('')}</tr></thead><tbody>${monthGrid(y, m, mon).map((w) => `<tr>${w.map((c) => (c ? `<td class="${cls(c)}">${c.day}${names && c.holiday ? `<i>${c.holiday}</i>` : ''}</td>` : '<td></td>')).join('')}</tr>`).join('')}</tbody></table>`;
+}
+function run() {
+  const year = $('#kind').value === 'year', mon = $('#mon').checked;
+  $('#countRow').hidden = year;
+  page.textContent = `@page{size:A4 ${year ? 'portrait' : 'landscape'};margin:10mm}`;
+  try {
+    const f = /^(\d{4})-(\d{2})$/.exec($('#from').value); if (!f) throw new Error('始まりの月を入れてください');
+    const list = Array.from({ length: year ? 12 : Number($('#count').value) }, (_, i) => { const n = Number(f[1]) * 12 + Number(f[2]) - 1 + i; return [Math.floor(n / 12), (n % 12) + 1]; });
+    const none = [...new Set(list.map((x) => x[0]))].filter((y) => !hasHolidays(y));
+    const [a, b] = [list[0], list.at(-1)];
+    const memo = (ys) => { const x = [...new Set(ys)].filter((y) => none.includes(y)); return x.length ? `<p class="small">※ ${x.join('年・')}年の祝日は入っていません。</p>` : ''; };
+    const body = year ? `<div class="pg"><h3>${a[1] === 1 ? `${a[0]}年` : `${a[0]}年${a[1]}月〜${b[0]}年${b[1]}月`}</h3><div class="y12">${list.map(([y, m]) => `<div><h4>${m}月</h4>${grid(y, m, mon, false)}</div>`).join('')}</div>${memo(list.map((x) => x[0]))}</div>`
+      : list.map(([y, m]) => `<div class="pg m1"><h3>${y}年${m}月</h3>${grid(y, m, mon, true)}${memo([y])}</div>`).join('');
+    out.innerHTML = `<div id="pages">${body}</div>`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#print').addEventListener('click', () => window.print());
+$('#tool').addEventListener('input', run);
+run();
+</script>

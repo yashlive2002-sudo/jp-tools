@@ -193,7 +193,7 @@ const mainGenerators = {
   'ken-table': () => {
     const f = (x) => Number(x.toFixed(1)).toLocaleString('ja-JP', { maximumFractionDigits: 1 });
     const rows = [0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 10].map((k) =>
-      `<tr><td>${k === 0.5 ? '半間' : `${k}間`}</td><td>${k * 6}尺</td><td>${f(convertLength(k, 'ken', 'cm'))}cm</td><td>${(k * 910).toLocaleString('ja-JP')}mm</td></tr>`).join('\n');
+      `<tr><td>${k === 0.5 ? '半間' : `${k}間`}</td><td>${k * 6}尺</td><td>${f(convertLength(k, 'ken', 'cm'))}cm</td><td>${(k * 1820).toLocaleString('ja-JP')}mm</td></tr>`).join('\n');
     return `<div class="table-wrap"><table><thead><tr><th>間</th><th>尺</th><th>正確な値（1間＝6尺）</th><th>910mmモジュールの図面</th></tr></thead><tbody>\n${rows}\n</tbody></table></div>`;
   },
   'waribiki-table': () => {

@@ -38,6 +38,9 @@ export function selfMedKojo({ paid, reimbursed = 0 }) {
 
 const floor1000 = (n) => Math.max(0, Math.floor(n / 1000) * 1000);
 
+/** 住民税の調整控除（扶養がない人の額）。課税所得が5万円より小さくなると、この控除も減る。 */
+const chosei = (kazei) => Math.min(kazei, 50000) * 0.05;
+
 /**
  * 控除で減る税金の目安。kazei は医療費控除を引く前の所得税の課税所得。
  * 住民税は基礎控除が所得税より小さく、課税所得が別になるので juminKazei で受け取る。
@@ -49,6 +52,7 @@ export function genzei({ kazei, juminKazei = kazei, deduction }) {
   const shotokuzeiBefore = shotokuzei(base);
   const shotokuzeiAfter = shotokuzei(floor1000(base - deduction));
   const shotoku = shotokuzeiBefore - shotokuzeiAfter;
-  const jumin = Math.floor(Math.min(deduction, floor1000(juminKazei)) / 10);
+  const before = floor1000(juminKazei), after = Math.max(0, before - deduction);
+  const jumin = Math.max(0, Math.floor((before - after) / 10 - (chosei(before) - chosei(after))));
   return { shotoku, jumin, total: shotoku + jumin };
 }

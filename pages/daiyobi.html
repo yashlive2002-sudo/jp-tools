@@ -1,0 +1,60 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist"><button type="button" data-tab="list">日付の一覧</button><button type="button" data-tab="which">この日は第何曜日？</button></div>
+  <div data-panel="list">
+    <fieldset class="row" id="nths" style="border:0;padding:0;margin:0"><legend>第何（いくつでも）</legend>
+      <label><input type="checkbox" value="1" id="n1"> 第1</label> <label><input type="checkbox" value="2" id="n2" checked> 第2</label> <label><input type="checkbox" value="3" id="n3"> 第3</label> <label><input type="checkbox" value="4" id="n4" checked> 第4</label> <label><input type="checkbox" value="5" id="n5"> 第5</label> <label><input type="checkbox" value="last" id="nl"> 最後</label></fieldset>
+    <div class="row"><label>曜日 <select id="dow"><option value="1">月曜日</option><option value="2" selected>火曜日</option><option value="3">水曜日</option><option value="4">木曜日</option><option value="5">金曜日</option><option value="6">土曜日</option><option value="0">日曜日</option></select></label></div>
+    <div class="row"><label>始まりの月 <input type="month" id="from"></label></div>
+  </div>
+  <div data-panel="which"><div class="row"><label>日付 <input type="date" id="date"></label></div></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>「第2・第4火曜日」のような、<strong>毎月決まった曜日の日付</strong>を1年分まとめて出します。資源ごみや粗大ごみの日、病院や店の定休日、集まりの予定を書き写すときに使えます。日付から「第何の何曜日か」を調べることもできます。</p>
+
+<h2>第2火曜日と「2週目の火曜日」は違うことがある</h2>
+<p><strong>第2火曜日は、その月で2回目の火曜日</strong>です。カレンダーの2行目とは限りません。</p>
+<p>たとえば2027年1月は金曜日から始まるので、1回目の火曜日は5日、2回目は12日です。カレンダーでは5日が2行目、12日が3行目にあります。「2週目」と書かれた案内は、どちらの意味か確かめると安心です。</p>
+
+<h2>第何曜日かは、日付でわかる</h2>
+<!--gen:daiyobi-range-->
+<p class="small">どの曜日でも同じです。たとえば15日なら、何曜日でも必ず「第3」になります。</p>
+
+<h2>第○曜日で決まる記念日と祝日（2027年）</h2>
+<!--gen:daiyobi-days-->
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>第5火曜日がない月はどうなりますか？</dt>
+  <dd>その月は「なし」と表示します。第5がある曜日は、30日の月なら2つ、31日の月なら3つだけです。</dd>
+  <dt>祝日と重なったら、ごみの収集はありますか？</dt>
+  <dd>市区町村によって違います。このツールは2026年と2027年の祝日と重なる日に印をつけるので、その日は地域の案内を確認してください。</dd>
+  <dt>「隔週」と「第2・第4」は同じですか？</dt>
+  <dd>違います。隔週は2週間おき、第2・第4は毎月2回です。第5週がある月のあとは、第4から次の第2までが3週間あきます。</dd>
+</dl>
+
+<script type="module">
+import { list, which, DOW } from '{{base}}assets/js/lib/daiyobi.js';
+import { parseISODate } from '{{base}}assets/js/lib/dates.js';
+import { $, tabs, todayISO, showError } from '{{base}}assets/js/ui.js';
+const tool = $('#tool'), out = $('#out'), today = todayISO();
+$('#from').value = today.slice(0, 7); $('#date').value = today;
+tabs(tool);
+function run() {
+  try {
+    if (tool.querySelector('[data-tab="which"]').getAttribute('aria-selected') === 'true') {
+      const t = parseISODate($('#date').value); if (!Number.isFinite(t)) throw new Error('日付を入れてください');
+      const w = which(t);
+      out.innerHTML = `<span class="big">第${w.nth}${DOW[w.dow]}曜日</span>${w.last ? `<br>この月の最後の${DOW[w.dow]}曜日でもあります。` : ''}`; return;
+    }
+    const m = /^(\d{4})-(\d{2})$/.exec($('#from').value); if (!m) throw new Error('始まりの月を入れてください');
+    const picked = [...tool.querySelectorAll('#nths input:checked')].map((x) => (x.value === 'last' ? 'last' : Number(x.value))), dow = Number($('#dow').value);
+    const rows = list({ year: Number(m[1]), month: Number(m[2]), nths: picked, dow });
+    const next = rows.flatMap((r) => r.days.map((d) => ({ ...r, ...d }))).find((d) => `${d.year}-${String(d.month).padStart(2, '0')}-${String(d.day).padStart(2, '0')}` >= today);
+    out.innerHTML = `${picked.map((k) => (k === 'last' ? '最後' : `第${k}`)).join('・')}の${DOW[dow]}曜日${next ? `<br><span class="big">次は ${next.month}月${next.day}日</span>` : ''}
+      <table style="margin-top:8px"><tbody>${rows.map((r, i) => `<tr><th>${i === 0 || r.month === 1 ? `${r.year}年<br>` : ''}${r.month}月</th><td>${r.days.length ? r.days.map((d) => `${d.day}日${d.holiday ? `<span class="small">（${d.holiday}）</span>` : ''}`).join('、') : 'なし'}</td></tr>`).join('')}</tbody></table>`;
+  } catch (e) { showError(out, e.message); }
+}
+tool.addEventListener('input', run); tool.addEventListener('click', (e) => { if (e.target.dataset.tab) run(); });
+run();
+</script>
