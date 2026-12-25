@@ -1,0 +1,75 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" data-tab="ratio">比を調べる</button>
+    <button type="button" data-tab="resize">比を保って変える</button>
+    <button type="button" data-tab="print">印刷の画素数</button>
+  </div>
+  <div data-panel="ratio print">
+    <div class="row"><label>幅 <input type="number" id="w" inputmode="decimal" min="0" step="any" value="1920" style="width:6em"></label><label>高さ <input type="number" id="h" inputmode="decimal" min="0" step="any" value="1080" style="width:6em"></label></div>
+  </div>
+  <div data-panel="resize">
+    <div class="row"><label>比 <input type="number" id="rw" inputmode="decimal" min="0" step="any" value="16" style="width:5em" aria-label="比の幅"></label> : <input type="number" id="rh" inputmode="decimal" min="0" step="any" value="9" style="width:5em" aria-label="比の高さ"></div>
+    <div class="row"><select id="side" aria-label="決まっているほう"><option value="w">幅</option><option value="h">高さ</option></select> を <input type="number" id="len" inputmode="decimal" min="0" step="any" value="1280" style="width:6em" aria-label="長さ"> にする</div>
+    <p class="small">比には、もとの画像の幅と高さをそのまま入れても計算できます。</p>
+  </div>
+  <div data-panel="print">
+    <div class="row"><label>用紙 <select id="paper"><!--gen:aspect-papers--></select></label></div>
+  </div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>画像や動画、画面の<strong>縦横比（アスペクト比）</strong>を計算します。比を保ったまま大きさを変えたときの幅と高さや、写真をきれいに印刷するのに必要な画素数もわかります。</p>
+
+<h2>よくある縦横比</h2>
+<!--gen:aspect-common-->
+
+<h2>印刷に必要な画素数</h2>
+<!--gen:aspect-print-->
+<p class="small">余白なしで印刷する場合です。手に取って見る写真は300dpi、少し離れて見るものは200dpiくらいが目安です。</p>
+
+<h2>計算のしかた</h2>
+<ul>
+  <li><strong>縦横比</strong>：幅と高さを最大公約数で割ります。1920と1080なら120で割って16:9です</li>
+  <li><strong>高さを求める</strong>：幅 × 比の高さ ÷ 比の幅。幅1280で16:9なら、1280×9÷16＝720です</li>
+  <li><strong>印刷の画素数</strong>：長さ（mm）÷ 25.4 × dpi。1インチが25.4mmだからです</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>1366×768は16:9ですか？</dt>
+  <dd>正確には683:384ですが、16:9とほとんど同じ（差は0.1%未満）なので、16:9の画面として扱われます。</dd>
+  <dt>比の違う用紙に印刷するとどうなりますか？</dt>
+  <dd>端が切れるか、余白ができます。スマホの写真に多い4:3をL判（約3:2）に印刷すると、上下か左右が少し切れます。</dd>
+  <dt>小さい画像を大きくすると、きれいになりますか？</dt>
+  <dd>画素数を増やしても、もとの写真にない細かさは増えません。もとの大きい画像を使ってください。</dd>
+</dl>
+
+<script type="module">
+import { ratio, resize, need, dpiOn, PAPERS } from '{{base}}assets/js/lib/aspect.js';
+import { $, num, showError, tabs } from '{{base}}assets/js/ui.js';
+tabs($('#tool'));
+const out = $('#out'), v = (s) => num($(s).value);
+let mode = 'ratio';
+const f = (x) => x.toLocaleString('ja-JP', { maximumFractionDigits: 2 });
+function run() {
+  try {
+    if (mode === 'resize') {
+      const side = $('#side').value, r = resize({ rw: v('#rw'), rh: v('#rh'), [side]: v('#len') });
+      const whole = Number.isInteger(r.w) && Number.isInteger(r.h);
+      out.innerHTML = `<span class="big">${f(r.w)} × ${f(r.h)}</span>${whole ? '' : `<br>画素で使うなら ${f(Math.round(r.w))} × ${f(Math.round(r.h))}`}`;
+      return;
+    }
+    const w = v('#w'), h = v('#h');
+    if (mode === 'print') {
+      const p = $('#paper').value, d = dpiOn(p, w, h), n = need(p, 300), land = w >= h, [a, b] = land ? [n.long, n.short] : [n.short, n.long];
+      out.innerHTML = `<span class="big">${d >= 300 ? 'きれいに印刷できます' : d >= 200 ? 'ふつうに見られます' : d >= 150 ? '少し粗く見えます' : '粗く見えます'}</span><br>${PAPERS[p][0]}いっぱいに印刷すると、約${d.toLocaleString('ja-JP')}dpiです。<br>300dpiに必要な大きさ：${f(a)} × ${f(b)}`;
+      return;
+    }
+    const r = ratio(w, h);
+    out.innerHTML = `<span class="big">${f(r.w)}:${f(r.h)}</span><br>${r.near ? (r.near.exact ? `${r.near.use}に使われる比です。` : `<strong>${r.near.name}</strong> とほぼ同じです（${r.near.use}）。`) : 'よく使われる比には当てはまりません。'}<br><span class="small">高さを1とすると、幅は ${r.value.toLocaleString('ja-JP', { maximumFractionDigits: 3 })}${Number.isInteger(w) && Number.isInteger(h) && w * h >= 1e5 ? `。約${f((w * h) / 1e6)}メガピクセル` : ''}</span>`;
+  } catch (e) { showError(out, e.message); }
+}
+document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.tab; run(); }));
+$('#tool').addEventListener('input', run);
+run();
+</script>

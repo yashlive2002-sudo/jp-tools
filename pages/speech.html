@@ -1,0 +1,64 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" data-tab="time">原稿から時間</button>
+    <button type="button" data-tab="len">時間から文字数</button>
+  </div>
+  <div data-panel="time">
+    <label for="t" class="small">原稿（入力内容は送信されません）</label>
+    <textarea id="t" style="min-height:140px" placeholder="ここに原稿を貼り付けます"></textarea>
+    <div class="row"><label>または文字数 <input type="number" id="n" inputmode="numeric" min="0" value="900" style="width:6em"> 字</label></div>
+  </div>
+  <div class="row" data-panel="len"><label><input type="number" id="m" inputmode="decimal" min="0" step="0.5" value="3" style="width:5em" aria-label="分"> 分</label><label><input type="number" id="s" inputmode="numeric" min="0" max="59" value="0" style="width:5em" aria-label="秒"> 秒</label></div>
+  <div class="row"><label>速さ <select id="v"><!--gen:speech-speeds--></select></label></div>
+  <div class="row"><label>間を取る時間の合計 <input type="number" id="p" inputmode="numeric" min="0" value="0" style="width:5em"> 秒</label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>スピーチ、発表、動画のナレーションの<strong>原稿を読むのに何分かかるか</strong>を計算します。逆に、「3分で話すには何文字か」も出せます。</p>
+
+<h2>時間と文字数の早見表</h2>
+<!--gen:speech-table-->
+
+<h2>速さの目安</h2>
+<ul>
+  <li><strong>1分に300字</strong>：聞き取りやすい速さの目安としてよく使われます。迷ったら、これで計算してください</li>
+  <li><strong>1分に250字</strong>：式典のあいさつや、年配の人・子どもが多い場でゆっくり話すとき</li>
+  <li><strong>1分に350字</strong>：慣れた人の発表や、短い動画のナレーション</li>
+</ul>
+
+<h2>時間どおりに終わらせるコツ</h2>
+<ul>
+  <li>緊張すると早口になり、拍手や笑いの間では止まります。<strong>持ち時間の9割</strong>で終わる長さにしておくと安心です</li>
+  <li>スライドを切り替える間や質問の時間は、「間を取る時間」に入れてください</li>
+  <li>最後は声に出して読み、<a href="{{base}}timer/">ストップウォッチ</a>で計ってください。自分の速さがわかると、次からの見積もりが正確になります</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>句読点や空白は数えますか？</dt>
+  <dd>句読点は数えます。空白と改行は数えません。</dd>
+  <dt>漢字が多いと、時間は変わりますか？</dt>
+  <dd>変わります。「承る」は2文字でも、読むと「うけたまわる」の6音です。漢字や数字、英語の略語が多い原稿は、計算より長くかかると考えてください。</dd>
+  <dt>結婚式のスピーチは何文字くらいですか？</dt>
+  <dd>3分なら900字前後です。長くても5分、1,500字までにまとめると聞きやすくなります。</dd>
+</dl>
+
+<script type="module">
+import { count, seconds, chars, ms } from '{{base}}assets/js/lib/speech.js';
+import { $, num, showError, tabs } from '{{base}}assets/js/ui.js';
+tabs($('#tool'));
+const out = $('#out'), x = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
+let mode = 'time';
+function run() {
+  try {
+    const v = Number($('#v').value), p = x('#p');
+    if (mode === 'len') { const sec = Math.round(x('#m') * 60 + x('#s')); out.innerHTML = `<span class="big">約${chars(sec, v, p).toLocaleString('ja-JP')}字</span><br>400字詰めの原稿用紙で 約${(chars(sec, v, p) / 400).toFixed(1)}枚です。`; return; }
+    const text = $('#t').value.trim(), n = text ? count(text) : x('#n');
+    if (!(n >= 0 && n <= 1e6)) throw new Error('文字数は0〜100万字で入れてください');
+    out.innerHTML = `<span class="big">約${ms(seconds(n, v, p))}</span><br>${n.toLocaleString('ja-JP')}字（空白と改行を除く）${p ? `。間の ${ms(p)} を含みます` : ''}`;
+  } catch (e) { showError(out, e.message); }
+}
+document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.tab; run(); }));
+$('#tool').addEventListener('input', run);
+run();
+</script>
