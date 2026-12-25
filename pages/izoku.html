@@ -1,0 +1,79 @@
+<section class="tool" id="tool">
+  <div class="row"><label>亡くなった人 <select id="type"><option value="kosei">会社員・公務員（厚生年金に加入中）</option><option value="kokunen">自営業など（国民年金だけ）</option></select></label></div>
+  <div class="row"><label>受け取る人 <select id="who"><option value="wife">妻</option><option value="husband">夫</option></select></label> <label><input type="number" id="age" inputmode="numeric" value="40" min="18" max="64" style="width:5em"> 歳</label></div>
+  <div class="row"><label>子の人数（高校を卒業する年度まで） <input type="number" id="children" inputmode="numeric" value="2" min="0" max="20" style="width:5em"> 人</label></div>
+  <div id="kosei-rows">
+    <div class="row"><label>会社員だった年数 <input type="number" id="years" inputmode="decimal" value="15" min="0" max="54" step="any" style="width:5em"> 年</label></div>
+    <div class="row"><label>平均の月給（額面） <input type="number" id="pay" inputmode="decimal" value="32" min="0" step="any" style="width:6em"> 万円</label></div>
+    <div class="row"><label>平均のボーナス（1年の合計） <input type="number" id="bonus" inputmode="decimal" value="80" min="0" step="any" style="width:6em"> 万円</label></div>
+  </div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>家計を支える人が亡くなったとき、残された夫か妻が受け取れる<strong>遺族年金</strong>の目安を計算します。遺族年金には税金がかかりません。必要な生命保険の額を考えるときにも使えます。</p>
+
+<h2>遺族年金は2種類</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th></th><th>遺族基礎年金</th><th>遺族厚生年金</th></tr></thead>
+  <tbody>
+    <tr><th>亡くなった人</th><td>国民年金の加入者（会社員も含む）</td><td>会社員・公務員など</td></tr>
+    <tr><th>受け取れる人</th><td><strong>子のいる</strong>夫か妻、または子</td><td>夫か妻、子、父母、孫、祖父母のうち、順位がいちばん高い人</td></tr>
+    <tr><th>額（年）</th><td>847,300円＋子の加算</td><td>亡くなった人の厚生年金の4分の3</td></tr>
+  </tbody>
+</table></div>
+
+<h2>子の人数と遺族基礎年金</h2>
+<!--gen:izoku-table-->
+<p class="small">「子」は、18歳になった年度の3月31日まで（障害等級1・2級なら20歳未満）です。子がその年齢を過ぎると、加算が減り、最後の子が過ぎると基礎年金は終わります。</p>
+
+<h2>子がいないときの条件</h2>
+<ul>
+  <li><strong>自営業など（国民年金だけ）</strong>：遺族年金はありません</li>
+  <li><strong>会社員の妻</strong>：30歳未満は5年間だけ。30歳以上は続けて受け取れます。40歳から65歳になるまでは、年635,500円の加算（中高齢寡婦加算）がつきます</li>
+  <li><strong>会社員の夫</strong>：妻が亡くなったときに55歳以上の場合だけ。受け取りは60歳からです</li>
+</ul>
+
+<h2>2028年4月から変わる予定です</h2>
+<p>厚生労働省によると、遺族厚生年金の見直しが2028年4月に施行される予定です。子のいない夫婦では男女の差をなくし、60歳になる前に配偶者を亡くした場合は<strong>原則5年間</strong>の年金になります。その間の額は、今の約1.3倍に増えます。女性は段階的に進み、施行直後に新しく対象になるのは2028年度末に40歳未満の人です。すでに受け取っている人は今のままです。子がいる場合は、子が18歳になる年度の終わりまでは今と同じしくみで、子の加算は増えます。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>会社員の年数が短いと、少なくなりますか？</dt>
+  <dd>会社員のうちに亡くなった場合は、25年に満たなくても<strong>25年分</strong>として計算します。</dd>
+  <dt>保険料を払っていないと、もらえませんか？</dt>
+  <dd>加入する期間の3分の2以上で、納付か免除の手続きをしていることが必要です。2036年3月末までは、65歳未満なら直近1年間に未納がなければよいことになっています。</dd>
+  <dt>共働きでも受け取れますか？</dt>
+  <dd>亡くなった人に生計を維持されていたことが条件です。残された人の収入が多いと対象にならないことがあるので、年金事務所で確認してください。</dd>
+  <dt>自分の年金と両方もらえますか？</dt>
+  <dd>65歳からは、自分の厚生年金が先に支払われ、遺族厚生年金はその分を差し引いた額になります。このツールは、65歳になる前の額です。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>日本年金機構 <a href="https://www.nenkin.go.jp/service/jukyu/seido/izokunenkin/jukyu-yoken/20150401-04.html" rel="noopener">遺族基礎年金</a>、<a href="https://www.nenkin.go.jp/service/jukyu/seido/izokunenkin/jukyu-yoken/20150424.html" rel="noopener">遺族厚生年金</a></li>
+  <li>厚生労働省 <a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000147284_00020.html" rel="noopener">遺族厚生年金の見直しについて</a></li>
+</ul>
+<p class="small">2026年（令和8年）12月確認。2026年度の額です。会社員の分は、入力した平均の月給がずっと続いたとした目安で、2003年3月以前の期間は計算が変わります。実際に受け取れるかどうかと額は、年金事務所で確認してください。</p>
+
+<script type="module">
+import { izoku } from '{{base}}assets/js/lib/nenkin3.js';
+import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+const v = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
+const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
+const NOTE = { five: '30歳未満で子のいない妻は、遺族厚生年金を受け取れるのは5年間だけです。', husband: '子のいない夫は、妻が亡くなったときに55歳以上でないと受け取れません。', from60: '受け取りは60歳からです。', child: '55歳未満の夫の場合、遺族厚生年金は子が受け取ります。', none: '国民年金だけの人が亡くなった場合、子がいないと遺族年金はありません。条件を満たすと、寡婦年金や死亡一時金を受け取れることがあります。' };
+function run() {
+  try {
+    const type = $('#type').value;
+    $('#kosei-rows').hidden = type === 'kokunen';
+    const children = v('#children');
+    const r = izoku({ type, who: $('#who').value, age: num($('#age').value), children, years: v('#years'), pay: v('#pay') * 10000, bonus: v('#bonus') * 10000 });
+    out.innerHTML = `<span class="big">${r.total ? `1か月 約${yen(r.monthly)}` : '受け取れる年金はありません'}</span>${r.total ? `<div>1年で 約${yen(r.total)}</div>
+      <div class="table-wrap" style="margin-top:8px"><table><thead><tr><th>内訳</th><th>1年の額</th></tr></thead><tbody>${row('遺族基礎年金', yen(r.kiso))}${type === 'kosei' ? row('遺族厚生年金（目安）', yen(r.kosei)) : ''}${r.kafu ? row('中高齢寡婦加算（65歳まで）', yen(r.kafu)) : ''}</tbody></table></div>` : ''}
+      ${r.note ? `<div class="small">${NOTE[r.note]}</div>` : ''}${children && type === 'kosei' && $('#who').value === 'wife' ? '<div class="small">子が高校を卒業する年度を過ぎて基礎年金が終わると、40歳以上65歳未満の妻には年635,500円の加算がつきます。</div>' : ''}`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+$('#tool').addEventListener('change', run);
+run();
+</script>

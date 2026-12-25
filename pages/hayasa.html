@@ -1,0 +1,69 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="time">時間を出す</button>
+    <button type="button" role="tab" data-tab="speed">速さを出す</button>
+    <button type="button" role="tab" data-tab="dist">距離を出す</button>
+  </div>
+  <div data-panel="time speed"><div class="row"><label>距離 <input type="number" id="d" inputmode="decimal" value="42.195" min="0" step="any"></label> <label><select id="du" aria-label="距離の単位"><option value="km">km</option><option value="m">m</option></select></label></div></div>
+  <div data-panel="time dist"><div class="row"><label>速さ <input type="number" id="v" inputmode="decimal" value="10" min="0" step="any"></label> <label><select id="vu" aria-label="速さの単位"><option value="kmh">時速（km）</option><option value="mmin">分速（m）</option><option value="ms">秒速（m）</option></select></label></div></div>
+  <div data-panel="speed dist"><div class="row">時間 <label><input type="number" id="h" inputmode="decimal" value="4" min="0" step="any" style="width:4.5em"> 時間</label> <label><input type="number" id="m" inputmode="decimal" value="0" min="0" step="any" style="width:4.5em"> 分</label> <label><input type="number" id="s" inputmode="decimal" value="0" min="0" step="any" style="width:4.5em"> 秒</label></div></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>速さ・時間・距離のうち、2つから残りの1つを計算します。時速・分速・秒速の変換と、ランニングの<strong>1kmあたりのペース</strong>も出ます。</p>
+
+<h2>公式</h2>
+<ul>
+  <li>速さ ＝ 距離 ÷ 時間</li>
+  <li>時間 ＝ 距離 ÷ 速さ</li>
+  <li>距離 ＝ 速さ × 時間</li>
+</ul>
+<p>計算する前に、<strong>単位をそろえます</strong>。時速に合わせるなら、30分は0.5時間、15分は0.25時間です。</p>
+
+<h2>時速・分速・秒速の変換</h2>
+<ul>
+  <li>時速（km）→ 分速（m）：1000をかけて60で割る。時速60kmは分速1,000m</li>
+  <li>時速（km）→ 秒速（m）：3.6で割る。時速72kmは秒速20m</li>
+  <li>秒速（m）→ 時速（km）：3.6をかける。秒速10mは時速36km</li>
+</ul>
+
+<h2>マラソンのペースとゴールタイム</h2>
+<!--gen:pace-table-->
+<p class="small">ハーフは21.0975km、フルは42.195km。最後まで同じペースで走った場合です。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>「時速4km」は、1分で何m進みますか？</dt>
+  <dd>4,000m ÷ 60 ＝ 約67mです。1kmを歩くには15分かかります。</dd>
+  <dt>行きと帰りで速さが違うとき、平均の速さは？</dt>
+  <dd>2つの速さを足して2で割るのではなく、往復の距離を、かかった時間の合計で割ります。12kmの道を行きは時速6km、帰りは時速4kmなら、24km ÷ 5時間 ＝ 時速4.8kmです。</dd>
+</dl>
+
+<script type="module">
+import { DIST, SPEED, seconds, speed, time, distance, hms } from '{{base}}assets/js/lib/hayasa.js';
+import { $, num, showError, tabs } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+let mode = 'time';
+const f = (x, d = 3) => x.toLocaleString('ja-JP', { maximumFractionDigits: d });
+const v = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
+function run() {
+  try {
+    const d = () => num($('#d').value) * DIST[$('#du').value], ms = () => num($('#v').value) * SPEED[$('#vu').value], t = () => seconds(v('#h'), v('#m'), v('#s'));
+    if (mode === 'time') {
+      const sec = time(d(), ms());
+      out.innerHTML = `<span class="big">${hms(sec)}</span><div>${f(sec / 60, 2)}分・${f(sec / 3600)}時間</div><div>1kmあたり ${hms(1000 / ms())}</div>`;
+    } else if (mode === 'speed') {
+      const r = speed(d(), t());
+      out.innerHTML = `<span class="big">時速 ${f(r.kmh)}km</span><div>分速 ${f(r.mmin)}m・秒速 ${f(r.ms)}m</div><div>1kmあたり ${hms(r.pace)}</div>`;
+    } else {
+      const m = distance(ms(), t());
+      out.innerHTML = `<span class="big">${m >= 1000 ? `${f(m / 1000)}km` : `${f(m, 2)}m`}</span><div>${f(m, 1)}m</div>`;
+    }
+  } catch (e) { showError(out, e.message); }
+}
+tabs($('#tool'));
+$('#tool').querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.tab; run(); }));
+$('#tool').addEventListener('input', run);
+$('#tool').addEventListener('change', run);
+run();
+</script>

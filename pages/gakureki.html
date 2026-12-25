@@ -1,0 +1,69 @@
+<section class="tool" id="tool">
+  <div class="row"><label>生年月日 <input type="date" id="birth" value="2003-05-01" min="1930-01-01" max="2030-12-31"></label></div>
+  <div class="row"><label>高校（中学）のあとの進学先 <select id="course"><option value="univ">大学（4年制）</option><option value="univ6">大学（6年制：医・歯・薬など）</option><option value="junior">短期大学（2年制）</option><option value="senmon">専門学校（2年制）</option><option value="kosen">高等専門学校（5年制）</option><option value="none">進学していない</option></select></label></div>
+  <div class="row" id="grad-row"><label>大学院 <select id="grad"><option value="0">行っていない</option><option value="2">修士（2年）</option><option value="5">修士＋博士（5年）</option></select></label></div>
+  <div class="row" id="gap-row"><label>浪人など <input type="number" id="wait" inputmode="numeric" value="0" min="0" max="10" style="width:4em"> 年</label> <label>留年・休学 <input type="number" id="repeat" inputmode="numeric" value="0" min="0" max="10" style="width:4em"> 年</label></div>
+  <div class="row"><label>表示 <select id="era"><option value="w">和暦（令和・平成）</option><option value="s">西暦</option></select></label> <button type="button" id="copy">コピー</button></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>生年月日を入れると、<strong>履歴書の学歴欄に書く入学・卒業の年月</strong>がわかります。浪人・留年、短大・専門学校・高専、大学院にも対応しています。</p>
+
+<h2>生まれ年別の早見表</h2>
+<!--gen:gakureki-table-->
+<p class="small">浪人・留年がない場合。左の列は、その年の4月2日から翌年4月1日までに生まれた人です。1月1日〜4月1日生まれ（早生まれ）の人は、1つ前の年の行を見てください。</p>
+
+<h2>履歴書の学歴の書き方</h2>
+<ul>
+  <li>1行目の中央に「学歴」と書き、次の行から古い順に書きます</li>
+  <li>中学校の卒業か、高校の入学から書くのが一般的です</li>
+  <li>学校名は略さず、「○○県立○○高等学校 普通科 入学」のように正式な名前で書きます</li>
+  <li>和暦か西暦のどちらかに、<strong>履歴書全体でそろえます</strong></li>
+  <li>在学中なら「卒業見込み」、大学院は「修了」と書きます</li>
+</ul>
+
+<h2>年の区切りに注意</h2>
+<ul>
+  <li>2019年3月に卒業した人は<strong>平成31年3月</strong>です。令和元年は2019年5月からです</li>
+  <li>「2022年度の卒業」は、2023年3月の卒業を指します。年度と年を間違えないようにしましょう</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>4月1日生まれは、どちらの学年ですか？</dt>
+  <dd>前の学年（早生まれ）です。法律では、年齢は誕生日の前日が終わるときに増えるため、4月1日生まれの人は3月31日に満6歳になり、翌日の4月から小学校に入ります。</dd>
+  <dt>浪人したことは書きますか？</dt>
+  <dd>書く必要はありません。高校の卒業と大学の入学の年月を書けば伝わります。</dd>
+  <dt>中退したときは？</dt>
+  <dd>「中途退学」と、その年月を書きます。このツールでは出せないので、退学した年月を確かめてください。</dd>
+</dl>
+<p class="small">入学は4月、卒業は3月として計算しています。9月入学・卒業などの場合は、卒業証書の年月に合わせてください。</p>
+
+<script type="module">
+import { gakureki } from '{{base}}assets/js/lib/gakureki.js';
+import { $, num, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+let text = '';
+function run() {
+  try {
+    const course = $('#course').value, univ = course.startsWith('univ');
+    $('#grad-row').hidden = !univ; $('#gap-row').hidden = course === 'none';
+    const [y, m, d] = ($('#birth').value || '0-0-0').split('-').map(Number);
+    if (y && (y < 1930 || y > 2030)) throw new Error('生年月日は1930〜2030年で入れてください');
+    const v = (s) => (course === 'none' || $(s).value.trim() === '' ? 0 : num($(s).value));
+    const r = gakureki({ y, m, d, course, wait: v('#wait'), repeat: v('#repeat'), grad: univ ? Number($('#grad').value) : 0 });
+    const w = $('#era').value === 'w', date = (x) => `${w ? x.wareki : `${x.year}年`}${x.month}月`;
+    text = r.rows.map((x) => `${date(x)}\t${x.name} ${x.what}`).join('\n');
+    out.innerHTML = `<span class="big">${r.rows.at(-1).name} ${r.rows.at(-1).what}は ${date(r.rows.at(-1))}</span>
+      <div class="table-wrap" style="margin-top:8px"><table><thead><tr><th>年月</th><th>学歴</th></tr></thead><tbody>${r.rows.map((x) => `<tr><th>${date(x)}</th><td>${x.name} ${x.what}</td></tr>`).join('')}</tbody></table></div>`;
+  } catch (e) { text = ''; showError(out, e.message); }
+}
+$('#copy').addEventListener('click', async () => {
+  if (!text) return;
+  try { await navigator.clipboard.writeText(text); $('#copy').textContent = 'コピーしました'; } catch { $('#copy').textContent = 'コピーできませんでした'; }
+  setTimeout(() => { $('#copy').textContent = 'コピー'; }, 1500);
+});
+$('#tool').addEventListener('input', run);
+$('#tool').addEventListener('change', run);
+run();
+</script>

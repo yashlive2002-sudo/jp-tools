@@ -1,0 +1,29 @@
+// 生年月日から、入学・卒業の年月を出す（履歴書用）。DOM に触らない純粋関数。
+// 学年は4月2日〜翌年4月1日生まれで区切る（学校教育法施行の考え方。4月1日生まれは前の学年）。
+import { isValidDate, toWareki, formatEraYear } from './wareki.js';
+
+export const COURSES = { none: ['', 0], univ: ['大学', 4], univ6: ['大学（6年制）', 6], junior: ['短期大学', 2], senmon: ['専門学校', 2], kosen: ['高等専門学校', 5] };
+
+/** 小学校に入る年。 */
+export function entryYear(y, m, d) {
+  if (!isValidDate(y, m, d)) throw new Error('生年月日を正しく入れてください');
+  return y + (m < 4 || (m === 4 && d === 1) ? 6 : 7);
+}
+const pt = (year, month) => { const w = toWareki(year, month, 1); return { year, month, wareki: `${w.era}${formatEraYear(w.year)}年` }; };
+
+/** wait は入学までに空いた年数（浪人など）、repeat は長くかかった年数（留年・休学）、grad は大学院の年数（0・2・5）。 */
+export function gakureki({ y, m, d, course = 'univ', wait = 0, repeat = 0, grad = 0 }) {
+  if (!(course in COURSES)) throw new Error('進学先を選んでください');
+  for (const [v, name] of [[wait, '入学までの年数'], [repeat, '長くかかった年数']]) if (!Number.isInteger(v) || v < 0 || v > 10) throw new Error(`${name}は0〜10の整数で入れてください`);
+  const e = entryYear(y, m, d), rows = [];
+  const add = (name, from, years, end = '卒業') => { rows.push({ name, what: '入学', ...pt(from, 4) }, { name, what: end, ...pt(from + years, 3) }); return from + years; };
+  add('小学校', e, 6);
+  let next = add('中学校', e + 6, 3);
+  if (course === 'kosen') next = add('高等専門学校', next + wait, 5 + repeat);
+  else {
+    next = add('高等学校', next, 3);
+    if (course !== 'none') next = add(COURSES[course][0], next + wait, COURSES[course][1] + repeat);
+  }
+  if (grad && course.startsWith('univ')) next = add(grad === 5 ? '大学院（修士・博士）' : '大学院（修士）', next, grad, '修了');
+  return { entry: e, rows, last: next };
+}
