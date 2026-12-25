@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, existsSync } fr
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { site, categories, tools, related } from '../site.config.mjs';
+import { guides } from '../guides.config.mjs';
 import { generators } from './generators.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -61,7 +62,7 @@ ${ld}
 ${body}
 </main>
 <footer class="site-footer">
-<nav class="footer-nav">${nav}</nav>
+<nav class="footer-nav"><div><h2>場面から探す</h2><ul>${guides.map((g) => `<li><a href="${rel(`guide/${g.slug}/`)}">${esc(g.title)}</a></li>`).join('')}</ul></div>${nav}</nav>
 <p><a href="${rel('about/')}">このサイトについて</a> ・ <a href="${rel('privacy/')}">プライバシーポリシー</a></p>
 <p class="small">計算結果は目安です。大切な手続きでは、必ず公式の情報でご確認ください。</p>
 </footer>
@@ -110,11 +111,18 @@ write('', layout({
   body: `<h1>${esc(site.name)}</h1><p class="lead">${esc(site.tagline)}。</p>
 <div class="find"><input type="search" id="find" placeholder="ツールを探す（例: 手取り、育休、坪）" aria-label="ツールを探す" autocomplete="off"></div>
 <ul class="jump">${categories.filter((c) => tools.some((t) => t.category === c.id)).map((c) => `<li><a href="#${c.id}">${esc(c.name)}</a></li>`).join('')}</ul>
+<div class="scenes"><h2>場面から探す</h2><ul class="jump">${guides.map((g) => `<li><a href="${rel(`guide/${g.slug}/`)}">${esc(g.title)}</a></li>`).join('')}</ul></div>
 <p id="none" role="status" hidden>見つかりませんでした。別の言葉でお試しください。</p>
 ${cards}`,
   jsonLd: [orgLd],
   scripts: `<script type="module" src="${rel('assets/js/top.js')}"></script>`,
 }));
+
+// そのツールを使う場面のまとめページへのリンク（最大3つ）
+function guideLinks(slug) {
+  const hit = guides.filter((g) => g.steps.some((s) => s.use.some(([u]) => u === slug))).slice(0, 3);
+  return hit.length ? `<h2>場面から探す</h2><ul class="jump">${hit.map((g) => `<li><a href="${rel(`guide/${g.slug}/`)}">${esc(g.title)}</a></li>`).join('')}</ul>` : '';
+}
 
 // ツールページ
 for (const t of tools) {
@@ -131,7 +139,7 @@ for (const t of tools) {
 <h1>${esc(t.h1)}</h1>
 <p class="lead">${esc(t.description)}</p>
 ${body}
-<aside class="related"><h2>あわせて使うツール</h2><ul class="cards">${relatedList}</ul></aside>
+<aside class="related"><h2>あわせて使うツール</h2><ul class="cards">${relatedList}</ul>${guideLinks(t.slug)}</aside>
 <p class="small updated">最終更新: ${esc(t.updated)}</p>`,
     jsonLd: [
       { '@context': 'https://schema.org', '@type': 'WebApplication', name: t.title, url: abs(`${t.slug}/`),
@@ -143,6 +151,30 @@ ${body}
     ],
     scripts,
     ogp: t.slug,
+  }));
+}
+
+// 場面から探す（まとめページ）
+for (const g of guides) {
+  const path = `guide/${g.slug}/`;
+  const steps = g.steps.map((s, i) => `<h2>${i + 1}. ${esc(s.h)}</h2><p>${esc(s.p)}</p><ul class="cards">${s.use.map(([slug, why]) => {
+    const t = tools.find((x) => x.slug === slug);
+    if (!t) throw new Error(`guide ${g.slug}: ツール ${slug} がない`);
+    return `<li class="card"><a href="${rel(`${slug}/`)}"><strong>${esc(t.title)}</strong><span>わかること：${esc(why)}</span></a></li>`;
+  }).join('')}</ul>`).join('\n');
+  const others = guides.filter((x) => x !== g).map((x) => `<li><a href="${rel(`guide/${x.slug}/`)}">${esc(x.title)}</a></li>`).join('');
+  write(path, layout({
+    path, title: g.title, description: g.description,
+    body: `<nav class="crumbs"><a href="${rel('')}">トップ</a> › 場面から探す</nav>
+<h1>${esc(g.h1)}</h1>
+<p class="lead">${esc(g.lead)}</p>
+${steps}
+<p class="small">制度の説明の出典は、それぞれのツールのページにあります。目安としてお使いいただき、手続きの前に公式の情報で確認してください。</p>
+<aside class="related"><h2>ほかの場面</h2><ul class="jump">${others}</ul></aside>
+<p class="small updated">最終更新: ${esc(g.updated)}</p>`,
+    jsonLd: [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'トップ', item: abs('') },
+      { '@type': 'ListItem', position: 2, name: g.title, item: abs(path) } ] }],
   }));
 }
 
@@ -162,8 +194,8 @@ writeFileSync(join(out, '404.html'), layout({
 }));
 
 // sitemap / robots / ads.txt
-const urls = ['', ...tools.map((t) => `${t.slug}/`), 'about/', 'privacy/'];
-const lastmod = (u) => tools.find((t) => `${t.slug}/` === u)?.updated;
+const urls = ['', ...tools.map((t) => `${t.slug}/`), ...guides.map((g) => `guide/${g.slug}/`), 'about/', 'privacy/'];
+const lastmod = (u) => (tools.find((t) => `${t.slug}/` === u) ?? guides.find((g) => `guide/${g.slug}/` === u))?.updated;
 writeFileSync(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map((u) => `  <url><loc>${abs(u)}</loc>${lastmod(u) ? `<lastmod>${lastmod(u)}</lastmod>` : ''}</url>`).join('\n')}

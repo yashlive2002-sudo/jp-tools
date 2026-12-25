@@ -17,7 +17,7 @@ function run() {
     s.el.hidden = n === 0;
     shown += n;
   }
-  document.querySelector('.jump').hidden = words.length > 0;
+  for (const el of document.querySelectorAll('.jump, .scenes')) el.hidden = words.length > 0;
   document.querySelector('#none').hidden = shown > 0;
 }
 input.addEventListener('input', run);

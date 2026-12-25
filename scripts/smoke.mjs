@@ -6,6 +6,7 @@ import { join, extname, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { site, tools } from '../site.config.mjs';
+import { guides } from '../guides.config.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -237,14 +238,14 @@ async function run(slug) {
   if (!ogRes || !ogRes.ok() || ogRes.headers()['content-type'] !== 'image/png') errs.push(`OGP画像が開けない: ${og}`);
   const overflow = await pg.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
   if (overflow) errs.push('横にはみ出している（スマホ幅）');
-  if (shots) await pg.screenshot({ path: join(shots, `${(slug || 'top').replace('#', '-')}.png`), fullPage: false });
+  if (shots) await pg.screenshot({ path: join(shots, `${(slug || 'top').replace(/[#/]/g, '-')}.png`), fullPage: false });
   if (!slug.includes('#')) errs.push(...(await pg.evaluate(fuzz)).slice(0, 5));
   console.log(`${errs.length ? '✗' : '✓'} /${slug}${errs.length ? '  ' + errs.join(' | ') : ''}`);
   failed += errs.length ? 1 : 0;
   await pg.close();
 }
 // 1ページずつ独立しているので、4つ同時に調べる。
-const queue = Object.keys(scenarios).concat(tools.map((t) => t.slug).filter((s) => !(s in scenarios)));
+const queue = Object.keys(scenarios).concat(tools.map((t) => t.slug).filter((s) => !(s in scenarios)), guides.map((g) => `guide/${g.slug}`));
 await Promise.all(Array.from({ length: 4 }, async () => { while (queue.length) await run(queue.shift()); }));
 await browser.close();
 server.close();
