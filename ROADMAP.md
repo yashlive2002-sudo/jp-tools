@@ -64,6 +64,7 @@
 - 日本語の文章の読みやすさチェック
 
 ## 済み
+- 2026-12-25 領収書（`ryoshu.js`。税は `shohizei.js`、印紙は `inshi.js` を使う）。2027年4月から食品の税率が1%になる日付は `foodRateOn` で切り替わる。期間中も新聞は8%のままなので、新聞の領収書には対応していない。テストは `tests/kurashi19.test.mjs`
 - 2026-12-25 通勤手当の非課税限度額（`tsukin.js`。距離の表は `nenpi.js` の `COMMUTE_LIMITS`。改正があれば両方のページを確認）。国税庁のQ&Aの計算例でテスト（`tests/tsukin.test.mjs`）
 - 2026-12-25 `ryori` の読み取りを書き直し。量ではない数の一覧は `NOT_AMOUNT`、書き方をそろえるのは `tidy`。読み違いが見つかったら、`tests/kurashi16.test.mjs` の「いろいろな書き方」に1行足してから直す
 - 2026-12-25 分類 `school`「学校・遊び・印刷」を新設。学校・行事・印刷して使うツールはここに入れる（共有画像に分類名が入るので、動かしたら `node scripts/ogp.mjs`）。`touban` は祝日のデータ（2026・2027年）を使うので、`holidays.js` に2028年分を足したら説明文の年も直す。テストは `tests/kurashi18.test.mjs`
