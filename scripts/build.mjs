@@ -15,7 +15,8 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const abs = (p) => new URL(p.replace(/^\//, ''), base).href;
 const rel = (p) => basePath + p.replace(/^\//, '');
 
-function layout({ path, title, description, body, jsonLd = [], scripts = '', ogp = 'top', tool = '' }) {
+// title は検索結果に出る題名。name は画像の説明などに使う短い名前（ツールと場面のページだけ、題名に見出しを使う）
+function layout({ path, title, name = title, description, body, jsonLd = [], scripts = '', ogp = 'top', tool = '' }) {
   const fullTitle = path === '' ? `${site.name}｜${site.tagline}` : `${title}｜${site.name}`;
   const ads = site.adsenseClient
     ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${esc(site.adsenseClient)}" crossorigin="anonymous"></script>`
@@ -46,7 +47,7 @@ function layout({ path, title, description, body, jsonLd = [], scripts = '', ogp
 <meta property="og:image" content="${abs(`assets/ogp/${ogp}.png`)}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="${esc(path === '' ? site.name : title)}">
+<meta property="og:image:alt" content="${esc(path === '' ? site.name : name)}">
 <meta property="og:locale" content="ja_JP">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1f6f5c">
@@ -142,7 +143,8 @@ for (const t of tools) {
   const relatedList = picks.map((x) => `<li class="card"><a href="${rel(`${x.slug}/`)}"><strong>${esc(x.title)}</strong><span>${esc(x.description)}</span></a></li>`).join('');
   write(t.slug, layout({
     path: `${t.slug}/`,
-    title: t.title,
+    title: t.h1,
+    name: t.title,
     description: t.description,
     body: `<nav class="crumbs"><a href="${rel('')}">トップ</a> › ${esc(cat.name)}</nav>
 <h1>${esc(t.h1)}</h1>
@@ -158,7 +160,8 @@ ${body}
         { '@type': 'ListItem', position: 1, name: 'トップ', item: abs('') },
         { '@type': 'ListItem', position: 2, name: t.title, item: abs(`${t.slug}/`) } ] },
     ],
-    scripts: `${scripts}\n<script type="module" src="${rel('assets/js/share.js')}"></script>`,
+    scripts: `${scripts}\n<script type="module" src="${rel('assets/js/share.js')}"></script>
+<script type="module" src="${rel('assets/js/peek.js')}"></script>`,
     ogp: t.slug,
     tool: t.slug,
   }));
@@ -174,7 +177,7 @@ for (const g of guides) {
   }).join('')}</ul>`).join('\n');
   const others = guides.filter((x) => x !== g).map((x) => `<li><a href="${rel(`guide/${x.slug}/`)}">${esc(x.title)}</a></li>`).join('');
   write(path, layout({
-    path, title: g.title, description: g.description,
+    path, title: g.h1, name: g.title, description: g.description,
     body: `<nav class="crumbs"><a href="${rel('')}">トップ</a> › 場面から探す</nav>
 <h1>${esc(g.h1)}</h1>
 <p class="lead">${esc(g.lead)}</p>
@@ -205,7 +208,8 @@ writeFileSync(join(out, '404.html'), layout({
 
 // sitemap / robots / ads.txt
 const urls = ['', ...tools.map((t) => `${t.slug}/`), ...guides.map((g) => `guide/${g.slug}/`), 'about/', 'privacy/'];
-const lastmod = (u) => (tools.find((t) => `${t.slug}/` === u) ?? guides.find((g) => `guide/${g.slug}/` === u))?.updated;
+const newest = [...tools, ...guides].map((x) => x.updated).sort().at(-1);
+const lastmod = (u) => (u === '' ? newest : (tools.find((t) => `${t.slug}/` === u) ?? guides.find((g) => `guide/${g.slug}/` === u))?.updated);
 writeFileSync(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map((u) => `  <url><loc>${abs(u)}</loc>${lastmod(u) ? `<lastmod>${lastmod(u)}</lastmod>` : ''}</url>`).join('\n')}
