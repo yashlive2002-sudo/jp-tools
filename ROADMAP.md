@@ -67,7 +67,7 @@
 - 日本語の文章の読みやすさチェック
 
 ## 済み
-- 2026-12-26 年収の手取りに70歳以上の扶養・配偶者とiDeCo（`nenshu.js` の `FUYO`・`rojinHaigusha`、`kojo.js` の `idecoKojo`・`IDECO_MAX`）。入力欄は `kojo-inputs` が共通なので、住民税・ふるさと納税にも70歳以上の欄が出る。住民税の老人扶養控除と人的控除の差は、自治体の原文が読めたら確認し直す。テストは `tests/nenshu-fuyo.test.mjs`
+- 2026-12-26 年収の手取りに70歳以上の扶養・配偶者とiDeCo（`nenshu.js` の `FUYO`・`rojinHaigusha`、`kojo.js` の `idecoKojo`・`IDECO_MAX`）。入力欄は `kojo-inputs` が共通なので、住民税・ふるさと納税にも70歳以上の欄が出る。住民税の控除額と人的控除の差は、西宮市の原文（`www.nishi.or.jp`）で確認。テストは `tests/nenshu-fuyo.test.mjs`
 - 2026-12-25 領収書（`ryoshu.js`。税は `shohizei.js`、印紙は `inshi.js` を使う）。2027年4月から食品の税率が1%になる日付は `foodRateOn` で切り替わる。期間中も新聞は8%のままなので、新聞の領収書には対応していない。テストは `tests/kurashi19.test.mjs`
 - 2026-12-25 通勤手当の非課税限度額（`tsukin.js`。距離の表は `nenpi.js` の `COMMUTE_LIMITS`。改正があれば両方のページを確認）。国税庁のQ&Aの計算例でテスト（`tests/tsukin.test.mjs`）
 - 2026-12-25 `ryori` の読み取りを書き直し。量ではない数の一覧は `NOT_AMOUNT`、書き方をそろえるのは `tidy`。読み違いが見つかったら、`tests/kurashi16.test.mjs` の「いろいろな書き方」に1行足してから直す
