@@ -1,0 +1,90 @@
+<style>
+.jw{border-collapse:collapse;width:100%;table-layout:fixed;background:#fff}.jw th,.jw td{border:1px solid #888;text-align:center;padding:2px;overflow-wrap:anywhere}
+.jw th{background:#f2f2f2;font-size:.85rem}.jw td{height:2.6em;font-size:.85rem;font-weight:700}.jw .n{width:3.4em}.jw i{display:block;font-style:normal;font-weight:400;font-size:.62rem;line-height:1.25}
+#sheet{color:#000}#sheet h3{margin:.2em 0 .5em;text-align:center}
+.days label{display:flex;gap:6px;align-items:center;width:100%}.days input{flex:1;min-width:0}
+@media print{
+  body>:not(main),main>:not(#tool),#tool>:not(#out),#out>:not(#sheet){display:none!important}
+  body,main,#tool,#out{margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;max-width:none!important}
+  .jw,.jw *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #sheet{break-inside:avoid}#sheet h3{font-size:22pt;margin:0 0 5mm}.jw th{font-size:14pt;height:10mm}.jw td{font-size:18pt}.jw .n{width:26mm}.jw i{font-size:9pt}
+  .jw td,.jw i{line-height:1.2}.p5 td{height:30mm}.p6 td{height:25mm}.p7 td{height:21mm;font-size:16pt}.p8 td{height:18mm;font-size:14pt}
+}
+</style>
+<section class="tool" id="tool">
+  <div class="row"><label>題名 <input type="text" id="title" value="時間割" maxlength="30" style="width:12em"></label></div>
+  <div class="row"><label>1日の時間数 <select id="count"><option>5</option><option selected>6</option><option>7</option><option>8</option></select></label>
+  <label><input type="checkbox" id="sat"> 土曜も入れる</label></div>
+  <p class="small">教科を、1時間目から順に<strong>空白で区切って</strong>入れます。空きの時間は「-」にします。</p>
+  <div class="days">
+    <div class="row"><label>月 <input type="text" id="d1" maxlength="120" value="国語 算数 体育 音楽 社会"></label></div>
+    <div class="row"><label>火 <input type="text" id="d2" maxlength="120" value="算数 国語 理科 理科 図工 図工"></label></div>
+    <div class="row"><label>水 <input type="text" id="d3" maxlength="120" value="国語 社会 算数 体育 道徳"></label></div>
+    <div class="row"><label>木 <input type="text" id="d4" maxlength="120" value="国語 算数 外国語 書写 総合 総合"></label></div>
+    <div class="row"><label>金 <input type="text" id="d5" maxlength="120" value="算数 国語 理科 家庭 家庭 学活"></label></div>
+    <div class="row" id="satRow"><label>土 <input type="text" id="d6" maxlength="120" value=""></label></div>
+  </div>
+  <div class="row"><label><input type="checkbox" id="color" checked> 教科ごとに色をつける</label><label><input type="checkbox" id="time"> 時刻を入れる</label></div>
+  <div id="timeBox" hidden>
+    <div class="row"><label>1時間目の始まり <input type="time" id="start" value="08:45"></label><label>授業 <input type="number" id="len" inputmode="numeric" value="45" style="width:4.5em"> 分</label></div>
+    <div class="row"><label>休み時間 <input type="number" id="gap" inputmode="numeric" value="5" style="width:4.5em"> 分</label><label>2時間目のあと <input type="number" id="mid" inputmode="numeric" value="20" style="width:4.5em"> 分</label></div>
+    <div class="row"><label>4時間目のあと（給食・昼休みなど） <input type="number" id="lunch" inputmode="numeric" value="65" style="width:4.5em"> 分</label></div>
+  </div>
+  <div class="row"><button type="button" id="print">印刷する</button></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>小学校・中学校・高校の<strong>時間割表を作って、A4横1枚に印刷</strong>できます。教科を空白で区切って打つだけなので、スマホでも数分で作れます。塾や習いごと、家での勉強の予定表にも使えます。登録はいりません。</p>
+
+<h2>使い方</h2>
+<ol>
+  <li>1日の時間数を選び、曜日ごとに教科を入れる（例：国語 算数 体育）</li>
+  <li>必要なら「時刻を入れる」に印をつけて、授業の長さと休み時間を入れる</li>
+  <li>「印刷する」を押すと、<strong>表の部分だけ</strong>が印刷される</li>
+</ol>
+
+<h2>あとで直せるように残しておく</h2>
+<p>入れた内容は、このページを閉じると消えます。「この入力のリンクをコピー」を押して、リンクをメモや自分あてのメッセージに残しておくと、開いたときに同じ内容に戻ります。学期の変わり目に少しだけ直すときに便利です。内容はリンクの中に入っているので、題名に学校名や名前を書いたときは、人に送る前に確かめてください。</p>
+
+<h2>時刻の例（1時間目が8:45に始まるとき）</h2>
+<!--gen:jikanwari-time-->
+<p>休み時間は5分（45分授業）と10分（50分授業）、2時間目のあとは45分授業だけ20分、4時間目のあとは65分と50分として計算した例です。実際の時刻は学校ごとに違うので、学校からの便りに合わせてください。</p>
+
+<h2>きれいに印刷するコツ</h2>
+<ul>
+  <li>印刷機がないときは、印刷の画面で<strong>「PDFとして保存」</strong>を選び、コンビニの複合機のアプリなどに送る</li>
+  <li>紙の端に日付やサイトの名前が出るときは、「ヘッダーとフッター」を外す</li>
+  <li>小さくして連絡帳にはるなら、コピー機で50%にするとA6の大きさになる（<a href="{{base}}kami/">ほかの倍率</a>）</li>
+  <li>白黒で印刷するときは、「色をつける」を外すと文字がはっきりする</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>2時間続きの授業はどう入れますか？</dt>
+  <dd>「図工 図工」のように、同じ教科を2回入れます。同じ色で並びます。</dd>
+  <dt>勉強の計画表にも使えますか？</dt>
+  <dd>はい。題名を「冬休みの計画」などに変え、教科のかわりにすることを入れます。1回の時間と休みを変えれば時刻も入ります。1か月の予定は<a href="{{base}}calprint/">カレンダーの印刷</a>が向いています。</dd>
+  <dt>家庭で配ったり、学校で使ったりしてもいいですか？</dt>
+  <dd>はい。自由に印刷して配れます。</dd>
+</dl>
+
+<script type="module">
+import { DAYS, parseDay, periods, totals } from '{{base}}assets/js/lib/jikanwari.js';
+import { $, num, showError, esc } from '{{base}}assets/js/ui.js';
+const out = $('#out'), C = ['#ffe0e0', '#dfeaff', '#e2f5dd', '#fff3c9', '#eee2fb', '#d9f3f2', '#ffe8cf', '#f0f0d8', '#fbe0f1', '#e4e8ee', '#e9f7c9', '#f3e3d6'];
+const page = document.createElement('style'); page.textContent = '@page{size:A4 landscape;margin:10mm}'; document.head.append(page);
+function run() {
+  const count = Number($('#count').value), sat = $('#sat').checked, time = $('#time').checked;
+  $('#satRow').hidden = !sat; $('#timeBox').hidden = !time;
+  try {
+    const days = DAYS.slice(0, sat ? 6 : 5).map((_, i) => parseDay($(`#d${i + 1}`).value, count));
+    const t = time ? periods({ start: $('#start').value, len: num($('#len').value), gap: num($('#gap').value), mid: num($('#mid').value), lunch: num($('#lunch').value), count }) : [];
+    const names = [...new Set(days.flat().filter(Boolean))], bg = (s) => (s && $('#color').checked ? ` style="background:${C[names.indexOf(s) % C.length]}"` : '');
+    const sum = totals(days);
+    out.innerHTML = `<div id="sheet"><h3>${esc($('#title').value)}</h3><table class="jw p${count}"><thead><tr><th class="n"></th>${days.map((_, i) => `<th>${DAYS[i]}</th>`).join('')}</tr></thead><tbody>${Array.from({ length: count }, (_, k) => `<tr><th class="n">${k + 1}${t[k] ? `<i>${t[k].from}<br>〜${t[k].to}</i>` : ''}</th>${days.map((d) => `<td${bg(d[k])}>${esc(d[k])}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="small">1週間の時間数：${sum.length ? sum.map(([s, c]) => `${esc(s)}${c}`).join('、') : 'まだ入っていません'}（合計${sum.reduce((a, x) => a + x[1], 0)}時間）</p>`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#print').addEventListener('click', () => window.print());
+$('#tool').addEventListener('input', run);
+run();
+</script>

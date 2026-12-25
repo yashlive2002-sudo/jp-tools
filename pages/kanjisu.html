@@ -1,0 +1,58 @@
+<style>#out th{width:6.2em;font-weight:400}#out td,#out .big{overflow-wrap:anywhere}</style>
+<section class="tool" id="tool">
+  <div class="row"><label>数字または漢数字 <input type="text" id="x" value="30000" maxlength="60" style="width:14em" autocomplete="off"></label></div>
+  <p class="small">「30000」「3万5千」「百二十三万」「金壱万円也」のどれでも変換できます（999兆まで）。</p>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>金額を、<strong>漢数字と大字（だいじ）</strong>に変換します。大字は「壱・弐・参」のように画数の多い字で、「一」に線を足して「二」や「三」に書きかえられるのを防ぐために使います。ご祝儀袋・香典袋、領収書、契約書、借用書を書くときに、そのまま写せます。</p>
+
+<h2>ご祝儀袋・香典袋の金額の書き方</h2>
+<!--gen:kanjisu-shugi-->
+<ul>
+  <li>中袋（中包み）の表に、縦書きで「金」のあとに続けて書きます</li>
+  <li>「金参萬圓」でも「金参萬圓也」でもかまいません。「圓」は「円」、「萬」は「万」でも通じます</li>
+  <li>10万円は「金拾萬圓」と、頭の「壱」を省いて書く人も多くいます</li>
+  <li>袋に横書きの記入欄が印刷されているときは「30,000円」と数字で書きます</li>
+</ul>
+
+<h2>大字の一覧</h2>
+<!--gen:kanjisu-daiji-->
+<p>ふだんの書類では、書きかえやすい<strong>壱・弐・参・拾</strong>だけを大字にして、残りはふつうの漢数字にする書き方がよく使われます。全部を大字にする必要はありません。</p>
+
+<h2>領収書・契約書に書くとき</h2>
+<ul>
+  <li>前後に書き足されないように、頭に「金」、終わりに「也」をつけて、間をあけずに書きます（例：金壱百弐拾参万円也）</li>
+  <li>「百」「拾」の前の「壱」も省かずに書くと、頭に数字を足されにくくなります</li>
+  <li>数字で書くなら、3けたごとにコンマを入れて「¥1,230,000-」や「金1,230,000円也」とします</li>
+</ul>
+<p>領収書や契約書にはる印紙の額は<a href="{{base}}inshi/">収入印紙の計算</a>で確認できます。</p>
+
+<h2>位の大きい数の読み方</h2>
+<!--gen:kanjisu-kurai-->
+<p>コンマは3けたごと、日本語の位は4けたごとに変わるので、大きい数は読みまちがえやすくなります。上の欄に数字を入れると、「1億2,345万」のように区切った形と、ひらがなの読み方も出ます。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>縦書きの住所や年号はどう書きますか？</dt>
+  <dd>「二〇二七年」のように、数字を1文字ずつ並べる書き方が読みやすくなります。上の計算では「1文字ずつ」の行に出ます。</dd>
+  <dt>提出先に決まった書き方があるときは？</dt>
+  <dd>会社や役所の様式に書き方の指示があれば、そちらに合わせてください。この表は、広く使われている書き方をまとめたものです。</dd>
+  <dt>小数や分数は変換できますか？</dt>
+  <dd>できません。0以上の整数だけです。</dd>
+</dl>
+
+<script type="module">
+import { toKanji, fromKanji, positional, mixed, yomi } from '{{base}}assets/js/lib/kanjisu.js';
+import { $, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+function run() {
+  try {
+    const n = fromKanji($('#x').value);
+    const rows = [['祝儀袋・香典袋', `金${toKanji(n, 'shugi')}圓`], ['領収書・契約書', `金${toKanji(n, 'daiji')}円也`], ['全部を大字に', toKanji(n, 'old')], ['ふつうの漢数字', toKanji(n)], ['1文字ずつ', positional(n)], ['位で区切る', mixed(n)], ['読み方', yomi(n)]];
+    out.innerHTML = `<span class="big">${toKanji(n, 'daiji')}</span><br>${n.toLocaleString('ja-JP')}<table>${rows.map(([a, b]) => `<tr><th>${a}</th><td>${b}</td></tr>`).join('')}</table>`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+run();
+</script>
