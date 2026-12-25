@@ -1,0 +1,74 @@
+<section class="tool" id="tool">
+  <div class="row"><label>納める税金（本税） <input type="number" id="tax" inputmode="numeric" value="300000" min="0"> 円</label></div>
+  <div class="row"><label>申告のしかた <select id="kind"><option value="normal">期限までに申告した</option><option value="late">期限のあとに申告した</option><option value="fix">期限までに申告し、あとで修正申告した</option></select></label></div>
+  <div class="row"><label>本来の期限（法定納期限） <input type="date" id="legal" value="2026-03-16"></label></div>
+  <div class="row" id="filed-row"><label>申告した日 <input type="date" id="filed" value="2026-12-01"></label></div>
+  <div class="row"><label>納める日 <input type="date" id="paid" value="2026-12-25"></label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>税金を期限までに納めないと、遅れた日数に応じて<strong>延滞税</strong>がかかります。2026年の率は、2か月までが<strong>年2.8%</strong>、そのあとは<strong>年9.1%</strong>です。2か月を過ぎると約3倍になるので、早く納めるほど軽くなります。</p>
+
+<h2>遅れた期間ごとの延滞税</h2>
+<!--gen:entai-table-->
+<p class="small">期限までに申告して、2026年3月16日の期限に納めなかった場合です。</p>
+
+<h2>延滞税の率</h2>
+<!--gen:entai-rates-->
+<p class="small">率は毎年変わります。年をまたぐときは、それぞれの年の率で計算します。</p>
+
+<h2>計算のしかた</h2>
+<ul>
+  <li>税金 × 率 × 日数 ÷ 365。日数は、期限の翌日から納めた日までです</li>
+  <li>税金の1万円未満は切り捨てます。<strong>税金が1万円未満なら、延滞税はかかりません</strong></li>
+  <li>合計の100円未満は切り捨てます。<strong>合計が1,000円未満なら、かかりません</strong></li>
+  <li>期限のあとに申告した場合や修正申告の場合は、<strong>申告した日から2か月まで</strong>低い率です。申告した日に納めれば、高い率はかかりません</li>
+  <li>期限までに申告し、1年を過ぎてから修正申告した場合は、1年を過ぎた日から申告した日までを日数に入れません（わざと隠していた場合などを除く）</li>
+</ul>
+
+<h2>所得税の期限（法定納期限）</h2>
+<ul>
+  <li>2023年分：2024年3月15日</li>
+  <li>2024年分：2025年3月17日</li>
+  <li>2025年分：2026年3月16日</li>
+</ul>
+<p>個人の消費税は、2023年分が2024年4月1日、2024年分と2025年分が翌年3月31日です。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>すぐに全額を納められないときは？</dt>
+  <dd>先に一部でも納めると、残りの税金にだけ延滞税がかかります。分割や猶予の制度もあるので、早めに税務署に相談してください。</dd>
+  <dt>延滞税のほかにかかるものはありますか？</dt>
+  <dd>期限のあとの申告や、少なく申告していた場合には、加算税が別にかかることがあります。このツールには含まれていません。</dd>
+  <dt>住民税や自動車税の延滞金も同じですか？</dt>
+  <dd>都道府県や市区町村に納める税金には「延滞金」がかかり、計算のきまりが別です。納税通知書や自治体のページで確認してください。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/osirase/9205.htm" rel="noopener">No.9205 延滞税について</a>、<a href="https://www.nta.go.jp/taxes/nozei/entaizei/keisan/entai.htm" rel="noopener">延滞税の計算方法</a>、<a href="https://www.nta.go.jp/taxes/nozei/entaizei/keisan/entai_wariai.htm" rel="noopener">延滞税の割合</a></li>
+</ul>
+<p class="small">2026年（令和8年）12月確認。税金を1回で納める場合の目安です。税務署から更正・決定を受けた場合や、期限後申告のあとで修正申告した場合は、計算が変わるため対象外です。正しい額は税務署からの通知で確認してください。</p>
+
+<script type="module">
+import { entai } from '{{base}}assets/js/lib/entai.js';
+import { $, num, yen, showError, todayISO } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+const jp = (s) => s.split('-').map(Number).join('/');
+if (todayISO() > '2026-03-16' && todayISO() <= '2027-12-31') $('#paid').value = todayISO();
+function run() {
+  try {
+    const kind = $('#kind').value;
+    $('#filed-row').hidden = kind === 'normal';
+    const r = entai({ tax: num($('#tax').value), legal: $('#legal').value, paid: $('#paid').value, kind, filed: $('#filed').value });
+    if (!r.days) { out.innerHTML = '<span class="big">延滞税はかかりません</span><div>期限までに納めています。</div>'; return; }
+    const why = r.total ? '' : r.base === 0 ? '税金が1万円未満のため' : `計算した額（${yen(r.raw)}）が1,000円未満のため`;
+    out.innerHTML = `<span class="big">${r.total ? `延滞税 約${yen(r.total)}` : '延滞税はかかりません'}</span><div>${why || `${r.days}日分・税金と合わせて ${yen(num($('#tax').value) + r.total)}`}</div>` +
+      `<div class="table-wrap" style="margin-top:8px"><table><thead><tr><th>期間</th><th>日数</th><th>率（年）</th></tr></thead><tbody>${[...r.low.rows, ...r.high.rows].map((x) => `<tr><th>${jp(x.from)}〜<wbr>${jp(x.to)}</th><td>${x.days}日</td><td>${x.rate.toFixed(1)}%</td></tr>`).join('')}</tbody></table></div>` +
+      `<div class="small">低い率は${jp(r.split)}まで。${r.skip ? '1年を過ぎてから修正申告した日までは、日数に入れていません。' : ''}</div>`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+$('#tool').addEventListener('change', run);
+run();
+</script>

@@ -1,0 +1,81 @@
+<section class="tool" id="tool">
+  <div class="row"><label>1年の売上 <input type="number" id="sales" inputmode="decimal" value="500" min="0" step="any"> 万円</label></div>
+  <div class="row"><label>1年の経費 <input type="number" id="expenses" inputmode="decimal" value="100" min="0" step="any"> 万円</label></div>
+  <div class="row"><label>申告のしかた <select id="aoiro"><option value="650000">青色：複式簿記＋e-Tax（65万円）</option><option value="550000">青色：複式簿記・紙で提出（55万円）</option><option value="100000">青色：かんたんな帳簿（10万円）</option><option value="0">白色（控除なし）</option></select></label></div>
+  <div class="row"><label>国民年金（1年） <input type="number" id="nenkin" inputmode="decimal" value="21.504" min="0" step="any"> 万円</label></div>
+  <div class="row"><label>国民健康保険（1年） <input type="number" id="kokuho" inputmode="decimal" value="35" min="0" step="any"> 万円</label></div>
+  <div class="row"><label>そのほかの控除（iDeCo・扶養など） <input type="number" id="other" inputmode="decimal" value="0" min="0" step="any"> 万円</label></div>
+  <p class="small">国民健康保険料は、市区町村と前年の所得で大きく変わります。35万円は仮の額なので、納入通知書の額に直してください。</p>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>個人事業主・フリーランスの1年の税金と手取りの目安を計算します。税金は<strong>売上ではなく、経費と控除を引いた残り</strong>にかかります。</p>
+
+<h2>もうけ別の税金の早見表</h2>
+<!--gen:jigyo-table-->
+<p class="small">もうけは「売上 − 経費」。所得税と住民税の合計です。引いた控除は国民年金（1年分）と基礎控除だけなので、国民健康保険料を払っている人の税金はこれより少なくなります。</p>
+
+<h2>計算の順番</h2>
+<ol>
+  <li>売上 − 経費 − 青色申告特別控除 ＝ <strong>事業の所得</strong></li>
+  <li>所得 − 国民年金・国民健康保険料 − 基礎控除など ＝ <strong>税金がかかる額</strong></li>
+  <li>税金がかかる額に、5〜45%の率をかけて所得税を出す（2.1%の復興特別所得税を足す）</li>
+  <li>住民税は、所得に約10%と、1人5,000円の均等割など</li>
+</ol>
+<p>2026年分の所得税の基礎控除は、所得489万円以下なら<strong>104万円</strong>です。</p>
+
+<h2>青色申告特別控除は2027年分から変わります</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>帳簿と提出のしかた</th><th>2026年分</th><th>2027年分から</th></tr></thead>
+  <tbody>
+    <tr><th>複式簿記＋e-Tax＋優良な電子帳簿など</th><td>65万円</td><td><strong>75万円</strong></td></tr>
+    <tr><th>複式簿記＋e-Tax</th><td>65万円</td><td>65万円</td></tr>
+    <tr><th>複式簿記・紙で提出</th><td>55万円</td><td><strong>10万円</strong></td></tr>
+    <tr><th>かんたんな帳簿</th><td>10万円</td><td>10万円<br><span class="small">2年前の売上が1,000万円を超える事業は0円</span></td></tr>
+  </tbody>
+</table></div>
+<p>紙で提出している人は、2027年分から控除が55万円から10万円に減ります。<strong>e-Taxに切り替える</strong>と65万円を使えます。65万円・55万円の控除は、3月15日の期限までに申告することも条件です。</p>
+
+<h2>このツールに入っていないもの</h2>
+<ul>
+  <li><strong>個人事業税</strong>：もうけが大きいと、業種によって都道府県に納めます</li>
+  <li><strong>消費税</strong>：インボイスの登録をしている人や、売上が大きい人は別に納めます</li>
+  <li>給料や株など、事業以外の所得がある場合の計算</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>源泉徴収された分はどうなりますか？</dt>
+  <dd>報酬から引かれた源泉徴収税額は、所得税の前払いです。確定申告で、ここで出た所得税との差額を納めるか、返してもらいます。</dd>
+  <dt>税金がかからないのは、もうけがいくらまでですか？</dt>
+  <dd>所得税は、控除の合計までです。青色申告65万円、基礎控除104万円、国民年金約21万円なら、もうけが約190万円まではかかりません。住民税は基礎控除が43万円なので、もっと低い額からかかります。</dd>
+  <dt>赤字のときは？</dt>
+  <dd>青色申告なら、引ききれない赤字を翌年から3年間繰り越せます。このツールでは、赤字の年の税金は0円として計算します。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1350.htm" rel="noopener">No.1350 事業所得の課税のしくみ</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2072.htm" rel="noopener">No.2072 青色申告特別控除</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2070.htm" rel="noopener">No.2070 青色申告制度</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/shinkoku/kojin_jigyo/index.htm" rel="noopener">個人で事業を行っている方の帳簿の記載・記録の保存</a>（2027年分からの変更）</li>
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1199.htm" rel="noopener">No.1199 基礎控除</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2260.htm" rel="noopener">No.2260 所得税の税率</a>、日本年金機構 <a href="https://www.nenkin.go.jp/service/kokunen/hokenryo/hokenryo.html" rel="noopener">国民年金保険料</a></li>
+</ul>
+<p class="small">2026年（令和8年）12月確認。2026年分の税金の目安です。国民年金の初期値は2026年度の月17,920円の12か月分です。住民税は自治体で少し変わります。「そのほかの控除」は所得税と住民税で同じ額を引いているので、扶養控除などを入れると住民税が実際より少なめに出ます。</p>
+
+<script type="module">
+import { jigyo } from '{{base}}assets/js/lib/jigyo.js';
+import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+const man = (s, blank) => ($(s).value.trim() === '' && blank !== undefined ? blank : Math.round(num($(s).value) * 10000));
+const sign = (n) => (n < 0 ? `−${yen(-n)}` : yen(n));
+const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
+function run() {
+  try {
+    const r = jigyo({ sales: man('#sales'), expenses: man('#expenses', 0), aoiro: Number($('#aoiro').value), nenkin: man('#nenkin', 0), kokuho: man('#kokuho', 0), other: man('#other', 0) });
+    out.innerHTML = `<span class="big">手取り 約${sign(r.net)}</span><div>所得税 ${yen(r.tax)}・住民税 約${yen(r.jumin)}</div>
+      <div class="table-wrap" style="margin-top:8px"><table><tbody>${row('売上 − 経費', sign(r.profit))}${row('青色申告特別控除', yen(r.special))}${row('事業の所得', yen(r.shotoku))}${row('国民年金・国民健康保険料', yen(r.shakai))}${row('基礎控除（所得税）', yen(r.kiso))}${row('所得税がかかる額', yen(r.kazei))}${row('所得税（復興特別所得税を含む）', yen(r.tax))}${row('住民税（目安）', yen(r.jumin))}${row('手取り', sign(r.net))}</tbody></table></div>
+      <div class="small">手取り ＝ 売上 − 経費 − 国民年金・国民健康保険料 − 所得税 − 住民税。住民税は翌年6月から納めます。</div>`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+$('#tool').addEventListener('change', run);
+run();
+</script>

@@ -1,0 +1,69 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="multi">最大公約数・最小公倍数</button>
+    <button type="button" role="tab" data-tab="one">素因数分解・約数</button>
+  </div>
+  <div data-panel="multi"><div class="row"><label>数（空白か「、」で区切る） <input type="text" id="list" value="12、18" autocomplete="off"></label></div></div>
+  <div data-panel="one"><div class="row"><label>数 <input type="number" id="n" inputmode="numeric" value="360" min="1"></label></div></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>2つ以上の数の<strong>最大公約数</strong>と<strong>最小公倍数</strong>、1つの数の<strong>素因数分解</strong>と<strong>約数の一覧</strong>を計算します。</p>
+
+<h2>求め方</h2>
+<h3>最大公約数（どちらも割り切れる、いちばん大きい数）</h3>
+<p>両方を割り切れる数で割っていき、割った数をすべてかけます。12と18なら、2で割って6と9、3で割って2と3。2 × 3 ＝ <strong>6</strong> です。</p>
+<h3>最小公倍数（どちらの倍数でもある、いちばん小さい数）</h3>
+<p>割った数と、最後に残った数をすべてかけます。2 × 3 × 2 × 3 ＝ <strong>36</strong> です。2つの数なら「かけ算の答え ÷ 最大公約数」でも求められます。12 × 18 ÷ 6 ＝ 36 です。</p>
+<h3>約数の個数</h3>
+<p>素因数分解した指数に、それぞれ1を足してかけます。360 ＝ 2³ × 3² × 5 なので、(3＋1) × (2＋1) × (1＋1) ＝ <strong>24個</strong> です。</p>
+
+<h2>どんなときに使う？</h2>
+<ul>
+  <li><strong>最大公約数</strong>：お菓子12個とジュース18本を、余りなく同じ数ずつ、できるだけ多くの人に配る → 6人</li>
+  <li><strong>最大公約数</strong>：縦24cm・横36cmの紙を、同じ大きさのいちばん大きい正方形に切り分ける → 1辺12cm</li>
+  <li><strong>最小公倍数</strong>：12分おきのバスと18分おきのバスが、同時に出てから次に同時に出るまで → 36分</li>
+  <li><strong>分数</strong>：約分は最大公約数で割り、通分は分母の最小公倍数にそろえる</li>
+</ul>
+
+<h2>200までの素数</h2>
+<!--gen:primes-->
+<p class="small">素数は、1とその数でしか割り切れない2以上の整数です。1は素数ではありません。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>最大公約数が1になりました。</dt>
+  <dd>1のほかに共通の約数がない、という意味です。このような2つの数を「互いに素」といいます。8と9のように、どちらも素数でなくても互いに素になることがあります。</dd>
+  <dt>3つ以上の数でも計算できますか？</dt>
+  <dd>10個まで計算できます。3つ以上のときは「かけ算の答え ÷ 最大公約数」では最小公倍数になりません。2つずつ順番に計算します。</dd>
+  <dt>どのくらい大きい数まで使えますか？</dt>
+  <dd>1兆までの整数です。</dd>
+</dl>
+
+<script type="module">
+import { gcdLcm, factor, divisors, parseList } from '{{base}}assets/js/lib/yakusu.js';
+import { $, num, showError, tabs } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+let mode = 'multi';
+const f = (x) => x.toLocaleString('ja-JP');
+const expr = (n) => factor(n).map(([p, e]) => `${f(p)}${e > 1 ? `<sup>${e}</sup>` : ''}`).join(' × ') || '1';
+function run() {
+  try {
+    if (mode === 'multi') {
+      const list = parseList($('#list').value), r = gcdLcm(list);
+      out.innerHTML = `<span class="big">最大公約数 ${f(r.gcd)}</span><br><span class="big">最小公倍数 ${f(r.lcm)}</span>
+        <div class="table-wrap" style="margin-top:8px"><table><thead><tr><th>数</th><th>素因数分解</th></tr></thead><tbody>${list.map((n) => `<tr><th>${f(n)}</th><td>${expr(n)}</td></tr>`).join('')}</tbody></table></div>`;
+    } else {
+      const n = num($('#n').value), d = divisors(n), fs = factor(n);
+      const prime = fs.length === 1 && fs[0][1] === 1;
+      out.innerHTML = `<span class="big">${f(n)} ＝ ${expr(n)}</span><div>${prime ? `${f(n)}は素数です` : `約数は${d.length}個`}</div>
+        <div class="small" style="margin-top:8px">約数：${d.slice(0, 200).map(f).join('、 ')}${d.length > 200 ? ' …（最初の200個）' : ''}</div>`;
+    }
+  } catch (e) { showError(out, e.message); }
+}
+tabs($('#tool'));
+$('#tool').querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.tab; run(); }));
+$('#tool').addEventListener('input', run);
+$('#tool').addEventListener('change', run);
+run();
+</script>
