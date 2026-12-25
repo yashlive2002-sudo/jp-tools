@@ -1,0 +1,82 @@
+<section class="tool" id="tool">
+  <div class="row"><label>車・バイク・自転車の片道の距離 <input type="number" id="km" inputmode="decimal" value="12" min="0" step="any" style="width:5.5em"> km</label><p class="small">使わない人は0。通勤経路に沿った距離です。</p></div>
+  <div class="row"><label>勤務先や駅の近くの駐車場・駐輪場代（月） <input type="number" id="parking" inputmode="numeric" value="0" min="0" style="width:7em"> 円</label></div>
+  <div class="row"><label>電車・バスの定期代など（月） <input type="number" id="fare" inputmode="numeric" value="0" min="0" style="width:7em"> 円</label></div>
+  <div class="row"><label>有料道路の料金（月） <input type="number" id="toll" inputmode="numeric" value="0" min="0" style="width:7em"> 円</label></div>
+  <div class="row"><label>支給される通勤手当（月・なくてもよい） <input type="number" id="paid" inputmode="numeric" min="0" style="width:7em"> 円</label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p><strong>通勤手当（交通費）がいくらまで非課税か</strong>を、通勤のしかたから計算します。車・自転車は片道の距離、電車・バスは定期代などで上限が決まります。下の金額は、<strong>2026年（令和8年）4月1日以後に支払われる分</strong>のものです。</p>
+
+<h2>車・自転車通勤の非課税限度額（距離別の早見表）</h2>
+<!--gen:tsukin-table-->
+<p class="small">1か月あたりの額です。駐車場代は実際の料金が上限5,000円まで加わります。片道2km未満は、駐車場代も含めて全額が課税されます。</p>
+
+<h2>通勤のしかたごとの決まり</h2>
+<ul>
+  <li><strong>電車・バスだけ</strong>：もっとも経済的で合理的な経路と方法の定期代などの額（月15万円まで）。新幹線や特急の料金は、合理的な経路なら含まれます。グリーン料金は含まれません</li>
+  <li><strong>車・自転車だけ</strong>：上の表の額に、条件に合う駐車場代（月5,000円まで）を加えた額</li>
+  <li><strong>有料道路を使う</strong>：合理的な料金の額を加えます（合計で月15万円まで）</li>
+  <li><strong>電車と車の両方</strong>：定期代と、車の分（表の額と駐車場代）の合計（月15万円まで）</li>
+</ul>
+
+<h2>駐車場代が加わる条件</h2>
+<p>対象は、<strong>勤務先の周辺</strong>、または通勤で使う<strong>駅・停留所などの周辺</strong>の駐車場や駐輪場です。自宅の近くの駐車場は対象外です。会社が駐車場を借りて料金を負担する場合も、通勤手当として支給したのと同じように扱います。年払いなどの料金は、1か月分に直します。</p>
+
+<h2>計算の例</h2>
+<p>片道50kmの車通勤で、勤務先の近くの駐車場が月8,000円。会社から40,300円が出ている場合：</p>
+<ol>
+  <li>距離の分の上限は32,300円（45km以上55km未満）</li>
+  <li>駐車場代は8,000円ですが、加えられるのは5,000円まで</li>
+  <li>非課税の上限は32,300円 ＋ 5,000円 ＝ <strong>37,300円</strong></li>
+  <li>40,300円 − 37,300円 ＝ <strong>3,000円が課税</strong>されます</li>
+</ol>
+
+<h2>非課税でも、社会保険料の計算には入ります</h2>
+<p>非課税になるのは所得税と住民税の話です。健康保険・厚生年金の保険料や雇用保険料は、非課税の通勤手当も含めた額で計算します。手取りへの影響は<a href="{{base}}tedori/">給料の手取り計算</a>に通勤手当を入れると確かめられます。</p>
+
+<h2>2025年・2026年の改正</h2>
+<ul>
+  <li><strong>2025年4月分から</strong>：車・自転車通勤の、片道10km以上の区分の上限が引き上げられました</li>
+  <li><strong>2026年4月分から</strong>：片道65km以上の区分が細かく分かれて引き上げられ（改正前は55km以上が一律38,700円）、駐車場代の加算ができました</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>パートやアルバイトでも同じですか？</dt>
+  <dd>同じです。短期間の勤務でも、限度額は1か月を単位にして計算します。</dd>
+  <dt>限度額までは、会社が必ず払ってくれるのですか？</dt>
+  <dd>いいえ。ここで計算するのは税金がかからない上限です。通勤手当を出すか、いくら出すかは会社の決まりによります。</dd>
+  <dt>超えた分はどうなりますか？</dt>
+  <dd>超えた部分だけが給料に上乗せされ、所得税などがかかります。全額が課税になるわけではありません。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>国税庁 <a href="https://www.nta.go.jp/users/gensen/2026tsukin/index.htm" rel="noopener">通勤手当の非課税限度額の改正について（令和8年4月）</a></li>
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/gensen/2582.htm" rel="noopener">No.2582 電車・バス通勤者の通勤手当</a></li>
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/gensen/2585.htm" rel="noopener">No.2585 マイカー・自転車通勤者の通勤手当</a></li>
+</ul>
+<p class="small">2026年12月確認。</p>
+
+<script type="module">
+import { tsukinLimit } from '{{base}}assets/js/lib/tsukin.js';
+import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+const v = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
+function run() {
+  try {
+    const km = v('#km'), parking = v('#parking');
+    const r = tsukinLimit({ km, parking, fare: v('#fare'), toll: v('#toll'), paid: $('#paid').value.trim() === '' ? null : num($('#paid').value) });
+    const parts = [r.car && `車・自転車の距離の分 ${yen(r.car)}`, r.park && `駐車場代 ${yen(r.park)}`, r.fare && `定期代など ${yen(r.fare)}`, r.toll && `有料道路 ${yen(r.toll)}`].filter(Boolean);
+    out.innerHTML = `<span class="big">非課税は月 ${yen(r.limit)}まで</span><br>` +
+      (parts.length ? `内訳：${parts.join(' ＋ ')}` : '') +
+      (r.capped ? `<br>合計が ${yen(r.sum)} になるため、上限の月15万円になります。` : '') +
+      (km > 0 && km < 2 ? '<br>車・自転車の片道が2km未満の分は、駐車場代も含めて全額が課税されます。' : '') +
+      (r.taxable === null ? '' : r.taxable ? `<br><strong>支給される額のうち ${yen(r.taxable)} が課税</strong>（非課税は ${yen(r.free)}）` : '<br><strong>支給される額は、全部が非課税です。</strong>');
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+run();
+</script>

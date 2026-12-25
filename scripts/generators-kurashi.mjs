@@ -66,6 +66,7 @@ import { SPEED } from '../assets/js/lib/bingo.js';
 import { roundRobin, tournament } from '../assets/js/lib/taisen.js';
 import { fullCycle } from '../assets/js/lib/touban.js';
 import { needed } from '../assets/js/lib/seiseki.js';
+import { PARKING_CAP } from '../assets/js/lib/tsukin.js';
 import { byTimes, ml } from '../assets/js/lib/kishaku.js';
 import { parse as bunsuParse, decimal } from '../assets/js/lib/bunsu.js';
 import { kyufu } from '../assets/js/lib/jitan.js';
@@ -151,6 +152,10 @@ export const kurashiGenerators = {
     return table(['分', '小数', '分', '小数'], [5, 10, 15, 20, 25, 30].map((m) => [`${m}分`, c(m), `<strong>${m + 30}分</strong>`, c(m + 30)]));
   },
   'nenpi-table': () => table(['距離', '10km/L', '15km/L', '20km/L'], [10, 50, 100, 200, 300, 500, 1000].map((km) => [`${km.toLocaleString('ja-JP')}km`, ...[10, 15, 20].map((economy) => `${n(tripCost({ km, economy, price: 160 }).fuel)}円`)])),
+  'tsukin-table': () => table(['片道の距離', '駐車場代なし', '駐車場代 月5,000円以上'], COMMUTE_LIMITS.map(([from, limit], i) => {
+    const next = COMMUTE_LIMITS[i + 1]?.[0];
+    return [i === 0 ? `${next}km未満` : next ? `${from}〜${next}km未満` : `${from}km以上`, limit ? `${n(limit)}円` : '全額課税', limit ? `${n(limit + PARKING_CAP)}円` : '全額課税'];
+  })),
   'nenpi-commute': () => table(['片道の距離', '1か月の非課税の上限'], COMMUTE_LIMITS.map(([from, limit], i) => {
     const next = COMMUTE_LIMITS[i + 1]?.[0];
     return [i === 0 ? `${next}km未満` : next ? `${from}km以上${next}km未満` : `${from}km以上`, limit ? `${n(limit)}円` : 'なし（全額課税）'];
