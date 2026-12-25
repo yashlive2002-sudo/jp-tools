@@ -67,8 +67,8 @@ export function juminzei({ shotoku, kojo, diff, people }) {
   // 調整控除のもとになる額（この3%を市区町村民税、2%を都道府県民税から引く）
   const adj = kazei <= 2000000 ? Math.min(diff, kazei) : Math.max(diff - (kazei - 2000000), 50000);
   const part = (rate, a) => Math.max(0, Math.floor((kazei * rate - adj * a) / 10000) * 100);
-  const shotokuwari = part(6, 3) + part(4, 2);
-  return { total: shotokuwari + KINTOWARI, shotokuwari, kintowari: KINTOWARI, kazei };
+  const city = part(6, 3), prefecture = part(4, 2), shotokuwari = city + prefecture;
+  return { total: shotokuwari + KINTOWARI, shotokuwari, kintowari: KINTOWARI, kazei, city, prefecture, chosei: Math.floor(adj * 5 / 100), kojo };
 }
 
 /** 賞与1回分ずつの社会保険料の合計。年額 bonus を times 回に等分して払うとみなす。 */
@@ -107,9 +107,10 @@ const count = (n, name) => {
  * @param {boolean} [p.kidsElsewhere] 23歳未満の扶養親族がいるが、配偶者の扶養に入れている（所得金額調整控除の判定だけに使う）
  * @param {number} [p.student] 19〜22歳の扶養親族の数
  * @param {number} [p.other] そのほかの所得控除の年額（所得税と住民税で同じ額になるもの。iDeCo・医療費控除など）
+ * @param {number} [p.shakaiPaid] 実際に払った社会保険料の年額。指定すると計算した額の代わりに使う
  * @param {number} [p.child] 16歳未満の扶養親族の数（住民税の非課税の判定だけに使う）
  */
-export function calcNenshu({ income, bonus = 0, times = 2, pref, age, koyo = 'general', spouse = false, spousePay, life, teen = 0, general = 0, kidsElsewhere = false, student = 0, child = 0, other = 0 }) {
+export function calcNenshu({ income, bonus = 0, times = 2, pref, age, koyo = 'general', spouse = false, spousePay, life, teen = 0, general = 0, kidsElsewhere = false, student = 0, child = 0, other = 0, shakaiPaid }) {
   if (!Number.isFinite(income) || income < MIN_INCOME || income > MAX_INCOME) throw new Error('年収は100万円〜2,000万円で入れてください');
   if (!Number.isFinite(bonus) || bonus < 0) throw new Error('賞与は0円以上で入れてください');
   if (!Number.isFinite(other) || other < 0) throw new Error('そのほかの控除は0円以上で入れてください');
@@ -123,7 +124,9 @@ export function calcNenshu({ income, bonus = 0, times = 2, pref, age, koyo = 'ge
   const b = bonusPremium({ bonus, times, pref, age, koyo });
   const kenko = m.kenko * 12 + b.kenko, shienkin = m.shienkin * 12 + b.shienkin;
   const nenkin = m.nenkinPremium * 12 + b.nenkin, koyoTotal = m.koyo * 12 + b.koyo;
-  const shakai = kenko + shienkin + nenkin + koyoTotal;
+  if (shakaiPaid !== undefined && (!Number.isFinite(shakaiPaid) || shakaiPaid < 0 || shakaiPaid > income)) throw new Error('社会保険料は0円以上、年収以下で入れてください');
+  // 源泉徴収票の額が分かるときは、そちらを使う（内訳の kenko などは計算した目安のまま）
+  const shakai = shakaiPaid ?? kenko + shienkin + nenkin + koyoTotal;
 
   // 23歳未満の扶養親族がいると、所得金額調整控除と生命保険料控除の拡充の対象になる
   const under23 = child + teen + student > 0;

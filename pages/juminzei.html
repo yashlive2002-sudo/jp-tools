@@ -1,0 +1,113 @@
+<style>#out th{font-weight:400}#out td{overflow-wrap:anywhere}</style>
+<section class="tool" id="tool">
+  <div class="row"><label>2026年の年収（額面） <input type="number" id="man" inputmode="decimal" value="400" min="100" max="2000" step="any" style="width:7em"> 万円</label></div>
+  <div class="row"><label>社会保険料の年額（分かれば） <input type="number" id="shakai" inputmode="numeric" placeholder="自動で計算" min="0" style="width:8em"> 円</label></div>
+  <p class="small">源泉徴収票の「社会保険料等の金額」を入れると、より近い額になります。空欄なら、次の都道府県と年齢から計算します。</p>
+  <div class="row"><label>勤務先の都道府県 <select id="pref"><!--gen:pref-options--></select></label></div>
+  <div class="row"><label>年齢
+    <select id="age">
+      <option value="under40">39歳以下</option>
+      <option value="40to64">40〜64歳（介護保険料あり）</option>
+      <option value="65to69">65〜69歳</option>
+      <option value="70over">70〜74歳（厚生年金なし）</option>
+    </select></label></div>
+  <div class="row"><label><input type="checkbox" id="spouse"> 配偶者を扶養している（配偶者の給与が年136万円以下）</label></div>
+  <details>
+    <summary>扶養の家族・配偶者の年収・生命保険料・iDeCoを入れる</summary>
+    <div class="row"><label>iDeCoの掛金（年額） <input type="number" id="ideco" inputmode="numeric" placeholder="0" min="0" style="width:7em"> 円</label></div>
+    <!--gen:kojo-inputs-->
+  </details>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p><strong>2027年6月から納める住民税（令和9年度）</strong>を、2026年の年収から計算します。年額だけでなく、給料から引かれる<strong>6月分と7月以降の毎月の額</strong>、自分で納めるときの<strong>4回の額</strong>も出ます。給与だけの人向けの目安です。</p>
+
+<h2>年収別の住民税の早見表（令和9年度の目安）</h2>
+<!--gen:juminzei-table-->
+<p class="small">東京都の会社で39歳以下、賞与なし、社会保険料はこのサイトの計算、生命保険料控除やふるさと納税はなしの場合です。高校生は16〜18歳の子ども1人です。</p>
+
+<h2>住民税の計算のしかた</h2>
+<ol>
+  <li><strong>給与所得</strong>＝年収 − 給与所得控除（最低74万円）</li>
+  <li><strong>課税される所得</strong>＝給与所得 − 所得控除（社会保険料、基礎控除43万円、配偶者控除33万円、扶養控除33万円など）。1,000円未満は切り捨てます</li>
+  <li><strong>所得割</strong>＝課税される所得 × 10%（市区町村6%・都道府県4%） − 調整控除。それぞれ100円未満を切り捨てます</li>
+  <li><strong>年額</strong>＝所得割 ＋ 均等割4,000円 ＋ 森林環境税1,000円</li>
+</ol>
+<h3>例：年収400万円、独身の場合</h3>
+<p>給与所得は276万円です。社会保険料598,956円と基礎控除43万円を引くと、課税される所得は1,731,000円です。市区町村民税は6%の103,860円から調整控除1,500円を引いて102,300円、都道府県民税は4%の69,240円から1,000円を引いて68,200円です。均等割と森林環境税の5,000円を足して、<strong>年175,500円</strong>になります。</p>
+<p>所得税とは控除の額が違います。基礎控除は所得税より小さいので、所得税がかからなくても住民税はかかることがあります。</p>
+
+<h2>6月の金額だけ違うのはなぜ？</h2>
+<p>会社員の住民税は、ふつう<strong>6月から翌年5月まで12回</strong>に分けて給料から引かれます（特別徴収）。年額を12で割って出る100円未満の端数は、6月分にまとめて足すため、6月だけ少し多くなります。年175,500円なら、6月が14,900円、7月から翌年5月は14,600円です。市区町村の条例で端数の扱いが違うこともあるので、正しい額は会社から配られる「税額決定通知書」で確認してください。</p>
+
+<h2>自分で納める場合（普通徴収）</h2>
+<p>自営業の人や退職した人は、市区町村から届く納税通知書で<strong>6月・8月・10月・翌年1月の4回</strong>に分けて納めます。各回の1,000円未満の端数は、1回目にまとめます。まとめて1回で払うこともできます。期限の日は市区町村の通知書で確認してください。</p>
+
+<h2>退職・転職するときの住民税</h2>
+<p>住民税は前の年の所得にかかるので、退職して収入がなくなっても支払いは残ります。</p>
+<ul>
+  <li><strong>6月〜12月に退職</strong>：残りは自分で納付（普通徴収）に切り替わるのが原則です。希望すれば、最後の給料や退職金からまとめて引いてもらえます</li>
+  <li><strong>1月〜5月に退職</strong>：5月までの残りは、最後の給料や退職金からまとめて引かれるのが原則です</li>
+  <li><strong>すぐ転職する</strong>：会社に手続きをしてもらえば、新しい会社の給料から引き続き引いてもらえます</li>
+</ul>
+<p>退職した次の年にも、退職した年の給料に対する住民税の通知が届きます。手元にお金を残しておきましょう。退職金にかかる税金は別に計算します（<a href="{{base}}taishoku/">退職金の手取り計算</a>）。</p>
+
+<h2>住民税がかからない年収</h2>
+<!--gen:juminzei-hikazei-->
+<p class="small">給与だけの人で、東京23区などの基準の場合です。地域によっては、これより低い年収でもかかります。扶養の人数には、配偶者と16歳未満の子どもも含みます。このほか、本人が障害者・未成年者・ひとり親・寡婦で、合計所得が135万円以下の場合などもかかりません（このツールでは判定していません）。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>今払っている住民税（令和8年度）も計算できますか？</dt>
+  <dd>できません。令和8年度は2025年の収入にかかる分で、給与所得控除の最低額（65万円）などが違います。年収が220万円を超える人は給与所得控除が同じなので、年収と家族の状況が変わらなければ近い額になります。正確な額は通知書を見てください。</dd>
+  <dt>新卒1年目は住民税がかかりますか？</dt>
+  <dd>前の年の所得がなければ、かかりません。2年目の6月から引かれ始めるので、手取りが少し減ります。</dd>
+  <dt>どの市区町村に納めますか？</dt>
+  <dd>1月1日に住んでいた市区町村です。年の途中で引っ越しても、その年度の分は変わりません。</dd>
+  <dt>ふるさと納税や住宅ローン控除は入っていますか？</dt>
+  <dd>入っていません。使っている人は、通知書の額が計算より少なくなります。寄附の上限は<a href="{{base}}furusato/">ふるさと納税の上限額 計算</a>で調べられます。</dd>
+  <dt>通知書の額と合わないのはなぜですか？</dt>
+  <dd>均等割に上乗せがある地域があること、政令指定都市は市と県の割合が8%と2%で端数が変わること、給与以外の所得やここにない控除があることなどが理由です。</dd>
+</dl>
+
+<h2>計算の前提と出典</h2>
+<p class="small">令和9年度（2026年の所得）の標準税率による目安です。社会保険料は協会けんぽ令和8年度の料率と一般の事業の雇用保険料率で、賞与がないものとして計算します。総務省や法令の原文は直接確認できていないため、納付の回数・端数・退職時の扱いは自治体の案内をもとにしています。お住まいの市区町村の案内を優先してください。</p>
+<ul class="small">
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1410.htm" rel="noopener">No.1410 給与所得控除</a></li>
+  <li>国分寺市 <a href="https://www.city.kokubunji.tokyo.jp/kurashi/zeikin/juminzei/1022247.html" rel="noopener">「特別徴収」</a>（月割額の端数）</li>
+  <li>都城市 <a href="https://www.city.miyakonojo.miyazaki.jp/soshiki/25/85400.html" rel="noopener">「各期の納付額が均等でないのはなぜですか」</a>（普通徴収の端数）</li>
+  <li>江戸川区 <a href="https://www.city.edogawa.tokyo.jp/e014/kurashi/zeikin/juminzei/osamekata/futsutyosyu/index.html" rel="noopener">「普通徴収」</a>（4回の納期）</li>
+  <li>浜田市 <a href="https://www.city.hamada.shimane.jp/www/contents/1481155621819/simple/ikkatucyousyu.pdf" rel="noopener">退職時の一括徴収の案内</a></li>
+</ul>
+<p class="small">2026年12月確認。</p>
+
+<script type="module">
+import { calcNenshu } from '{{base}}assets/js/lib/nenshu.js';
+import { tokubetsu, futsu } from '{{base}}assets/js/lib/juminzei.js';
+import { $, num, yen, showError, readKojo, KOJO_IDS } from '{{base}}assets/js/ui.js';
+$('#pref').value = '東京都';
+const out = $('#out');
+const row = (k, v) => `<tr><th>${k}</th><td>${v}</td></tr>`;
+function run() {
+  try {
+    if ($('#man').value.trim() === '') { out.textContent = '年収を入れると、ここに住民税が出ます。'; return; }
+    const opt = (s) => ($(s).value.trim() === '' ? undefined : num($(s).value));
+    const r = calcNenshu({ income: Math.round(num($('#man').value) * 10000), pref: $('#pref').value, age: $('#age').value, spouse: $('#spouse').checked, ...readKojo(), other: opt('#ideco') ?? 0, shakaiPaid: opt('#shakai') });
+    const j = r.jumin;
+    if (!j.total) { out.innerHTML = '<span class="big">住民税はかかりません（0円）</span><br><span class="small">東京23区などの非課税の基準以下です。地域によっては、かかることがあります。</span>'; return; }
+    const t = tokubetsu(j.total), f = futsu(j.total);
+    out.innerHTML = `<span class="big">住民税 年${yen(j.total)}</span><br>毎月の天引きは 約${yen(t.month)}` +
+      '<div class="table-wrap"><table><tbody>' +
+      row('給料から引く場合', `6月 <strong>${yen(t.june)}</strong><br>7月〜翌年5月 <strong>${yen(t.month)}</strong>ずつ`) +
+      row('自分で納める場合', `6月 ${yen(f[0])}<br>8月・10月・翌年1月 ${yen(f[1])}ずつ`) +
+      row('給与所得', yen(r.shotoku)) +
+      (j.shotokuwari ? row('所得控除の合計', yen(j.kojo)) + row('課税される所得', yen(j.kazei)) + row('調整控除', yen(j.chosei)) +
+        row('市区町村民税（所得割）', yen(j.city)) + row('都道府県民税（所得割）', yen(j.prefecture)) : row('所得割', '0円（非課税）')) +
+      row('均等割＋森林環境税', yen(j.kintowari)) +
+      row('社会保険料', `${yen(r.shakai)}${opt('#shakai') === undefined ? '（計算した目安）' : '（入力した額）'}`) +
+      '</tbody></table></div>';
+  } catch (e) { showError(out, e.message); }
+}
+['#man', '#shakai', '#pref', '#age', '#spouse', '#ideco', ...KOJO_IDS].forEach((s) => $(s).addEventListener('input', run));
+run();
+</script>
