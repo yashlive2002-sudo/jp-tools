@@ -25,8 +25,21 @@ import { wageDaily as ikujiDaily, amount as ikujiAmount } from '../assets/js/lib
 import { kenpoGrade } from '../assets/js/lib/tedori.js';
 import { shobyoDaily } from '../assets/js/lib/shobyo.js';
 import { CLASSES, kogaku } from '../assets/js/lib/kogaku.js';
+import { BASIC, YOON } from '../assets/js/lib/romaji.js';
 import { sankyuPlan } from '../assets/js/lib/sankyu.js';
 import { MIN_WAGE_R8, MIN_WAGE_AVG_R8, workHours, convertPay } from '../assets/js/lib/jikyu.js';
+
+// ヘボン式の一覧表（五十音と拗音）。
+const romajiTable = () => {
+  const cell = (k, r) => (k ? `<td>${k}<br>${r.toUpperCase()}</td>` : '<td></td>');
+  const rows = ['あいうえお', 'かきくけこ', 'さしすせそ', 'たちつてと', 'なにぬねの', 'はひふへほ', 'まみむめも', 'や ゆ よ', 'らりるれろ', 'わ   を', 'がぎぐげご', 'ざじずぜぞ', 'だぢづでど', 'ばびぶべぼ', 'ぱぴぷぺぽ']
+    .map((row) => `<tr>${[...row].map((k) => cell(k.trim(), BASIC[k])).join('')}</tr>`);
+  const keys = Object.keys(YOON);
+  const yoon = [];
+  for (let i = 0; i < keys.length; i += 3) yoon.push(`<tr>${keys.slice(i, i + 3).map((k) => cell(k, YOON[k])).join('')}</tr>`);
+  const wrap = (body) => `<div class="table-wrap"><table><tbody>\n${body.join('\n')}\n</tbody></table></div>`;
+  return `${wrap(rows)}\n<p class="small">「ん」は N（B・M・P の前は M）。</p>\n<h3>小さい「ゃ・ゅ・ょ」がつく音</h3>\n${wrap(yoon)}`;
+};
 
 const pct = (bp) => `${(bp / 100).toFixed(2)}%`;
 
@@ -290,6 +303,7 @@ export const generators = {
     const d = shobyoDaily(standard);
     return `<tr><th>${man}万円</th><td>${standard / 10000}万円</td><td>${d.toLocaleString('ja-JP')}円</td><td>${(d * 30).toLocaleString('ja-JP')}円</td></tr>`;
   }).join('\n')}\n</tbody></table></div>`,
+  'romaji-table': romajiTable,
   'kogaku-classes': () => {
     const f = (n) => n.toLocaleString('ja-JP');
     return `<div class="table-wrap"><table><thead><tr><th>区分</th><th>1か月の限度額</th><th>多数回該当</th><th>年間の上限</th></tr></thead><tbody>\n${Object.values(CLASSES).map((c) => {

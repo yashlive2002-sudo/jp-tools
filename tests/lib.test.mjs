@@ -14,6 +14,7 @@ import { AGE_BANDS, BENEFIT_MIN, ageBand, wageDaily, benefitDaily, benefitDays, 
 
 import { TYPES as Y_TYPES, addMonths, grant, yukyuPlan } from '../assets/js/lib/yukyu.js';
 import { shobyoDaily, shobyoPlan } from '../assets/js/lib/shobyo.js';
+import { passportRomaji, toRomaji } from '../assets/js/lib/romaji.js';
 import { CLASSES, limit, copay, kogaku } from '../assets/js/lib/kogaku.js';
 import { sankyuPlan, teate, dueFromLmp, gestation } from '../assets/js/lib/sankyu.js';
 import { DAILY_MAX, DAILY_MIN, wageDaily as ikujiDaily, amount, ikujiPlan } from '../assets/js/lib/ikuji.js';
@@ -1274,4 +1275,33 @@ test('高額療養費: 払い戻し額と、月をまたぐ例', () => {
   assert.equal(kogaku({ total: 1000000, cls: 'u', period: 'old' }).annual, null);
   assert.throws(() => kogaku({ total: 0, cls: 'u' }), /医療費/);
   assert.throws(() => kogaku({ total: 1000000, cls: 'x' }), /区分/);
+});
+
+test('ローマ字: パスポートの撥音・促音・長音', () => {
+  const h = (s) => passportRomaji(s).hepburn;
+  const cases = {
+    ふじた: 'FUJITA', しんじ: 'SHINJI', なんば: 'NAMBA', ほんま: 'HOMMA', さんぺい: 'SAMPEI', じゅんいち: 'JUNICHI',
+    はっとり: 'HATTORI', はっちょう: 'HATCHO', おおの: 'ONO', さとう: 'SATO', ゆうこ: 'YUKO', こうたろう: 'KOTARO',
+    せのお: 'SENOO', よこお: 'YOKOO', たかとお: 'TAKATOO', けいこ: 'KEIKO', にいな: 'NIINA', ぢづを: 'JIZUO',
+    'まつ・うら': 'MATSUURA', 'こ うら': 'KOURA', タロウ: 'TARO', ﾀﾛｳ: 'TARO', マリー: 'MARI',
+  };
+  for (const [kana, r] of Object.entries(cases)) assert.equal(h(kana), r, kana);
+});
+
+test('ローマ字: 長音の別の書き方と、変換できない入力', () => {
+  assert.deepEqual(passportRomaji('おおの'), { hepburn: 'ONO', oh: 'OHNO', spelled: 'OONO' });
+  assert.deepEqual(passportRomaji('さとう'), { hepburn: 'SATO', oh: 'SATOH', spelled: 'SATOU' });
+  assert.deepEqual(passportRomaji('ゆうこ'), { hepburn: 'YUKO', oh: null, spelled: 'YUUKO' });
+  assert.deepEqual(passportRomaji('せのお'), { hepburn: 'SENOO', oh: null, spelled: null });
+  assert.equal(passportRomaji(' ').hepburn, '');
+  assert.throws(() => passportRomaji('佐藤'), /漢字/);
+  assert.throws(() => passportRomaji('てぃな'), /てぃ/);
+  assert.throws(() => passportRomaji('あっ'), /っ/);
+  assert.throws(() => passportRomaji('abc'), /ひらがなかカタカナ/);
+});
+
+test('ローマ字: ふつうの変換', () => {
+  assert.equal(toRomaji('とうきょうと しんじゅくく'), 'toukyouto shinjukuku');
+  assert.equal(toRomaji('こんや、ぱんを たべる。'), "kon'ya, pan'o taberu. ");
+  assert.equal(toRomaji('しんぶん\nラーメン ファイル ヴァイオリン 2こ'), 'shinbun\nraamen fairu vaiorin 2ko');
 });

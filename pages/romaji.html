@@ -1,0 +1,95 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist"><button type="button" role="tab" data-tab="passport">パスポート（氏名）</button><button type="button" role="tab" data-tab="text">ふつうの変換</button></div>
+  <div data-panel="passport">
+    <div class="row"><label>姓（ふりがな） <input type="text" id="sei" value="さとう" autocomplete="off" style="width:10em"></label></div>
+    <div class="row"><label>名（ふりがな） <input type="text" id="mei" value="ゆうこ" autocomplete="off" style="width:10em"></label></div>
+  </div>
+  <div data-panel="text">
+    <label for="src" class="small">ひらがな・カタカナの文章（入力内容は送信されません）</label>
+    <textarea id="src" placeholder="例: とうきょうと しんじゅくく">とうきょうと しんじゅくく</textarea>
+    <div class="row"><label><input type="checkbox" id="upper"> 大文字にする</label></div>
+  </div>
+  <div class="result" id="out" aria-live="polite" style="overflow-wrap:anywhere"></div>
+</section>
+
+<p>ふりがなを入れると、<strong>ヘボン式のローマ字</strong>に変換します。「パスポート」のタブは、旅券の申請書に書くつづりの確認用です。漢字は読み方が一つに決まらないので、ひらがなかカタカナで入れてください。</p>
+
+<h2>パスポートのヘボン式で間違えやすいつづり</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>ルール</th><th>例</th></tr></thead>
+  <tbody>
+    <tr><th>し・ち・つ・ふ・じ は SHI・CHI・TSU・FU・JI</th><td>ふじた → FUJITA</td></tr>
+    <tr><th>「ん」は、B・M・P の前だけ M</th><td>なんば → NAMBA<br>ほんま → HOMMA<br>しんじ → SHINJI</td></tr>
+    <tr><th>「っ」は次の子音を重ねる。CH の前は T</th><td>はっとり → HATTORI<br>はっちょう → HATCHO</td></tr>
+    <tr><th>長く伸ばす「お」「う」は書かない</th><td>おおの → ONO<br>さとう → SATO<br>ゆうこ → YUKO</td></tr>
+    <tr><th>末尾の「おお」は OO</th><td>せのお → SENOO<br>よこお → YOKOO</td></tr>
+    <tr><th>漢字の切れ目で母音が並ぶときは、長音ではないので書く</th><td>まつ・うら（松浦）→ MATSUURA</td></tr>
+  </tbody>
+</table></div>
+<p>このツールは、ふりがなだけでは漢字の切れ目がわかりません。「松浦」のような名前は、<strong>「まつ・うら」のように「・」か空白で区切って</strong>入れてください。</p>
+
+<h2>ヘボン式ローマ字の一覧表</h2>
+<!--gen:romaji-table-->
+
+<h2>「OH」などの別の書き方をしたいとき</h2>
+<ul>
+  <li>長音を含む氏名は、希望して認められると <strong>OH・OO・OU</strong> などで書ける場合があります（例：大野 → OHNO）。条件や手続きは、お住まいの都道府県の旅券窓口で確認してください</li>
+  <li>パスポートに一度載せたつづりは、<strong>原則として変更できません</strong>。クレジットカードや航空券の名前もパスポートに合わせるので、申請の前に決めておきましょう</li>
+  <li>家族で姓のつづりが違うと、出入国で説明を求められることがあります。家族でそろえるのがおすすめです</li>
+  <li>外国籍の親や配偶者の名前に由来するつづりなど、ヘボン式以外で書く場合は、確認できる書類を求められます。窓口に相談してください</li>
+</ul>
+
+<h2>2025年の「ローマ字のつづり方」改定との関係</h2>
+<p>2025年12月22日の内閣告示で、一般のローマ字のつづり方もヘボン式を基本とする形に約70年ぶりに改められました。これは社会でローマ字を書くときの目安で、長音の表し方などはパスポートの表記とは違います。定着した表記をすぐに変えるよう求めるものではないとされています。パスポートには、旅券のルールによるつづりを使ってください。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>「ふつうの変換」とパスポートの違いは？</dt>
+  <dd>「ふつうの変換」は、ふりがなのとおりに書きます（とうきょう → toukyou）。長音を省かず、「ん」は B・M・P の前でも n です。ファ・ティ・ヴなどの外来語の音にも対応します。</dd>
+  <dt>姓と名はどちらが先ですか？</dt>
+  <dd>パスポートは姓の欄と名の欄が分かれています。このツールも分けて表示します。</dd>
+  <dt>入力した名前はどこかに送られますか？</dt>
+  <dd>いいえ。変換はお使いのブラウザの中だけで行い、送信も保存もしません。</dd>
+</dl>
+
+<h2>出典</h2>
+<p class="small">2026年12月に、検索結果に表示された次の公的な案内の内容で確認しました。申請の前に、最新の案内を直接ご確認ください。</p>
+<ul class="small">
+  <li>外務省 <a href="https://www.ezairyu.mofa.go.jp/passport/hebon.html" rel="noopener">ヘボン式ローマ字綴方表</a></li>
+  <li>兵庫県旅券事務所 <a href="https://www.hyogo-passport.jp/main/hebon.html" rel="noopener">パスポートのローマ字つづり</a></li>
+  <li>神奈川県 <a href="https://www.pref.kanagawa.jp/docs/h6d/passport/hepburn.html" rel="noopener">ヘボン式ローマ字</a></li>
+</ul>
+
+<script type="module">
+import { passportRomaji, toRomaji } from '{{base}}assets/js/lib/romaji.js';
+import { $, esc, showError, tabs } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+let mode = 'passport';
+function name(label, v) {
+  if (v.length > 100) throw new Error('名前は100文字以内で入れてください');
+  const r = passportRomaji(v);
+  const alts = [r.oh && `OH を使う書き方：${r.oh}`, r.spelled && `長音も書く場合：${r.spelled}`].filter(Boolean);
+  return `<div>${label} <span class="big">${esc(r.hepburn || '—')}</span></div>` +
+    (alts.length ? `<div class="small">${alts.map(esc).join('<br>')}</div>` : '');
+}
+function run() {
+  try {
+    if (mode === 'passport') {
+      if (!$('#sei').value.trim() && !$('#mei').value.trim()) throw new Error('ふりがなを入れてください');
+      const html = name('姓', $('#sei').value) + name('名', $('#mei').value);
+      out.innerHTML = html + (html.includes('長音も書く') ? '<p class="small">漢字の切れ目をまたいで母音が並ぶ名前（松浦など）は「まつ・うら」と区切ってください。それ以外の「OH」などの書き方は、窓口への申し出が必要です。</p>' : '');
+    } else {
+      const v = $('#src').value;
+      if (!v.trim()) throw new Error('ふりがなを入れてください');
+      if (v.length > 5000) throw new Error('文章は5,000文字以内で入れてください');
+      const r = toRomaji(v);
+      out.innerHTML = `<div style="white-space:pre-wrap">${esc($('#upper').checked ? r.toUpperCase() : r)}</div>`;
+    }
+  } catch (e) { showError(out, e.message); }
+}
+tabs($('#tool'));
+$('#tool').querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.tab; run(); }));
+$('#tool').addEventListener('input', run);
+$('#tool').addEventListener('change', run);
+run();
+</script>
