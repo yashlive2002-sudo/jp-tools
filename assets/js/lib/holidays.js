@@ -124,18 +124,65 @@ export function isNenmatsuNenshi(t) {
   return (m === 12 && day >= 29) || (m === 1 && day <= 3);
 }
 
+const MAX_CLOSED_ITEMS = 200;
+const DATE = String.raw`(?:(\d{4})\s*[年/]\s*)?(\d{1,2})\s*[月/]\s*(\d{1,2})\s*日?`;
+const WD = String.raw`(?:\s*\([日月火水木金土](?:曜日?)?\))?`;
+const CLOSED = new RegExp(String.raw`^${DATE}${WD}(?:\s*(?:[~〜\-–—−]|から)\s*(?:${DATE}|(\d{1,2})\s*日?)${WD}(?:\s*まで)?)?(?:\s*[:：]?\s+(.*)|\s*\((.*)\))?$`);
+const validDate = (y, m, d) => { const x = new Date(Date.UTC(y, m - 1, d)); return x.getUTCMonth() === m - 1 && x.getUTCDate() === d ? x.getTime() : null; };
+
 /**
- * 休みの日かどうか。理由（'土曜' '日曜' 祝日名 '年末年始'）を返し、営業日なら null。
- * opts: { saturday: 土曜を休みにする(既定 true), holidays: 祝日を休みにする(既定 true), nenmatsu: 年末年始を休みにする(既定 false) }
+ * 会社独自の休みを読む。改行・「、」・カンマで区切り、1つに「8/13」「8/13〜8/16」「2026/12/29〜1/4」「8月13日 夏季休業」の形。
+ * 年を書かないものは毎年の休みとする（「12/30〜1/3」のように年をまたいでもよい）。
+ * 戻り値: [{ from, to, yearly, name }]。yearly なら from・to は月×100＋日、そうでなければ時刻値。
+ */
+export function parseClosedDays(text) {
+  const items = String(text).normalize('NFKC').split(/[\n、,;]+/).map((x) => x.trim()).filter(Boolean);
+  if (items.length > MAX_CLOSED_ITEMS) throw new Error(`会社の休みは${MAX_CLOSED_ITEMS}件までです`);
+  return items.map((item) => {
+    const bad = () => new Error(`会社の休み「${item.slice(0, 30)}」が読み取れません。1行に「8/13」や「8/13〜8/16」のように入れてください`);
+    // 「2027-06-01」「2027.6.1」は、先に「2027/6/1」にそろえる（範囲の「-」と区別するため）
+    const m = CLOSED.exec(item.replace(/(\d{4})[-.](\d{1,2})[-.](\d{1,2})/g, '$1/$2/$3'));
+    if (!m) throw bad();
+    const name = (m[8] ?? m[9] ?? '').trim();
+    // 名前の部分に日付が残っていたら、2つの日を続けて書いたものとみなして止める（黙って無視しない）
+    if (/\d\s*[/月]\s*\d/.test(name)) throw bad();
+    const y1 = m[1] ? Number(m[1]) : null, m1 = Number(m[2]), d1 = Number(m[3]);
+    const hasEnd = m[5] !== undefined || m[7] !== undefined;
+    let y2 = m[4] ? Number(m[4]) : null;
+    const m2 = m[5] !== undefined ? Number(m[5]) : m1, d2 = m[7] !== undefined ? Number(m[7]) : hasEnd ? Number(m[6]) : d1;
+    if (y1 === null) {
+      // 2000年はうるう年なので、2/29 も毎年の休みとして受け付ける
+      if (y2 !== null || validDate(2000, m1, d1) === null || validDate(2000, m2, d2) === null) throw bad();
+      const from = m1 * 100 + d1, to = m2 * 100 + d2;
+      if (m[7] !== undefined && to < from) throw bad();
+      return { from, to, yearly: true, name };
+    }
+    y2 ??= m2 * 100 + d2 < m1 * 100 + d1 && m[7] === undefined ? y1 + 1 : y1;
+    const from = validDate(y1, m1, d1), to = validDate(y2, m2, d2);
+    if (from === null || to === null || to < from || to - from > 366 * 86400000) throw bad();
+    return { from, to, yearly: false, name };
+  });
+}
+
+/** 会社の休みに当たれば、その名前（なければ「会社の休み」）。 */
+function customName(t, list) {
+  const d = new Date(t), md = (d.getUTCMonth() + 1) * 100 + d.getUTCDate();
+  const hit = list.find((c) => (!c.yearly ? t >= c.from && t <= c.to : c.from <= c.to ? md >= c.from && md <= c.to : md >= c.from || md <= c.to));
+  return hit ? hit.name || '会社の休み' : null;
+}
+
+/**
+ * 休みの日かどうか。理由（'土曜' '日曜' 祝日名 '年末年始' 会社の休みの名前）を返し、営業日なら null。
+ * opts: { saturday: 土曜を休みにする(既定 true), holidays: 祝日を休みにする(既定 true), nenmatsu: 年末年始を休みにする(既定 false), custom: parseClosedDays の結果 }
  */
 export function closedReason(t, opts = {}) {
-  const { saturday = true, holidays = true, nenmatsu = false } = opts;
+  const { saturday = true, holidays = true, nenmatsu = false, custom = [] } = opts;
   const w = dow(t);
   if (holidays) { const h = holidayName(t); if (h) return h; }
   if (w === 0) return '日曜';
   if (saturday && w === 6) return '土曜';
   if (nenmatsu && isNenmatsuNenshi(t)) return '年末年始';
-  return null;
+  return customName(t, custom);
 }
 
 export const isBusinessDay = (t, opts) => closedReason(t, opts) === null;
@@ -171,10 +218,12 @@ export function addBusinessDays(t, n, opts = {}) {
   if (Math.abs(n) > 3650) throw new Error('営業日数が大きすぎます');
   let outOfRange = false;
   const check = (x) => { if (opts.holidays !== false && !hasHolidayData(x)) outOfRange = true; };
-  let x = t;
+  let x = t, walked = 0;
   check(x);
+  // 会社の休みに1年分まるごと入れると営業日がなくなるので、進みすぎたら止める
+  const guard = () => { if (++walked > 40000) throw new Error('営業日がほとんどありません。休みの指定を確認してください'); };
   if (n === 0) {
-    while (!isBusinessDay(x, opts)) { x = addDays(x, 1); check(x); }
+    while (!isBusinessDay(x, opts)) { x = addDays(x, 1); check(x); guard(); }
     return { date: x, outOfRange };
   }
   const step = n > 0 ? 1 : -1;
@@ -182,6 +231,7 @@ export function addBusinessDays(t, n, opts = {}) {
   while (left > 0) {
     x = addDays(x, step);
     check(x);
+    guard();
     if (isBusinessDay(x, opts)) left -= 1;
   }
   return { date: x, outOfRange };
