@@ -18,6 +18,7 @@
 npm test && npm run check && node scripts/smoke.mjs
 ```
 ツールを足したら `site.config.mjs` の `related` に、そのツールと、関係の深い相手側の両方を入れる（内部リンクになる）。
+ツールを足したら `site.config.mjs` の `keywords` に、検索用の言葉（題名にない言い方）を必ず書く（ないとテストが落ちる）。名前・パスワード・長い文章を入れるツールは `noShare` にも入れる（入力をリンクにするボタンが出なくなる）。
 新しいツールを足したら `scripts/smoke.mjs` の `scenarios` にも操作と期待する結果を足す。
 ツールを足したり title・カテゴリを変えたりしたら `node scripts/ogp.mjs` でOGP画像（`assets/ogp/*.png`）を作り直してコミットする（古いと check が ⚠ で知らせる）。
 

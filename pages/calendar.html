@@ -1,0 +1,78 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" data-tab="month">1か月</button>
+    <button type="button" data-tab="year">1年</button>
+    <button type="button" data-tab="week">曜日を調べる</button>
+  </div>
+  <div class="row"><label>年 <input type="number" id="y" inputmode="numeric" min="1900" max="2100"></label>
+    <span data-panel="month week"><label>月 <select id="m"><!--gen:calendar-months--></select></label></span>
+    <span data-panel="week"><label>日 <input type="number" id="d" inputmode="numeric" min="1" max="31"></label></span></div>
+  <div class="row" data-panel="month"><button type="button" class="secondary" id="prev">前の月</button><button type="button" class="secondary" id="next">次の月</button></div>
+  <div class="row" data-panel="month year"><label><input type="checkbox" id="mon"> 月曜日から始める</label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>1900年から2100年までのカレンダーを表示します。<strong>2026年と2027年は、祝日と振替休日</strong>も入ります。「曜日を調べる」では、誕生日や記念日が何曜日かを、10年分まとめて見られます。</p>
+
+<h2>2027年（令和9年）の連休</h2>
+<p>土日と祝日だけで数えた、3日以上の連休です。</p>
+<!--gen:renkyu-2027-->
+
+<h2>1日休むと長くなる連休（2027年）</h2>
+<p>間にはさまれた平日を1日休むと、4日以上の連休になります。いちばん長いのは、<strong>4月30日（金）を休んだときの7連休</strong>です。</p>
+<!--gen:bridge-2027-->
+<p>9月は、21日（火）と22日（水）の2日を休むと、18日（土）から23日（木・秋分の日）までの6連休になります。24日（金）も休むと、26日（日）までの9連休です。</p>
+
+<h2>2026年（令和8年）の連休</h2>
+<!--gen:renkyu-2026-->
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>2028年以降の祝日が出ないのはなぜですか？</dt>
+  <dd>春分の日と秋分の日は、国立天文台が前の年の2月に発表して決まります。決まっていない祝日は表示していません。</dd>
+  <dt>年末年始は連休に入っていますか？</dt>
+  <dd>法律上の祝日は1月1日だけなので、12月29日〜31日や1月2日・3日は、土日でなければ休みに数えていません。会社の休みに合わせて考えてください。</dd>
+  <dt>同じ日の曜日は、毎年いくつずれますか？</dt>
+  <dd>ふつうは1つ、間に2月29日をはさむと2つ進みます。365日は52週と1日だからです。</dd>
+  <dt>休みを除いた日数を数えたいときは？</dt>
+  <dd><a href="{{base}}eigyobi/">営業日計算</a>で、期間の中の平日の数や、○営業日後の日付を出せます。</dd>
+</dl>
+
+<p class="small">出典：内閣府「国民の祝日について」、国立天文台「暦要項」。2026年（令和8年）12月確認。</p>
+
+<script type="module">
+import { monthGrid, weekdayByYear, hasHolidays } from '{{base}}assets/js/lib/calendar.js';
+import { WEEKDAYS } from '{{base}}assets/js/lib/dates.js';
+import { $, num, showError, tabs, todayISO } from '{{base}}assets/js/ui.js';
+tabs($('#tool'));
+const out = $('#out'), [ty, tm, td] = todayISO().split('-').map(Number);
+$('#y').value = ty; $('#m').value = String(tm); $('#d').value = td;
+let mode = 'month';
+const cls = (c) => (c.holiday || c.dow === 0 ? 'sun' : c.dow === 6 ? 'sat' : '');
+const grid = (y, m, mon) => `<table class="cal"><thead><tr>${[0, 1, 2, 3, 4, 5, 6].map((i) => { const w = (i + (mon ? 1 : 0)) % 7; return `<th class="${w === 0 ? 'sun' : w === 6 ? 'sat' : ''}">${WEEKDAYS[w]}</th>`; }).join('')}</tr></thead><tbody>${monthGrid(y, m, mon).map((w) => `<tr>${w.map((c) => (c ? `<td class="${cls(c)}${y === ty && m === tm && c.day === td ? ' now' : ''}">${c.day}</td>` : '<td></td>')).join('')}</tr>`).join('')}</tbody></table>`;
+const names = (y, m) => monthGrid(y, m).flat().filter((c) => c?.holiday).map((c) => `${m}月${c.day}日 ${c.holiday}`);
+function run() {
+  try {
+    const y = num($('#y').value), m = Number($('#m').value), mon = $('#mon').checked;
+    const note = hasHolidays(y) ? '' : '<p class="small">この年の祝日は表示していません（2026年・2027年だけ対応）。</p>';
+    if (mode === 'month') {
+      const h = names(y, m);
+      out.innerHTML = `<span class="big">${y}年${m}月</span>${grid(y, m, mon)}${h.length ? `<p class="small">${h.join('<br>')}</p>` : ''}${note}`;
+    } else if (mode === 'year') {
+      out.innerHTML = `<span class="big">${y}年</span><div class="cal-year">${Array.from({ length: 12 }, (_, i) => `<div><strong>${i + 1}月</strong>${grid(y, i + 1, mon)}</div>`).join('')}</div>${note}`;
+    } else {
+      const d = num($('#d').value), list = weekdayByYear(m, d, y, 10);
+      const [a] = list;
+      if (!a) throw new Error('2100年までに、この日付はありません');
+      out.innerHTML = `<span class="big">${a.year}年${m}月${d}日は ${a.weekday}曜日</span>${a.holiday ? `<br>${a.holiday}` : ''}${a.year !== y ? `<br><span class="small">${y}年に2月29日はないので、次のうるう年です。</span>` : ''}
+        <table style="margin-top:8px"><thead><tr><th>年</th><th>${m}月${d}日の曜日</th></tr></thead><tbody>${list.map((x) => `<tr><td>${x.year}年</td><td>${x.weekday}曜日</td></tr>`).join('')}</tbody></table>`;
+    }
+  } catch (e) { showError(out, e.message); }
+}
+const move = (k) => { const x = num($('#y').value) * 12 + Number($('#m').value) - 1 + k; if (!Number.isFinite(x)) return; $('#y').value = Math.floor(x / 12); $('#m').value = String((x % 12) + 1); run(); };
+$('#prev').addEventListener('click', () => move(-1));
+$('#next').addEventListener('click', () => move(1));
+document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.tab; run(); }));
+$('#tool').addEventListener('input', run);
+run();
+</script>

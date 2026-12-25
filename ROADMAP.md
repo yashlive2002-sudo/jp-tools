@@ -63,6 +63,7 @@
 - 日本語の文章の読みやすさチェック
 
 ## 済み
+- 2026-12-25 カレンダー（`calendar.js`。祝日は `holidays.js` の2026・2027年分。2028年分は暦要項が出る2027年2月に足し、ページの連休表も更新する）、単価（`tanka.js`）、睡眠（`suimin.js`）、リボ・分割（`ribo.js`）。テストは `tests/kurashi7.test.mjs`
 - 2026-12-25 全ツール共通の `assets/js/share.js`（入力を URL の # 以降に入れるリンク、最近使ったツール）。ツールを足すときは `site.config.mjs` の `keywords`（検索用の言葉）を必ず書き、名前や長文が入るツールは `noShare` に入れる。画面テストが、リンクを開いて同じ結果になるかを全ツールで確認する
 - 2026-12-25 時差（`jisa.js`）、文章の比較（`sabun.js`）、勤続年数（`kinzoku.js`）、場面ページ `nyusha`・`hikkoshi`・`moshimo`。テストは `tests/kurashi6.test.mjs`
 - 2026-12-25 年末調整の還付額（`nencho.js`。`nenshu.js` の税額と一致）、加給年金（`kakyu.js`）、窓口負担割合（`madoguchi.js`）、利益率（`rieki.js`）、パスワード作成（`password.js`）、テキスト整理（`seiri.js`）、カラーコード変換（`iro.js`）。テストは `tests/kurashi5.test.mjs`

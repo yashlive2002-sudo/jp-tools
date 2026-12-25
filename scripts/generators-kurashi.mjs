@@ -37,6 +37,10 @@ import { zaishoku, izoku, shogai } from '../assets/js/lib/nenkin3.js';
 import { gakureki } from '../assets/js/lib/gakureki.js';
 import { DRINKS, grams } from '../assets/js/lib/alcohol.js';
 import { hms } from '../assets/js/lib/hayasa.js';
+import { renkyu, bridge, md } from '../assets/js/lib/calendar.js';
+import { stack } from '../assets/js/lib/tanka.js';
+import { GROUPS as SLEEP, guideText, bedtime, clock } from '../assets/js/lib/suimin.js';
+import { ribo } from '../assets/js/lib/ribo.js';
 
 const n = (x) => Math.round(x).toLocaleString('ja-JP');
 const cityOptions = (pick) => CITIES.map(([tz, name]) => `<option value="${tz}"${tz === pick ? ' selected' : ''}>${name}</option>`).join('');
@@ -54,6 +58,7 @@ const inshiYen = (doc, amount) => `${n(inshi({ doc, amount, date: '2026-12-25' }
 
 const f1 = (x) => x.toLocaleString('ja-JP', { maximumFractionDigits: 1, minimumFractionDigits: 1 });
 /** 2組を横に並べた対応表（スマホで縦に長くしないため）。 */
+const renkyuTable = (y) => table(['連休', '日数'], renkyu(y).map((r) => [`${md(r.from)}〜${md(r.to)}`, `${r.days}日`]));
 const pairs = (a, b, list, fn) => { const h = Math.ceil(list.length / 2); return table([a, b, a, b], list.slice(0, h).map((x, i) => [x, fn(x), ...(list[i + h] === undefined ? ['', ''] : [`<strong>${list[i + h]}</strong>`, fn(list[i + h])])])); };
 
 export const kurashiGenerators = {
@@ -134,4 +139,16 @@ export const kurashiGenerators = {
     return table(['場所', '1月', '7月'], CITIES.slice(1).map(([tz, name]) => [name, ...[0, 6].map((mo) => h(tzDiff('Asia/Tokyo', tz, Date.UTC(2027, mo, 15))))]));
   },
   'kinzoku-table': () => table(['入社（4月1日）', '2027年3月末まで'], [2025, 2024, 2023, 2022, 2021, 2017, 2012, 2007, 2002, 1997, 1992, 1987].map((y) => [`${y}年`, `${period(`${y}-04-01`, '2027-03-31').years}年`])),
+  'calendar-months': () => Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}">${i + 1}月</option>`).join(''),
+  'renkyu-2026': () => renkyuTable(2026),
+  'renkyu-2027': () => renkyuTable(2027),
+  'bridge-2027': () => table(['休む日', '連休', '日数'], bridge(2027).map((r) => [md(r.day), `${md(r.from)}〜${md(r.to)}`, `${r.days}日`])),
+  'tanka-items': () => [['A', 398, 500], ['B', 298, 350], ['C', '', ''], ['D', '', '']].map(([k, p, a]) => `${k === 'C' ? '<details><summary>商品C・Dも比べる</summary>' : ''}<fieldset><legend>商品${k}</legend>
+      <div class="row"><label>値段 <input type="number" id="p${k}" inputmode="numeric" min="1" value="${p}" style="width:6em"> 円</label><label>量 <input type="number" id="a${k}" inputmode="decimal" min="0" step="any" value="${a}" style="width:6em"></label></div>
+      <details><summary>個数・割引</summary><div class="row"><label>個数 <input type="number" id="n${k}" inputmode="numeric" min="1" value="1" style="width:5em"></label><label>割引 <input type="number" id="w${k}" inputmode="decimal" min="0" max="99" value="0" style="width:5em"> %引き</label><label>値引き <input type="number" id="o${k}" inputmode="numeric" min="0" value="0" style="width:6em"> 円引き</label></div></details></fieldset>${k === 'D' ? '</details>' : ''}`).join('\n'),
+  'stack-table': () => table(['割引', '合わせると', '10,000円なら'], [[10, 5], [10, 10], [20, 10], [30, 10], [30, 20], [50, 10], [50, 20], [50, 30], [50, 50]].map((l) => { const r = stack(10000, l); return [`${l[0]}%引き → ${l[1]}%引き`, `<strong>${Math.round(r.total * 10) / 10}%引き</strong>`, `${n(r.pay)}円`]; })),
+  'suimin-groups': () => Object.entries(SLEEP).map(([k, g]) => `<option value="${k}">${g.label}</option>`).join(''),
+  'suimin-table': () => table(['年代', '睡眠時間の目安'], Object.entries(SLEEP).map(([k, g]) => [g.label, guideText(k)])),
+  'suimin-bed': () => table(['起きる', '6時間', '7時間', '8時間', '9時間'], [300, 330, 360, 390, 420, 450, 480].map((w) => [clock(w), ...[6, 7, 8, 9].map((h) => clock(bedtime(w, h, 15)))])),
+  'ribo-table': () => table(['毎月の額', '手数料を足して払う', '手数料が含まれる'], [5000, 10000, 15000, 20000, 30000, 50000].map((pay) => [`${n(pay)}円`, ...['gankin', 'ganri'].map((method) => { const r = ribo({ balance: 300000, rate: 15, pay, method }); return `${n(r.interest)}円<br>${r.months}回`; })])),
 };
