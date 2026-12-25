@@ -4,7 +4,8 @@ const toNum = (s) => { const v = Number(s); if (!Number.isFinite(v) || Math.abs(
 
 /** 改行・空白・読点・カンマで区切る。「1,200」のような桁区切りも、3桁ごとなら1つの数として読む。 */
 export function parseNumbers(text) {
-  const parts = String(text).normalize('NFKC').split(/[\s、;]+/).filter(Boolean)
+  // 「1,200, 1,500」のように区切りのカンマが後ろに付いても、桁区切りはそのまま読めるように、前後のカンマは先に落とす
+  const parts = String(text).normalize('NFKC').split(/[\s、;]+/).map((p) => p.replace(/^,+|,+$/g, '')).filter(Boolean)
     .flatMap((p) => (/^[-+]?\d{1,3}(,\d{3})+(\.\d+)?$/.test(p) ? [p.replaceAll(',', '')] : p.split(',').filter(Boolean)));
   if (!parts.length) throw new Error('数字を入れてください');
   if (parts.length > MAX) throw new Error(`一度に計算できるのは${MAX.toLocaleString('ja-JP')}個までです`);
