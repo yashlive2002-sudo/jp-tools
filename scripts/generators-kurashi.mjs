@@ -54,6 +54,9 @@ import { A as KAMI_A, B as KAMI_B, OTHERS, ENVELOPES, NAMES as KAMI, fit as kami
 import { KINDS as DRILL } from '../assets/js/lib/drill.js';
 import { nthDay, DOW } from '../assets/js/lib/daiyobi.js';
 import { chintai } from '../assets/js/lib/chintai.js';
+import { toKanji, yomi, mixed, STYLES as KANJI } from '../assets/js/lib/kanjisu.js';
+import { anbun, METHODS as ANBUN } from '../assets/js/lib/anbun.js';
+import { periods } from '../assets/js/lib/jikanwari.js';
 import { parse as bunsuParse, decimal } from '../assets/js/lib/bunsu.js';
 import { kyufu } from '../assets/js/lib/jitan.js';
 import { GROUPS as PFC, target as pfcTarget, fromKcal } from '../assets/js/lib/pfc.js';
@@ -216,4 +219,10 @@ export const kurashiGenerators = {
   'daiyobi-range': () => table(['日付', '第何か'], [1, 2, 3, 4, 5].map((k) => [`${7 * k - 6}日〜${Math.min(7 * k, 31)}日`, `第${k}`])),
   'daiyobi-days': () => table(['記念日・祝日', '決め方', '2027年'], [['成人の日', 1, 2, 1], ['母の日', 5, 2, 0], ['父の日', 6, 3, 0], ['海の日', 7, 3, 1], ['敬老の日', 9, 3, 1], ['スポーツの日', 10, 2, 1], ['感謝祭（アメリカ）', 11, 4, 4]].map(([name, m, k, w]) => [name, `${m}月の第${k}${DOW[w]}曜日`, `${m}月${nthDay(2027, m, k, w)}日`])),
   'chintai-table': () => table(['家賃', '敷1・礼1', '敷1・礼0', '敷0・礼0'], [4, 5, 6, 7, 8, 10, 12, 15].map((m) => [`${m}万円`, ...[[1, 1], [1, 0], [0, 0]].map(([shiki, rei]) => `${f1(chintai({ rent: m * 10000, shiki, rei, chukai: 1.1, hosho: 50, other: 40000, move: { y: 2027, m: 4, d: 1 }, nextMonth: false }).total / 10000)}万円`)])),
+  'kanjisu-shugi': () => table(['金額', '書き方'], [3000, 5000, 10000, 20000, 30000, 50000, 70000, 80000, 100000].map((x) => [`${n(x)}円`, `金${toKanji(x, 'shugi')}圓`])),
+  'kanjisu-daiji': () => table(['数', '漢数字', '大字'], [...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => [String(d), KANJI.kanji.digits[d], KANJI.old.digits[d]]), ...['10', '100', '1000'].map((d, i) => [d, KANJI.kanji.units[i], KANJI.old.units[i]]), ['1万', '万', KANJI.old.man], ['円', '円', '圓']]),
+  'kanjisu-kurai': () => table(['数字', '位で区切る', '読み方'], [10000, 100000, 1000000, 10000000, 100000000, 1000000000, 10000000000, 100000000000, 1000000000000].map((x) => [n(x), mixed(x), yomi(x)])),
+  'anbun-hasu': () => table(['端数の扱い', 'A', 'B', 'C', '合計'], Object.keys(ANBUN).map((k) => { const r = anbun(100000, [1, 1, 1], k); return [{ largest: '大きい順', first: '1番目に', round: '四捨五入' }[k], ...r.shares.map((x) => n(x.amount)), n(r.sum)]; })),
+  'anbun-kijun': () => table(['分けるもの', 'よく使う基準'], [['事務所の家賃・共益費', '使っている面積'], ['水道代・消耗品', '人数'], ['電気代・ガス代', '面積、使った時間、日数'], ['送料・手数料', '商品の金額、重さ、個数'], ['月の途中で入れ替わる費用', 'それぞれの日数'], ['共同で買った土地や建物の税金', '持分の割合']]),
+  'jikanwari-time': () => { const a = periods({ start: '8:45', len: 45, gap: 5, mid: 20, lunch: 65, count: 6 }), b = periods({ start: '8:45', len: 50, gap: 10, mid: 10, lunch: 50, count: 7 }); return table(['', '45分授業', '50分授業'], b.map((x, i) => [`${i + 1}時間目`, a[i] ? `${a[i].from}〜${a[i].to}` : '—', `${x.from}〜${x.to}`])); },
 };

@@ -1,0 +1,67 @@
+<style>code,#out td{overflow-wrap:anywhere}</style>
+<section class="tool" id="tool">
+  <div class="row"><label>分ける合計 <input type="number" id="total" inputmode="numeric" value="100000" min="0"> 円</label></div>
+  <div class="row"><label>分ける数 <select id="count"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label></div>
+  <p class="small">比率には、面積・人数・日数・金額・個数など、分ける基準の数をそのまま入れます。</p>
+  <div id="rows"></div>
+  <div class="row"><label>端数 <select id="method" style="max-width:100%"><option value="largest">大きい順に1円ずつ配る</option><option value="first">1番目にまとめる</option><option value="round">四捨五入するだけ</option></select></label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>按分（あんぶん）は、<strong>合計を、基準になる数の割合で分けること</strong>です。共通の費用を部署の人数で分ける、送料を商品の金額で分ける、光熱費を使った面積や日数で分ける、といったときに使います。端数は自動で調整し、合計がぴったり合うようにします。</p>
+
+<h2>按分の計算式</h2>
+<p><strong>それぞれの額 ＝ 合計 × その行の比率 ÷ 比率の合計</strong></p>
+<p>例：家賃100,000円を、面積30㎡・50㎡・20㎡の3つの部屋で分けると、比率の合計は100なので、100,000×30÷100＝30,000円、100,000×50÷100＝50,000円、100,000×20÷100＝20,000円です。</p>
+
+<h2>端数が出るときの合わせ方</h2>
+<p>100,000円を同じ比率で3つに分けると、1つあたり33,333.33…円です。どの方法でも計算はできますが、結果が変わります。</p>
+<!--gen:anbun-hasu-->
+<ul>
+  <li><strong>大きい順に配る</strong>：いったん全部を切り捨てて、足りない分を、切り捨てた端数が大きい行から1円ずつ足します。本来の額とのずれが、どの行も1円未満になります</li>
+  <li><strong>1番目にまとめる</strong>：足りない分をまとめて最初の行に足します。いちばん額の大きい行を1番目に置くと、ずれが目立ちません</li>
+  <li><strong>四捨五入するだけ</strong>：計算は簡単ですが、合計が1円〜数円ずれることがあります。表計算でもよく起きるずれです</li>
+</ul>
+
+<h2>表計算ソフトでの式</h2>
+<p>比率がB2からB4、合計がB1にあるとき、C2に <code>=ROUNDDOWN($B$1*B2/SUM($B$2:$B$4),0)</code> と入れて下へコピーします。合計との差（<code>=$B$1-SUM(C2:C4)</code>）を、どこか1行に足せば合計が合います。</p>
+
+<h2>基準の選び方の例</h2>
+<!--gen:anbun-kijun-->
+<p>一度決めた基準は、理由をメモに残して続けて使うと、あとで説明しやすくなります。飲み会のように100円単位で集めたいときは<a href="{{base}}warikan/">割り勘の計算</a>のほうが向いています。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>自宅で仕事をしているときの家賃や電気代にも使えますか？</dt>
+  <dd>使えます。「仕事で使う面積」と「そのほかの面積」の2行にすると、仕事の分が出ます。税金の申告では、仕事に必要な部分をはっきり分けられることが前提なので、面積や時間の根拠を残してください。</dd>
+  <dt>比率に小数やパーセントを入れてもいいですか？</dt>
+  <dd>はい。小数6けたまで入ります。合計が100にならなくても、入れた数の割合で分けます。</dd>
+  <dt>円以外のものにも使えますか？</dt>
+  <dd>個数や時間（分）など、1つずつ数える整数なら同じように分けられます。</dd>
+</dl>
+
+<script type="module">
+import { anbun } from '{{base}}assets/js/lib/anbun.js';
+import { $, num, showError, esc } from '{{base}}assets/js/ui.js';
+const out = $('#out'), box = $('#rows'), W = [30, 50, 20];
+function rows() {
+  const c = Number($('#count').value);
+  while (box.children.length > c) box.lastElementChild.remove();
+  for (let i = box.children.length + 1; i <= c; i++) {
+    const d = document.createElement('div'); d.className = 'row';
+    d.innerHTML = `<input type="text" id="n${i}" value="${'ABCDEFGHIJ'[i - 1]}" maxlength="20" aria-label="${i}番目の名前" style="width:7em"><label>比率 <input type="number" id="r${i}" inputmode="decimal" step="any" min="0" value="${W[i - 1] ?? 10}" style="width:7em"></label>`;
+    box.append(d);
+  }
+  return c;
+}
+function run() {
+  const c = rows();
+  try {
+    const list = Array.from({ length: c }, (_, i) => [$(`#n${i + 1}`).value || `${i + 1}番目`, num($(`#r${i + 1}`).value)]);
+    const r = anbun(num($('#total').value), list.map((x) => x[1]), $('#method').value);
+    out.innerHTML = `<table><thead><tr><th>分ける先</th><th>割合</th><th>額</th></tr></thead><tbody>${list.map(([name], i) => `<tr><td>${esc(name)}</td><td>${r.shares[i].percent.toFixed(2)}%</td><td><strong>${r.shares[i].amount.toLocaleString('ja-JP')}円</strong></td></tr>`).join('')}<tr><th>合計</th><td></td><td><span class="big">${r.sum.toLocaleString('ja-JP')}円</span></td></tr></tbody></table>${r.diff ? `<span class="error">元の合計より${Math.abs(r.diff).toLocaleString('ja-JP')}円${r.diff > 0 ? '多く' : '少なく'}なっています。どこかの行で調整してください。</span>` : '<span class="small">元の合計と一致しています。</span>'}`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+run();
+</script>
