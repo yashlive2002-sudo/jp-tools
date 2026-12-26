@@ -178,7 +178,7 @@ export const keywords = {
 export const noShare = ['rosai', 'jifu', 'kaigohoken', 'jido', 'hikazei', 'ninshin', 'ryoshu', 'taisen', 'touban', 'bingo', 'sekigae', 'amida', 'password', 'qr', 'kuji', 'mojisu', 'romaji', 'seiri', 'sabun', 'speech', 'zenhan'];
 
 /** トップページで、分類ごとに先に見せるツール（8個まで表示し、残りは「ほか○個を表示」で開く）。 */
-export const picks = ['tedori', 'nenshu', 'zangyo', 'kabe', 'taishoku', 'jikyu', 'yukyu', 'shoyo', 'shohizei', 'furusato', 'juminzei', 'iryohi', 'shotokuzei', 'nencho', 'sozoku', 'kotei', 'nenkingaku', 'nenkintedori', 'nenkin', 'kaigohoken', 'jido', 'shitsugyo', 'ikuji', 'shobyo', 'kogaku', 'kokuho', 'sankyu', 'jifu', 'loan', 'kariire', 'tsubo', 'chintai', 'tsumitate', 'warikan', 'nenpi', 'denki', 'age', 'wareki', 'days', 'jikan', 'eigyobi', 'yakudoshi', 'calendar', 'gakureki', 'percent', 'hayasa', 'tani', 'menseki', 'heikin', 'hiritsu', 'bunsu', 'ryori', 'kuji', 'sekigae', 'hensachi', 'drill', 'amida', 'taisen', 'calprint', 'bingo'];
+export const picks = ['tedori', 'nenshu', 'zangyo', 'kabe', 'taishoku', 'jikyu', 'yukyu', 'shoyo', 'shohizei', 'furusato', 'juminzei', 'iryohi', 'shotokuzei', 'nencho', 'sozoku', 'kotei', 'nenkingaku', 'nenkintedori', 'nenkin', 'kaigohoken', 'jido', 'shitsugyo', 'ikuji', 'shobyo', 'kogaku', 'kokuho', 'sankyu', 'jifu', 'loan', 'kariire', 'tsubo', 'chintai', 'jutaku', 'kuriage', 'karikae', 'tsumitate', 'warikan', 'nenpi', 'denki', 'fire', 'kakei', 'tanka', 'risoku', 'age', 'wareki', 'days', 'jikan', 'eigyobi', 'yakudoshi', 'calendar', 'gakureki', 'rokuyo', 'percent', 'hayasa', 'tani', 'menseki', 'heikin', 'hiritsu', 'bunsu', 'ryori', 'kuji', 'sekigae', 'hensachi', 'drill', 'amida', 'taisen', 'calprint', 'bingo'];
 
 export const related = {
   rokuyo: ['calendar', 'daiyobi', 'tsuki', 'hoyo'],
