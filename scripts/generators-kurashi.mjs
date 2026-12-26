@@ -23,7 +23,7 @@ import { factor } from '../assets/js/lib/yakusu.js';
 import { RATES as TAX_RATES, incomeTax, nenkinTax } from '../assets/js/lib/shotokuzei.js';
 import { risoku } from '../assets/js/lib/risoku.js';
 import { kakyu } from '../assets/js/lib/kakyu.js';
-import { priceFor, fromPrice } from '../assets/js/lib/rieki.js';
+import { priceFor, fromPrice, discountTimes } from '../assets/js/lib/rieki.js';
 import { password } from '../assets/js/lib/password.js';
 import { parse as iroParse } from '../assets/js/lib/iro.js';
 import { pay as madoguchiPay } from '../assets/js/lib/madoguchi.js';
@@ -37,6 +37,7 @@ import { zaishoku, izoku, shogai } from '../assets/js/lib/nenkin3.js';
 import { gakureki } from '../assets/js/lib/gakureki.js';
 import { DRINKS, grams } from '../assets/js/lib/alcohol.js';
 import { hms } from '../assets/js/lib/hayasa.js';
+import { limit as freeLimit, salaryLimit, AREAS } from '../assets/js/lib/hikazei.js';
 import { kouki as koukiPlan, PREFS as KOUKI } from '../assets/js/lib/kouki.js';
 import { chars as speechChars } from '../assets/js/lib/speech.js';
 import { kokuho as kokuhoPlan, CITIES as KOKUHO } from '../assets/js/lib/kokuho.js';
@@ -91,6 +92,8 @@ const n = (x) => Math.round(x).toLocaleString('ja-JP');
 const kamiOptions = (pick) => KAMI.map((x) => `<option value="${x}"${x === pick ? ' selected' : ''}>${x}</option>`).join('');
 const cityOptions = (pick) => CITIES.map(([tz, name]) => `<option value="${tz}"${tz === pick ? ' selected' : ''}>${name}</option>`).join('');
 const shapeTable = (dim) => table(['図形', '公式'], Object.values(SHAPES).filter((d) => d[4] === dim).map((d) => [d[0], d[2]]));
+/** 小数第1位まで（切り捨て）。上限の額を、四捨五入で大きく見せないため。 */
+const dec1 = (v) => (Math.floor(v * 10 + 1e-6) / 10).toLocaleString('ja-JP');
 export const table = (head, rows) => `<div class="table-wrap"><table><thead><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>\n${rows
   .map(([h, ...c]) => `<tr><th>${h}</th>${c.map((x) => `<td>${x}</td>`).join('')}</tr>`).join('\n')}\n</tbody></table></div>`;
 
@@ -109,7 +112,7 @@ const pairs = (a, b, list, fn) => { const h = Math.ceil(list.length / 2); return
 
 export const kurashiGenerators = {
   'juminzei-table': () => table(['年収', '独身', '配偶者を扶養', '配偶者と高校生'], [150, 200, 250, 300, 350, 400, 450, 500, 600, 700, 800, 1000].map((m) => [`${n(m)}万円`, ...[{}, { spouse: true }, { spouse: true, teen: 1 }].map((o) => { const { total } = juminNenshu({ income: m * 10000, pref: '東京都', age: 'under40', ...o }).jumin; return total ? `${n(total)}円<br><span class="small">月約${n(tokubetsu(total).month)}円</span>` : '0円'; })])),
-  'juminzei-hikazei': () => table(['扶養している人', '年収'], [0, 1, 2, 3, 4].map((k) => [k ? `${k}人` : 'なし（独身など）', `約${n(Math.floor((hikazeiLimit(k) + 1) / 1000) / 10)}万円以下`])),
+  'juminzei-hikazei': () => table(['扶養している人', '年収'], [0, 1, 2, 3, 4].map((k) => [k ? `${k}人` : 'なし（独身など）', `約${dec1(hikazeiLimit(k) / 10000)}万円以下`])),
   'kabe-premium': () => table(['年収（月の給料）', '40歳未満', '40〜64歳'], [1060000, 1200000, 1300000, 1500000, 1800000].map((pay) => [`${pay / 10000}万円（${n(Math.floor(pay / 12))}円）`, ...[30, 50].map((age) => `年${n(kabePremium({ pay, age }))}円`)])),
   'shoyo-table': () => table(['賞与の額面', '月給25万円', '月給30万円', '月給40万円'], [20, 30, 40, 50, 60, 80, 100, 150].map((man) => [`${man}万円`,
     ...[250000, 300000, 400000].map((pay) => { const r = calcShoyo({ bonus: man * 10000, pay, pref: '東京都', age: 'under40', year: 2026 }); return `${f1(r.tedori / 10000)}万円`; })])),
@@ -295,4 +298,12 @@ export const kurashiGenerators = {
   'kouki-table': () => table(['年金の年収', '東京都', '兵庫県'], [80, 110, 150, 168, 180, 200, 220, 250, 300, 350, 400, 500].map((m) => [`${m}万円`, ...['tokyo', 'hyogo'].map((p) => { const r = koukiPlan({ me: { pension: m * 10000 }, rates: KOUKI[p] }); return `${r.total.toLocaleString('ja-JP')}円${r.off ? `<br><span class="small">${r.off}割軽減</span>` : ''}`; })])) + '<p class="small">収入が年金だけの場合の1年分です。「○割軽減」は均等割の軽減。東京都は所得割の軽減も入れています。</p>',
   'speech-scene': () => table(['場面', '時間', '文字数の目安'], [['面接の自己紹介', 1], ['朝礼のひとこと', 1], ['乾杯のあいさつ', 1], ['送別会・歓迎会', 2], ['結婚式のスピーチ', 3], ['卒業式の答辞', 5], ['会議・学会の発表', 10], ['講演', 60]].map(([a, m]) => [a, `${m}分`, `${(speechChars(m * 60, 300) * 0.9).toLocaleString('ja-JP')}〜${speechChars(m * 60, 300).toLocaleString('ja-JP')}字`])) + '<p class="small">1分300字で、持ち時間の9割からちょうどまでの字数です。時間は一般的な例なので、頼まれた時間に合わせてください。</p>',
   'kinzoku-nenme': () => { const y = new Date(Date.now() + 9 * 3600000).getUTCFullYear(); return table(['入社', `${y}年9月30日の時点`, `${y + 1}年3月31日の時点`], [0, 1, 2, 4, 9, 19].map((k) => { const f = (m) => { const p = period(`${y - k}-04-01`, m === 9 ? `${y}-09-30` : `${y + 1}-03-31`); return `${k + 1}年目<br><span class="small">勤続${p.years}年${p.months ? `${p.months}か月` : ''}${p.days ? `${p.days}日` : ''}</span>`; }; return [`${y - k}年4月`, f(9), f(3)]; })); },
+  'hikazei-kyuyo': () => table(['扶養', '1級地', '2級地', '3級地'], [0, 1, 2, 3, 4].map((k) => [k ? `${k}人` : 'なし', ...[1, 2, 3].map((c) => `${dec1(salaryLimit(freeLimit(c, k)) / 10000)}万円`)])) + '<p class="small">この額以下なら非課税です。1級地は東京23区・大阪市・名古屋市・札幌市など、2級地は県庁のある市などです。</p>',
+  'hikazei-nenkin': () => table(['扶養', '1級地', '2級地', '3級地'], [0, 1, 2].map((k) => [k ? `${k}人` : 'なし', ...[1, 2, 3].map((c) => `${dec1((freeLimit(c, k) + 1100000) / 10000)}万円`)])) + '<p class="small">夫婦2人で、年金の多いほうが相手を扶養しているなら「1人」の行を見ます。相手も「なし」の行の額以下なら、非課税世帯です。</p>',
+  'hikazei-list': () => Object.entries(AREAS).map(([p, a]) => `<p><strong>${p}</strong><br>${[1, 2].filter((c) => a[c].length).map((c) => `<span class="small">${c}級地：${a[c].join('、')}</span>`).join('<br>')}</p>`).join(''),
+  'rieki-nebiki': () => table(['元の利益率', '5%引き', '10%引き', '20%引き'], [20, 25, 30, 40, 50, 60].map((m) => [`${m}%`, ...[5, 10, 20].map((o) => { const t = discountTimes(100 - m, 100, o); return t ? `${(Math.ceil(t * 100 - 1e-9) / 100).toFixed(2)}倍` : '利益なし'; })])),
+  'hayasa-kuruma': () => table(['距離', '時速40km', '時速60km', '時速80km'], [5, 10, 20, 30, 50, 100, 200, 300, 500].map((km) => [`${km}km`, ...[40, 60, 80].map((v) => { const t = Math.round((km / v) * 60), h = Math.floor(t / 60); return `${h ? `${h}時間` : ''}${t % 60 ? `${t % 60}分` : ''}`; })])),
+  'hayasa-toho': () => table(['距離', '歩く（分速80m）', '自転車（時速15km）'], [400, 800, 1000, 1200, 1500, 2000, 3000, 5000].map((m) => [m < 1000 ? `${m}m` : `${m / 1000}km`, `${Math.ceil(m / 80)}分`, `${Math.ceil((m / 250) - 1e-9)}分`])),
+  'roman-dates': () => table(['日付', '日・月・年の順'], [[1, 1, 2027], [14, 2, 2027], [4, 7, 2026], [22, 11, 2026], [25, 12, 2026]].map(([d, m, y]) => [`${y}年${m}月${d}日`, `${toRoman(d)}.${toRoman(m)}.${toRoman(y)}`])),
+  'daiyobi-fifth': () => table(['曜日', '第5がある月（2027年）'], [1, 2, 3, 4, 5, 6, 0].map((w) => [`${'日月火水木金土'[w]}曜日`, Array.from({ length: 12 }, (_, m) => m).filter((m) => [29, 30, 31].some((d) => { const x = new Date(Date.UTC(2027, m, d)); return x.getUTCMonth() === m && x.getUTCDay() === w; })).map((m) => `${m + 1}月`).join('・')])),
 };
