@@ -4,6 +4,7 @@
     <button type="button" role="tab" data-tab="sss">3つの辺</button>
     <button type="button" role="tab" data-tab="two">2辺と角</button>
     <button type="button" role="tab" data-tab="asa">1辺と2角</button>
+    <button type="button" role="tab" data-tab="pts">座標の3点</button>
     <button type="button" role="tab" data-tab="trig">sin・cos・tan</button>
   </div>
   <div data-panel="right">
@@ -21,6 +22,7 @@
     <div class="row"><label>辺c <input type="number" id="ac" inputmode="decimal" min="0" step="any" value="10"></label></div>
     <div class="row"><label>角A <input type="number" id="aA" inputmode="decimal" min="0" max="180" step="any" value="45"> 度</label> <label>角B <input type="number" id="aB" inputmode="decimal" min="0" max="180" step="any" value="60"> 度</label></div>
   </div>
+  <div data-panel="pts"><div class="row">点A（<input type="number" id="x1" step="any" value="0" aria-label="点Aのx">，<input type="number" id="y1" step="any" value="0" aria-label="点Aのy">）</div><div class="row">点B（<input type="number" id="x2" step="any" value="6" aria-label="点Bのx">，<input type="number" id="y2" step="any" value="1" aria-label="点Bのy">）</div><div class="row">点C（<input type="number" id="x3" step="any" value="2" aria-label="点Cのx">，<input type="number" id="y3" step="any" value="5" aria-label="点Cのy">）</div></div>
   <div data-panel="trig"><div class="row"><label>角度 <input type="number" id="deg" inputmode="decimal" step="any" value="30"> 度</label></div></div>
   <div class="result" id="out" aria-live="polite"></div>
 </section>
@@ -54,6 +56,8 @@
   <dd>いちばん長い辺が、ほかの2辺の合計以上になっています。2、3、6 では、2 と 3 をつないでも 6 に届きません。</dd>
   <dt>3つの角だけから計算できますか？</dt>
   <dd>できません。同じ形で大きさの違う三角形がいくつもあるので、辺が1つは必要です。</dd>
+  <dt>座標から面積を出す公式は？</dt>
+  <dd>1つの点を原点に動かして、ほかの2点を（a，b）（c，d）とすると、面積は |ad − bc| ÷ 2 です。（0，0）（6，1）（2，5）なら |6 × 5 − 1 × 2| ÷ 2 ＝ 14 です。図は形だけを表し、向きは座標と違うことがあります。</dd>
   <dt>坂の傾き（%）を角度にできますか？</dt>
   <dd>「直角三角形」で、a に上がる高さ、b に水平の距離を入れると、角A が傾きの角度です。10%の坂は、a ＝ 10、b ＝ 100 で約5.7度です。</dd>
   <dt>四角形や円の面積は？</dt>
@@ -61,7 +65,7 @@
 </dl>
 
 <script type="module">
-import { right, sss, sas, asa, ssa, kind, figure, sin, cos, tan } from '{{base}}assets/js/lib/sankaku.js';
+import { points, right, sss, sas, asa, ssa, kind, figure, sin, cos, tan } from '{{base}}assets/js/lib/sankaku.js';
 import { $, num, showError, tabs } from '{{base}}assets/js/ui.js';
 const root = $('#tool'), out = $('#out'); let mode = 'right'; tabs(root);
 const v = (id) => { const t = $(`#${id}`).value.trim(); return t === '' ? null : num(t); }, need = (id, n) => { const x = v(id); if (x === null) throw new Error(`${n}を入れてください`); return x; };
@@ -80,10 +84,11 @@ function run() {
     }
     let list;
     if (mode === 'sss') list = [sss(need('sa', '辺a'), need('sb', '辺b'), need('sc', '辺c'))];
+    else if (mode === 'pts') list = [points(...[1, 2, 3].map((i) => [need(`x${i}`, '座標'), need(`y${i}`, '座標')]))];
     else if (mode === 'asa') list = [asa(need('ac', '辺c'), need('aA', '角A'), need('aB', '角B'))];
     else { const s = $('#where').value === 'sas', x = [need('t1', s ? '辺b' : '辺a'), need('t2', s ? '辺c' : '辺b'), need('tA', '角A')]; list = s ? [sas(...x)] : ssa(...x); }
     if (!list.length) { out.innerHTML = '<span class="big">三角形になりません</span><br>辺a が短くて、向かい側に届きません。'; return; }
-    const main = (t) => (mode === 'sss' ? `面積 <span class="big">${f(t.area)}</span>` : mode === 'asa' ? `辺a ＝ <span class="big">${f(t.a)}</span>、辺b ＝ <span class="big">${f(t.b)}</span>` : $('#where').value === 'sas' ? `辺a ＝ <span class="big">${f(t.a)}</span>` : `辺c ＝ <span class="big">${f(t.c)}</span>`);
+    const main = (t) => (mode === 'sss' || mode === 'pts' ? `面積 <span class="big">${f(t.area)}</span>` : mode === 'asa' ? `辺a ＝ <span class="big">${f(t.a)}</span>、辺b ＝ <span class="big">${f(t.b)}</span>` : $('#where').value === 'sas' ? `辺a ＝ <span class="big">${f(t.a)}</span>` : `辺c ＝ <span class="big">${f(t.c)}</span>`);
     out.innerHTML = (list.length > 1 ? '<p style="margin:0 0 6px"><strong>答えは2つあります。</strong></p>' : '') + list.map((t, i) => `${list.length > 1 ? `${'①②'[i]} ` : ''}${main(t)}${body(t)}`).join('');
   } catch (e) { showError(out, e.message); }
 }

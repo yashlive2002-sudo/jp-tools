@@ -36,6 +36,12 @@ export function ssa(a, b, A) {
   const B = s > 1 - E ? 90 : Math.asin(clamp(s)) / D, at = (B1) => { const C = 180 - A - B1; return make(a, b, (a * sin(C)) / sin(A), A, B1, C); };
   return B === 90 || a >= b * (1 - 1e-12) ? [at(B)] : [at(B), at(180 - B)];
 }
+/** 座標の3点 [x, y]。面積は座標から直接出す。点は A・B・C の順。 */
+export function points(A, B, C) {
+  const P = [A, B, C]; if (P.flat().some((v) => !Number.isFinite(v) || Math.abs(v) > 1e5)) throw new Error('座標は、−10万〜10万の数で入れてください');
+  const area = Math.abs((B[0] - A[0]) * (C[1] - A[1]) - (C[0] - A[0]) * (B[1] - A[1])) / 2, d = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]), s = [d(B, C), d(C, A), d(A, B)];
+  if (area <= Math.max(...s) ** 2 * E) throw new Error('3つの点が一直線に並んでいるか、同じ点があるので、三角形になりません'); return { ...sss(...s), area };
+}
 /** 三角形の種類。 */
 export function kind({ a, b, c, A, B, C }) {
   const near = (x, y) => Math.abs(x - y) <= Math.max(x, y) * 1e-7, eq = [near(a, b), near(b, c), near(a, c)].filter(Boolean).length, m = Math.max(A, B, C);

@@ -42,6 +42,7 @@
 - wareki、days、age、yakudoshi、mojisu、romaji、warikan、percent、tani、shaku（12/26、本文と早見表の読み直し。days は「1か月後」と「30日後」の差を1〜3日と書いていたのを1〜2日に修正、ほかは問題なし）
 - undo、taisha、alcohol、hiritsu、timer、kuji、qr、password、seiri、iro（12/26、本文と早見表の読み直し。password は、記号なしで同じ強さにするのに「2〜3文字」と書いていたのを1〜2文字に修正、ほかは問題なし）
 - sabun、calendar、suimin、kakei、pfc、aspect、speech、kami、drill、daiyobi（12/26、本文と早見表の読み直し。kakei は「会社員なら失業給付も受け取れます」に条件があることを追加、daiyobi は「第5」が2月にどうなるかを追加、ほかは問題なし）
+- calprint、jikanwari、amida、naiso、mochimono（12/26、本文の読み直し。問題なし）。kokuho、kouki、hikazei、jido、kotei、kaigohoken（12/26、本文・早見表・計算のプログラムの読み直し。jido に、海外に住む子と施設にいる子の扱いを追加、ほかは問題なし）
 
 ## 案
 - 【2028年1月】`juminzei`：令和10年度の住民税（2027年の収入）に題名・説明・入力欄の年を切り替える。`nenshu.js` の控除の更新と一緒に
@@ -85,6 +86,7 @@
 - 日本語の文章の読みやすさチェック
 
 ## 済み
+- 2026-12-26 目的別ガイドを足す（数学の答え合わせ、健康の記録）
 - 2026-12-26 `sankaku`：座標3点から三角形の面積を出す計算を足す
 - 2026-12-26 【年1回】`ketsuatsu`：高血圧の基準（家 135/85、病院 140/90）が変わっていないか、厚労省の資料で確かめる
 - 2026-12-26 【2027年4月】`seikyusho`：食品の税率の最初の選択を1%に切り替える
