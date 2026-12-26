@@ -1,0 +1,85 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="eq">二次方程式</button>
+    <button type="button" role="tab" data-tab="root">平方根（√）</button>
+  </div>
+  <div data-panel="eq">
+    <p style="margin:4px 0">ax² + bx + c = 0</p>
+    <div class="row"><label>a <input type="text" id="a" inputmode="text" autocomplete="off" value="1" style="width:4.5em"></label> <label>b <input type="text" id="b" autocomplete="off" value="3" style="width:4.5em"></label> <label>c <input type="text" id="c" autocomplete="off" value="1" style="width:4.5em"></label></div>
+    <p class="small">マイナスの数、小数（第3位まで）、1/2 のような分数も入れられます。</p>
+  </div>
+  <div data-panel="root"><div class="row"><label>√ の中の数 <input type="number" id="n" inputmode="decimal" min="0" step="any" value="72" style="width:8em"></label></div></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p><strong>二次方程式の解</strong>を、√や分数を使った正確な形と小数の両方で出します。平方根（ルート）を簡単にする計算もできます。宿題の答え合わせに使えます。</p>
+
+<h2>解の公式</h2>
+<p>ax² + bx + c = 0 の解は、<strong>x ＝（−b ± √(b² − 4ac)）÷ 2a</strong> です。√の中の b² − 4ac を「判別式」といい、解の数がわかります。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>b² − 4ac</th><th>解</th><th>例</th></tr></thead>
+  <tbody><tr><th>プラス</th><td>2つ</td><td>x² − 5x + 6 = 0</td></tr><tr><th>0</th><td>1つ（重解）</td><td>x² − 4x + 4 = 0</td></tr><tr><th>マイナス</th><td>実数の解なし</td><td>x² + x + 1 = 0</td></tr></tbody>
+</table></div>
+
+<h2>よく出る問題の答え</h2>
+<!--gen:niji-rei-->
+
+<h2>平方根の表（1〜30）</h2>
+<!--gen:niji-root-->
+
+<h2>√を簡単にする方法</h2>
+<ol>
+  <li>√の中の数を、素数のかけ算に分ける（72 ＝ 2 × 2 × 2 × 3 × 3）</li>
+  <li>同じ数が2つそろったら、1つにして√の外に出す（2 と 3 が外に出て、2 が残る）</li>
+  <li>外に出た数をかける（72 なら 2 × 3 ＝ 6 なので、<strong>6√2</strong>）</li>
+</ol>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>x² だけの式（bやcがない式）も解けますか？</dt>
+  <dd>ない項は0を入れます。x² − 8 = 0 なら、a に1、b に0、c に −8 です。</dd>
+  <dt>答えの i は何ですか？</dt>
+  <dd>2乗すると −1 になる数（虚数単位）です。高校で習う範囲で、中学の問題なら「解なし」と考えてください。</dd>
+  <dt>因数分解の答えも出ますか？</dt>
+  <dd>解が分数か整数になるときは、因数分解した形も出ます。</dd>
+  <dt>√2 や √3 の覚え方は？</dt>
+  <dd>√2 ≒ 1.41421356（ひとよひとよにひとみごろ）、√3 ≒ 1.7320508（ひとなみにおごれや）、√5 ≒ 2.2360679（ふじさんろくおうむなく）がよく知られています。</dd>
+</dl>
+
+<script type="module">
+import { solve, simplify, rootText } from '{{base}}assets/js/lib/niji.js';
+import { $, num, showError, tabs, esc } from '{{base}}assets/js/ui.js';
+const root = $('#tool'), out = $('#out'); let mode = 'eq';
+const f = (x) => (Math.abs(x) >= 1e-4 || x === 0 ? Number(x.toFixed(8)) : Number(x.toPrecision(5))).toLocaleString('ja-JP', { maximumFractionDigits: 10 }).replace('-', '−');
+const read = (s, name) => {
+  const t = $(s).value.normalize('NFKC').replace(/[−‐ー–―]/g, '-').replace(/\s/g, ''), m = /^([+-]?\d+(?:\.\d+)?)(?:\/(\d+))?$/.exec(t);
+  if (!m || m[2] === '0' || (m[2] && Number(m[2]) === 0)) throw new Error(`${name} は、3、-2、0.5、1/2 のように入れてください`);
+  return [Number(m[1]), Number(m[2] ?? 1)];
+};
+const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+const term = (n, x, first) => (n === 0 ? '' : `${n < 0 ? (first ? '−' : ' − ') : first ? '' : ' + '}${Math.abs(n) === 1 && x ? '' : Math.abs(n).toLocaleString('ja-JP')}${x}`);
+const factor = (t) => { const [n, d] = t.replace('−', '-').replace(/,/g, '').split('/').map(Number); return n === 0 ? 'x' : `(${(d ?? 1) === 1 ? '' : d}x${n > 0 ? ` − ${n.toLocaleString('ja-JP')}` : ` + ${(-n).toLocaleString('ja-JP')}`})`; };
+const den = (t) => Number((t.split('/')[1] ?? '1').replace(/,/g, ''));
+tabs(root);
+function run() {
+  try {
+    if (mode === 'root') {
+      const n = num($('#n').value); if (!Number.isFinite(n) || n < 0) throw new Error('0以上の数を入れてください');
+      const whole = Number.isInteger(n) && n <= 1e13;
+      out.innerHTML = whole ? `√${n.toLocaleString('ja-JP')} ＝ <span class="big">${rootText(simplify(n))}</span><br>小数では 約${f(Math.sqrt(n))}<br><span class="small">3乗根（³√）は 約${f(Math.cbrt(n))}</span>` : `<span class="big">約${f(Math.sqrt(n))}</span>`;
+      return;
+    }
+    const l = [read('#a', 'a'), read('#b', 'b'), read('#c', 'c')], d = l.reduce((x, [, q]) => (x * q) / gcd(x, q), 1), [a, b, c] = l.map(([p, q]) => (p * d) / q);
+    const r = solve(a, b, c), eq = `${term(r.a, 'x²', true)}${term(r.b, 'x')}${term(r.c, '')} = 0`;
+    const same = l[0][0] / l[0][1] === r.a && l[1][0] / l[1][1] === r.b && l[2][0] / l[2][1] === r.c;
+    const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
+    const lead = r.rational || r.kind === 'double' ? r.a / r.exact.concat(r.kind === 'double' ? r.exact : []).reduce((x, t) => x * den(t), 1) : 0;
+    const fac = lead ? `${lead === 1 ? '' : lead.toLocaleString('ja-JP')}${r.kind === 'double' ? `${factor(r.exact[0])}²` : r.exact.map(factor).join('')} = 0` : '';
+    out.innerHTML = `${r.kind === 'none' ? '<span class="big">実数の解なし</span>' : `<span class="big">x = ${r.exact.join('、')}</span>${r.kind === 'double' ? '（重解）' : ''}`}<div class="table-wrap text" style="margin-top:8px"><table><tbody>${row(same ? '式' : '整理した式', eq)}${r.values.length && !r.exact.every((t) => !/[√/]/.test(t)) ? row('小数では', r.values.map((x) => `x ≒ ${f(x)}`).join('<br>')) : ''}${r.kind === 'none' ? row('虚数の解', `x = ${r.exact[0]}`) : ''}${row('b² − 4ac', r.D.toLocaleString('ja-JP').replace('-', '−'))}${fac ? row('因数分解', fac) : ''}${row('グラフの頂点', `(${r.vertex[0]}, ${f(solveY(l))})`)}</tbody></table></div>`;
+  } catch (e) { showError(out, e.message); }
+}
+const solveY = (l) => { const [a, b, c] = l.map(([p, q]) => p / q); return c - (b * b) / (4 * a) + 0; };
+root.addEventListener('input', run);
+root.addEventListener('click', (e) => { if (e.target.dataset.tab) { mode = e.target.dataset.tab; run(); } });
+run();
+</script>

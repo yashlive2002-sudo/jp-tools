@@ -1,0 +1,72 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="time">かかる時間</button>
+    <button type="button" role="tab" data-tab="speed">必要な速さ</button>
+    <button type="button" role="tab" data-tab="giga">ギガの消費</button>
+  </div>
+  <div data-panel="time speed"><div class="row"><label>データ量 <input type="number" id="size" inputmode="decimal" min="0" step="any" value="1" style="width:6em"></label> <select id="unit" aria-label="データ量の単位"><option>KB</option><option>MB</option><option selected>GB</option><option>TB</option></select></div></div>
+  <div data-panel="time"><div class="row"><label>通信速度 <input type="number" id="mbps" inputmode="decimal" min="0" step="any" value="50" style="width:6em"> Mbps</label></div></div>
+  <div data-panel="speed"><div class="row"><label>終わらせたい時間 <input type="number" id="min" inputmode="decimal" min="0" step="any" value="5" style="width:6em"> 分</label></div></div>
+  <div data-panel="giga">
+    <div class="row"><label>動画などのデータ量 <input type="number" id="rate" inputmode="decimal" min="0" step="any" value="2.5" style="width:5em"> Mbps</label></div>
+    <div class="row"><label>見る時間（1日） <input type="number" id="hours" inputmode="decimal" min="0" max="24" step="any" value="1" style="width:5em"> 時間</label></div>
+    <div class="row"><label>1か月に使える量 <input type="number" id="plan" inputmode="decimal" min="0" step="any" value="20" style="width:5em"> GB</label></div>
+  </div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>ファイルや動画の<strong>ダウンロード・アップロードにかかる時間</strong>と、必要な通信速度、1か月のデータ使用量（ギガ）を計算します。</p>
+
+<h2>データ量と速さごとの時間</h2>
+<!--gen:tsushin-table-->
+<p>回線の広告にある「最大1Gbps」などは、理論上の最大の速さです。実際の速さは、混み具合や無線の状態で変わります。速度を測るサイトで出た数字を入れると、実際に近い時間になります。</p>
+
+<h2>MB と Mbps は8倍違う</h2>
+<p>ファイルの大きさは<strong>バイト（B）</strong>、通信速度は<strong>ビット（b）</strong>で表します。<strong>1バイト ＝ 8ビット</strong>なので、100Mbps の回線で1秒間に送れるのは 100 ÷ 8 ＝ <strong>12.5MB</strong>です。</p>
+<ul>
+  <li>時間（秒）＝ データ量（MB）× 8 ÷ 速さ（Mbps）</li>
+  <li>1GB（1,000MB）を100Mbpsで：1,000 × 8 ÷ 100 ＝ 80秒</li>
+</ul>
+
+<h2>動画1時間のデータ量</h2>
+<!--gen:tsushin-giga-->
+<p>動画のデータ量は、画質が高いほど多くなります。サービスや作品によって違うので、使っているサービスの案内にある「推奨の速度」や「1時間あたりのデータ量」を確かめてください。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>計算より時間がかかるのはなぜですか？</dt>
+  <dd>相手のサーバーの速さ、無線の電波、同じ時間に使っている人の多さなどで遅くなるためです。小さいファイルがたくさんあるときも、1つずつやり取りがあるので長くかかります。</dd>
+  <dt>1GB は1,000MB ですか、1,024MB ですか？</dt>
+  <dd>このツールは1,000で計算します。パソコンの画面では1,024で数えることがあり、GBの表示が約7%小さくなります。</dd>
+  <dt>アップロードも同じ計算ですか？</dt>
+  <dd>同じです。ただし、上り（アップロード）は下りより遅いことが多いので、上りの速さを測って入れてください。</dd>
+  <dt>速度制限で128kbpsになると、どのくらい遅いですか？</dt>
+  <dd>128kbps は 0.128Mbps です。5MBの写真1枚を送るのに、約5分13秒かかります。</dd>
+</dl>
+
+<script type="module">
+import { seconds, speedFor, usage, hoursFor, timeText } from '{{base}}assets/js/lib/tsushin.js';
+import { $, num, showError, tabs } from '{{base}}assets/js/ui.js';
+const root = $('#tool'), out = $('#out'); let mode = 'time';
+const r2 = (x) => (x >= 100 ? Math.round(x) : x >= 10 ? Math.round(x * 10) / 10 : Number(x.toPrecision(2))).toLocaleString('ja-JP', { maximumFractionDigits: 6 });
+tabs(root);
+function run() {
+  try {
+    const v = (s) => num($(s).value);
+    if (mode === 'time') {
+      const s = seconds(v('#size'), $('#unit').value, v('#mbps'));
+      out.innerHTML = `<span class="big">${timeText(s)}</span><br>1秒に送れる量 ${r2(v('#mbps') / 8)}MB<br><span class="small">実際の速さが半分なら ${timeText(s * 2)}</span>`;
+    } else if (mode === 'speed') {
+      const m = speedFor(v('#size'), $('#unit').value, v('#min') * 60);
+      out.innerHTML = `<span class="big">約${r2(m)}Mbps</span> 以上<br><span class="small">余裕をみるなら、この1.5〜2倍の速さがあると安心です。</span>`;
+    } else {
+      const h = v('#hours'), g = usage(v('#rate'), h), left = hoursFor(v('#plan'), v('#rate'));
+      if (h > 24) throw new Error('1日に見る時間は、24時間までで入れてください');
+      out.innerHTML = `30日で <span class="big">約${r2(g * 30)}GB</span><br>1日 約${r2(g)}GB<br>${v('#plan').toLocaleString('ja-JP')}GBで見られるのは <strong>約${r2(left)}時間</strong>（30日なら1日 ${left / 30 >= 1 ? `約${r2(left / 30)}時間` : `約${Math.floor((left / 30) * 60)}分`}）`;
+    }
+  } catch (e) { showError(out, e.message); }
+}
+root.addEventListener('input', run);
+root.addEventListener('click', (e) => { if (e.target.dataset.tab) { mode = e.target.dataset.tab; run(); } });
+run();
+</script>

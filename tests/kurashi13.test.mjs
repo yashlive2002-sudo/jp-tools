@@ -1,34 +1,41 @@
-import test from 'node:test';
+import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { nthDay, list, which } from '../assets/js/lib/daiyobi.js';
-import { HOLIDAYS } from '../assets/js/lib/holidays.js';
-import { chintai, perMonth } from '../assets/js/lib/chintai.js';
+import { byUnit, byRate, safety } from '../assets/js/lib/bunkiten.js';
+import { seconds, speedFor, usage, hoursFor, timeText } from '../assets/js/lib/tsushin.js';
+import { simplify, rootText, solve } from '../assets/js/lib/niji.js';
 
-test('第○曜日：全部の月を1日ずつ数えた答えと同じ', () => {
-  for (let y = 2020; y <= 2045; y++) for (let m = 1; m <= 12; m++) for (let dow = 0; dow < 7; dow++) {
-    const days = [];
-    for (let d = 1; d <= 31; d++) { const t = new Date(Date.UTC(y, m - 1, d)); if (t.getUTCMonth() === m - 1 && t.getUTCDay() === dow) days.push(d); }
-    for (let k = 1; k <= 5; k++) assert.equal(nthDay(y, m, k, dow), days[k - 1] ?? null);
-    assert.equal(nthDay(y, m, 'last', dow), days.at(-1));
-    days.forEach((d, i) => assert.deepEqual(which(Date.UTC(y, m - 1, d)), { nth: i + 1, dow, last: i === days.length - 1 }));
-  }
+test('損益分岐点：1つの売値から', () => {
+  const r = byUnit({ fixed: 300000, price: 1000, variable: 400, target: 120000 });
+  assert.deepEqual([r.margin, r.count, r.sales, r.goal, r.goalSales], [600, 500, 500000, 700, 700000]);
+  assert.equal(byUnit({ fixed: 300001, price: 1000, variable: 400 }).count, 501);
+  assert.equal(byUnit({ fixed: 0.3, price: 0.3, variable: 0.2 }).count, 3); assert.equal(byUnit({ fixed: 0, price: 10, variable: 1 }).count, 0);
+  assert.throws(() => byUnit({ fixed: 1, price: 100, variable: 100 }));
 });
-test('第○曜日：祝日の一覧と一致し、年をまたいで続く', () => {
-  assert.ok(Object.keys(HOLIDAYS).length > 0);
-  const r = list({ year: 2026, month: 11, count: 12, nths: [2, 4], dow: 2 });
-  assert.deepEqual([r[0].year, r[0].month, r[2].year, r[2].month, r[11].month], [2026, 11, 2027, 1, 10]);
-  assert.deepEqual(r[2].days.map((d) => d.day), [12, 26]);
-  const mon = list({ year: 2027, month: 1, count: 12, nths: [2, 3], dow: 1 }).flatMap((x) => x.days.filter((d) => d.holiday).map((d) => `${x.month}/${d.day}${d.holiday}`));
-  for (const x of ['1/11成人の日', '7/19海の日', '9/20敬老の日', '10/11スポーツの日']) assert.ok(mon.includes(x), x);
-  assert.equal(list({ year: 2027, month: 2, count: 1, nths: [4, 'last'], dow: 1 })[0].days.length, 1); // 2月は第4と最後が同じ
-  assert.throws(() => list({ year: 2027, month: 1, nths: [], dow: 1 }), /1つ以上/);
+test('損益分岐点：必ず黒字か0になる最小の数', () => {
+  for (let i = 0; i < 3000; i++) { const price = 1 + (i % 97) * 13, variable = Math.floor(price * ((i % 9) / 10)), fixed = i * 137; const r = byUnit({ fixed, price, variable }); assert.ok(r.count * r.margin >= fixed && (r.count === 0 || (r.count - 1) * r.margin < fixed)); }
 });
-test('賃貸の初期費用：内訳・日割り・1か月あたり', () => {
-  const base = { rent: 60000, kanri: 3000, shiki: 1, rei: 1, chukai: 1.1, hosho: 50, other: 40000, move: { y: 2027, m: 4, d: 16 } };
-  const r = chintai(base);
-  assert.deepEqual(r.items, { shiki: 60000, rei: 60000, chukai: 66000, hosho: 31500, daily: 31500, next: 63000, other: 40000 });
-  assert.equal(r.total, 352000); assert.equal(r.once, 60000 + 66000 + 31500 + 40000); assert.equal(perMonth(r, 2), 63000 + 197500 / 24);
-  assert.equal(chintai({ ...base, move: { y: 2028, m: 2, d: 29 } }).items.daily, Math.floor(63000 / 29));
-  assert.equal(chintai({ ...base, move: { y: 2027, m: 4, d: 1 } }).items.daily, 63000); assert.equal(chintai({ ...base, nextMonth: false }).items.next, 0);
-  assert.throws(() => chintai({ ...base, rent: 0 }), /家賃/); assert.throws(() => chintai({ ...base, shiki: 13 }), /敷金/); assert.throws(() => chintai({ ...base, move: { y: 2027, m: 2, d: 30 } }), /入居日/);
+test('損益分岐点：変動費率から', () => {
+  assert.equal(byRate({ fixed: 700000, rate: 30 }).sales, 1000000); assert.equal(byRate({ fixed: 700000, rate: 30, target: 70000 }).goalSales, 1100000);
+  assert.deepEqual(safety(1250000, 1000000, 70, 700000), { rate: 20, profit: 175000 }); assert.throws(() => byRate({ fixed: 1, rate: 100 }));
+});
+test('通信：1GBを100Mbpsで80秒、逆算も合う', () => {
+  assert.equal(seconds(1, 'GB', 100), 80); assert.equal(speedFor(1, 'GB', 80), 100); assert.equal(usage(5, 1), 2.25); assert.equal(hoursFor(2.25, 5), 1);
+  assert.deepEqual([0.5, 8, 80, 3599, 3600, 90000, 86399].map(timeText), ['1秒未満', '約8秒', '約1分20秒', '約1時間', '約1時間', '約1日1時間', '約1日'].map((x) => x));
+  assert.throws(() => seconds(0, 'GB', 1));
+});
+test('√の簡単化', () => {
+  assert.deepEqual([72, 12, 1, 0, 49, 97, 1000000].map((n) => rootText(simplify(n))), ['6√2', '2√3', '1', '0', '7', '√97', '1,000']);
+  for (let n = 1; n < 3000; n++) { const { k, m } = simplify(n); assert.equal(k * k * m, n); for (let p = 2; p * p <= m; p++) assert.ok(m % (p * p)); }
+  assert.throws(() => simplify(1.5));
+});
+test('二次方程式：いろいろな形', () => {
+  const e = (a, b, c) => solve(a, b, c).exact.join(',');
+  assert.equal(e(1, -5, 6), '2,3'); assert.equal(e(2, 3, -2), '−2,1/2'); assert.equal(e(1, -4, 4), '2'); assert.equal(e(1, 3, 1), '(−3 ± √5)/2'); assert.equal(e(1, -2, -1), '1 ± √2');
+  assert.equal(e(1, 0, -8), '±2√2'); assert.equal(e(2, 0, -3), '±√6/2'); assert.equal(e(1, 0, 4), '±2i'); assert.equal(e(1, 1, 1), '(−1 ± √3 i)/2'); assert.equal(e(1, 2, 5), '−1 ± 2i');
+  assert.equal(e(-1, 5, -6), '2,3'); assert.equal(e(0.5, -2.5, 3), '2,3'); assert.equal(e(1, 0, 0), '0'); assert.equal(e(1, -3, 0), '0,3'); assert.throws(() => solve(0, 1, 1));
+});
+test('二次方程式：数値の解を式に戻すと0になる。頂点', () => {
+  for (let a = -6; a <= 6; a++) if (a) for (let b = -9; b <= 9; b++) for (let c = -9; c <= 9; c++) { const r = solve(a, b, c); for (const x of r.values) assert.ok(Math.abs(a * x * x + b * x + c) < 1e-9); assert.equal(r.values.length, b * b > 4 * a * c ? 2 : b * b === 4 * a * c ? 1 : 0); }
+  assert.deepEqual(solve(1, -4, 3).vertex, ['2', -1]); assert.deepEqual(solve(-2, 4, 1).vertex, ['1', 3]);
+  const x = solve(1, -100000, 1).values; assert.ok(Math.abs(x[0] - 0.0000100000000010) < 1e-15);
 });
