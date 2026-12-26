@@ -26,6 +26,7 @@ export const categories = [
 // 書いていないツールは、同じカテゴリから自動で選ばれる。
 // トップページの検索にだけ使う言葉（題名や説明にない言い方）。ツールを足したら必ず書く。
 export const keywords = {
+  kokuho: '国保 保険料 健康保険 退職 無職 フリーランス 自営業 任意継続 均等割 所得割 平等割 軽減 市役所',
   kariire: '住宅ローン いくら借りられる 借入可能額 年収 返済負担率 フラット35 審査 マイホーム 家',
   ninshin: '出産予定日 妊娠週数 妊婦 最終月経 戌の日 安定期 何週 マタニティ 臨月 体外受精 胚移植 産休',
   hoyo: '49日 初七日 法事 一周忌 三回忌 七回忌 年忌 回忌 命日 百か日 初盆 新盆 お盆 葬儀 忌明け',
@@ -155,6 +156,7 @@ export const keywords = {
 export const noShare = ['ninshin', 'ryoshu', 'taisen', 'touban', 'bingo', 'sekigae', 'amida', 'password', 'qr', 'kuji', 'mojisu', 'romaji', 'seiri', 'sabun', 'speech', 'zenhan'];
 
 export const related = {
+  kokuho: ['kokunen', 'jigyo', 'kabe', 'shitsugyo', 'nenshu', 'taishoku'],
   kariire: ['loan', 'jutaku', 'kuriage', 'nenshu', 'chintai'],
   ninshin: ['sankyu', 'ikuji', 'days', 'iryohi', 'age'],
   hoyo: ['sozoku', 'izoku', 'days', 'wareki', 'calendar'],
@@ -181,7 +183,7 @@ export const related = {
   drill: ['bunsu', 'timer', 'yakusu', 'kuji', 'calprint', 'jikanwari', 'yoshi'],
   kaigo: ['ikuji', 'shobyo', 'yukyu', 'kogaku'],
   baito: ['jikyu', 'jikan', 'zangyo', 'tedori', 'kabe'],
-  kabe: ['jikyu', 'baito', 'nenshu', 'juminzei', 'tedori', 'nencho'],
+  kabe: ['jikyu', 'baito', 'nenshu', 'juminzei', 'tedori', 'nencho', 'kokuho'],
   koyokeizoku: ['zaishoku', 'nenkin', 'tedori', 'shitsugyo', 'saishushoku'],
   kyoiku: ['shitsugyo', 'taishoku', 'nenshu', 'kinzoku', 'saishushoku'],
   nenreisa: ['age', 'gakureki', 'wareki', 'days'],
@@ -224,10 +226,10 @@ export const related = {
   gakureki: ['age', 'wareki', 'jikyu', 'kinzoku', 'hensachi', 'seiseki'],
   alcohol: ['undo', 'taisha', 'bmi', 'percent', 'suimin'],
   hayasa: ['jikan', 'undo', 'nenpi', 'timer', 'jisa'],
-  kokunen: ['nenkingaku', 'shogai', 'nenkin', 'jigyo', 'shitsugyo'],
+  kokunen: ['nenkingaku', 'shogai', 'nenkin', 'jigyo', 'shitsugyo', 'kokuho'],
   kabu: ['tsumitate', 'zoyo', 'iryohi', 'entai', 'risoku'],
   entai: ['jigyo', 'sozoku', 'zoyo', 'days'],
-  jigyo: ['gensen', 'genka', 'kokunen', 'entai', 'shotokuzei', 'anbun', 'ryoshu'],
+  jigyo: ['gensen', 'genka', 'kokunen', 'entai', 'shotokuzei', 'anbun', 'ryoshu', 'kokuho'],
   shinsu: ['yakusu', 'heikin', 'tani', 'qr', 'iro', 'roman'],
   yakusu: ['shinsu', 'percent', 'heikin', 'warikan', 'hiritsu', 'bunsu', 'drill'],
   gensen: ['genka', 'shohizei', 'iryohi', 'inshi', 'jigyo', 'ryoshu'],
@@ -249,10 +251,10 @@ export const related = {
   zangyo: ['tedori', 'jikan', 'jikyu', 'yukyu', 'nenshu'],
   jikyu: ['tedori', 'nenshu', 'jikan', 'zangyo', 'yukyu', 'baito', 'kabe'],
   yukyu: ['zangyo', 'eigyobi', 'shitsugyo', 'taishoku', 'kinzoku', 'calendar', 'baito', 'kaigo'],
-  taishoku: ['shitsugyo', 'nenkingaku', 'tsumitate', 'sozoku', 'kinzoku', 'kyoiku', 'saishushoku'],
+  taishoku: ['shitsugyo', 'nenkingaku', 'tsumitate', 'sozoku', 'kinzoku', 'kyoiku', 'saishushoku', 'kokuho'],
   furusato: ['nenshu', 'juminzei', 'iryohi', 'tedori', 'taishoku', 'nencho'],
   nenkin: ['nenkingaku', 'zaishoku', 'taishoku', 'kokunen', 'kakyu', 'koyokeizoku'],
-  shitsugyo: ['taishoku', 'shobyo', 'yukyu', 'nenkin', 'kokunen', 'kyoiku', 'saishushoku'],
+  shitsugyo: ['taishoku', 'shobyo', 'yukyu', 'nenkin', 'kokunen', 'kyoiku', 'saishushoku', 'kokuho'],
   ikuji: ['sankyu', 'tedori', 'shobyo', 'yukyu', 'jitan', 'kaigo', 'ninshin'],
   shobyo: ['kogaku', 'shogai', 'shitsugyo', 'tedori', 'yukyu', 'kaigo'],
   kogaku: ['iryohi', 'shobyo', 'tedori', 'sankyu', 'madoguchi', 'kaigo'],
@@ -1263,6 +1265,14 @@ export const tools = [
     title: '出産予定日・妊娠週数の計算',
     h1: '出産予定日と妊娠週数の計算（今日で何週何日・戌の日・産休）',
     description: '最後の月経が始まった日から、出産予定日と今日の妊娠週数を計算します。病院で言われた予定日や胚移植の日からも計算でき、戌の日、妊婦健診の間隔、産休に入れる日、正期産の日付がわかります。',
+    updated: '2026-12-26',
+  },
+  {
+    slug: 'kokuho',
+    category: 'benefit',
+    title: '国民健康保険料の計算',
+    h1: '国民健康保険料の計算（退職後・自営業の年額と月額の目安）',
+    description: '前の年の収入と家族の年齢から、国民健康保険料の1年分とひと月あたりの目安を計算します。市区町村の料率を入れて使えます。7割・5割・2割の軽減、失業した人や子どもの軽減にも対応。',
     updated: '2026-12-26',
   },
 ];

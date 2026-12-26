@@ -1,0 +1,138 @@
+<section class="tool">
+  <div class="row"><label>いつの保険料？ <select id="year"><option value="2026">2026年度（2025年の収入）</option><option value="2027">2027年度の見込み（2026年の収入）</option></select></label></div>
+  <div class="row"><label>市区町村の料率 <select id="city"><option value="nakano">東京都中野区</option><option value="nishinomiya">兵庫県西宮市</option><option value="own">自分で入れる（ほかの市区町村）</option></select></label></div>
+  <div id="own" hidden>
+    <p class="small">市区町村のホームページか、保険料の通知書にある数字を入れます。「平等割」がない所は0のままにします。</p>
+    <div class="table-wrap"><table><thead><tr><th></th><th>所得割<br>（%）</th><th>均等割<br>（円）</th><th>平等割<br>（円）</th></tr></thead><tbody>
+    <tr><th style="white-space:nowrap">医療分</th><td style="padding:4px"><input type="number" id="iryoR" inputmode="decimal" min="0" step="0.01" aria-label="医療分の所得割" style="width:100%;min-width:0;padding:8px 3px"></td><td style="padding:4px"><input type="number" id="iryoK" inputmode="numeric" min="0" aria-label="医療分の均等割" style="width:100%;min-width:0;padding:8px 3px"></td><td style="padding:4px"><input type="number" id="iryoB" inputmode="numeric" min="0" aria-label="医療分の平等割" style="width:100%;min-width:0;padding:8px 3px"></td></tr>
+    <tr><th style="white-space:nowrap">支援分</th><td style="padding:4px"><input type="number" id="shienR" inputmode="decimal" min="0" step="0.01" aria-label="支援分の所得割" style="width:100%;min-width:0;padding:8px 3px"></td><td style="padding:4px"><input type="number" id="shienK" inputmode="numeric" min="0" aria-label="支援分の均等割" style="width:100%;min-width:0;padding:8px 3px"></td><td style="padding:4px"><input type="number" id="shienB" inputmode="numeric" min="0" aria-label="支援分の平等割" style="width:100%;min-width:0;padding:8px 3px"></td></tr>
+    <tr><th style="white-space:nowrap">介護分</th><td style="padding:4px"><input type="number" id="kaigoR" inputmode="decimal" min="0" step="0.01" aria-label="介護分の所得割" style="width:100%;min-width:0;padding:8px 3px"></td><td style="padding:4px"><input type="number" id="kaigoK" inputmode="numeric" min="0" aria-label="介護分の均等割" style="width:100%;min-width:0;padding:8px 3px"></td><td style="padding:4px"><input type="number" id="kaigoB" inputmode="numeric" min="0" aria-label="介護分の平等割" style="width:100%;min-width:0;padding:8px 3px"></td></tr>
+    <tr><th style="white-space:nowrap">子ども分</th><td style="padding:4px"><input type="number" id="kodomoR" inputmode="decimal" min="0" step="0.01" aria-label="子ども分の所得割" style="width:100%;min-width:0;padding:8px 3px"></td><td style="padding:4px"><input type="number" id="kodomoK" inputmode="numeric" min="0" aria-label="子ども分の均等割" style="width:100%;min-width:0;padding:8px 3px"></td><td style="padding:4px"><input type="number" id="kodomoB" inputmode="numeric" min="0" aria-label="子ども分の平等割" style="width:100%;min-width:0;padding:8px 3px"></td></tr>
+    </tbody></table></div>
+    <div class="row"><label>子ども分の「18歳以上均等割」（1人） <input type="number" id="k18" inputmode="numeric" min="0" placeholder="0" style="width:5.4em"> 円</label></div>
+  </div>
+  <div class="row"><label>国保に入る人数 <select id="n"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select> 人</label></div>
+  <div id="people"></div>
+  <div class="row"><label>1年のうち加入する月数 <select id="months"><option value="12">12か月（1年）</option><option>11</option><option>10</option><option>9</option><option>8</option><option>7</option><option>6</option><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label></div>
+  <details><summary>世帯主が国保に入っていないとき</summary>
+    <div class="row"><label>世帯主の給与の年収 <input type="number" id="head" inputmode="decimal" min="0" step="any" placeholder="なし" style="width:7em"> 万円</label></div>
+    <p class="small">会社の健康保険に入っている世帯主などです。保険料はかかりませんが、所得が少ない世帯の軽減を判定するときに使われます。</p>
+  </details>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>前の年の収入と家族の年齢から、<strong>国民健康保険料の1年分と、ひと月あたりの額</strong>の目安を計算します。会社を辞めたとき、フリーランスになるとき、扶養を外れるときの見積もりに使えます。</p>
+
+<h2>料率は、住んでいる市区町村で違う</h2>
+<p>国民健康保険料の率は、<strong>市区町村ごとに毎年決まります</strong>。このツールには2つの市区の2026年度の率を入れてあります。ほかの市区町村の人は「自分で入れる」を選んで、公式ページの数字を入れてください。</p>
+<p>「（市区町村の名前） 国民健康保険 料率 令和8年度」で検索すると見つかります。表の見方は次のとおりです。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>項目</th><th>意味</th></tr></thead>
+  <tbody>
+    <tr><th>所得割</th><td>所得が多いほど増える分。「所得 − 43万円」に率を掛けます</td></tr>
+    <tr><th>均等割</th><td>1人いくら、と決まっている分。子どもにもかかります</td></tr>
+    <tr><th>平等割</th><td>1世帯いくら、と決まっている分。ない市区町村もあります（世帯別平等割）</td></tr>
+    <tr><th>医療分</th><td>「基礎分」「医療給付費分」と書かれていることがあります</td></tr>
+    <tr><th>支援分</th><td>「後期高齢者支援金分」のこと</td></tr>
+    <tr><th>介護分</th><td>40〜64歳の人だけにかかります</td></tr>
+    <tr><th>子ども分</th><td>「子ども・子育て支援納付金分」のこと。2026年度に始まりました</td></tr>
+  </tbody>
+</table></div>
+<p class="small">土地や家の税額をもとにした「資産割」がある市町村では、その分だけ高くなります。</p>
+
+<h2>所得別の保険料の早見表（1人・2026年度）</h2>
+<!--gen:kokuho-table-->
+
+<h2>計算のしかた</h2>
+<ol>
+  <li>1人ずつ、前の年の所得を出す（給与の人は給与所得控除、年金の人は公的年金等控除を引いたあと）</li>
+  <li>所得から基礎控除の43万円を引いて、所得割の率を掛ける</li>
+  <li>均等割 × 人数と、平等割を足す</li>
+  <li>医療分・支援分・介護分・子ども分を、それぞれの上限までで合計する</li>
+</ol>
+<p>1年の上限は、世帯ごとに医療分67万円、支援分26万円、介護分17万円、子ども分3万円の<strong>合計113万円</strong>です（2026年度）。</p>
+
+<h2>所得が少ない世帯の軽減（7割・5割・2割）</h2>
+<p>世帯の前年の所得が次の額以下なら、均等割と平等割が安くなります。申請はいりませんが、<strong>収入がなかった人も、住民税の申告をしておかないと軽減されない</strong>ことがあります。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>軽減</th><th>世帯の所得の合計</th></tr></thead>
+  <tbody>
+    <tr><th>7割</th><td>43万円以下</td></tr>
+    <tr><th>5割</th><td>43万円 ＋ 31万円 × 国保の人数 以下</td></tr>
+    <tr><th>2割</th><td>43万円 ＋ 57万円 × 国保の人数 以下</td></tr>
+  </tbody>
+</table></div>
+<p class="small">給与や年金の収入がある人が2人以上いる世帯は、2人目から1人につき10万円を足した額で判定します。</p>
+
+<h2>ほかにもある軽減</h2>
+<ul>
+  <li><strong>倒産・解雇・雇い止めなどで失業した人</strong>（65歳未満）：給与所得を30%とみなして計算します。雇用保険の書類を持って、市区町村に届け出てください</li>
+  <li><strong>小学校に入る前の子</strong>：医療分と支援分の均等割が半額です</li>
+  <li><strong>18歳の3月までの子</strong>：子ども分の均等割はかかりません</li>
+  <li><strong>出産する人</strong>：産前産後の一定の期間は、その人の所得割と均等割がかかりません（届け出が必要。この計算には入れていません）</li>
+</ul>
+
+<h2>退職したら、国保と任意継続のどちらが得？</h2>
+<p>会社の健康保険を続ける「任意継続」は、会社が払っていた分も自分で払うので、<strong>給与明細の健康保険料のおよそ2倍</strong>になります（上限があります）。家族を扶養に入れられて、人数が増えても保険料は変わりません。</p>
+<ul>
+  <li>扶養する家族が多い人、前の年の給料が高かった人は、任意継続が安いことが多い</li>
+  <li>1人で、倒産や解雇で失業した人は、国保が安いことが多い</li>
+  <li>任意継続の申し込みは、退職の翌日から<strong>20日以内</strong>です。先に両方の額を確かめてください</li>
+</ul>
+<p>手続きの流れは<a href="{{base}}guide/taishoku/">退職・転職するときのお金</a>、失業中の給付は<a href="{{base}}shitsugyo/">失業保険の計算</a>にまとめています。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>なぜ前の年の収入で計算するのですか？</dt>
+  <dd>前の年の所得が決まってから、6月ごろにその年度の保険料が決まるためです。会社を辞めて収入が減っても、最初の年は高いままになりやすいので、退職前に見積もっておくと安心です。</dd>
+  <dt>保険料は毎月払うのですか？</dt>
+  <dd>4月〜翌年3月の1年分を、6月から翌年3月までの10回などに分けて払う市区町村が多くあります。その場合、1回に払う額は、ひと月あたりの額より多くなります。</dd>
+  <dt>年の途中で入った・抜けたときは？</dt>
+  <dd>月割りです。入った月からかかり、抜けた月の分はかかりません。届け出が遅れても、会社の健康保険が切れた月までさかのぼって計算されます。</dd>
+  <dt>扶養に入れば、国保を払わなくて済みますか？</dt>
+  <dd>家族の会社の健康保険の扶養に入れれば、保険料はかかりません。条件は<a href="{{base}}kabe/">年収の壁の計算</a>で確かめられます。国保には扶養のしくみがなく、家族1人ずつに均等割がかかります。</dd>
+  <dt>払った保険料は税金の計算で引けますか？</dt>
+  <dd>払った全額が社会保険料控除になります。年末調整か確定申告で忘れずに書いてください。</dd>
+  <dt>通知書の額と違うのはなぜですか？</dt>
+  <dd>端数の処理、株や不動産の所得、専従者の給与、後期高齢者医療に移った家族がいる世帯の特例などは、この計算に入れていないためです。</dd>
+</dl>
+<p class="small">出典（2026年12月に確認）：<a href="https://www.city.tokyo-nakano.lg.jp/kurashi/hoken/hokenryo/keisan.html" rel="noopener">中野区 国民健康保険料の計算方法</a> ・ <a href="https://www.nishi.or.jp/kurashi/kokuminkenkohoken/hokenryo/about_hokenryo/hokensantei.html" rel="noopener">西宮市 保険料の算定方法</a> ・ <a href="https://www.nishi.or.jp/kurashi/kokuminkenkohoken/hokenryo/keigen/kokuho-keigen.html" rel="noopener">西宮市 国民健康保険料の軽減</a> ・ <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1410.htm" rel="noopener">国税庁 給与所得控除</a>。目安の計算です。正しい額は、市区町村の通知書で確かめてください。</p>
+
+<script type="module">
+import { kokuho, CITIES, AGES, PARTS } from '{{base}}assets/js/lib/kokuho.js';
+import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out'), v0 = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value)), box = $('#people'), KEYS = Object.keys(PARTS);
+const field = (id, label, unit, value = '') => `<div class="row"><label>${label} <input type="number" id="${id}" inputmode="decimal" min="0" step="any" placeholder="0" value="${value}" style="width:7em"> ${unit}</label></div>`;
+// 人数を変えても、入れた内容は残す（足りない人の欄だけを足す）
+function draw() {
+  const n = Number($('#n').value);
+  while (box.children.length > n) box.lastElementChild.remove();
+  while (box.children.length < n) {
+    const i = box.children.length, f = document.createElement('fieldset'); f.className = 'row';
+    f.innerHTML = `<legend>${i + 1}人目</legend><div class="row"><label>年齢 <select id="age${i}">${Object.entries(AGES).map(([k, t]) => `<option value="${k}"${k === 'adult' ? ' selected' : ''}>${t}</option>`).join('')}</select></label></div>` +
+      field(`pay${i}`, '給与の年収（額面）', '万円', i ? '' : '350') + field(`nen${i}`, '年金の年収', '万円') + field(`oth${i}`, '事業などの所得（経費を引いたあと）', '万円') +
+      `<div class="row"><label><input type="checkbox" id="lost${i}"> 倒産・解雇・雇い止めなどで失業した</label></div>`;
+    box.append(f);
+  }
+}
+const own = () => ({ ...Object.fromEntries(KEYS.map((k) => [k, ['R', 'K', 'B'].map((c) => v0(`#${k}${c}`))])), kodomo18: v0('#k18') });
+function run() {
+  draw();
+  const city = $('#city').value; $('#own').hidden = city !== 'own';
+  try {
+    const rates = city === 'own' ? own() : CITIES[city];
+    if (city === 'own' && !KEYS.some((k) => rates[k].some(Boolean))) { out.textContent = '料率を入れると、ここに保険料が出ます。'; return; }
+    const man = (s) => Math.round(v0(s) * 10000), year = Number($('#year').value), months = Number($('#months').value);
+    const people = [...box.children].map((_, i) => ({ age: $(`#age${i}`).value, salary: man(`#pay${i}`), pension: man(`#nen${i}`), other: man(`#oth${i}`), lost: $(`#lost${i}`).checked }));
+    const head = $('#head').value.trim() === '' ? null : { age: 'adult', salary: man('#head') };
+    const r = kokuho({ people, head, rates, months, year });
+    const about = (x) => yen(Math.round(x));
+    out.innerHTML = `1年で <span class="big">約${yen(r.year)}</span><br>ひと月あたり <strong>約${yen(r.month)}</strong>${months < 12 ? `<br>${months}か月分なら <strong>約${yen(r.total)}</strong>` : ''}` +
+      `<br>${r.off ? `均等割・平等割は<strong>${r.off}割軽減</strong>されています（世帯の所得 ${yen(r.judge)}）` : `所得が少ない世帯の軽減は対象外（世帯の所得 ${yen(r.judge)}）`}` +
+      `<div class="table-wrap text" style="margin-top:8px"><table><tbody>${r.parts.filter((p) => p.total).map((p) => `<tr><th>${PARTS[p.key].replace('（', '<br><span class="small">（').replace('）', '）</span>')}</th><td><strong>${yen(p.total)}</strong>${p.capped ? '（上限）' : ''}<br><span class="small">所得割 ${about(p.shotoku)}<br>均等割${p.byodo ? '・平等割' : ''} ${about(p.kinto + p.byodo)}</span></td></tr>`).join('')}</tbody></table></div>` +
+      `<span class="small">${year === 2027 ? '2027年度の率はまだ決まっていないので、2026年度の率と基準で計算した見込みです。' : ''}${city === 'own' ? '' : `${CITIES[city].name}の2026年度の率で計算。`}</span>`;
+  } catch (e) { showError(out, e.message); }
+}
+document.querySelector('.tool').addEventListener('input', run);
+run();
+</script>
