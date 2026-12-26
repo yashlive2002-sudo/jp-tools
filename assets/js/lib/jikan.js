@@ -1,7 +1,8 @@
 // 時間の計算（勤務時間・足し算・分と小数の変換）。DOM に触らない純粋関数。時間はすべて「分」の整数で持つ。
 // 休憩の決まり: 労働基準法第34条（6時間を超える場合は45分以上、8時間を超える場合は1時間以上）。
 
-const normalize = (s) => String(s).normalize('NFKC').replace(/\s+/g, '').replace(/[−ー‐]/g, '-');
+const normalize = (s) => String(s).normalize('NFKC').replace(/\s+/g, '').replace(/[−ー‐–—]/g, '-')
+  .replace(/時間半/g, '時間30分').replace(/時半/g, '時30分');
 
 /**
  * 時間の書き方を分にする。1:30 / 1時間30分 / 90分 / 1.5時間 / 1.5h / 前に - で引き算。読めなければ null。
@@ -10,7 +11,8 @@ const normalize = (s) => String(s).normalize('NFKC').replace(/\s+/g, '').replace
 export function parseDuration(text) {
   let s = normalize(text), sign = 1;
   if (/^[+-]/.test(s)) { sign = s[0] === '-' ? -1 : 1; s = s.slice(1); }
-  let m = /^(\d{1,5}):([0-5]\d)$/.exec(s);
+  // 表計算ソフトから貼り付けた「7:45:00」は、秒が00のときだけ読む
+  let m = /^(\d{1,5}):([0-5]\d)(?::00)?$/.exec(s);
   if (m) return sign * (Number(m[1]) * 60 + Number(m[2]));
   m = /^(?:(\d{1,5}(?:\.\d+)?)(?:時間|h))?(?:(\d{1,6})(?:分|m|min))?$/i.exec(s);
   if (!m || (m[1] === undefined && m[2] === undefined)) return null;
@@ -20,7 +22,7 @@ export function parseDuration(text) {
 /** 時刻 9:00 / 0900 / 9時30分 を0時からの分にする。24時を超える書き方（25:30）は29:59まで。読めなければ null。 */
 export function parseClock(text) {
   const s = normalize(text);
-  const m = /^(\d{1,2}):([0-5]\d)$/.exec(s) ?? /^(\d{1,2})([0-5]\d)$/.exec(s) ?? /^(\d{1,2})時(?:([0-5]?\d)分)?$/.exec(s);
+  const m = /^(\d{1,2}):([0-5]\d)(?::00)?$/.exec(s) ?? /^(\d{1,2})([0-5]\d)$/.exec(s) ?? /^(\d{1,2})時(?:([0-5]?\d)分)?$/.exec(s);
   if (!m || Number(m[1]) > 29) return null;
   return Number(m[1]) * 60 + Number(m[2] ?? 0);
 }

@@ -88,7 +88,7 @@ function run() {
     const extra = $('#extra').value.trim() === '' ? 0 : num($('#extra').value), people = num($('#people').value);
     const r = tripCost({ km: num($('#km').value) * (back ? 2 : 1), economy, price, extra, people });
     out.innerHTML = `<span class="big">ガソリン代 約${yen(r.fuel)}</span>${back ? '（往復）' : '（片道）'}<br>使う量 ${f1(r.liters)}L ／ 1kmあたり ${f1(r.perKm)}円` +
-      (extra ? `<br>高速代などを足した合計 ${yen(r.total)}` : '') + (people > 1 ? `<br><strong>1人あたり ${yen(Math.ceil(r.each))}</strong>（${people}人・1円未満切り上げ）` : '');
+      (extra ? `<br>高速代などを足した合計 ${yen(r.total)}` : '') + (people > 1 ? `<br><strong>1人あたり ${yen(r.eachUp)}</strong>（${people}人・1円未満切り上げ）` : '');
   } catch (e) { showError(out, e.message); }
 }
 tabs($('#tool'));

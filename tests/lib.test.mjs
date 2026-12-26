@@ -15,7 +15,7 @@ import { AGE_BANDS, BENEFIT_MIN, ageBand, wageDaily, benefitDaily, benefitDays, 
 import { TYPES as Y_TYPES, addMonths, grant, yukyuPlan } from '../assets/js/lib/yukyu.js';
 import { shobyoDaily, shobyoPlan } from '../assets/js/lib/shobyo.js';
 import { passportRomaji, toRomaji } from '../assets/js/lib/romaji.js';
-import { CLASSES, limit, copay, kogaku, kogakuGassan } from '../assets/js/lib/kogaku.js';
+import { CLASSES, CLASSES70, limit, copay, kogaku, kogaku70, kogakuGassan } from '../assets/js/lib/kogaku.js';
 import { iryohiKojo, selfMedKojo, genzei } from '../assets/js/lib/iryohi.js';
 import { sankyuPlan, teate, dueFromLmp, gestation } from '../assets/js/lib/sankyu.js';
 import { DAILY_MAX, DAILY_MIN, wageDaily as ikujiDaily, amount, ikujiPlan } from '../assets/js/lib/ikuji.js';
@@ -1362,4 +1362,37 @@ test('高額療養費の世帯合算：21,000円以上だけを足し、1%部分
   }
   assert.throws(() => kogakuGassan({ items: [], cls: 'u' }), /医療費/);
   assert.throws(() => kogakuGassan({ items: [{ total: 1000 }, { total: -1 }], cls: 'u' }), /医療費/);
+});
+
+test('高額療養費70歳以上：厚労省の世帯合算の例（75歳以上・1割・平成30年8月〜の限度額57,600円）', () => {
+  // Aさん入院49万円、Bさん外来8万円＋薬局4万円 → 49,000＋12,000＝61,000円、超えた3,400円が戻る
+  const r = kogaku70({ persons: [{ stay: 490000, rate: 1 }, { out: 120000, rate: 1 }], cls: 'ippan', period: 'old' });
+  assert.equal(r.paid, 61000);
+  assert.equal(r.burden, 57600);
+  assert.equal(r.refund, 3400);
+});
+
+test('高額療養費70歳以上：外来は個人ごとに先に限度額をかける', () => {
+  // 2割で外来30万円（6万円）→ 2万2千円。2人とも同じなら4万4千円で、世帯の61,500円以下
+  const two = kogaku70({ persons: [{ out: 300000 }, { out: 300000 }], cls: 'ippan' });
+  assert.equal(two.burden, 44000);
+  assert.equal(two.refund, 76000);
+  // 入院を足すと世帯の限度額まで
+  assert.equal(kogaku70({ persons: [{ out: 300000, stay: 500000 }], cls: 'ippan' }).burden, 61500);
+  assert.equal(kogaku70({ persons: [{ out: 300000, stay: 500000 }], cls: 'ippan', many: true }).burden, 44400);
+  // 住民税非課税Ⅰは多数回該当がない。外来だけの限度額は多数回でも変わらない
+  assert.equal(kogaku70({ persons: [{ stay: 500000, rate: 1 }], cls: 'low1', many: true }).burden, 15700);
+  assert.equal(kogaku70({ persons: [{ out: 500000 }], cls: 'ippan', many: true }).burden, 22000);
+});
+
+test('高額療養費70歳以上：現役並みは外来の限度額がなく、70歳未満の区分と同じ式', () => {
+  for (const [cls, u70] of [['g3', 'a'], ['g2', 'i'], ['g1', 'u']]) {
+    for (const period of ['new', 'old']) {
+      assert.equal(kogaku70({ persons: [{ out: 400000, stay: 600000, rate: 1 }], cls, period }).burden, kogaku({ total: 1000000, cls: u70, period }).burden);
+    }
+  }
+  assert.equal(CLASSES70.g1.active, 'u');
+  assert.throws(() => kogaku70({ persons: [{}], cls: 'ippan' }), /医療費/);
+  assert.throws(() => kogaku70({ persons: [{ out: -1 }], cls: 'ippan' }), /医療費/);
+  assert.throws(() => kogaku70({ persons: [{ out: 1000 }], cls: 'u' }), /区分/);
 });
