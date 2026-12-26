@@ -3,6 +3,7 @@
   <div class="row"><label>休み始めた日 <input type="date" id="start" value="2027-01-04" min="2025-04-01" max="2035-12-31"></label></div>
   <div class="row"><label>休む最後の日（予定） <input type="date" id="end" value="2027-03-31"></label></div>
   <div class="row"><label><input type="checkbox" id="short"> いまの健康保険に入って12か月たっていない</label></div>
+  <div class="row"><label>休んでいる日にも出る給料（1日あたり。なければ0） <input type="number" id="pay" inputmode="numeric" value="0" min="0" step="any" style="width:6em"> 円</label></div>
   <div class="result" id="out" aria-live="polite"></div>
 </section>
 
@@ -25,7 +26,22 @@
   <li><strong>連続する3日間（待期）を含めて4日以上</strong>仕事に就けなかった。待期には土日・祝日や有給休暇の日も入ります。2日休んで3日目に出勤した場合は、待期は成立しません</li>
   <li>休んだ期間の<strong>給料が出ていない</strong>。給料が出ても傷病手当金より少なければ、差額が支給されます</li>
 </ol>
-<p>このツールは、休み始めた日から最後の日まで続けて休み、給料が出ないものとして計算します。待期の3日間を有給休暇にした場合も、支給が始まるのは4日目からです。</p>
+<p>このツールは、休み始めた日から最後の日まで続けて休むものとして計算します。待期の3日間を有給休暇にした場合も、支給が始まるのは4日目からです。</p>
+
+<h2>休んでいる間に給料が出る場合（差額の支給）</h2>
+<p>休んだ日について給料が出ても、その額が傷病手当金より少なければ、<strong>差額</strong>が支給されます。給料のほうが多い日は支給されません。</p>
+<p><strong>支給額（1日あたり） ＝ 傷病手当金の日額 − 給料の1日分</strong></p>
+<div class="table-wrap"><table><thead><tr><th>給料の1日分</th><th>傷病手当金</th></tr></thead><tbody>
+<tr><td>0円</td><td>6,667円</td></tr>
+<tr><td>2,000円</td><td>4,667円</td></tr>
+<tr><td>6,667円以上</td><td>支給されない</td></tr>
+</tbody></table></div>
+<p class="small">標準報酬月額30万円（日額6,667円）の場合。</p>
+<ul>
+  <li>ここでいう給料は、<strong>出勤していない日について支払われるもの</strong>です。有給休暇の賃金や、出勤に関係なく払われる通勤手当・扶養手当・住宅手当などが含まれます。出勤した日の残業手当や、見舞金などの一時的なお金は含みません</li>
+  <li>月ごとに払われる手当を1日分にする方法は、会社に確認してください（分からないときは30で割った額を目安にできます）</li>
+  <li>給料が日額より多くて<strong>支給されなかった期間は、通算1年6か月の日数が減りません</strong>。差額が少しでも支給された日は、1日として数えます</li>
+</ul>
 
 <h2>いつまでもらえる？（通算1年6か月）</h2>
 <p>同じ病気やケガについては、支給開始日から<strong>通算して1年6か月</strong>です。支給開始日から暦で1年6か月を数えた日数（約550日）が上限で、途中で出勤して支給されなかった日は数えず、後に繰り越せます（2022年1月から）。</p>
@@ -76,13 +92,16 @@ function run() {
     const r = shobyoPlan({
       monthly: Math.round(num($('#man').value) * 10000), start: parseISODate($('#start').value) ?? NaN,
       end: parseISODate($('#end').value) ?? NaN, short: $('#short').checked,
+      pay: $('#pay').value.trim() === '' ? 0 : num($('#pay').value),
     });
     const row = (k, val) => `<tr><th>${k}</th><td>${val}</td></tr>`;
     out.innerHTML = (r.days
       ? `<span class="big">総額の目安 ${yen(r.total)}</span><br>${slash(r.payStart)} 〜 ${slash(r.payEnd)}の${r.days}日分`
-      : `<span class="big">この期間は支給されません</span><br>最初の3日間は待期です。支給は4日目（${slash(r.payStart)}）からです。`) +
+      : r.blocked
+        ? `<span class="big">支給されません</span><br>給料の1日分が、傷病手当金の日額（${yen(r.daily)}）以上です。支給されない期間は、通算1年6か月の日数が減りません。`
+        : `<span class="big">この期間は支給されません</span><br>最初の3日間は待期です。支給は4日目（${slash(r.payStart)}）からです。`) +
       `<div class="table-wrap" style="margin-top:8px"><table><tbody>` +
-      row('1日あたり', yen(r.daily)) +
+      (r.perDay === r.daily ? row('1日あたり', yen(r.daily)) : row('傷病手当金の日額', yen(r.daily)) + row('支給される差額（1日）', yen(r.perDay))) +
       row('30日分', yen(r.month)) +
       row('計算に使う標準報酬月額', yen(r.standard)) +
       `</tbody></table></div>` +
