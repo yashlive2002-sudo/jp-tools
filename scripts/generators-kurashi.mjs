@@ -51,6 +51,8 @@ import { once as winOnce, tries as winTries } from '../assets/js/lib/kakuritsu.j
 import { baseDaily as rosaiBase, perDay as rosaiDay } from '../assets/js/lib/rosai.js';
 import { bukka, half as halfYears } from '../assets/js/lib/bukka.js';
 import { need as fireNeed } from '../assets/js/lib/fire.js';
+import { phases as moonPhases, rokuyo, fromKyureki } from '../assets/js/lib/tsuki.js';
+import { holidayName } from '../assets/js/lib/holidays.js';
 import { kotei } from '../assets/js/lib/kotei.js';
 import { jido, ym } from '../assets/js/lib/jido.js';
 import { limit as freeLimit, salaryLimit, AREAS } from '../assets/js/lib/hikazei.js';
@@ -358,4 +360,7 @@ export const kurashiGenerators = {
   'bukka-price': () => table(['年数', '年1%', '年2%', '年3%'], [5, 10, 20, 30, 40].map((y) => [`${y}年後`, ...[1, 2, 3].map((r) => `${(bukka(100, r, y).price).toFixed(1)}`)])) + '<p class="small">単位は万円。</p>',
   'bukka-half': () => table(['物価の上がり方', '半分になるまで'], [1, 2, 3, 4, 5, 10].map((r) => [`年${r}%`, `約${halfYears(r).toFixed(1)}年`])),
   'fire-table': () => table(['生活費（月）', '3%', '4%', '5%'], [10, 15, 20, 25, 30, 40].map((c) => [`${c}万円`, ...[3, 4, 5].map((r) => `${n(Math.ceil(fireNeed({ cost: c * 120000, rate: r }) / 10000 - 1e-6))}`)])) + '<p class="small">単位は万円。上の行は、1年に取りくずす割合。ほかの収入がない場合。1万円未満は切り上げ。</p>',
+  'rokuyo-taian': () => { const by = Array.from({ length: 12 }, () => []); for (let t = Date.UTC(2027, 0, 1); t <= Date.UTC(2027, 11, 31); t += 864e5) { const d = new Date(t), w = d.getUTCDay(), h = holidayName(t); if (rokuyo(t) === '大安' && (w === 0 || w === 6 || h)) by[d.getUTCMonth()].push(`${d.getUTCDate()}日（${'日月火水木金土'[w]}${h && w % 6 ? '・祝' : ''}）`); } return table(['月', '大安の土日・祝日'], by.map((v, m) => [`<span style="white-space:nowrap">${m + 1}月</span>`, v.join('、') || 'なし'])).replace('class="table-wrap"', 'class="table-wrap text"'); },
+  'tsuki-2027': () => { const f = (p) => { if (!p) return ''; const d = new Date(Math.round(p.at / 6e4) * 6e4); return `${d.getUTCMonth() + 1}月${d.getUTCDate()}日（${'日月火水木金土'[d.getUTCDay()]}）<br>${d.getUTCHours()}:${String(d.getUTCMinutes()).padStart(2, '0')}`; }, l = moonPhases(2027), F = l.filter((p) => p.full), N = l.filter((p) => !p.full); return table(['満月', '新月'], Array.from({ length: Math.max(F.length, N.length) }, (_, i) => [f(F[i]), f(N[i])])); },
+  'tsuki-meigetsu': () => { const f = (t) => { const d = new Date(t); return `${d.getUTCMonth() + 1}月${d.getUTCDate()}日（${'日月火水木金土'[d.getUTCDay()]}）`; }; return table(['年', '中秋の名月', '十三夜'], [2026, 2027, 2028, 2029, 2030, 2031, 2032].map((y) => [`${y}年`, f(fromKyureki(y, 8, 15)), f(fromKyureki(y, 9, 13))])); },
 };
