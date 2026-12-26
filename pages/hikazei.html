@@ -1,0 +1,93 @@
+<section class="tool">
+  <div class="row"><label>いつの住民税？ <select id="year"><option value="2027">2027年度（2026年の収入）</option><option value="2026">2026年度（2025年の収入）</option></select></label></div>
+  <div class="row"><label>都道府県 <select id="pref"><option>北海道</option><option>青森県</option><option>岩手県</option><option>宮城県</option><option>秋田県</option><option>山形県</option><option>福島県</option><option>茨城県</option><option>栃木県</option><option>群馬県</option><option>埼玉県</option><option>千葉県</option><option selected>東京都</option><option>神奈川県</option><option>新潟県</option><option>富山県</option><option>石川県</option><option>福井県</option><option>山梨県</option><option>長野県</option><option>岐阜県</option><option>静岡県</option><option>愛知県</option><option>三重県</option><option>滋賀県</option><option>京都府</option><option>大阪府</option><option>兵庫県</option><option>奈良県</option><option>和歌山県</option><option>鳥取県</option><option>島根県</option><option>岡山県</option><option>広島県</option><option>山口県</option><option>徳島県</option><option>香川県</option><option>愛媛県</option><option>高知県</option><option>福岡県</option><option>佐賀県</option><option>長崎県</option><option>熊本県</option><option>大分県</option><option>宮崎県</option><option>鹿児島県</option><option>沖縄県</option></select></label></div>
+  <div class="row"><label>市区町村 <select id="city"></select></label></div>
+  <div class="row"><label>世帯のうち、収入がある人 <select id="n"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select> 人</label></div>
+  <div id="people"></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>前の年の収入と家族の人数から、<strong>住民税非課税世帯に当てはまるか</strong>の目安を判定します。給付金や、医療費・保険料の軽減の対象になりそうかを確かめるときに使えます。</p>
+
+<h2>住民税非課税世帯とは</h2>
+<p><strong>世帯の全員に、住民税の均等割も所得割もかからない世帯</strong>のことです。1人でも住民税がかかる人がいると、当てはまりません。世帯は、住民票で同じ世帯になっている人で数えます。</p>
+<p>住民税は前の年の所得で決まり、毎年6月ごろに切り替わります。2026年1月〜12月の収入は、2027年度（2027年6月〜）の判定に使われます。</p>
+
+<h2>給与だけの人の年収の目安（2026年・2027年の収入）</h2>
+<!--gen:hikazei-kyuyo-->
+<p>基準の額は市区町村の「級地」で3つに分かれます。上の「市区町村」で名前を選ぶと、自動で切り替わります。</p>
+
+<h2>年金だけの人の年収の目安（65歳以上）</h2>
+<!--gen:hikazei-nenkin-->
+<p>65歳未満の1人暮らしなら、1級地105万円、2級地101万5,000円、3級地98万円までです。<strong>遺族年金と障害年金は、税金がかからないので数えません。</strong></p>
+
+<h2>「扶養している人数」の数え方</h2>
+<ul>
+  <li>配偶者、子、親などのうち、その人の税金の扶養に入っている人を数えます。<strong>16歳未満の子も入れます</strong></li>
+  <li>扶養に入れるのは、2026年の所得が62万円以下の人です。給与だけなら年136万円、65歳以上で年金だけなら年172万円までです</li>
+  <li>年末調整や申告で扶養の届け出をしていない人は、数に入りません</li>
+  <li>1人の子を、夫婦の両方で数えることはできません</li>
+</ul>
+
+<h2>障害のある人・ひとり親などの基準</h2>
+<p>本人が障害者、未成年者、ひとり親、寡婦のどれかに当てはまると、<strong>所得135万円まで</strong>住民税がかかりません。2026年の給与なら、年収209万円までにあたります。</p>
+
+<h2>1級地・2級地の市区町村</h2>
+<details><summary>一覧を開く（ここにない市町村は3級地）</summary>
+<!--gen:hikazei-list-->
+</details>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>収入が1円もない場合も、申告は必要ですか？</dt>
+  <dd>申告しておくのが安全です。収入がないことを市区町村が確かめられないと、非課税の証明書が出なかったり、保険料が軽減されなかったりすることがあります。</dd>
+  <dt>失業保険や育児休業給付金は収入に入りますか？</dt>
+  <dd>入りません。失業保険、育児休業給付金、傷病手当金、児童手当は税金がかからないので、数えないでください。</dd>
+  <dt>親と同居していますが、世帯を分けると非課税世帯になりますか？</dt>
+  <dd>住民票の世帯が別になれば、それぞれの世帯で判定します。ただし、給付金では、課税されている人の扶養に入っている人だけの世帯は対象外とされることがあります。保険料や介護の費用が増えることもあるので、窓口で確かめてください。</dd>
+  <dt>「均等割だけ課税」とは何ですか？</dt>
+  <dd>所得に応じた「所得割」はかからず、年5,000円ほどの定額の分だけがかかる状態です。非課税世帯ではありませんが、給付金によっては対象になることがあります。</dd>
+  <dt>医療費の上限も下がりますか？</dt>
+  <dd>健康保険の高額療養費では、住民税非課税の人の上限が低くなっています。<a href="{{base}}kogaku/">高額療養費の計算</a>で確かめられます。</dd>
+</dl>
+<p class="small">出典（2026年12月に確認）：西宮市 <a href="https://www.nishi.or.jp/kurashi/shizei/kojinshiminzei/kisotishiki/kakaranai.html" rel="noopener">住民税の非課税基準</a>、<a href="https://www.nishi.or.jp/kurashi/shizei/kojinshiminzei/zeisei/zeiseikaisei.html" rel="noopener">令和9年度から適用される税制改正</a> ・ 日本年金機構 <a href="https://www.nenkin.go.jp/tokusetsu/fuyo_threshold.html" rel="noopener">住民税の非課税限度額基準</a> ・ 厚生労働省 <a href="https://www.mhlw.go.jp/content/kyuchi.3010.pdf" rel="noopener">級地区分（PDF）</a>。目安の計算です。基準は市区町村の条例で決まるため、級地の額と違うことがあります。正しい判定は、6月ごろの通知書か、市区町村の課税（非課税）証明書で確かめてください。</p>
+
+<script type="module">
+import { hikazei, AREAS, areaClass } from '{{base}}assets/js/lib/hikazei.js';
+import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out'), box = $('#people'), v0 = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value)), man = (s) => Math.round(v0(s) * 10000);
+const field = (id, label, value = '') => `<div class="row"><label>${label} <input type="number" id="${id}" inputmode="decimal" min="0" step="any" placeholder="0" value="${value}" style="width:6em"> 万円</label></div>`;
+let shown = '';
+function cities() {
+  const p = $('#pref').value; if (p === shown) return; shown = p;
+  const a = AREAS[p], keep = $('#city').value, names = [...a[1], ...a[2]];
+  $('#city').innerHTML = names.map((c) => `<option>${c}</option>`).join('') + '<option value="">ほかの市町村</option>';
+  $('#city').value = names.includes(keep) ? keep : names[0] ?? '';
+}
+function draw() {
+  const n = Number($('#n').value);
+  while (box.children.length > n) box.lastElementChild.remove();
+  while (box.children.length < n) {
+    const i = box.children.length, f = document.createElement('fieldset'); f.className = 'row';
+    f.innerHTML = `<legend>${i + 1}人目</legend><div class="row"><label>年齢 <select id="age${i}"><option value="adult">64歳以下</option><option value="senior">65歳以上</option></select></label></div>` +
+      field(`pay${i}`, '給与の年収', i ? '' : '110') + field(`nen${i}`, '年金の年収') + field(`oth${i}`, 'ほかの所得') +
+      `<div class="row"><label>扶養している人数 <input type="number" id="ppl${i}" inputmode="numeric" min="0" max="10" placeholder="0" style="width:4em"> 人</label></div>` +
+      `<div class="row"><label><input type="checkbox" id="sp${i}"> 障害者・未成年者・ひとり親・寡婦</label></div>`;
+    box.append(f);
+  }
+}
+const HEAD = { free: '<span class="big">非課税世帯に当てはまりそう</span>', kinto: '<span class="big">均等割だけ課税</span><br>非課税世帯には当てはまらない見込みです', tax: '<span class="big">非課税世帯ではない見込み</span>' };
+const STATE = { free: '非課税', kinto: '均等割だけ課税', tax: '課税' };
+function run() {
+  cities(); draw();
+  try {
+    const cls = areaClass($('#pref').value, $('#city').value);
+    const members = [...box.children].map((_, i) => ({ age: $(`#age${i}`).value, salary: man(`#pay${i}`), pension: man(`#nen${i}`), other: man(`#oth${i}`), people: v0(`#ppl${i}`), special: $(`#sp${i}`).checked }));
+    const r = hikazei({ cls, members, year: Number($('#year').value) });
+    out.innerHTML = `${HEAD[r.state]}<div class="table-wrap text" style="margin-top:8px"><table><tbody>${r.list.map((x, i) => `<tr><th>${i + 1}人目</th><td><strong>${STATE[x.state]}</strong><br><span class="small">所得 ${yen(x.shotoku)}<br>非課税は ${yen(x.max)}以下</span></td></tr>`).join('')}</tbody></table></div>` +
+      `<span class="small">${$('#city').value || 'ほかの市町村'}は${cls}級地の基準で計算。所得は、収入から給与所得控除や公的年金等控除を引いた額です。</span>`;
+  } catch (e) { showError(out, e.message); }
+}
+document.querySelector('.tool').addEventListener('input', run);
+run();
+</script>
