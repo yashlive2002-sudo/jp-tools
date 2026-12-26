@@ -1,0 +1,125 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="kyuyo">給料の人</button>
+    <button type="button" role="tab" data-tab="nenkin">年金の人</button>
+    <button type="button" role="tab" data-tab="jigyo">個人事業など</button>
+  </div>
+  <div data-panel="kyuyo">
+    <div class="row"><label>2026年の給与の年収（合計） <input type="number" id="pay" inputmode="decimal" min="0" step="any" value="400" style="width:6em"> 万円</label></div>
+    <div class="row"><label>同時に働いた勤め先 <select id="jobs"><option value="1">1か所（転職して合算した人も）</option><option value="2">2か所以上（かけもちなど）</option></select></label></div>
+    <div id="two"><div class="row"><label>年末調整されなかったほうの給与 <input type="number" id="unadj" inputmode="decimal" min="0" step="any" value="60" style="width:6em"> 万円</label></div>
+    <div class="row"><label>社会保険料や扶養などの控除（わかれば） <input type="number" id="kojo" inputmode="decimal" min="0" step="any" value="" style="width:6em"> 万円</label></div></div>
+    <div class="row"><label>給与以外の所得（経費を引く） <input type="number" id="other" inputmode="decimal" min="0" step="any" value="0" style="width:6em"> 万円</label></div>
+    <div class="row"><label><input type="checkbox" id="special"> 同族会社の役員やその親族で、会社から利子や家賃も受け取った</label></div>
+  </div>
+  <div data-panel="nenkin">
+    <div class="row"><label>公的年金の年額 <input type="number" id="pension" inputmode="decimal" min="0" step="any" value="200" style="width:6em"> 万円</label></div>
+    <div class="row"><label>年金以外の所得 <input type="number" id="nother" inputmode="decimal" min="0" step="any" value="0" style="width:6em"> 万円</label></div>
+    <div class="row"><label><input type="checkbox" id="foreign"> 日本で源泉徴収されない外国の年金がある</label></div>
+  </div>
+  <div data-panel="jigyo">
+    <div class="row"><label>所得の合計（売上 − 経費など） <input type="number" id="shotoku" inputmode="decimal" min="0" step="any" value="200" style="width:6em"> 万円</label></div>
+    <div class="row"><label>社会保険料や扶養などの控除（基礎控除を除く） <input type="number" id="jkojo" inputmode="decimal" min="0" step="any" value="40" style="width:6em"> 万円</label></div>
+  </div>
+  <fieldset><legend>当てはまるもの</legend>
+    <div><label><input type="checkbox" id="r1"> 医療費をたくさん払った</label></div>
+    <div><label><input type="checkbox" id="r2"> ふるさと納税をして、ワンストップ特例を使わない</label></div>
+    <div><label><input type="checkbox" id="r3"> 住宅ローン控除が初めて（1年目）</label></div>
+    <div><label><input type="checkbox" id="r4"> 年の途中で辞めて、年末調整を受けていない</label></div>
+    <div><label><input type="checkbox" id="r5"> 年末調整で保険料などの証明書を出し忘れた</label></div>
+  </fieldset>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+<style>#tool fieldset{border:1px solid var(--line,#ccd);border-radius:8px;margin:10px 0;padding:8px 12px}</style>
+
+<p>2026年分（2027年に出す分）の<strong>所得税の確定申告が必要か、出すと税金が戻りそうか</strong>を判定します。会社員、副業やかけもちの人、年金の人、個人事業の人に対応しています。</p>
+
+<h2>会社員で、確定申告が必要な人</h2>
+<ul>
+  <li>給与の年収が<strong>2,000万円を超える</strong>人（年末調整を受けられません）</li>
+  <li>勤め先が1か所で、給与と退職金以外の所得が<strong>20万円を超える</strong>人</li>
+  <li>かけもちで、<strong>年末調整されなかった給与</strong>と、給与・退職金以外の所得の合計が<strong>20万円を超える</strong>人。ただし、給与の合計から社会保険料などの控除（医療費控除、寄附金控除、雑損控除、基礎控除を除く）を引いて150万円以下で、ほかの所得が20万円以下なら、いりません</li>
+  <li>同族会社の役員やその親族で、その会社から貸したお金の利子や家賃なども受け取った人</li>
+</ul>
+<p>これに当てはまっても、申告すると税金が戻る計算になる人は、申告の義務はありません。</p>
+
+<h2>「副業20万円以下なら申告なし」の落とし穴</h2>
+<ol>
+  <li><strong>20万円は、売上ではなく所得</strong>：売上から経費を引いた額で考えます。副業がアルバイト（給与）なら、引く前の給与の額で考えます</li>
+  <li><strong>医療費控除などで申告するなら、20万円以下の所得も書く</strong>：省けるのは、確定申告そのものをしない場合だけです</li>
+  <li><strong>住民税は別</strong>：20万円以下で所得税の申告がいらなくても、住民税の申告が必要なことがあります。市区町村に確認してください</li>
+</ol>
+<p>着なくなった服や家具など、自分が使っていた物をフリマアプリで売ったお金は、ふつう税金がかからず、申告もいりません。</p>
+
+<h2>いつからいつまで？（2026年分）</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th>申告</th><th>期間</th></tr></thead>
+  <tbody><tr><th>所得税（納める人）</th><td>2027年2月16日（火）〜3月15日（月）。納税も3月15日まで</td></tr><tr><th>税金が戻るだけの人</th><td>2027年1月1日〜2031年12月31日。2月16日を待たなくてよい</td></tr><tr><th>贈与税</th><td>2027年2月1日（月）〜3月15日（月）</td></tr><tr><th>個人事業の消費税</th><td>2027年3月31日（水）まで</td></tr></tbody>
+</table></div>
+<p>税務署の窓口は土日・祝日は休みです。税務署や会場で相談するときは、国税庁のLINE公式アカウントなどで事前に予約します。</p>
+
+<h2>スマホで出すときに用意するもの</h2>
+<ul>
+  <li>マイナンバーカードを読み取れるスマホと、<strong>マイナアプリ</strong>（以前のマイナポータルアプリ）</li>
+  <li>マイナンバーカードと、2つのパスワード：<strong>数字4桁</strong>（3回続けて間違えるとロック）と、<strong>英数字6〜16文字</strong>（5回でロック）</li>
+  <li>源泉徴収票、控除の証明書、還付金を受け取る口座の番号など</li>
+</ul>
+<p>カードの中の電子証明書は、発行から5回目の誕生日で期限が切れます。カードの期限（大人は10回目の誕生日）とは別なので、どちらも早めに確かめてください。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>途中で転職しました。申告は必要ですか？</dt>
+  <dd>前の会社の源泉徴収票を今の会社に出して、合わせて年末調整を受けていれば、ふつうはいりません。前の会社の分が入っていないときは、「2か所以上」を選び、その給与を「年末調整されなかったほう」に入れてください。</dd>
+  <dt>申告が必要なのに、しないとどうなりますか？</dt>
+  <dd>本来の税金のほかに、無申告加算税や延滞税がかかることがあります。日数でいくら増えるかは<a href="{{base}}entai/">延滞税の計算</a>で確かめられます。</dd>
+  <dt>株の利益も20万円に入りますか？</dt>
+  <dd>「源泉徴収あり」の特定口座の利益で、申告しないことを選んだ分は入りません。「源泉徴収なし」や一般口座の利益は入ります。くわしくは<a href="{{base}}kabu/">株の税金</a>へ。</dd>
+  <dt>いくら戻るかを知りたいです。</dt>
+  <dd><a href="{{base}}iryohi/">医療費控除</a>、<a href="{{base}}furusato/">ふるさと納税</a>、<a href="{{base}}jutaku/">住宅ローン控除</a>、<a href="{{base}}nencho/">年末調整で出し忘れた控除</a>で計算できます。源泉徴収票の「源泉徴収税額」が0円の人は、戻る所得税はありません。</dd>
+</dl>
+
+<h2>出典と注意</h2>
+<ul class="small">
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/shinkoku/tokushu/shinkoku-nagare/shinkoku-nagare.htm" rel="noopener">令和8年分 確定申告特集「申告が必要かなどを調べる」</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/shinkoku/tokushu/smartphone-mynaportal-etax/" rel="noopener">スマホとマイナンバーカードでe-Tax</a></li>
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1900.htm" rel="noopener">No.1900 給与所得者で確定申告が必要な人</a>（<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1900_qa.htm" rel="noopener">20万円以下の所得と還付申告のQ&amp;A</a>）、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1906.htm" rel="noopener">No.1906 副収入を得た場合</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2030.htm" rel="noopener">No.2030 還付申告</a></li>
+</ul>
+<p class="small">2026年12月確認。給与や年金から所得税が引かれている、ふつうの場合の判定です。家や土地を売った、株の損を繰り越す、災害の減免を受けた、海外の収入があるなどの人は、この判定に当てはまらないことがあります。迷うときは、税務署や国税庁のチャットボットで確認してください。</p>
+
+<script type="module">
+import { kyuyo, nenkin, jigyo } from '{{base}}assets/js/lib/shinkoku.js';
+import { $, num, yen, showError, tabs } from '{{base}}assets/js/ui.js';
+const out = $('#out'), v = (s) => ($(s).value.trim() === '' ? 0 : Math.round(num($(s).value) * 10000));
+const WHY = {
+  special: '同族会社の役員などで、会社から利子や家賃も受け取っているためです。', pay: '給与の年収が2,000万円を超えているためです。', other: '給与以外の所得が20万円を超えているためです。',
+  small: '勤め先が1か所で、給与以外の所得が20万円以下だからです。', small2: '年末調整されなかった給与と、ほかの所得の合計が20万円以下だからです。', low: '給与の合計から控除を引いた額が150万円以下で、ほかの所得が20万円以下だからです。', two: '年末調整されなかった給与と、ほかの所得の合計が20万円を超えているためです。',
+  pension: '公的年金が400万円以下で、ほかの所得が20万円以下だからです。', foreign: '源泉徴収されない年金があると、申告を省ける決まりを使えません。', pension400: '公的年金が400万円を超えると、申告を省ける決まりを使えません。', pensionOther: '年金以外の所得が20万円を超えると、申告を省ける決まりを使えません。',
+};
+const BACK = [['r1', '<a href="{{base}}iryohi/">医療費控除</a>'], ['r2', '<a href="{{base}}furusato/">ふるさと納税の寄附金控除</a>'], ['r3', '<a href="{{base}}jutaku/">住宅ローン控除</a>'], ['r4', '<a href="{{base}}nencho/">途中で辞めた年の精算</a>'], ['r5', '<a href="{{base}}nencho/">出し忘れた控除</a>']];
+let mode = 'kyuyo';
+function run() {
+  try {
+    $('#two').hidden = $('#jobs').value === '1';
+    const other = mode === 'kyuyo' ? v('#other') : mode === 'nenkin' ? v('#nother') : 0;
+    const r = mode === 'kyuyo' ? kyuyo({ pay: v('#pay'), jobs: Number($('#jobs').value), unadj: v('#unadj'), other, kojo: v('#kojo'), special: $('#special').checked })
+      : mode === 'nenkin' ? nenkin({ pension: v('#pension'), other, foreign: $('#foreign').checked }) : jigyo({ shotoku: v('#shotoku'), kojo: v('#jkojo') });
+    const back = BACK.filter(([id]) => $(`#${id}`).checked), links = back.map(([, a]) => a).join('、');
+    const why = WHY[r.why] ?? (r.need ? `控除を引いても、所得税が約${yen(r.tax)}かかるためです。源泉徴収された分などがこれより多い人は、申告すると戻ります。` : '控除を引くと、所得税がかからないためです。');
+    const head = r.need === true ? '確定申告が必要です' : r.need === 'tax' ? '税金が残るなら必要です' : back.length ? '義務はないが、出すと戻りそうです' : '確定申告はいりません';
+    const li = [];
+    if (r.need) li.push('期間：<strong>2027年2月16日（火）〜3月15日（月）</strong>。納税も3月15日まで');
+    if (r.need === 'tax') li.push('<a href="{{base}}nenkinzei/">年金の税金</a>で、税金が残るかを確かめられます');
+    if (back.length) li.push(r.need ? `一緒に書くと税金が減るもの：${links}` : `税金が戻りそうなもの：${links}。<strong>2027年1月1日から5年間</strong>出せます`);
+    if (!r.need && back.length && other > 0) li.push('申告するなら、20万円以下のほかの所得も一緒に書きます');
+    if (back.length && !$('#r2').checked) li.push('ワンストップ特例を申し込んだ人が申告すると、特例は無効になります。寄附の分も書いてください');
+    if (!r.need && other > 0) li.push('所得税がいらなくても、住民税の申告が必要なことがあります。市区町村に確認してください');
+    if (mode === 'jigyo' && !r.need) li.push('源泉徴収された税金があれば、申告すると戻ります。赤字を翌年に繰り越すときも申告します', '国民健康保険料の軽減などのため、住民税の申告は必要なことがあります');
+    if (mode === 'kyuyo' && r.need && r.why !== 'special') li.push('申告すると税金が戻る計算になる人は、義務はありません');
+    out.innerHTML = `<span class="big">${head}</span><p>${why}</p>${li.length ? `<ul style="padding-left:1.2em;margin:8px 0">${li.map((x) => `<li>${x}</li>`).join('')}</ul>` : ''}`;
+  } catch (e) { showError(out, e.message); }
+}
+tabs($('#tool'));
+$('#tool').querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.tab; run(); }));
+$('#tool').addEventListener('input', run);
+$('#tool').addEventListener('change', run);
+run();
+</script>
