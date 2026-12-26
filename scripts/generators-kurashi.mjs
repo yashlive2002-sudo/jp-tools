@@ -41,6 +41,9 @@ import { kaigohoken, CITIES as KAIGO } from '../assets/js/lib/kaigohoken.js';
 import { tidy } from '../assets/js/lib/seiri.js';
 import { nenkinTedori } from '../assets/js/lib/nenkintedori.js';
 import { jifu, salaryLimit as jifuLine } from '../assets/js/lib/jifu.js';
+import { byUnit, byRate } from '../assets/js/lib/bunkiten.js';
+import { seconds as sendSec, usage as gigaUse, timeText } from '../assets/js/lib/tsushin.js';
+import { solve as solve2, simplify as simpleRoot, rootText } from '../assets/js/lib/niji.js';
 import { kotei } from '../assets/js/lib/kotei.js';
 import { jido, ym } from '../assets/js/lib/jido.js';
 import { limit as freeLimit, salaryLimit, AREAS } from '../assets/js/lib/hikazei.js';
@@ -328,4 +331,10 @@ export const kurashiGenerators = {
   'nenkintedori-kabe': () => table(['年金（年）', '65〜74歳の手取り', '75歳以上の手取り'], [150, 155, 156, 160, 165, 170].map((m) => [`${m}万円`, ...['young', 'old'].map((age) => `${n(nenkinTedori({ pension: m * 10000, age }).net)}円`)])) + '<p class="small">1人暮らし・中野区の1年の手取り。</p>',
   'jifu-line': () => table(['子ども', '全部支給', '一部支給'], [1, 2, 3, 4].map((k) => [`${k}人`, ...['full', 'part'].map((t) => `年収 約${n(Math.floor(jifuLine(k, t) / 10000))}万円まで`)])) + '<p class="small">養育費やほかの控除がなく、子どもが全員、税金の扶養に入っていて16歳未満の場合。</p>',
   'jifu-table': () => table(['給与の年収', '子ども1人', '2人', '3人'], [150, 180, 200, 220, 250, 280, 300, 330, 350, 380, 400, 450].map((m) => [`${m}万円`, ...[1, 2, 3].map((k) => { const r = jifu({ kids: k, salary: m * 10000 }); return r.month ? n(r.month) : 'なし'; })])) + '<p class="small">月額（円）。養育費がない場合。年収は2025年1〜12月の額面です。</p>',
+  'bunkiten-table': () => table(['固定費', '30%', '40%', '50%'], [10, 20, 30, 50, 80, 100, 200].map((f) => [`${f}万円`, ...[30, 40, 50].map((r) => `${(Math.ceil(byRate({ fixed: f * 10000, rate: r }).sales / 1000) / 10).toLocaleString('ja-JP')}万円`)])) + '<p class="small">上の行は変動費率。1,000円未満は切り上げ。</p>',
+  'bunkiten-nebiki': () => { const base = byUnit({ fixed: 300000, price: 1000, variable: 400 }).count; return table(['値下げ', '売値', '残る額', '必要な数'], [0, 5, 10, 20, 30].map((o) => { const p = 1000 - o * 10, r = byUnit({ fixed: 300000, price: p, variable: 400 }); return [o ? `${o}%` : 'なし', `${n(p)}円`, `${r.margin}円`, `${n(r.count)}個${o ? `<br><span class="small">${(r.count / base).toFixed(2)}倍</span>` : ''}`]; })) + '<p class="small">固定費30万円、売値1,000円、1つあたりの変動費400円の場合。</p>'; },
+  'tsushin-table': () => table(['データ', '10Mbps', '100Mbps', '500Mbps'], [['5MB', 5, 'MB'], ['100MB', 100, 'MB'], ['1GB', 1, 'GB'], ['5GB', 5, 'GB'], ['50GB', 50, 'GB'], ['100GB', 100, 'GB']].map(([t, v, u]) => [t, ...[10, 100, 500].map((m) => timeText(sendSec(v, u, m)).replace('約', ''))])) + '<p class="small">5MBはスマホの写真1枚くらい。</p>',
+  'tsushin-giga': () => table(['1秒のデータ量', '1時間', '20GBなら'], [0.5, 1, 2.5, 5, 10, 25].map((m) => [`${m}Mbps`, `${Math.round(gigaUse(m, 1) * 100) / 100}GB`, `約${20 / gigaUse(m, 1) < 10 ? Math.round(200 / gigaUse(m, 1)) / 10 : n(20 / gigaUse(m, 1))}時間`])),
+  'niji-rei': () => table(['式', '答え'], [[1, -5, 6], [1, 2, -8], [1, -6, 9], [2, 3, -2], [1, 3, 1], [1, -4, -1], [3, -5, 1], [1, 0, -12]].map(([a, b, c]) => [`${a === 1 ? '' : a}x²${b ? ` ${b < 0 ? '−' : '+'} ${Math.abs(b) === 1 ? '' : Math.abs(b)}x` : ''}${c ? ` ${c < 0 ? '−' : '+'} ${Math.abs(c)}` : ''} = 0`, `x = ${solve2(a, b, c).exact.join('、')}`])),
+  'niji-root': () => table(['√', '簡単な形', '小数'], Array.from({ length: 30 }, (_, i) => i + 1).map((k) => [`√${k}`, rootText(simpleRoot(k)), Number.isInteger(Math.sqrt(k)) ? `${Math.sqrt(k)}` : Math.sqrt(k).toFixed(5)])),
 };

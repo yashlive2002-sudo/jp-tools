@@ -1,0 +1,83 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="unit">売る数で</button>
+    <button type="button" role="tab" data-tab="rate">売上で</button>
+  </div>
+  <div class="row"><label>固定費（1か月） <input type="number" id="fixed" inputmode="decimal" min="0" step="any" value="300000" style="width:8em"> 円</label></div>
+  <p class="small">家賃、給料、光熱費の基本料金、リース代など、売れなくてもかかる費用です。</p>
+  <div data-panel="unit">
+    <div class="row"><label>1つの売値 <input type="number" id="price" inputmode="decimal" min="0" step="any" value="1000" style="width:7em"> 円</label></div>
+    <div class="row"><label>1つあたりの変動費 <input type="number" id="var" inputmode="decimal" min="0" step="any" value="400" style="width:7em"> 円</label></div>
+    <p class="small">材料費、仕入れ、送料、決済の手数料など、売れるたびにかかる費用です。</p>
+  </div>
+  <div data-panel="rate">
+    <div class="row"><label>変動費率（売上に対する割合） <input type="number" id="vr" inputmode="decimal" min="0" max="99.9" step="any" value="30" style="width:5em"> %</label></div>
+    <div class="row"><label>今の売上（1か月） <input type="number" id="now" inputmode="decimal" min="0" step="any" placeholder="なし" style="width:7em"> 円</label></div>
+  </div>
+  <div class="row"><label>ほしい利益（1か月） <input type="number" id="target" inputmode="decimal" min="0" step="any" placeholder="0" style="width:7em"> 円</label></div>
+  <div class="row"><label>1か月の営業日数 <input type="number" id="days" inputmode="numeric" min="1" max="31" value="25" style="width:4.5em"> 日</label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p><strong>損益分岐点</strong>は、利益がちょうど0円になる売上です。これより多く売れば黒字、少なければ赤字になります。固定費と変動費から、必要な売上、売る数、1日あたりの目標を計算します。</p>
+
+<h2>計算式</h2>
+<ul>
+  <li><strong>売る数</strong> ＝ 固定費 ÷（売値 − 1つあたりの変動費）</li>
+  <li><strong>売上</strong> ＝ 固定費 ÷（1 − 変動費率）</li>
+  <li>ほしい利益があるときは、固定費にその額を足して計算します</li>
+</ul>
+<p>例：固定費30万円、売値1,000円、変動費400円なら、1つ売るごとに600円残ります。300,000 ÷ 600 ＝ <strong>500個</strong>で、売上は50万円です。</p>
+
+<h2>固定費と変動費率ごとの、必要な売上（1か月）</h2>
+<!--gen:bunkiten-table-->
+
+<h2>固定費と変動費の分け方</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th>固定費</th><th>変動費</th></tr></thead>
+  <tbody><tr><td>家賃、正社員の給料、保険料、リース代、広告費、通信費</td><td>材料費・仕入れ、包装、送料、カードなどの決済手数料、販売サイトの手数料</td></tr></tbody>
+</table></div>
+<p>水道光熱費やアルバイトの給料のように、どちらの性質もある費用は、売上が増えても変わらない分を固定費にします。細かく分けられないときは、多いほうに入れれば目安になります。</p>
+
+<h2>値下げすると、必要な数はどれだけ増える？</h2>
+<!--gen:bunkiten-nebiki-->
+<p>値下げした分は、そのまま1つあたりの利益から減ります。値段を1割下げると、売る数は1割増やすだけでは足りません。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>安全余裕率とは何ですか？</dt>
+  <dd>今の売上が何%減ったら赤字になるかを表します。20%なら、売上が2割落ちるまでは赤字になりません。</dd>
+  <dt>消費税は入れますか？</dt>
+  <dd>売値も費用も、税抜にそろえて入れてください。消費税を納めていない場合は、税込にそろえます。</dd>
+  <dt>借りたお金の返済は固定費ですか？</dt>
+  <dd>利息は費用ですが、元金の返済は費用ではありません。ただし手元のお金は減るので、返済も続けられる売上を知りたいときは、元金を「ほしい利益」に入れて確かめてください。</dd>
+  <dt>商品がいくつもあるときは？</dt>
+  <dd>「売上で」を選び、全体の変動費率（変動費の合計 ÷ 売上の合計）を入れてください。商品ごとの利益率は、<a href="{{base}}rieki/">利益率の計算</a>で出せます。</dd>
+</dl>
+
+<script type="module">
+import { byUnit, byRate, safety } from '{{base}}assets/js/lib/bunkiten.js';
+import { $, num, yen, showError, tabs } from '{{base}}assets/js/ui.js';
+const root = $('#tool'), out = $('#out'), v0 = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value)), f = (x) => x.toLocaleString('ja-JP');
+tabs(root);
+function run() {
+  try {
+    const unit = $('[data-tab="unit"]').getAttribute('aria-selected') === 'true', fixed = v0('#fixed'), target = v0('#target'), days = v0('#days');
+    if (!(days >= 1 && days <= 31)) throw new Error('営業日数は1〜31日で入れてください');
+    const per = (x) => (unit ? `${f(Math.ceil(x / days))}個` : yen(Math.ceil(x / days)));
+    const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
+    let html;
+    if (unit) {
+      const r = byUnit({ fixed, price: v0('#price'), variable: v0('#var'), target });
+      html = `損益分岐点 <span class="big">${f(r.count)}個</span><br>売上 <strong>${yen(r.sales)}</strong>（1日 ${per(r.count)}）<div class="table-wrap text" style="margin-top:8px"><table><tbody>${row('1つ売って残る額', `${yen(r.margin)}（売値の${r.rate.toFixed(1)}%）`)}${target ? row(`利益${yen(target)}なら`, `<strong>${f(r.goal)}個</strong><br>売上 ${yen(r.goalSales)}（1日 ${per(r.goal)}）`) : ''}</tbody></table></div>`;
+    } else {
+      const r = byRate({ fixed, rate: v0('#vr'), target }), now = v0('#now'), s = now > 0 ? safety(now, r.sales, r.rate, fixed) : null;
+      html = `損益分岐点 <span class="big">${yen(r.sales)}</span><br>1日あたり <strong>${per(r.sales)}</strong><div class="table-wrap text" style="margin-top:8px"><table><tbody>${row('売上から残る割合', `${Math.round(r.rate * 10) / 10}%`)}${target ? row(`利益${yen(target)}なら`, `<strong>${yen(r.goalSales)}</strong><br>1日 ${per(r.goalSales)}`) : ''}${s ? row('今の利益', s.profit < 0 ? `${yen(-s.profit)} の赤字` : yen(s.profit)) + (s.rate < 0 ? row('黒字まで', `あと ${yen(r.sales - now)}`) : row('安全余裕率', `${s.rate.toFixed(1)}%`)) : ''}</tbody></table></div>`;
+    }
+    out.innerHTML = html;
+  } catch (e) { showError(out, e.message); }
+}
+root.addEventListener('input', run);
+root.addEventListener('click', (e) => { if (e.target.dataset.tab) run(); });
+run();
+</script>
