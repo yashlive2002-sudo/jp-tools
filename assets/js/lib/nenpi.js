@@ -20,7 +20,8 @@ export function tripCost({ km, economy, price, extra = 0, people = 1 }) {
   if (!Number.isFinite(extra) || extra < 0 || extra > 1e8) throw new Error('高速代などは0円以上で入れてください');
   if (!Number.isInteger(people) || people < 1 || people > 100) throw new Error('人数は1〜100人の整数で入れてください');
   const liters = km / economy, fuel = liters * price, total = fuel + extra;
-  return { liters, fuel, total, each: total / people, perKm: price / economy };
+  // 1人分は1円未満を切り上げる。小数の計算の誤差（250.00000000000003 など）で1円増えないようにする
+  return { liters, fuel, total, each: total / people, eachUp: Math.ceil(total / people - 1e-6), perKm: price / economy };
 }
 
 /** 通勤手当の非課税限度額（1か月）。[片道の距離の下限 km, 円]。 */

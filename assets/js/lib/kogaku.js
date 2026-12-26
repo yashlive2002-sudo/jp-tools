@@ -1,10 +1,14 @@
-// 高額療養費（70歳未満・会社の健康保険）の自己負担限度額の目安。DOM に触らない純粋関数。
+// 高額療養費（会社の健康保険の70歳未満と、70歳以上）の自己負担限度額の目安。DOM に触らない純粋関数。
 //
 // 出典（2026年12月に確認）:
 // - 協会けんぽ「高額療養費」（所得区分ごとの式、多数回該当、年間上限。令和8年7月まで／令和8年8月〜令和9年7月）
 //   https://www.kyoukaikenpo.or.jp/benefit/high_cost_medical_expenses/002/
 // - 厚労省法令データベース「国民健康保険法施行令」第29条の3（1%部分は50銭未満切り捨て・50銭以上切り上げ）
 //   https://www.mhlw.go.jp/web/t_doc?dataId=84081000&dataType=0&pageNo=2
+// - 厚労省「高額療養費制度を利用される皆さまへ（平成30年8月診療分から）」Q10（70歳以上は外来を個人ごとに先に計算してから世帯で合算）
+//   https://www.mhlw.go.jp/content/000333280.pdf
+// - 厚労省「高額療養費制度の見直しについて」（75歳以上の後期高齢者医療も同じ限度額）
+//   https://www.mhlw.go.jp/content/001726232.pdf
 // 令和9年8月から所得区分が細かくなる予定のため、その月以降の診療には対応しない。
 
 /** 診療した時期。new は2026年8月〜2027年7月、old は2026年7月まで。 */
@@ -70,4 +74,47 @@ export function kogakuGassan({ items, cls, period = 'new', many = false }) {
   const cap = limit({ cls, total: countedTotal, period, many });
   const refund = Math.max(0, countedPaid - cap);
   return { rows, paid, countedPaid, countedTotal, limit: cap, refund, burden: paid - refund, annual: CLASSES[cls][period].annual ?? null };
+}
+
+/**
+ * 70歳以上の区分。base（と over）は世帯ごと（入院を含む）の限度額、out は外来（個人ごと）の限度額。
+ * 現役並み（g で始まる区分）は外来だけの限度額がなく、70歳未満のア〜ウと同じ式を使う。
+ */
+export const CLASSES70 = {
+  g3: { name: '現役並み（標準報酬月額83万円以上）', active: 'a' },
+  g2: { name: '現役並み（53万〜79万円）', active: 'i' },
+  g1: { name: '現役並み（28万〜50万円）', active: 'u' },
+  ippan: { name: '一般（26万円以下）', new: { base: 61500, many: 44400, annual: 530000, out: 22000, outAnnual: 216000 }, old: { base: 57600, many: 44400, out: 18000, outAnnual: 144000 } },
+  low2: { name: '住民税非課税Ⅱ', new: { base: 25700, many: 24600, annual: 290000, out: 11000, outAnnual: 96000 }, old: { base: 24600, out: 8000 } },
+  low1: { name: '住民税非課税Ⅰ', new: { base: 15700, annual: 180000, out: 8000 }, old: { base: 15000, out: 8000 } },
+};
+
+/**
+ * 70歳以上の人だけの分の目安（同じ月・同じ健康保険）。21,000円未満の分もすべて合算する。
+ * 一般と住民税非課税は、①外来を個人ごとに限度額まで、②残った外来と入院を世帯で合わせて限度額まで、の順に計算する。
+ * @param {object} p
+ * @param {{out?:number, stay?:number, rate?:1|2|3}[]} p.persons 1人ずつの外来と入院の総医療費（10割、円）。rate は負担割合（現役並みは3割に固定）
+ * @param {'g3'|'g2'|'g1'|'ippan'|'low2'|'low1'} p.cls
+ */
+export function kogaku70({ persons, cls, period = 'new', many = false }) {
+  const c = CLASSES70[cls];
+  if (!c || !PERIODS[period]) throw new Error('所得の区分を選んでください');
+  const values = persons?.flatMap((x) => [x.out ?? 0, x.stay ?? 0]) ?? [];
+  if (values.some((v) => !Number.isFinite(v) || v < 0 || v > 1e9)) throw new Error('医療費は0円以上、10億円以下で入れてください');
+  if (!values.some((v) => v > 0)) throw new Error('医療費を入れてください');
+  const v = c.active ? null : c[period];
+  const rows = persons.map(({ out = 0, stay = 0, rate = 2 }) => {
+    const r = c.active ? 3 : rate;
+    const outPaid = copay(out, r), stayPaid = copay(stay, r);
+    return { rate: r, outPaid, stayPaid, outBurden: v ? Math.min(outPaid, v.out) : outPaid };
+  });
+  const sum = (key) => rows.reduce((a, x) => a + x[key], 0);
+  const paid = sum('outPaid') + sum('stayPaid');
+  const afterOut = sum('outBurden') + sum('stayPaid');
+  const cap = c.active
+    ? limit({ cls: c.active, total: values.reduce((a, x) => a + x, 0), period, many })
+    : (many && v.many ? v.many : v.base);
+  const burden = Math.min(afterOut, cap);
+  const annual = (c.active ? CLASSES[c.active][period] : v).annual ?? null;
+  return { rows, paid, afterOut, limit: cap, burden, refund: paid - burden, annual, outLimit: v?.out ?? null, outAnnual: v?.outAnnual ?? null };
 }
