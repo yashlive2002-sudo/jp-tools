@@ -1,0 +1,98 @@
+<section class="tool">
+  <div class="row"><label>子どもの人数 <select id="n"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select> 人</label></div>
+  <p class="small">高校を卒業した子も、22歳の年度末までなら入れてください。生まれる前の子は予定日で計算できます。</p>
+  <div id="kids"></div>
+  <div class="row"><label>いつの分から数える？ <input type="month" id="from"></label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>子どもの生年月日から、<strong>児童手当の毎月の額と、これから受け取る合計</strong>を計算します。3歳になったとき、上の子が22歳の年度末を過ぎたときなど、額が変わる月もわかります。</p>
+
+<h2>児童手当の額（1人・1か月）</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>子の年齢</th><th>第1子・第2子</th><th>第3子以降</th></tr></thead>
+  <tbody>
+    <tr><th>3歳の誕生月まで</th><td>15,000円</td><td>30,000円</td></tr>
+    <tr><th>その翌月〜18歳の年度末</th><td>10,000円</td><td>30,000円</td></tr>
+  </tbody>
+</table></div>
+<p>2024年10月分から<strong>親の所得の制限がなくなり</strong>、高校生の年代ももらえるようになりました。18歳の年度末とは、18歳になったあとの最初の3月31日です。</p>
+
+<h2>生まれ月で、もらえる合計が違う（第1子・第2子）</h2>
+<!--gen:jido-umare-->
+<p>生まれた月の翌月分から、18歳の年度末の3月分までを足した額です。4月生まれは長く、3月生まれは短くなります。</p>
+
+<h2>「第3子」の数え方</h2>
+<p>第3子とは、<strong>22歳の年度末までの子を上から数えて3人目</strong>の子です。戸籍の続柄とは違います。</p>
+<ul>
+  <li>大学生の子（21歳）、高校生、中学生、小学生の4人なら、大学生が1人目、高校生が2人目です。中学生と小学生が3万円になります</li>
+  <li>いちばん上の子が22歳の年度末を過ぎると、数え方が1人ずつ繰り上がり、3万円だった子が1万円になることがあります</li>
+  <li>18歳の年度末を過ぎた子を数に入れるには、<strong>その子の生活費を負担していること</strong>が条件で、「監護相当・生計費の負担についての確認書」を出します。学生でなくても対象になります</li>
+</ul>
+
+<h2>振り込まれる月</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>振り込み</th><th>何月分か</th></tr></thead>
+  <tbody>
+    <tr><th>2月</th><td>前の年の12月・1月分</td></tr><tr><th>4月</th><td>2月・3月分</td></tr><tr><th>6月</th><td>4月・5月分</td></tr>
+    <tr><th>8月</th><td>6月・7月分</td></tr><tr><th>10月</th><td>8月・9月分</td></tr><tr><th>12月</th><td>10月・11月分</td></tr>
+  </tbody>
+</table></div>
+<p>日にちは市区町村で違います。たとえば中野区は12日、西宮市は15日です（休日のときは、その前の平日）。</p>
+
+<h2>生まれたら15日以内に申請する</h2>
+<p>児童手当は、申請した月の翌月分から始まり、<strong>さかのぼってはもらえません</strong>。ただし、生まれた日や引っ越しの転出予定日の翌日から<strong>15日以内</strong>に申請すれば、月をまたいでも、生まれた月（転出予定日の月）の翌月分からもらえます。</p>
+<ul>
+  <li>月の終わりに生まれたときは、とくに早めに申請しましょう。1か月遅れると、第1子・第2子で1万5,000円、第3子以降なら3万円少なくなります</li>
+  <li>申請するのは、父母のうち所得が高いほうです</li>
+  <li>公務員は、ふつう勤め先に申請します</li>
+  <li>2人目からも、額を変える申請が必要です</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>児童手当に税金はかかりますか？</dt>
+  <dd>かかりません。年収にも入らないので、扶養や住民税の判定にも影響しません。</dd>
+  <dt>全部ためると、いくらになりますか？</dt>
+  <dd>第1子・第2子は1人あたり約233万〜245万円です。毎月1万円を積み立てて運用した場合の額は、<a href="{{base}}tsumitate/">積立の計算</a>で確かめられます。</dd>
+  <dt>高校に行っていない子も、もらえますか？</dt>
+  <dd>もらえます。学校に通っているかどうかは関係なく、18歳の年度末までが対象です。</dd>
+  <dt>4月1日生まれの子は、いつまでもらえますか？</dt>
+  <dd>法律では誕生日の前日に年をとるので、18歳の誕生日の前日にあたる3月31日が年度末になり、その3月分で終わります。4月2日生まれの子より1年早く終わります。</dd>
+  <dt>離婚の話し合い中で別居しているときは？</dt>
+  <dd>子どもと同居している父か母が受け取れる場合があります。離婚の話し合い中だとわかる書類が必要なので、市区町村の窓口に相談してください。</dd>
+</dl>
+<p class="small">出典（2026年12月に確認）：西宮市 <a href="https://www.nishi.or.jp/kosodate/teate/jidoteate/jidoteate.html" rel="noopener">児童手当</a> ・ 中野区 <a href="https://www.city.tokyo-nakano.lg.jp/kosodate/kosodatesite_ohirune/mokuteki/teate/teate/jidoteate.html" rel="noopener">児童手当</a>、<a href="https://www.city.tokyo-nakano.lg.jp/kosodate/kosodatesite_ohirune/mokuteki/teate/teate/jidoteate-seidokaisei.html" rel="noopener">制度改正（令和6年10月分以降）</a>。今の制度が続くものとした目安です。</p>
+
+<script type="module">
+import { jido, ym, toYm } from '{{base}}assets/js/lib/jido.js';
+import { parseISODate } from '{{base}}assets/js/lib/dates.js';
+import { $, yen, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out'), box = $('#kids'), SAMPLE = ['2016-08-20', '2019-05-10', '2026-11-05'], now = new Date();
+$('#from').value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+const label = (i) => { const { y, m } = toYm(i); return `${y}年${m}月`; };
+function draw() {
+  const n = Number($('#n').value);
+  while (box.children.length > n) box.lastElementChild.remove();
+  while (box.children.length < n) {
+    const i = box.children.length, d = document.createElement('fieldset'); d.className = 'row';
+    d.innerHTML = `<legend>${i + 1}人目</legend><div class="row"><label>生年月日 <input type="date" id="b${i}" value="${SAMPLE[i] ?? ''}"></label></div>` +
+      `<div class="row"><label><input type="checkbox" id="c${i}" checked> 18歳の年度末のあとも、生活費を負担する</label></div>`;
+    box.append(d);
+  }
+}
+function run() {
+  draw();
+  try {
+    const kids = [...box.children].map((_, i) => ({ birth: parseISODate($(`#b${i}`).value) ?? NaN, care: $(`#c${i}`).checked })), f = /^(\d{4})-(\d{1,2})$/.exec($('#from').value);
+    if (!f) throw new Error('数え始める月を選んでください');
+    const from = ym(Number(f[1]), Number(f[2])), r = jido({ kids, from });
+    if (!r.total) { out.innerHTML = '<span class="big">0円</span><br>この月より後に、児童手当の対象になる子はいません。'; return; }
+    out.innerHTML = `${label(from)}分は <span class="big">月 ${yen(r.now)}</span><br>これから受け取る合計 <strong>${yen(r.total)}</strong><br><span class="small">${label(from)}分〜${label(r.end)}分</span>` +
+      `<div class="table-wrap text" style="margin-top:8px"><table><thead><tr><th>期間</th><th>1か月の額</th></tr></thead><tbody>${r.steps.map((s) => `<tr><th>${label(s.from)}〜<br>${label(s.to)}</th><td><strong>${yen(s.sum)}</strong>${kids.length > 1 ? `<br><span class="small">${s.amounts.map((a, i) => (a ? `${i + 1}人目 ${yen(a)}` : '')).filter(Boolean).join('<br>')}</span>` : ''}</td></tr>`).join('')}</tbody></table></div>` +
+      (kids.length > 1 ? `<span class="small">合計の内訳：${r.each.map((e, i) => `${i + 1}人目 ${yen(e)}`).join('、')}</span>` : '');
+  } catch (e) { showError(out, e.message); }
+}
+document.querySelector('.tool').addEventListener('input', run);
+run();
+</script>
