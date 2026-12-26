@@ -1,0 +1,79 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="steps">歩数から</button>
+    <button type="button" role="tab" data-tab="km">距離から</button>
+    <button type="button" role="tab" data-tab="min">時間から</button>
+  </div>
+  <div data-panel="steps"><div class="row"><label>歩数 <input type="number" id="steps" inputmode="numeric" min="1" max="200000" value="8000" style="width:7em"> 歩</label></div></div>
+  <div data-panel="km"><div class="row"><label>距離 <input type="number" id="km" inputmode="decimal" min="0.01" max="100" step="any" value="3" style="width:6em"> km</label></div></div>
+  <div data-panel="min"><div class="row"><label>時間 <input type="number" id="min" inputmode="numeric" min="1" max="1440" value="30" style="width:6em"> 分</label></div></div>
+  <div class="row"><label>歩幅 <input type="number" id="stride" inputmode="decimal" min="20" max="150" step="any" value="70" style="width:5em"> cm</label> <label>体重 <input type="number" id="weight" inputmode="decimal" min="10" max="300" step="any" value="60" style="width:5em"> kg</label></div>
+  <div class="row"><label>速さ <select id="speed"><!--gen:hosu-speeds--></select></label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p><strong>歩数・距離・歩く時間・消費カロリー</strong>を、どれか1つから計算します。「8,000歩は何km？」「3km歩くと何歩？」「30分で何歩？」にすぐ答えられます。</p>
+
+<h2>歩数と距離・時間・カロリーの早見表</h2>
+<!--gen:hosu-table-->
+
+<h2>1日に何歩が目安？</h2>
+<p>厚生労働省の運動ガイド2023がすすめているのは、次の量です。</p>
+<div class="table-wrap text"><table>
+  <thead><tr><th></th><th>1日の歩数</th><th>歩くなどの活動</th></tr></thead>
+  <tbody><tr><th>成人</th><td>約8,000歩以上</td><td>60分以上</td></tr><tr><th>高齢者</th><td>約6,000歩以上</td><td>40分以上</td></tr></tbody>
+</table></div>
+<p>歩数には、家事などの軽い動きで歩く約2,000歩も入っています。60分歩くと約6,000歩で、合わせて約8,000歩です。足りない日でも、今より10分（約1,000歩）多く動くだけで意味があるとされています。</p>
+
+<h2>自分の歩幅の測りかた</h2>
+<ol>
+  <li>長さがわかる場所（駐車場の線、巻き尺など）で、いつもどおりに10歩歩く</li>
+  <li>スタートのつま先から、10歩目のつま先までの長さを測る</li>
+  <li>10で割る。7mなら、歩幅は<strong>70cm</strong></li>
+</ol>
+<p>速く歩くと歩幅は広がり、坂道や人ごみでは狭くなります。歩幅が5cm違うと、1万歩で500mの差になります。</p>
+
+<h2>計算のしかた</h2>
+<ul>
+  <li><strong>距離</strong> ＝ 歩数 × 歩幅。8,000歩 × 0.7m ＝ 5,600m（5.6km）</li>
+  <li><strong>時間</strong> ＝ 距離 ÷ 速さ。5,600m ÷ 分速67m ＝ 約84分</li>
+  <li><strong>消費カロリー</strong> ＝ メッツ（運動の強さ）× 時間 × 体重。3 × 1.39時間 × 60kg ＝ 約251kcal</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>1万歩は何kmですか？</dt>
+  <dd>歩幅70cmなら7km、60cmなら6kmです。ふつうの速さで、7kmは約1時間44分かかります。</dd>
+  <dt>歩けば、どのくらいやせますか？</dt>
+  <dd>体脂肪1kgは約7,000kcalです。体重60kgの人が8,000歩で増やせる消費は約167kcalなので、食事の量が同じなら約42日分です。くわしくは<a href="{{base}}undo/">運動の消費カロリー</a>と<a href="{{base}}taisha/">1日に必要なカロリー</a>で計算できます。</dd>
+  <dt>歩数計やスマートフォンの距離と合いません。</dt>
+  <dd>機器は、身長から推定した歩幅や、位置情報を使っていることがあります。測った歩幅を入れると、実際の距離に近づきます。</dd>
+  <dt>走ったときも計算できますか？</dt>
+  <dd>歩幅と速さが大きく変わるので、このツールは歩くとき専用です。走る時間やペースは<a href="{{base}}hayasa/">速さの計算</a>、カロリーは<a href="{{base}}undo/">運動の消費カロリー</a>を使ってください。</dd>
+</dl>
+
+<h2>出典と注意</h2>
+<ul>
+  <li><a href="https://www.mhlw.go.jp/content/001194020.pdf" rel="noopener">厚生労働省 健康づくりのための身体活動・運動ガイド2023（PDF）</a>（歩数の推奨、速さごとのメッツ、計算式）。2026年12月確認</li>
+</ul>
+<p>目安です。平らな道を続けて歩いた場合の計算です。持病のある人や、歩くと痛みや息苦しさが出る人は、医師に相談してください。</p>
+
+<script type="module">
+import { walk } from '{{base}}assets/js/lib/hosu.js';
+import { $, num, showError, tabs } from '{{base}}assets/js/ui.js';
+const out = $('#out'), n = (x) => Math.round(x).toLocaleString('ja-JP');
+const km = (x) => (x < 0.1 ? `${n(x * 1000)}m` : `${x.toLocaleString('ja-JP', { maximumFractionDigits: 2 })}km`), hm = (m) => { const t = Math.max(1, Math.round(m)), h = Math.floor(t / 60); return h ? `${h}時間${t % 60 ? `${t % 60}分` : ''}` : `${t}分`; };
+let by = 'steps';
+function run() {
+  try {
+    const r = walk({ by, value: num($(`#${by}`).value), stride: num($('#stride').value), speed: $('#speed').value, weight: num($('#weight').value) });
+    const row = (k, v) => `<tr><th>${k}</th><td>${v}</td></tr>`;
+    out.innerHTML = `<span class="big">${by === 'steps' ? `約${km(r.km)}` : `約${n(r.steps)}歩`}</span><div class="table-wrap"><table><tbody>${row('歩数', `${by === 'steps' ? '' : '約'}${n(r.steps)}歩`)}${row('距離', `${by === 'km' ? '' : '約'}${km(r.km)}`)}${row('歩く時間', `${by === 'min' ? '' : '約'}${hm(r.minutes)}`)}${row('消費カロリー', `約${n(r.total)}kcal`)}${row('うち動いて増えた分', `約${n(r.extra)}kcal`)}</tbody></table></div>`;
+  } catch (e) { showError(out, e.message); }
+}
+tabs($('#tool'));
+$('#tool').querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { by = b.dataset.tab; run(); }));
+$('#tool').addEventListener('input', run);
+$('#tool').addEventListener('change', run);
+run();
+</script>
