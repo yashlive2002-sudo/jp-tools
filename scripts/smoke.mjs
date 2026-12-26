@@ -316,6 +316,8 @@ const scenarios = {
   'ougi#314': async (pg) => { await pg.selectOption('#pi', '314'); return '18.84 ㎠'; },
   'ougi#arc': async (pg) => { await pg.click('[data-tab=arc]'); return '中心角 120度'; },
   'ougi#cone': async (pg) => { await pg.click('[data-tab=cone]'); return '24π ㎠'; },
+  hakohige: async () => '四分位範囲 15',
+  'hakohige#two': async (pg) => { await pg.fill('#b', '1 2 3 4 5 6 7 30'); return '外れ値の目安に当てはまる値：30'; },
   shokuensui: async () => '濃度 10%',
   'shokuensui#mix': async (pg) => { await pg.click('[data-tab=mix]'); return '濃度 8%'; },
   'shokuensui#blend': async (pg) => { await pg.click('[data-tab=blend]'); return '5%を 120g、10%を 180g'; },
