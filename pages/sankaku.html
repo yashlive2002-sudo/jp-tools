@@ -1,0 +1,93 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="right">直角三角形</button>
+    <button type="button" role="tab" data-tab="sss">3つの辺</button>
+    <button type="button" role="tab" data-tab="two">2辺と角</button>
+    <button type="button" role="tab" data-tab="asa">1辺と2角</button>
+    <button type="button" role="tab" data-tab="trig">sin・cos・tan</button>
+  </div>
+  <div data-panel="right">
+    <div class="row"><label>辺a <input type="number" id="ra" inputmode="decimal" min="0" step="any" value="3"></label> <label>辺b <input type="number" id="rb" inputmode="decimal" min="0" step="any" value="4"></label></div>
+    <div class="row"><label>斜辺c <input type="number" id="rc" inputmode="decimal" min="0" step="any" value=""></label></div>
+    <p class="small">求める辺を空けて、2つだけ入れてください。c は直角の向かいの、いちばん長い辺です。</p>
+  </div>
+  <div data-panel="sss"><div class="row"><label>a <input type="number" id="sa" inputmode="decimal" min="0" step="any" value="5"></label> <label>b <input type="number" id="sb" inputmode="decimal" min="0" step="any" value="6"></label> <label>c <input type="number" id="sc" inputmode="decimal" min="0" step="any" value="7"></label></div></div>
+  <div data-panel="two">
+    <div class="row"><label>角の場所 <select id="where"><option value="sas">2つの辺の間の角</option><option value="ssa">片方の辺の向かいの角</option></select></label></div>
+    <div class="row"><label><span id="l1">辺b</span> <input type="number" id="t1" inputmode="decimal" min="0" step="any" value="5"></label> <label><span id="l2">辺c</span> <input type="number" id="t2" inputmode="decimal" min="0" step="any" value="8"></label></div>
+    <div class="row"><label>角A <input type="number" id="tA" inputmode="decimal" min="0" max="180" step="any" value="60"> 度</label></div>
+  </div>
+  <div data-panel="asa">
+    <div class="row"><label>辺c <input type="number" id="ac" inputmode="decimal" min="0" step="any" value="10"></label></div>
+    <div class="row"><label>角A <input type="number" id="aA" inputmode="decimal" min="0" max="180" step="any" value="45"> 度</label> <label>角B <input type="number" id="aB" inputmode="decimal" min="0" max="180" step="any" value="60"> 度</label></div>
+  </div>
+  <div data-panel="trig"><div class="row"><label>角度 <input type="number" id="deg" inputmode="decimal" step="any" value="30"> 度</label></div></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+<style>#tool .row input[type=number]{width:5em}</style>
+
+<p>わかっている辺や角を入れると、<strong>残りの辺・角・面積</strong>を計算して図で示します。三平方の定理は √ の形でも答えが出ます。長さの単位はそろえて入れてください（cm なら全部 cm、面積は cm²）。</p>
+
+<h2>三平方の定理</h2>
+<p>直角三角形では、<strong>a² ＋ b² ＝ c²</strong> が成り立ちます（c は斜辺）。3 と 4 なら 9 ＋ 16 ＝ 25 なので、c ＝ 5 です。</p>
+<ul>
+  <li>3辺がどれも整数になる組：（3，4，5）（5，12，13）（8，15，17）（7，24，25）（20，21，29）。何倍かした（6，8，10）なども同じ</li>
+  <li>三角定規の形：45度のものは 1：1：√2、30度と60度のものは 1：√3：2</li>
+  <li>くらしの例：高さ3m の壁に、根元を1m 離してはしごをかけるなら、長さは √10 ＝ 約3.16m</li>
+</ul>
+
+<h2>どの公式を使う？</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th>わかっていること</th><th>使う公式</th></tr></thead>
+  <tbody><tr><th>3つの辺</th><td>余弦定理 cos A ＝ (b² ＋ c² − a²) ÷ 2bc。面積はヘロンの公式</td></tr><tr><th>2辺と間の角</th><td>余弦定理 a² ＝ b² ＋ c² − 2bc cos A。面積は bc sin A ÷ 2</td></tr><tr><th>2辺と向かいの角</th><td>正弦定理 a ÷ sin A ＝ b ÷ sin B。<strong>答えが2つある</strong>ことがある</td></tr><tr><th>1辺と両はしの角</th><td>残りの角は 180度から引く。辺は正弦定理</td></tr></tbody>
+</table></div>
+<p>ヘロンの公式は、s ＝ (a ＋ b ＋ c) ÷ 2 として、面積 ＝ √(s(s − a)(s − b)(s − c)) です。3辺が 5、6、7 なら s ＝ 9 で、面積は √216 ＝ 約14.7 です。</p>
+
+<h2>sin・cos・tan の表</h2>
+<!--gen:sankaku-trig-->
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>答えが2つ出るのはなぜですか？</dt>
+  <dd>2つの辺と、片方の辺の向かいの角だけでは、形が1つに決まらないことがあるためです。辺の向きを変えると、とがった形と開いた形の両方ができます。</dd>
+  <dt>「三角形になりません」と出ます。</dt>
+  <dd>いちばん長い辺が、ほかの2辺の合計以上になっています。2、3、6 では、2 と 3 をつないでも 6 に届きません。</dd>
+  <dt>3つの角だけから計算できますか？</dt>
+  <dd>できません。同じ形で大きさの違う三角形がいくつもあるので、辺が1つは必要です。</dd>
+  <dt>坂の傾き（%）を角度にできますか？</dt>
+  <dd>「直角三角形」で、a に上がる高さ、b に水平の距離を入れると、角A が傾きの角度です。10%の坂は、a ＝ 10、b ＝ 100 で約5.7度です。</dd>
+  <dt>四角形や円の面積は？</dt>
+  <dd><a href="{{base}}menseki/">面積・体積の計算</a>を使ってください。</dd>
+</dl>
+
+<script type="module">
+import { right, sss, sas, asa, ssa, kind, figure, sin, cos, tan } from '{{base}}assets/js/lib/sankaku.js';
+import { $, num, showError, tabs } from '{{base}}assets/js/ui.js';
+const root = $('#tool'), out = $('#out'); let mode = 'right'; tabs(root);
+const v = (id) => { const t = $(`#${id}`).value.trim(); return t === '' ? null : num(t); }, need = (id, n) => { const x = v(id); if (x === null) throw new Error(`${n}を入れてください`); return x; };
+const f = (x) => (Math.abs(x) >= 1 || x === 0 ? Math.round(x * 1e4) / 1e4 : Number(x.toPrecision(5))).toLocaleString('ja-JP', { maximumFractionDigits: 10 }).replace('-', '−'), row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
+const body = (t) => `${figure(t)}<div class="table-wrap"><table><tbody>${['a', 'b', 'c'].map((k) => `<tr><th>辺${k}</th><td>${f(t[k])}</td><th>角${k.toUpperCase()}</th><td>${f(t[k.toUpperCase()])}度</td></tr>`).join('')}</tbody></table></div><p style="margin:6px 0">面積 <strong>${f(t.area)}</strong>　周り ${f(t.around)}　${kind(t)}</p>`;
+function run() {
+  $('#l1').textContent = $('#where').value === 'sas' ? '辺b' : '辺a'; $('#l2').textContent = $('#where').value === 'sas' ? '辺c' : '辺b';
+  try {
+    if (mode === 'trig') {
+      const d = need('deg', '角度'); if (Math.abs(d) > 1e6) throw new Error('角度は−100万〜100万の数で入れてください'); const t = tan(d);
+      out.innerHTML = `<div class="table-wrap"><table><tbody>${row('sin', `<span class="big">${f(sin(d))}</span>`)}${row('cos', f(cos(d)))}${row('tan', t === null ? 'なし（90度では決まらない）' : f(t))}${row('ラジアン', f((d * Math.PI) / 180))}</tbody></table></div>`; return;
+    }
+    if (mode === 'right') {
+      const t = right({ a: v('ra'), b: v('rb'), c: v('rc') }), q = { a: v('ra'), b: v('rb'), c: v('rc') }, root2 = t.exact && t.exact.includes('√');
+      out.innerHTML = `${t.miss === 'c' ? '斜辺' : '辺'}${t.miss} ＝ <span class="big">${root2 ? t.exact : f(t[t.miss])}</span>${root2 ? `（約${f(t[t.miss])}）` : ''}<br><span class="small">${t.miss}² ＝ ${t.miss === 'c' ? `${f(q.a)}² ＋ ${f(q.b)}²` : `${f(q.c)}² − ${f(q.a ?? q.b)}²`} ＝ ${f(t.square)}</span>${body(t)}`; return;
+    }
+    let list;
+    if (mode === 'sss') list = [sss(need('sa', '辺a'), need('sb', '辺b'), need('sc', '辺c'))];
+    else if (mode === 'asa') list = [asa(need('ac', '辺c'), need('aA', '角A'), need('aB', '角B'))];
+    else { const s = $('#where').value === 'sas', x = [need('t1', s ? '辺b' : '辺a'), need('t2', s ? '辺c' : '辺b'), need('tA', '角A')]; list = s ? [sas(...x)] : ssa(...x); }
+    if (!list.length) { out.innerHTML = '<span class="big">三角形になりません</span><br>辺a が短くて、向かい側に届きません。'; return; }
+    const main = (t) => (mode === 'sss' ? `面積 <span class="big">${f(t.area)}</span>` : mode === 'asa' ? `辺a ＝ <span class="big">${f(t.a)}</span>、辺b ＝ <span class="big">${f(t.b)}</span>` : $('#where').value === 'sas' ? `辺a ＝ <span class="big">${f(t.a)}</span>` : `辺c ＝ <span class="big">${f(t.c)}</span>`);
+    out.innerHTML = (list.length > 1 ? '<p style="margin:0 0 6px"><strong>答えは2つあります。</strong></p>' : '') + list.map((t, i) => `${list.length > 1 ? `${'①②'[i]} ` : ''}${main(t)}${body(t)}`).join('');
+  } catch (e) { showError(out, e.message); }
+}
+root.addEventListener('input', run);
+root.addEventListener('click', (e) => { if (e.target.dataset.tab) { mode = e.target.dataset.tab; run(); } });
+run();
+</script>
