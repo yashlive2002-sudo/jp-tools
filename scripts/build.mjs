@@ -2,7 +2,7 @@
 import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { site, categories, tools, related, keywords, noShare } from '../site.config.mjs';
+import { site, categories, tools, related, keywords, noShare, picks } from '../site.config.mjs';
 import { guides } from '../guides.config.mjs';
 import { generators } from './generators.mjs';
 
@@ -99,10 +99,12 @@ cpSync(join(root, 'assets'), join(out, 'assets'), { recursive: true });
 const orgLd = { '@context': 'https://schema.org', '@type': 'WebSite', name: site.name, url: abs('') };
 
 // トップページ
+const SHOW = 8, rank = (t) => (picks.includes(t.slug) ? picks.indexOf(t.slug) : 999);
 const cards = categories.map((c) => {
-  const items = tools.filter((t) => t.category === c.id).map((t) =>
+  const list = tools.filter((t) => t.category === c.id).sort((a, b) => rank(a) - rank(b));
+  const items = list.map((t) =>
     `<li class="card" data-slug="${t.slug}" data-k="${esc(keywords[t.slug] ?? '')}"><a href="${rel(`${t.slug}/`)}"><strong>${esc(t.title)}</strong><span>${esc(t.description)}</span></a></li>`).join('');
-  return items ? `<section id="${c.id}"><h2>${esc(c.name)}</h2><ul class="cards">${items}</ul></section>` : '';
+  return items ? `<section id="${c.id}"><h2>${esc(c.name)}</h2><ul class="cards">${items}</ul>${list.length > SHOW ? `<button type="button" class="link more">ほか${list.length - SHOW}個を表示</button>` : ''}</section>` : '';
 }).join('');
 write('', layout({
   path: '',
@@ -114,7 +116,7 @@ write('', layout({
 <div id="recent" hidden><h2>最近使ったツール</h2><ul class="jump"></ul><p class="small">このブラウザにだけ保存しています。<button type="button" class="link">消す</button></p></div>
 <ul class="jump" id="cats">${categories.filter((c) => tools.some((t) => t.category === c.id)).map((c) => `<li><a href="#${c.id}">${esc(c.name)}</a></li>`).join('')}</ul>
 <div class="scenes"><h2>場面から探す</h2><ul class="jump">${guides.map((g) => `<li><a href="${rel(`guide/${g.slug}/`)}">${esc(g.title)}</a></li>`).join('')}</ul></div>
-<p id="none" role="status" hidden>見つかりませんでした。別の言葉でお試しください。</p>
+<p id="none" role="status" hidden>見つかりませんでした。「残業」「年金」のように、短い言葉でお試しください。</p>
 ${cards}`,
   jsonLd: [orgLd],
   scripts: `<script type="module" src="${rel('assets/js/top.js')}"></script>`,

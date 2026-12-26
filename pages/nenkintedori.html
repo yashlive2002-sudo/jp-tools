@@ -4,7 +4,7 @@
   <div class="row"><label>世帯 <select id="who"><option value="1">1人暮らし</option><option value="2">夫婦2人</option></select></label></div>
   <div id="sp" hidden>
     <div class="row"><label>配偶者の年金（1年） <input type="number" id="nen2" inputmode="decimal" min="0" step="any" value="80" style="width:6em"> 万円</label></div>
-    <div class="row" id="r70"><label><input type="checkbox" id="s70"> 夫婦とも70歳以上</label></div>
+    <div class="row" id="r70"><label><input type="checkbox" id="s70"> 年金が少ないほうの人が70歳以上</label></div>
     <p class="small">夫婦は、2人とも同じ年代（65〜74歳か75歳以上）の場合の計算です。</p>
   </div>
   <div class="row"><label>住んでいる所 <select id="city"><option value="nakano">東京都中野区</option><option value="nishinomiya">兵庫県西宮市</option></select></label></div>
@@ -55,6 +55,7 @@ function run() {
   try {
     const r = nenkinTedori({ pension: man('#nen'), spouse: two ? man('#nen2') : null, age, spouse70: $('#s70').checked, me70: $('#s70').checked, city: $('#city').value });
     if (!r.pension) { out.textContent = '年金の額を入れると、ここに手取りが出ます。'; return; }
+    if (r.net <= 0) { out.textContent = '年金より保険料のほうが多くなります。1年分の額を、万円で入れたか確かめてください。'; return; }
     const row = (k, key) => `<tr><th>${k}</th>${two ? r.people.map((p) => `<td>${yen(p[key])}</td>`).join('') : `<td>${yen(r[key])}</td>`}</tr>`;
     out.innerHTML = `1か月の手取り <span class="big">約${yen(Math.round(r.net / 12))}</span><br>1年で <strong>約${yen(r.net)}</strong>（年金の${Math.round((r.net / r.pension) * 100)}%）<br>1回の振込（2か月分） 約${yen(Math.round(r.net / 6))}` +
       `<div class="table-wrap" style="margin-top:8px"><table>${two ? '<thead><tr><th>1年分</th><th>本人</th><th>配偶者</th></tr></thead>' : ''}<tbody>${row('年金', 'pension')}${row('介護保険料', 'kaigo')}${row('健康保険', 'iryo')}${row('所得税', 'tax')}${row('住民税', 'jumin')}${row('手取り', 'net')}</tbody></table></div>${two && age === 'young' ? '<p class="small" style="margin:6px 0 0">国民健康保険は、2人分を世帯主（本人）が払う計算です。</p>' : ''}`;
