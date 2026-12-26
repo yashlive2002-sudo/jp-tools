@@ -1,0 +1,78 @@
+<section class="tool" id="tool">
+  <div class="row"><label>1つ目の数 <input type="text" id="a" inputmode="decimal" value="358" style="width:8em" maxlength="20"></label></div>
+  <div class="row"><label>計算 <select id="op"><option value="add">＋ たし算</option><option value="sub">− ひき算</option><option value="mul">× かけ算</option><option value="div" selected>÷ わり算</option></select></label></div>
+  <div class="row"><label>2つ目の数 <input type="text" id="b" inputmode="decimal" value="14" style="width:8em" maxlength="20"></label></div>
+  <div class="row" id="prow"><label>どこまで割る？ <select id="places"><option value="0">整数で止めて、あまりを出す</option><option value="1">小数第1位まで</option><option value="2">小数第2位まで</option><option value="3">小数第3位まで</option><option value="end">割り切れるまで</option></select></label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+<style>
+.result .hs{width:auto;min-width:0;border-collapse:collapse;font-size:1.35rem;line-height:1.3;font-variant-numeric:tabular-nums;margin:10px 0}
+.hs td{border:0;padding:1px 0;width:1.25em;min-width:1.25em;text-align:center;position:relative;background:none}
+.hs .t{border-top:2px solid var(--ink)}
+.hs .s td{font-size:.62em;color:var(--warn);width:2em;min-width:2em}
+.hs .d::after{content:".";position:absolute;right:-.14em;bottom:0;font-weight:700}
+.hs .v{border-right:2px solid var(--ink);border-top-right-radius:0;border-bottom-right-radius:10px}
+.hs .k{color:var(--accent);font-weight:700}
+</style>
+
+<p>たし算・ひき算・かけ算・わり算を、<strong>学校で習う筆算の形</strong>で書き、途中の計算も順番に説明します。小数にも使えます。宿題の答え合わせや、どこで間違えたかを見つけるのに使ってください。</p>
+
+<h2>筆算の書きかた</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th><span style="white-space:nowrap">計算</span></th><th>そろえるところ</th><th>気をつけること</th></tr></thead>
+  <tbody><tr><th>＋ −</th><td>位（小数なら小数点）</td><td>右の位から計算する。くり上がり・くり下がりを小さく書く</td></tr><tr><th>×</th><td>右はし</td><td>十の位をかけた答えは、1けた左にずらす。小数点は最後に打つ</td></tr><tr><th>÷</th><td>商は、割った位の上</td><td>左の位から計算する。「たてる・かける・ひく・おろす」をくり返す</td></tr></tbody>
+</table></div>
+
+<h2>わり算の例：358 ÷ 14</h2>
+<ol>
+  <li>35 ÷ 14 で、十の位に <strong>2</strong> をたてる。14 × 2 ＝ 28 を引いて、7</li>
+  <li>一の位の8をおろして、78</li>
+  <li>78 ÷ 14 で、一の位に <strong>5</strong> をたてる。14 × 5 ＝ 70 を引いて、8</li>
+  <li>答えは <strong>25 あまり 8</strong>。たしかめは 14 × 25 ＋ 8 ＝ 358</li>
+</ol>
+
+<h2>小数の筆算で間違えやすいところ</h2>
+<ul>
+  <li><strong>たし算・ひき算</strong>：右はしではなく、小数点をそろえます。12.5 ＋ 3.48 は、12.50 と考えます</li>
+  <li><strong>かけ算</strong>：小数点をそろえる必要はありません。2.4 × 1.35 なら、右のけた数が 1 ＋ 2 ＝ 3 なので、答えは 3.240（＝3.24）です</li>
+  <li><strong>わり算</strong>：割る数が整数になるように、両方の小数点を同じだけ右に動かします。<strong>あまりの小数点は、動かす前の位置</strong>です。7.5 ÷ 0.4 は、商が18で、あまりは3ではなく0.3です</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>学校で習った書きかたと少し違います。</dt>
+  <dd>くり上がりの数を書く場所や、かけ算で0の段を書くかどうかは、教科書や先生によって違います。このツールでは、0をかけた段は省いて書きます。答えは同じです。</dd>
+  <dt>何けたまで計算できますか？</dt>
+  <dd>1つの数につき、数字9けたまでです。小数は、小数第8位まで入れられます。</dd>
+  <dt>割り切れないときは？</dt>
+  <dd>「割り切れるまで」を選んでも、小数第8位で止めて、あまりを出します。四捨五入はしていません。</dd>
+  <dt>練習の問題はありますか？</dt>
+  <dd><a href="{{base}}drill/">計算プリント</a>で、たし算やわり算の問題を作って印刷できます。</dd>
+</dl>
+
+<script type="module">
+import { parseNum, add, sub, mul, div } from '{{base}}assets/js/lib/hissan.js';
+import { $, showError } from '{{base}}assets/js/ui.js';
+const root = $('#tool'), out = $('#out');
+const NAME = { add: '＋', sub: '−', mul: '×', div: '÷' };
+function grid(r, op) {
+  const lead = op === 'div' ? 0 : 1, body = r.rows.map((row, y) => {
+    let h = lead ? `<td>${row.sign ?? ''}</td>` : '';
+    for (let c = 0; c < r.cols; c++) {
+      const cls = [row.line && c >= row.line[0] && c <= row.line[1] ? 't' : '', row.dots.includes(c) ? 'd' : '', r.bar && y === 1 && c === r.bar - 1 ? 'v' : '', (op === 'div' ? y === 0 : y === r.rows.length - 1) ? 'k' : ''].filter(Boolean).join(' ');
+      h += `<td${cls ? ` class="${cls}"` : ''}>${row.cells[c] ?? ''}</td>`;
+    }
+    return `<tr${row.small ? ' class="s"' : ''}>${h}</tr>`;
+  });
+  return `<div style="overflow-x:auto"><table class="hs" aria-label="筆算">${body.join('')}</table></div>`;
+}
+function run() {
+  const op = $('#op').value; $('#prow').hidden = op !== 'div';
+  try {
+    const a = parseNum($('#a').value, '1つ目の数'), b = parseNum($('#b').value, '2つ目の数'), p = $('#places').value;
+    const r = op === 'div' ? div(a, b, p === 'end' ? p : Number(p)) : { add, sub, mul }[op](a, b);
+    out.innerHTML = `${$('#a').value.trim().replace(/[<>&]/g, '')} ${NAME[op]} ${$('#b').value.trim().replace(/[<>&]/g, '')} ＝ <span class="big">${r.answer}${op === 'div' && !r.exact ? ` あまり ${r.rest}` : ''}</span>${grid(r, op)}<ol style="padding-left:1.4em;margin:8px 0">${r.steps.map((s) => `<li>${s}</li>`).join('')}</ol>`;
+  } catch (e) { showError(out, e.message); }
+}
+root.addEventListener('input', run); run();
+</script>

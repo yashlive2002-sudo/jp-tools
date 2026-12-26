@@ -5,6 +5,7 @@
     <div class="row"><label>住民税の課税所得（いちばん多い人） <input type="number" id="kazei" inputmode="decimal" value="60" min="0" step="any" style="width:6em"> 万円</label></div>
     <div class="row"><label>年金収入＋その他の所得（全員の合計） <input type="number" id="nenkin" inputmode="decimal" value="220" min="0" step="any" style="width:6em"> 万円</label></div>
     <div class="row" id="shunyu-row"><label>収入の合計（年金・給料などの総額） <input type="number" id="shunyu" inputmode="decimal" value="400" min="0" step="any" style="width:6em"> 万円</label></div>
+    <div class="row" id="base-row"><label>所得−43万円の合計（わかれば） <input type="number" id="base" inputmode="decimal" value="" placeholder="任意" min="0" step="any" style="width:6em"> 万円</label></div>
     <p class="small">課税所得は、住民税の納税通知書にある「課税標準額」です。遺族年金・障害年金は入れません。</p>
   </div>
   <div class="row"><label>かかった医療費（10割） <input type="number" id="total" inputmode="numeric" value="10000" min="0" style="width:6em"> 円</label></div>
@@ -35,6 +36,11 @@
   </tbody>
 </table></div>
 <p class="small">人数は、同じ世帯の後期高齢者医療に入っている人で数えます。住民税非課税の世帯は、基本的に1割です。</p>
+<p>課税所得が145万円以上でも、次のどちらかなら<strong>3割にはなりません</strong>（1割か2割になります）。</p>
+<ul>
+  <li><strong>昭和20年1月2日以後に生まれた人</strong>と、その人と同じ世帯の75歳以上の人で、「所得 − 43万円」の合計が210万円以下（43万円は、合計所得が2,400万円以下の場合の額）</li>
+  <li>75歳以上が1人の世帯に70〜74歳の人もいて、その人を含めた収入の合計が520万円未満</li>
+</ul>
 
 <h2>1割から2割になると、いくら増える？</h2>
 <!--gen:madoguchi-table-->
@@ -55,6 +61,7 @@
 <h2>出典</h2>
 <ul class="small">
   <li>厚生労働省 <a href="https://www.mhlw.go.jp/content/000937919.pdf" rel="noopener">医療費の一部負担（自己負担）割合について</a>、<a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/iryouhoken/newpage_21060.html" rel="noopener">後期高齢者の医療費の窓口負担割合の見直しについて</a></li>
+  <li>中野区 <a href="https://www.city.tokyo-nakano.lg.jp/kurashi/koukikourei/koukiiryohijikofutan202412.html" rel="noopener">医療機関等にかかるときの自己負担の割合</a></li>
 </ul>
 <p class="small">2026年（令和8年）12月確認。判定は目安です。正しい割合は、広域連合や健康保険が決めます。</p>
 
@@ -64,10 +71,10 @@ import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
 const out = $('#out'), man = (s) => Math.round(num($(s).value) * 10000);
 function run() {
   const old = $('#age').value === 'over75';
-  $('#old').hidden = !old; $('#shunyu-row').hidden = !(num($('#kazei').value) >= 145);
+  $('#old').hidden = !old; $('#shunyu-row').hidden = $('#base-row').hidden = !(num($('#kazei').value) >= 145);
   try {
     const total = num($('#total').value);
-    const r = old ? over75({ people: Number($('#people').value), kazei: man('#kazei'), nenkin: man('#nenkin'), shunyu: man('#shunyu') }) : { rate: byAge($('#age').value), why: $('#age').value === 'senior' ? '現役並みの所得がある人は3割です' : '所得に関係なく、年齢で決まります' };
+    const r = old ? over75({ people: Number($('#people').value), kazei: man('#kazei'), nenkin: man('#nenkin'), shunyu: man('#shunyu'), base: $('#base').value.trim() === '' || $('#base-row').hidden ? null : man('#base') }) : { rate: byAge($('#age').value), why: $('#age').value === 'senior' ? '現役並みの所得がある人は3割です' : '所得に関係なく、年齢で決まります' };
     out.innerHTML = `<span class="big">窓口負担は ${r.rate}割</span><div>${r.why}。</div><div>医療費${yen(total)}なら、窓口で <strong>${yen(pay(total, r.rate))}</strong></div><div class="small">1か月の上限を考えない額です。</div>`;
   } catch (e) { showError(out, e.message); }
 }
