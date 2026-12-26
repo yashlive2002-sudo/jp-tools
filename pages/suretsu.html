@@ -1,0 +1,98 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="tousa">等差数列</button>
+    <button type="button" role="tab" data-tab="touhi">等比数列</button>
+    <button type="button" role="tab" data-tab="two">2つの項から</button>
+    <button type="button" role="tab" data-tab="sums">1からnまでの和</button>
+  </div>
+  <div data-panel="tousa touhi"><div class="row"><label>初項（最初の数） <input type="text" id="a" value="3" maxlength="14" class="n"></label></div></div>
+  <div data-panel="tousa"><div class="row"><label>公差（増える数） <input type="text" id="d" value="4" maxlength="14" class="n"></label></div></div>
+  <div data-panel="touhi"><div class="row"><label>公比（かける数） <input type="text" id="r" value="2" maxlength="14" class="n"></label></div></div>
+  <div data-panel="two">
+    <div class="row">第 <input type="number" id="p" value="3" min="1" inputmode="numeric" class="n" aria-label="1つ目の項の番号"> 項が <input type="text" id="A" value="11" maxlength="14" class="n" aria-label="1つ目の項の値"></div>
+    <div class="row">第 <input type="number" id="q" value="8" min="1" inputmode="numeric" class="n" aria-label="2つ目の項の番号"> 項が <input type="text" id="B" value="31" maxlength="14" class="n" aria-label="2つ目の項の値"></div>
+    <p class="small">等差数列として計算します。</p>
+  </div>
+  <div class="row"><label>何番目まで（n） <input type="number" id="n" value="10" min="1" inputmode="numeric" class="n"></label></div>
+  <p class="small">初項・公差・公比には、マイナスの数、小数（0.5）、分数（1/2）も入れられます。</p>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+<style>.n{width:5.6em;text-align:right}</style>
+
+<p><strong>等差数列と等比数列</strong>の、n番目の数（第n項）と、そこまでの和を計算します。途中の式つきで、分数も誤差なく計算します。</p>
+
+<h2>公式</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th></th><th>等差数列</th><th>等比数列</th></tr></thead>
+  <tbody><tr><th>増え方</th><td>同じ数を足していく</td><td>同じ数をかけていく</td></tr><tr><th>第n項</th><td>a ＋ (n − 1)d</td><td>a × r<sup>n−1</sup></td></tr><tr><th>n番目までの和</th><td>n × (初項 ＋ 第n項) ÷ 2</td><td>a × (r<sup>n</sup> − 1) ÷ (r − 1)</td></tr></tbody>
+</table></div>
+<p class="small">a は初項、d は公差、r は公比。等比数列で r が1のときの和は、n × a です。</p>
+
+<h2>まちがえやすい所</h2>
+<ul>
+  <li><strong>かけるのは n ではなく n − 1</strong>：最初の数には、まだ1回も足していません。第10項までに足すのは9回です</li>
+  <li><strong>公比がマイナスのとき</strong>：かっこをつけて計算します。(−2)<sup>3</sup> ＝ −8、(−2)<sup>4</sup> ＝ 16 と、符号が交互に変わります</li>
+  <li><strong>和の公式の r<sup>n</sup></strong>：第n項の式は n − 1 乗、和の式は n 乗です</li>
+</ul>
+
+<h2>等差数列の和を、ならべて考える</h2>
+<p>3、7、11、15 の和は、逆から並べた 15、11、7、3 を下に置いて足すと、どの組も 18 になります。18 が4組で72、同じものを2回足しているので、2で割って <strong>36</strong> です。公式の「÷ 2」はこのためです。</p>
+
+<h2>1からnまでの和</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>足すもの</th><th>公式</th><th>n＝10</th><th>n＝100</th></tr></thead>
+  <tbody><tr><th>1＋2＋…＋n</th><td>n(n＋1)÷2</td><td>55</td><td>5,050</td></tr><tr><th>2乗の和</th><td>n(n＋1)(2n＋1)÷6</td><td>385</td><td>338,350</td></tr><tr><th>3乗の和</th><td>{n(n＋1)÷2}<sup>2</sup></td><td>3,025</td><td>25,502,500</td></tr></tbody>
+</table></div>
+
+<h2>くらしの中の数列</h2>
+<ul>
+  <li><strong>毎日1円ずつ増やす貯金</strong>：1日目1円、2日目2円と増やすと、365日で 365 × 366 ÷ 2 ＝ 66,795円たまります</li>
+  <li><strong>毎日2倍にすると</strong>：1日目1円から始めて、30日目は1日だけで536,870,912円、合計は10億円を超えます。等比数列は、後になるほど急に増えます</li>
+  <li><strong>毎月の積立</strong>：同じ利率で増える積立の合計は、等比数列の和です。<a href="{{base}}tsumitate/">積立の計算</a>で確かめられます</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>「ある数が何番目か」を知るには？</dt>
+  <dd>等差数列なら、（その数 − 初項）÷ 公差 ＋ 1 です。3、7、11、… の43は、(43 − 3) ÷ 4 ＋ 1 ＝ 11番目です。割り切れないときや、1より小さくなるときは、その数列には出てきません。</dd>
+  <dt>ずっと足し続けると、どうなりますか？</dt>
+  <dd>等比数列で、公比が −1 より大きく1より小さいときは、a ÷ (1 − r) に近づきます。1 ＋ 1/2 ＋ 1/4 ＋ … は2に近づきます。</dd>
+  <dt>等差でも等比でもない数列は？</dt>
+  <dd>となりどうしの差を並べると、規則が見えることがあります（階差数列）。1、2、4、7、11 の差は 1、2、3、4 です。このツールでは計算できません。</dd>
+</dl>
+
+<script type="module">
+import { parse, text, decimal } from '{{base}}assets/js/lib/renritsu.js';
+import { tousa, touhi, fromTwo, sums, show, inner, general } from '{{base}}assets/js/lib/suretsu.js';
+import { $, num, showError, tabs } from '{{base}}assets/js/ui.js';
+const root = $('#tool'), out = $('#out'); let mode = 'tousa'; tabs(root);
+const need = (id, name) => { if (!$(`#${id}`).value.trim()) throw new Error(`${name}を入れてください`); return parse($(`#${id}`).value); };
+const near = (v) => { const s = show(v), d = decimal(v); return d && !s.startsWith('約') ? `${s}（${d}）` : s; };
+const steps = (s) => `<ol style="padding-left:1.4em;margin:10px 0">${s.map((t) => `<li>${t}</li>`).join('')}</ol>`;
+const list = (at, n) => `<p style="overflow-wrap:anywhere">${Array.from({ length: Math.min(n, 8) }, (_, i) => show(at(i + 1))).join('、')}${n > 8 ? '、…' : ''}</p>`;
+const head = (n, r) => `<div style="overflow-wrap:anywhere">第${n.toLocaleString('ja-JP')}項 <span class="big">${near(r.last)}</span></div><div style="overflow-wrap:anywhere">${n === 1 ? '最初の1つだけ' : `最初から${n.toLocaleString('ja-JP')}個`}の和 <strong>${near(r.sum)}</strong></div>`;
+function run() {
+  try {
+    const n = num($('#n').value);
+    if (mode === 'sums') {
+      const s = sums(n), f = (v) => v.toLocaleString('ja-JP'), row = (k, v) => `<tr><th>${k}</th><td style="overflow-wrap:anywhere">${f(v)}</td></tr>`;
+      out.innerHTML = `1から${f(n)}までの和 <span class="big">${f(s.one)}</span><p>${f(n)} × ${f(n + 1)} ÷ 2</p><div class="table-wrap text"><table><tbody>${row('2乗の和', s.two)}${row('3乗の和', s.three)}${row(`奇数を小さい順に${f(n)}個`, s.odd)}${row(`偶数を小さい順に${f(n)}個`, s.even)}</tbody></table></div>`; return;
+    }
+    if (mode === 'touhi') {
+      const a = need('a', '初項'), r = need('r', '公比'), t = touhi(a, r, n), k = `${inner(r)}<sup>`;
+      out.innerHTML = head(n, t) + list(t.at, n) + steps([`第${n}項 ＝ ${inner(a)} × ${k}${n} − 1</sup> ＝ ${show(t.last)}`, t.one ? `公比が1なので、和 ＝ ${n} × ${inner(a)} ＝ ${show(t.sum)}` : `和 ＝ ${inner(a)} × (${k}${n}</sup> − 1) ÷ (${text(r)} − 1) ＝ ${show(t.sum)}`]) + (t.limit ? `<p class="small">ずっと足し続けると、${near(t.limit)} に近づきます。</p>` : ''); return;
+    }
+    const s = []; let a, d;
+    if (mode === 'two') {
+      const p = num($('#p').value), q = num($('#q').value), A = need('A', '1つ目の項の値'), B = need('B', '2つ目の項の値'); ({ a, d } = fromTwo(p, A, q, B));
+      s.push(`公差 ＝ (${text(B)} − ${inner(A)}) ÷ (${q} − ${p}) ＝ <strong>${text(d)}</strong>`, `初項 ＝ ${text(A)} − (${p} − 1) × ${inner(d)} ＝ <strong>${text(a)}</strong>`);
+    } else { a = need('a', '初項'); d = need('d', '公差'); }
+    const t = tousa(a, d, n);
+    s.push(`第${n}項 ＝ ${text(a)} ＋ (${n} − 1) × ${inner(d)} ＝ ${show(t.last)}`, `和 ＝ ${n} × (${text(a)} ＋ ${inner(t.last)}) ÷ 2 ＝ ${show(t.sum)}`);
+    out.innerHTML = `${mode === 'two' ? `<div>初項 <strong>${text(a)}</strong>、公差 <strong>${text(d)}</strong></div>` : ''}${head(n, t)}${list(t.at, n)}<p>第n項の式：<strong>${general({ d, b: t.b })}</strong></p>${steps(s)}`;
+  } catch (e) { showError(out, e.message); }
+}
+root.addEventListener('input', run);
+root.addEventListener('click', (e) => { if (e.target.dataset.tab) { mode = e.target.dataset.tab; run(); } });
+run();
+</script>

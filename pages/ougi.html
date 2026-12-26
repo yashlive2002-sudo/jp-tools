@@ -1,0 +1,88 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="angle">中心角から</button>
+    <button type="button" role="tab" data-tab="arc">弧から角度</button>
+    <button type="button" role="tab" data-tab="area">面積から角度</button>
+    <button type="button" role="tab" data-tab="cone">円すい</button>
+  </div>
+  <div class="row"><label>円周率 <select id="pi"><option value="pi">π（中学・高校）</option><option value="314">3.14（小学校）</option></select></label></div>
+  <div data-panel="angle arc area"><div class="row"><label>半径 <input type="text" id="r" value="6" maxlength="14" class="n"> cm</label></div></div>
+  <div data-panel="angle"><div class="row"><label>中心角 <input type="text" id="a" value="60" maxlength="14" class="n"> 度</label></div><p class="small">360度にすると、円の計算になります。</p></div>
+  <div data-panel="arc"><div class="row"><label>弧の長さ <input type="text" id="L" value="4" maxlength="14" class="n"></label> <select id="Lu" aria-label="弧の長さの単位"><option value="pi">π cm</option><option value="n">cm</option></select></div></div>
+  <div data-panel="area"><div class="row"><label>面積 <input type="text" id="S" value="12" maxlength="14" class="n"></label> <select id="Su" aria-label="面積の単位"><option value="pi">π ㎠</option><option value="n">㎠</option></select></div></div>
+  <div data-panel="cone"><div class="row"><label>底面の半径 <input type="text" id="cr" value="3" maxlength="14" class="n"> cm</label></div><div class="row"><label>母線（斜めの長さ） <input type="text" id="cl" value="5" maxlength="14" class="n"> cm</label></div></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+<style>.n{width:5em;text-align:right}</style>
+
+<p><strong>おうぎ形と円</strong>の、弧の長さ・面積・周りの長さ・中心角を計算します。円周率は、πのままの答えと、3.14で計算した答えを選べます。円すいの展開図の角度と表面積も計算できます。</p>
+
+<h2>公式</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th>求めるもの</th><th>式</th><th>半径6cm・60度なら</th></tr></thead>
+  <tbody><tr><th>弧の長さ</th><td>直径 × 円周率 × 中心角 ÷ 360</td><td>2π cm（6.28cm）</td></tr><tr><th>面積</th><td>半径 × 半径 × 円周率 × 中心角 ÷ 360</td><td>6π ㎠（18.84㎠）</td></tr><tr><th>周りの長さ</th><td>弧の長さ ＋ 半径 × 2</td><td>2π ＋ 12 cm（18.28cm）</td></tr></tbody>
+</table></div>
+<p class="small">かっこの中は、円周率を3.14とした値です。</p>
+<p>弧の長さがわかっているときは、<strong>面積 ＝ 弧の長さ × 半径 ÷ 2</strong> でも出せます。三角形の「底辺 × 高さ ÷ 2」と同じ形です。</p>
+
+<h2>中心角は、円のどれだけ？</h2>
+<p>おうぎ形は、円を切り分けた1切れです。先に「円の何分の1か」を考えると、計算が楽になります。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>中心角</th><th>円の</th><th>中心角</th><th>円の</th></tr></thead>
+  <tbody><tr><td>30度</td><td>1/12</td><td>120度</td><td>1/3</td></tr><tr><td>45度</td><td>1/8</td><td>180度</td><td>1/2</td></tr><tr><td>60度</td><td>1/6</td><td>240度</td><td>2/3</td></tr><tr><td>90度</td><td>1/4</td><td>270度</td><td>3/4</td></tr></tbody>
+</table></div>
+
+<h2>円すいの展開図</h2>
+<p>円すいの側面を開くと、おうぎ形になります。弧の長さが底面の円周と同じになるので、次の式で出せます。</p>
+<ul>
+  <li><strong>中心角</strong> ＝ 360度 × 底面の半径 ÷ 母線</li>
+  <li><strong>側面積</strong> ＝ 母線 × 底面の半径 × 円周率</li>
+  <li><strong>表面積</strong> ＝ 側面積 ＋ 底面の円の面積</li>
+</ul>
+<p>例：底面の半径3cm、母線5cmなら、中心角は 360 × 3 ÷ 5 ＝ 216度、側面積は15π㎠、表面積は24π㎠です。工作で三角ぼうしを作るときも、同じ計算が使えます。</p>
+
+<h2>まちがえやすい所</h2>
+<ul>
+  <li><strong>周りの長さに、半径2本を足し忘れる</strong>：「弧の長さ」と「周りの長さ」は別のものです</li>
+  <li><strong>直径と半径</strong>：問題に直径が書いてあれば、2で割ってから入れます</li>
+  <li><strong>母線と高さ</strong>：円すいの母線は、頂点から底面のふちまでの斜めの長さです。まっすぐ下の高さとは違います</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>πの答えと3.14の答えは、どちらを書きますか？</dt>
+  <dd>学校や問題の指示に合わせます。小学校では3.14、中学校からはπを使うのがふつうです。</dd>
+  <dt>cm以外でも使えますか？</dt>
+  <dd>はい。mやmmの数字を入れると、答えも同じ単位になります（面積は㎡や㎟）。</dd>
+  <dt>四角形や円柱の計算は？</dt>
+  <dd><a href="{{base}}menseki/">面積・体積の計算</a>にあります。三角形は<a href="{{base}}sankaku/">三角形の計算</a>が使えます。</dd>
+</dl>
+
+<script type="module">
+import { parse } from '{{base}}assets/js/lib/renritsu.js';
+import { sector, angleOf, cone, figure, withPi, plain, dot, num, P314 } from '{{base}}assets/js/lib/ougi.js';
+import { $, showError, tabs } from '{{base}}assets/js/ui.js';
+const root = $('#tool'), out = $('#out'); let mode = 'angle'; tabs(root);
+const p = (id) => parse($(`#${id}`).value), row = (k, v) => `<tr><th>${k}</th><td>${v}</td></tr>`, table = (r) => `<div class="table-wrap text"><table><tbody>${r.join('')}</tbody></table></div>`;
+const steps = (s) => `<ol style="padding-left:1.4em;margin:10px 0">${s.map((t) => `<li>${t}</li>`).join('')}</ol>`;
+function run() {
+  try {
+    const pi = $('#pi').value, word = pi === '314' ? '3.14' : 'π', val = (k, unit) => { const [s, n] = withPi(k, pi); return `${s} ${unit}${n ? `（${n}${unit}）` : ''}`; }, main = (k, unit) => { const [s, n] = withPi(k, pi); return `<span class="big">${s} ${unit}</span>${n ? `（${n}${unit}）` : ''}`; };
+    if (mode === 'cone') {
+      const c = cone(p('cr'), p('cl')), k = pi === '314' ? num(P314) : Math.PI, r = plain(c.r), l = plain(c.l);
+      out.innerHTML = `表面積 ${main(c.all, '㎠')}${figure(num(c.a), num(c.r) / num(c.l))}${table([row('側面の中心角', `${plain(c.a)}度`), row('側面積', val(c.side, '㎠')), row('底面積', val(c.bottom, '㎠')), row('高さ', `${Number.isInteger(c.h) ? '' : '約'}${dot(c.h)} cm`), row('体積', `約${dot(c.volume * k)} ㎤`)])}${steps([`中心角 ＝ 360 × ${r} ÷ ${l}`, `側面積 ＝ ${l} × ${r} × ${word}`, `底面積 ＝ ${r} × ${r} × ${word}`])}`; return;
+    }
+    const r = p('r'), R = plain(r);
+    if (mode !== 'angle') {
+      const arc = mode === 'arc', id = arc ? 'L' : 'S', v = p(id), hasPi = $(`#${id}u`).value === 'pi', a = angleOf(mode, r, v, hasPi, pi), n = typeof a === 'number', s = n ? null : sector(r, a), given = `${plain(v)}${hasPi ? word : ''}`.replace(/^1π$/, 'π').replace(/(\d)3\.14$/, '$1 × 3.14');
+      out.innerHTML = `中心角 <span class="big">${n ? `約${dot(a)}` : plain(a)}度</span>${figure(n ? a : num(a))}${n ? '' : table([row('弧の長さ', val(s.arc, 'cm')), row('面積', val(s.area, '㎠'))])}${steps([arc ? `円周 ＝ ${R} × 2 × ${word}` : `円の面積 ＝ ${R} × ${R} × ${word}`, `中心角 ＝ 360 × ${given} ÷ ${arc ? '円周' : '円の面積'}`])}`; return;
+    }
+    const s = sector(r, p('a')), A = plain(s.a), twice = num(r) * 2, around = pi === '314' ? `${dot(num(s.arc) * 3.14 + twice)} cm` : `${withPi(s.arc, pi)[0]} ＋ ${dot(twice)} cm（約${dot(num(s.arc) * Math.PI + twice)} cm）`;
+    out.innerHTML = s.round ? `円の面積 ${main(s.area, '㎠')}${figure(360)}${table([row('円周', val(s.arc, 'cm'))])}${steps([`面積 ＝ ${R} × ${R} × ${word}`, `円周 ＝ ${R} × 2 × ${word}`])}`
+      : `面積 ${main(s.area, '㎠')}<br>弧の長さ <strong>${val(s.arc, 'cm')}</strong>${figure(num(s.a))}${table([row('周りの長さ', around)])}${steps([`弧 ＝ ${R} × 2 × ${word} × ${A} ÷ 360`, `面積 ＝ ${R} × ${R} × ${word} × ${A} ÷ 360`, '周り ＝ 弧の長さ ＋ 半径 × 2'])}`;
+  } catch (e) { showError(out, e.message); }
+}
+root.addEventListener('input', run);
+root.addEventListener('click', (e) => { if (e.target.dataset.tab) { mode = e.target.dataset.tab; run(); } });
+run();
+</script>
