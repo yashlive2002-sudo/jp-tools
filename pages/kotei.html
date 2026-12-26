@@ -1,0 +1,82 @@
+<section class="tool">
+  <div class="row"><label>土地の評価額 <input type="number" id="land" inputmode="decimal" min="0" step="any" value="1500" style="width:7em"> 万円</label></div>
+  <div class="row"><label>土地の面積 <input type="number" id="area" inputmode="decimal" min="0" step="any" value="120" style="width:6em"> ㎡</label></div>
+  <div class="row"><label>土地の使い方 <select id="home"><option value="1">住宅が建っている</option><option value="0">住宅がない（更地・駐車場・店など）</option></select></label></div>
+  <div class="row"><label>建物の評価額 <input type="number" id="house" inputmode="decimal" min="0" step="any" value="1000" style="width:7em"> 万円</label></div>
+  <div class="row"><label>建物の床面積 <input type="number" id="floor" inputmode="decimal" min="0" step="any" value="100" style="width:6em"> ㎡</label></div>
+  <div class="row"><label><input type="checkbox" id="fresh"> 新築から3年度以内（3階建て以上の耐火・準耐火なら5年度以内）</label></div>
+  <details><summary>税率・年度を変える</summary>
+    <div class="row"><label>固定資産税 <input type="number" id="rate" inputmode="decimal" min="0" step="0.01" value="1.4" style="width:5em"> %</label></div>
+    <div class="row"><label>都市計画税 <input type="number" id="city" inputmode="decimal" min="0" step="0.01" value="0.3" style="width:5em"> %</label></div>
+    <div class="row"><label>年度 <select id="year"><option value="2027">2027年度から</option><option value="2026">2026年度まで</option></select></label></div>
+    <p class="small">都市計画税がない地域では0にします。</p>
+  </details>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>土地と建物の<strong>固定資産税評価額</strong>から、固定資産税と都市計画税の1年分の目安を計算します。住宅の土地の特例と、新築の減額にも対応しています。マンションは、自分の持ち分にあたる土地と部屋の額を入れてください。</p>
+
+<h2>評価額はどこでわかる？</h2>
+<ul>
+  <li><strong>持っている家</strong>：毎年4〜6月ごろに届く納税通知書の「課税明細書」にある「価格」「評価額」の欄</li>
+  <li><strong>買う予定の中古の家</strong>：不動産会社に、固定資産税の額か「評価証明書」を確かめる</li>
+  <li><strong>土地だけの目安</strong>：国の公示価格の7割がめやす。相続税の路線価（公示価格の8割がめやす）からは、<strong>路線価 × 面積 × 0.875</strong>で見当がつきます。1㎡20万円の道路に面した100㎡なら、約1,750万円です</li>
+</ul>
+<p>評価額は、買った値段や建てた値段とは違います。</p>
+
+<h2>税額の早見表（一戸建て・土地100㎡・建物100㎡）</h2>
+<!--gen:kotei-table-->
+
+<h2>計算のしかた</h2>
+<ul>
+  <li><strong>固定資産税</strong>：課税標準額 × 1.4%（標準の率。市区町村で違うことがあります）</li>
+  <li><strong>都市計画税</strong>：課税標準額 × 0.3%（西宮市などの率。市街化区域の土地と建物だけ）</li>
+</ul>
+<p>建物は、評価額がそのまま課税標準額になります。住宅が建っている土地は、次のように小さくなります。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>住宅の土地</th><th>固定資産税</th><th>都市計画税</th></tr></thead>
+  <tbody><tr><th>1戸200㎡まで</th><td>評価額の6分の1</td><td>評価額の3分の1</td></tr><tr><th>200㎡を超える分</th><td>評価額の3分の1</td><td>評価額の3分の2</td></tr></tbody>
+</table></div>
+<p>この特例は、住宅の床面積の10倍までの土地が対象です。</p>
+
+<h2>新築の家は、3年間（5年間）安くなる</h2>
+<p>新築の住宅は、建物の固定資産税が<strong>120㎡までの分だけ半分</strong>になります。期間は3年度分で、3階建て以上の耐火・準耐火の建物（多くのマンション）は5年度分です。都市計画税は安くなりません。</p>
+<p>床面積の条件は、2026年4月1日以後に建てた家なら40〜240㎡、それより前なら50〜280㎡です。<strong>期間が終わった年に税金が上がる</strong>ので、上のツールで終わったあとの額も確かめておきましょう。認定長期優良住宅には別の減額があり、店と住宅を兼ねた建物は条件が変わります。このツールには入れていません。</p>
+
+<h2>家を取り壊すと、土地の税金が上がる</h2>
+<!--gen:kotei-sarachi-->
+<p>住宅の特例がなくなるためです。1月1日に住宅が建っているかどうかで、その年度の分が決まります。建て替え中の土地も、1月1日に住宅がなければ、原則として特例を受けられません。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>いつ、だれが払いますか？</dt>
+  <dd>1月1日に持っている人に、1年分の通知が届きます。年の途中で売っても、通知はその人に届きます。ふつうは売買のときに、日割りした額を買う人が売る人に渡して精算します。</dd>
+  <dt>何回に分けて払いますか？</dt>
+  <dd>ふつう4回です。時期は市区町村で違います。まとめて1回で払うこともできます。</dd>
+  <dt>評価額はいつ変わりますか？</dt>
+  <dd>3年に1度見直されます。前回は2024年度、次は2027年度です。建物は古くなると下がるのがふつうですが、建築費が上がると、そのまま据え置かれることもあります。</dd>
+  <dt>計算より実際の税額が低いのはなぜですか？</dt>
+  <dd>土地は、評価額が上がっても税金が急に増えないように、少しずつ引き上げる仕組み（負担調整措置）があるためです。住宅がない土地も、このツールでは上限の70%で計算しています。</dd>
+  <dt>税金がかからないこともありますか？</dt>
+  <dd>同じ市区町村に持っている土地の課税標準額の合計が30万円未満、建物の合計が30万円未満（2026年度までは20万円未満）なら、かかりません。</dd>
+</dl>
+<p class="small">出典（2026年12月に確認）：西宮市 <a href="https://www.nishi.or.jp/kurashi/shizei/tochi/koteishisanzei.html" rel="noopener">固定資産税・都市計画税とは</a>、<a href="https://www.nishi.or.jp/kurashi/shizei/tochi/20240805154814082.html" rel="noopener">税額算出</a>、<a href="https://www.nishi.or.jp/kurashi/shizei/tochi/tochi/zeifutan.html" rel="noopener">土地の税負担</a>、<a href="https://www.nishi.or.jp/kurashi/shizei/tochi/kaoku/gengaku.html" rel="noopener">新築住宅の減額</a>、<a href="https://www.nishi.or.jp/kurashi/shizei/tochi/tochi/koteshisan.html" rel="noopener">土地の評価</a>。建物の免税点の引き上げは、さいたま市の資料を検索結果で確認しました。目安の計算です。</p>
+
+<script type="module">
+import { kotei } from '{{base}}assets/js/lib/kotei.js';
+import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out'), v0 = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value)), man = (s) => Math.round(v0(s) * 10000);
+function run() {
+  try {
+    const p = { land: man('#land'), area: v0('#area'), home: $('#home').value === '1', house: man('#house'), floor: v0('#floor'), fresh: $('#fresh').checked, rate: v0('#rate'), city: v0('#city'), year: Number($('#year').value) };
+    if (!p.land && !p.house) { out.textContent = '土地か建物の評価額を入れると、ここに税額が出ます。'; return; }
+    const r = kotei(p), free = [r.free.land ? '土地' : '', r.free.house ? '建物' : ''].filter(Boolean).join('と');
+    out.innerHTML = `1年で <span class="big">約${yen(r.total)}</span><br>ひと月あたり 約${yen(Math.round(r.total / 12))}` +
+      (r.after ? `<br>新築の減額が終わると <strong>約${yen(r.after)}</strong>（年 ${yen(r.after - r.total)} 増える）` : '') + (free ? `<br>${free}は免税点より少ないため、かかりません。` : '') +
+      `<div class="table-wrap text" style="margin-top:8px"><table><tbody><tr><th>固定資産税</th><td><strong>${yen(r.kotei)}</strong>${r.cut ? `<br><span class="small">新築の減額 ${yen(r.cut)} を引いた額</span>` : ''}</td></tr><tr><th>都市計画税</th><td><strong>${yen(r.toshi)}</strong></td></tr>` +
+      `<tr><th>課税標準額</th><td><span class="small">土地 ${yen(r.base.land)}<br>（都市計画税は ${yen(r.base.landCity)}）<br>建物 ${yen(r.base.house)}</span></td></tr><tr><th>4回に分けると</th><td>1回目 ${yen(r.periods[0])}<br>2〜4回目 ${yen(r.periods[1])}</td></tr></tbody></table></div>`;
+  } catch (e) { showError(out, e.message); }
+}
+document.querySelector('.tool').addEventListener('input', run);
+run();
+</script>

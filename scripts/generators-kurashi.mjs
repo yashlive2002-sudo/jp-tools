@@ -37,6 +37,7 @@ import { zaishoku, izoku, shogai } from '../assets/js/lib/nenkin3.js';
 import { gakureki } from '../assets/js/lib/gakureki.js';
 import { DRINKS, grams } from '../assets/js/lib/alcohol.js';
 import { hms } from '../assets/js/lib/hayasa.js';
+import { kotei } from '../assets/js/lib/kotei.js';
 import { jido, ym } from '../assets/js/lib/jido.js';
 import { limit as freeLimit, salaryLimit, AREAS } from '../assets/js/lib/hikazei.js';
 import { kouki as koukiPlan, PREFS as KOUKI } from '../assets/js/lib/kouki.js';
@@ -310,4 +311,6 @@ export const kurashiGenerators = {
   'jido-umare': () => pairs('生まれ月', '合計', [4, 5, 6, 7, 8, 9, 10, 11, 12, 1, 2, 3].map((m) => `${m}月`), (x) => { const m = parseInt(x, 10); return `${n(jido({ kids: [{ birth: Date.UTC(m < 4 ? 2027 : 2026, m - 1, 15) }], from: ym(2026, 4) }).total / 10000)}万円`; }),
   'nenreisa-oya': () => table(['出生時', '小学校入学', '高校卒業', '大学卒業'], [20, 25, 28, 30, 33, 35, 38, 40, 45].map((a) => [`${a}歳`, ...[6, 18, 22].map((k) => `${a + k}〜${a + k + 1}`)])) + '<p class="small">数字は親の年齢（歳）です。大学は4年で卒業する場合。</p>',
   'point-kiriste': () => table(['買い物', '100円ごとに1', '200円ごとに2'], [190, 390, 550, 980, 1500, 3000].map((price) => [`${n(price)}円`, ...[100, 200].map((unit) => { const p = Math.floor(price / unit) * (unit / 100); return `${Math.floor(p)}ポイント<br><span class="small">実際は${((Math.floor(p) / price) * 100).toFixed(2)}%</span>`; })])),
+  'kotei-table': () => table(['土地の評価', '建物 500', '建物 1,000', '建物 1,500'], [500, 1000, 1500, 2000, 3000, 4000, 5000].map((l) => [n(l), ...[500, 1000, 1500].map((h) => `${n(kotei({ land: l * 10000, area: 100, house: h * 10000, floor: 100 }).total)}`)])) + '<p class="small">評価額の単位は万円、税額は1年分（円）。固定資産税1.4%・都市計画税0.3%の合計で、新築の減額がない場合です。</p>',
+  'kotei-sarachi': () => table(['土地の評価', '住宅あり', '住宅なし'], [500, 1000, 1500, 2000, 3000].map((l) => [`${n(l)}万円`, ...[true, false].map((home) => `${n(kotei({ land: l * 10000, area: 150, home }).total)}円`)])) + '<p class="small">土地だけの1年分（150㎡・固定資産税と都市計画税の合計）。住宅なしは、課税標準額が上限の70%の場合。建物の税金は、取り壊すとなくなります。</p>',
 };
