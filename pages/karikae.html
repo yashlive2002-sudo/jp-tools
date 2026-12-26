@@ -1,0 +1,69 @@
+<section class="tool" id="tool">
+  <h2 style="margin-top:0;font-size:1rem">今のローン</h2>
+  <div class="row"><label>残高 <input type="number" id="bal" inputmode="decimal" min="10" step="any" value="2500" style="width:6.5em"> 万円</label></div>
+  <div class="row"><label>金利（年） <input type="number" id="r1" inputmode="decimal" min="0" max="10" step="any" value="1.5" style="width:5.5em"> %</label></div>
+  <div class="row"><label>残りの期間 <input type="number" id="y" inputmode="numeric" min="0" max="50" value="25" style="width:4.5em"> 年</label> <label><input type="number" id="m" inputmode="numeric" min="0" max="11" value="0" style="width:4em" aria-label="残りの期間の月"> か月</label></div>
+  <h2 style="font-size:1rem">借り換えたあと</h2>
+  <div class="row"><label>金利（年） <input type="number" id="r2" inputmode="decimal" min="0" max="10" step="any" value="0.8" style="width:5.5em"> %</label></div>
+  <div class="row"><label>諸費用 <input type="number" id="cost" inputmode="decimal" min="0" step="any" value="70" style="width:5.5em"> 万円</label></div>
+  <p class="small">手数料、保証料、登記の費用などの合計です。借り換え先の見積もりの額を入れてください。</p>
+  <details><summary>返済期間を変える</summary><div class="row"><label>新しい期間 <input type="number" id="y2" inputmode="numeric" min="1" max="50" placeholder="同じ" style="width:5em"> 年</label></div></details>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>住宅ローンを<strong>借り換えると総額でいくら得か</strong>を、諸費用まで入れて計算します。毎月の返済額の差、諸費用を取り戻すまでの期間、損をしない金利の上限もわかります。</p>
+
+<h2>金利の差と、総額で得する額</h2>
+<!--gen:karikae-table-->
+<p>残高が多く、残りの期間が長いほど、金利が下がる効果は大きくなります。逆に、残りが少ないときは、諸費用のほうが大きくなって損をすることがあります。</p>
+
+<h2>計算の前提</h2>
+<ul>
+  <li>毎月同じ額を返す「元利均等」で、ボーナス払いはなし</li>
+  <li>今のローンも新しいローンも、金利は<strong>最後まで変わらない</strong>として計算</li>
+  <li>諸費用は、ローンに足さず手元のお金で払う（ローンに含める場合は、その分にも利息がかかります）</li>
+</ul>
+<p>変動金利は、あとで上がることがあります。固定から変動に借り換えるときは、金利が上がった場合の数字も入れて比べてください。</p>
+
+<h2>諸費用に入るもの</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th>費用</th><th>内容</th></tr></thead>
+  <tbody><tr><th>融資の手数料</th><td>新しい金融機関に払う。定額と、借りる額の何%という形がある</td></tr><tr><th>保証料</th><td>かからない代わりに手数料が高い商品もある。今のローンで前払いした分は、一部が戻ることがある</td></tr><tr><th>登記の費用</th><td>今の抵当権を消し、新しい抵当権をつける税金と、司法書士への報酬</td></tr><tr><th>完済の手数料</th><td>今の金融機関に払う</td></tr><tr><th>印紙税</th><td>紙の契約書を作るとき（<a href="{{base}}inshi/">印紙税の計算</a>）</td></tr></tbody>
+</table></div>
+
+<h2>住宅ローン控除はどうなる？</h2>
+<p>国税庁の説明では、新しいローンが<strong>今のローンを返すためのもの</strong>とはっきりしていて、<strong>返済期間が10年以上</strong>であるなどの条件を満たせば、控除を続けて受けられます。控除を受けられる年数は延びません。新しい返済期間を10年未満にすると、控除を受けられなくなります。</p>
+<p>諸費用などを足して、前の残高より多く借りたときは、年末の残高のうち「借り換え直前の残高 ÷ 新しく借りた額」の割合だけが対象です。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>「金利差1%以上、残高1,000万円以上、残り10年以上」でないと損ですか？</dt>
+  <dd>よく聞く目安ですが、諸費用しだいで変わります。差が1%より小さくても得になることはあるので、実際の数字で計算してください。</dd>
+  <dt>期間を延ばすとどうなりますか？</dt>
+  <dd>毎月の返済は軽くなりますが、利息を払う期間が延びるので、総額の得は減ります。損になることもあります。</dd>
+  <dt>繰上返済とどちらがよいですか？</dt>
+  <dd>手元のお金を使う点は同じです。同じ額を<a href="{{base}}kuriage/">繰上返済</a>した場合に減る利息と、借り換えの得を比べてみてください。</dd>
+  <dt>今の銀行に金利を下げてもらえますか？</dt>
+  <dd>応じるかどうかは銀行しだいですが、借り換えの見積もりを見せて相談する方法があります。下げてもらえれば、登記などの費用はほとんどかかりません。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul><li><a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1233.htm">国税庁 No.1233 住宅ローン等の借換えをしたとき</a></li></ul>
+
+<script type="module">
+import { karikae } from '{{base}}assets/js/lib/karikae.js';
+import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+const root = $('#tool'), out = $('#out'), v0 = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
+const span = (m) => `${m >= 12 ? `${Math.floor(m / 12)}年` : ''}${m % 12 ? `${m % 12}か月` : ''}`;
+function run() {
+  try {
+    const months = v0('#y') * 12 + v0('#m'), newMonths = $('#y2').value.trim() === '' ? months : v0('#y2') * 12, newRate = v0('#r2'), rate = v0('#r1');
+    const r = karikae({ balance: Math.round(v0('#bal') * 10000), rate, months, newRate, newMonths, cost: Math.round(v0('#cost') * 10000) });
+    const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`, abs = (x) => yen(Math.abs(x));
+    const tail = r.save > 0 ? 'の得' : r.save < 0 ? 'の損' : '（同じ）';
+    out.innerHTML = `諸費用を引いて、総額で <span class="big">${abs(r.save)}</span> <strong>${tail}</strong><div class="table-wrap text" style="margin-top:8px"><table><tbody>${row('毎月の返済', `${yen(r.now.month)} → <strong>${yen(r.next.month)}</strong><br>${r.monthly === 0 ? '変わらない' : `${abs(r.monthly)} ${r.monthly > 0 ? '減る' : '増える'}`}`)}${row('返済の総額', `${yen(r.now.total)} → ${yen(r.next.total)}`)}${r.back !== null && r.save > 0 ? row('諸費用を取り戻すまで', r.back === 0 ? 'すぐ' : `約${span(r.back)}`) : ''}${row('損をしない金利', r.limit === null ? '0%でも諸費用のほうが大きい' : `${r.limit}% 以下`)}</tbody></table></div>${newMonths > months ? '<p class="small">期間を延ばしているので、毎月が軽くなっても利息を払う期間は長くなります。</p>' : ''}${newMonths < 120 && months >= 120 ? '<p class="small">新しい期間が10年未満なので、住宅ローン控除を受けている場合は受けられなくなります。</p>' : ''}`;
+  } catch (e) { showError(out, e.message); }
+}
+root.addEventListener('input', run);
+run();
+</script>
