@@ -37,6 +37,10 @@ import { zaishoku, izoku, shogai } from '../assets/js/lib/nenkin3.js';
 import { gakureki } from '../assets/js/lib/gakureki.js';
 import { DRINKS, grams } from '../assets/js/lib/alcohol.js';
 import { hms } from '../assets/js/lib/hayasa.js';
+import { hoyo as hoyoPlan, YEARS as HOYO_YEARS } from '../assets/js/lib/hoyo.js';
+import { splitRoundUp } from '../assets/js/lib/warikan.js';
+import { shiftMonths as shiftM } from '../assets/js/lib/dates.js';
+import { erasOfYear as erasY } from '../assets/js/lib/wareki.js';
 import { renkyu, bridge, md } from '../assets/js/lib/calendar.js';
 import { stack } from '../assets/js/lib/tanka.js';
 import { GROUPS as SLEEP, guideText, bedtime, clock } from '../assets/js/lib/suimin.js';
@@ -255,4 +259,14 @@ export const kurashiGenerators = {
   'yoshi-masu': () => table(['間隔', '横×縦のマス', '向いている使い方'], [[3, '細かい図、編み物の図案'], [5, 'グラフ、メモ、間取りの下書き'], [6, '細めの罫線、手帳'], [7, 'ふつうの罫線、レポート'], [8, '広めの罫線、手紙'], [10, '1cmの方眼、算数の筆算、工作'], [15, '高学年の漢字練習'], [20, '低学年の漢字・ひらがなの練習'], [25, '大きめの字の練習']].map(([v, use]) => { const l = yoshiLayout({ paper: 'A4', size: v, margin: 10 }); return [`${v}mm`, `${l.cols}×${l.rows}`, use]; })),
   'sekigae-seki': () => table(['人数', '並べ方の例', '余る席'], [[12, 3, 4], [16, 4, 4], [20, 4, 5], [24, 4, 6], [28, 5, 6], [30, 5, 6], [32, 6, 6], [35, 6, 6], [40, 7, 6]].map(([k, r, c]) => [`${k}人`, `前から${r}列 × 横${c}席`, r * c - k ? `${r * c - k}席` : 'なし'])),
   'mochimono-top': () => table(['場面', '出る前にもう一度見る物'], [['国内旅行', 'スマホの充電器、いつもの薬、予約の控え'], ['海外旅行', 'パスポート、クレジットカード、変換プラグ'], ['入院', 'お薬手帳、診察券、長めの充電ケーブル'], ['出産の入院', '母子健康手帳、診察券'], ['引っ越しの当日', '前の家のかぎ、カーテン、トイレットペーパー'], ['非常持ち出し袋', 'いつもの薬、携帯トイレ、予備の電池'], ['キャンプ', 'ライター、ペグとハンマー、ランタンの電池']]),
+  'age-year-table': () => {
+    const y = new Date(Date.now() + 9 * 3600000).getUTCFullYear(), c = (v) => `${v}年<br><span class="small">${erasY(v).map((e) => e.label).join('・')}</span>`;
+    return `<p>${y}年に、その年齢の人が何年生まれかの表です。今年の誕生日が来たかどうかで、1年違います。</p>${table(['年齢', '誕生日が来た人', '誕生日がまだの人'], Array.from({ length: 101 }, (_, a) => [`${a}歳`, c(y - a), c(y - a - 1)]))}`;
+  },
+  'days-table': () => table(['日数', '週', '月（約）', '年（約）'], [7, 10, 14, 30, 50, 60, 90, 100, 120, 150, 180, 200, 300, 365, 500, 730, 1000, 3650, 10000].map((d) => [`${d.toLocaleString('ja-JP')}日`, d % 7 ? `${Math.floor(d / 7).toLocaleString('ja-JP')}週と${d % 7}日` : `${(d / 7).toLocaleString('ja-JP')}週`, d < 14 ? '—' : `${(d / 30.436875).toFixed(1)}か月`, d < 100 ? '—' : `${(d / 365.2425).toFixed(d < 1000 ? 2 : 1)}年`])),
+  'days-month': () => { const f = (t) => { const d = new Date(t); return `${d.getUTCMonth() + 1}月${d.getUTCDate()}日`; }; return table(['もとの日（2027年）', '1か月後', '3か月後', '6か月後'], [[1, 15], [1, 31], [3, 31], [8, 31]].map(([m, d]) => { const t = Date.UTC(2027, m - 1, d); return [f(t), ...[1, 3, 6].map((n) => f(shiftM(t, n)))]; })); },
+  'mojisu-table': () => table(['文字数', '400字の原稿用紙', 'A4（40字×30行）', '読み上げる時間'], [140, 200, 400, 600, 800, 1000, 1200, 1600, 2000, 3000, 4000, 10000, 20000].map((n) => { const sec = (n / 300) * 60, m = Math.floor(sec / 60); return [`${n.toLocaleString('ja-JP')}字`, `${n / 400 < 1 ? '1枚以内' : `${(n / 400).toLocaleString('ja-JP', { maximumFractionDigits: 1 })}枚`}`, n < 1200 ? '1ページ以内' : `約${(n / 1200).toLocaleString('ja-JP', { maximumFractionDigits: 1 })}ページ`, m >= 60 ? `約${Math.floor(m / 60)}時間${m % 60 ? `${m % 60}分` : ''}` : m ? `約${m}分${Math.round(sec % 60) ? `${Math.round(sec % 60)}秒` : ''}` : `約${Math.round(sec)}秒`]; })) + '<p class="small">改行や空白をはさまずに、字だけで埋めた場合の計算です。実際は段落の改行で、枚数が1〜3割ほど増えます。読み上げは1分300字の場合。</p>',
+  'warikan-table': () => table(['合計', '3人', '4人', '5人', '6人', '8人', '10人'], [5000, 10000, 15000, 20000, 25000, 30000, 40000, 50000].map((t) => [`${t.toLocaleString('ja-JP')}円`, ...[3, 4, 5, 6, 8, 10].map((n) => `${splitRoundUp(t, n, 100).each.toLocaleString('ja-JP')}円`)])) + '<p class="small">1人あたりの額。100円単位で切り上げています。</p>',
+  'hoyo-year': () => { const y = new Date(Date.now() + 9 * 3600000).getUTCFullYear(), c = (v) => `${v}年<br><span class="small">${erasY(v).map((e) => e.label).join('・')}</span>`; return table(['法要', `${y}年に迎える人`, `${y + 1}年に迎える人`, `${y + 2}年に迎える人`], HOYO_YEARS.map(([, name, after]) => [`<span style="white-space:nowrap">${name}</span>`, c(y - after), c(y + 1 - after), c(y + 2 - after)])); },
+  'hoyo-example': () => { const f = (t) => { const d = new Date(t); return `${d.getUTCMonth() + 1}月${d.getUTCDate()}日（${'日月火水木金土'[d.getUTCDay()]}）`; }; return table(['法要', '何日目', '2027年1月10日に亡くなった場合'], hoyoPlan(Date.UTC(2027, 0, 10)).days.map((x) => [`${x.name}<br><span class="small">${x.yomi}</span>`, `${x.n}日目`, f(x.date)])); },
 };

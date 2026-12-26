@@ -67,3 +67,20 @@ export function elementaryEntryYear(birth) {
   const early = m < 4 || (m === 4 && d === 1);
   return early ? y + 6 : y + 7;
 }
+
+/** t から n か月後（前は負の数）。同じ日がない月は、その月の末日（1月31日の1か月後は2月28日か29日）。 */
+export function shiftMonths(t, n) {
+  const d = new Date(t), y = d.getUTCFullYear(), m = d.getUTCMonth() + n;
+  return Math.min(Date.UTC(y, m, d.getUTCDate()), Date.UTC(y, m + 1, 0));
+}
+
+/** 生まれてからの年・月・日と、次の誕生日。同じ日がない月は翌月1日に1か月進むとして、age() とそろえる。 */
+export function ageDetail(birth, on) {
+  const d = new Date(birth), day = d.getUTCDate();
+  const at = (n) => { const y = d.getUTCFullYear(), m = d.getUTCMonth() + n, t = Date.UTC(y, m, day); return new Date(t).getUTCDate() === day ? t : Date.UTC(y, m + 1, 1); };
+  const o = new Date(on);
+  let months = (o.getUTCFullYear() - d.getUTCFullYear()) * 12 + o.getUTCMonth() - d.getUTCMonth();
+  if (at(months) > on) months -= 1;
+  const years = Math.floor(months / 12), next = at((years + 1) * 12);
+  return { years, months: months % 12, days: Math.round((on - at(months)) / DAY), totalMonths: months, next, left: Math.round((next - on) / DAY), birthday: at(years * 12) === on };
+}

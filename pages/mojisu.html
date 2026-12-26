@@ -1,7 +1,8 @@
 <section class="tool">
   <label for="text" class="small">ここに文章を貼り付けてください（入力内容は送信されません）</label>
   <textarea id="text" placeholder="ここに文章を入力"></textarea>
-  <div class="row"><button type="button" class="secondary" id="clear">消す</button></div>
+  <div class="row"><label>目標 <input type="number" id="goal" inputmode="numeric" min="1" placeholder="例：800" style="width:7em"> 字</label> <button type="button" class="secondary" id="clear">消す</button></div>
+  <p id="left" aria-live="polite" hidden></p>
   <div class="stats" aria-live="polite">
     <div>文字数<b id="total">0</b></div>
     <div>改行を除く<b id="nonl">0</b></div>
@@ -9,6 +10,8 @@
     <div>行数<b id="lines">0</b></div>
     <div>段落数<b id="paras">0</b></div>
     <div>原稿用紙（400字）<b id="genko">0枚</b></div>
+    <div>X（旧Twitter）<b id="x">0</b><span class="small">280まで</span></div>
+    <div>半角換算（全角＝2）<b id="half">0</b></div>
     <div>バイト数（UTF-8）<b id="bytes">0</b></div>
   </div>
 </section>
@@ -17,8 +20,29 @@
 <ul>
   <li><strong>レポート・作文の「○○字以内」</strong>：多くの場合は「空白・改行を除く」文字数で数えます。指定があればそれに従ってください。</li>
   <li><strong>原稿用紙の枚数</strong>：20字×20行で、改行したときの残りのマスも使ったものとして数えた目安です。句読点のぶら下げなどは考えていません。</li>
-  <li><strong>X（旧Twitter）</strong>：全角は1文字を2、半角は1として数えるなど独自の数え方があるため、ここでの数とは違うことがあります。</li>
+  <li><strong>X（旧Twitter）の投稿</strong>：「X」の数が280までなら、無料のアカウントでも1回で投稿できます。日本語だけなら140字です。</li>
+  <li><strong>「全角○文字・半角○文字まで」の入力欄</strong>：「半角換算」の数を見ます。全角20文字までなら、半角換算で40までです。</li>
 </ul>
+
+<h2>文字数の目安の早見表</h2>
+<!--gen:mojisu-table-->
+<p>声に出して読む時間は、速さを変えて<a href="{{base}}speech/">スピーチ・原稿の時間計算</a>で計算できます。手書き用の<a href="{{base}}yoshi/">原稿用紙</a>も印刷できます。</p>
+
+<h2>「○字以内」「○字程度」の考え方</h2>
+<ul>
+  <li><strong>○字以内</strong>：その字数を1字でも超えないようにします。8〜9割以上を目安に書くとよい、とよくいわれます。</li>
+  <li><strong>○字程度・○字前後</strong>：はっきりした決まりはありませんが、上下1割くらいに収めるのが無難です。800字程度なら、720〜880字です。</li>
+  <li><strong>○字以上</strong>：その字数に届くまで書きます。</li>
+</ul>
+<p>句読点やかっこは、ふつう1字に数えます。空白や改行を数えるかどうかは、提出先の決まりを確かめてください。</p>
+
+<h2>Xの文字数の数え方</h2>
+<ul>
+  <li>ひらがな・漢字などは1字を2、半角の英数字は1と数え、合わせて280までです。</li>
+  <li>絵文字は1個で2です。</li>
+  <li><code>https://</code> から始まるURLは、長さに関係なく23です。「example.com」のように <code>https://</code> を省いた書き方もXでは23になりますが、ここでは文字のまま数えます。</li>
+</ul>
+<p class="small">Xが公開している数え方の設定（twitter-text 3.1.0）で確認しました。有料プランでは、もっと長い投稿ができます。</p>
 
 <h2>数え方のルール</h2>
 <ul>
@@ -29,13 +53,15 @@
 
 <h2>よくある質問</h2>
 <dl class="faq">
+  <dt>Wordの文字数と違うのはなぜですか？</dt>
+  <dd>Wordの「単語数」は、英単語をまとめて1つと数えます。英単語が入った文章では、1文字ずつ数えるこのツールのほうが多くなります。Wordの「文字数（スペースを含めない）」のほうが、このツールの「空白・改行を除く」に近い数です。</dd>
   <dt>入力した文章はどこかに保存されますか？</dt>
   <dd>いいえ。数えるのはブラウザの中だけで、文章は送信も保存もしません。</dd>
 </dl>
 
 <script type="module">
-import { countText } from '{{base}}assets/js/lib/mojisu.js';
-import { $ } from '{{base}}assets/js/ui.js';
+import { countText, X_MAX } from '{{base}}assets/js/lib/mojisu.js';
+import { $, num } from '{{base}}assets/js/ui.js';
 const ta = $('#text');
 function run() {
   const r = countText(ta.value);
@@ -45,8 +71,14 @@ function run() {
   $('#lines').textContent = r.lines.toLocaleString();
   $('#paras').textContent = r.paragraphs.toLocaleString();
   $('#genko').textContent = `${r.genkoPages}枚`;
+  $('#x').textContent = r.x.toLocaleString();
+  $('#x').style.color = r.x > X_MAX ? '#b3261e' : '';
+  $('#half').textContent = r.half.toLocaleString();
+  const goal = num($('#goal').value), left = $('#left');
+  left.hidden = !(Number.isInteger(goal) && goal > 0 && goal <= 1000000);
+  if (!left.hidden) { const d = goal - r.withoutSpaces; left.innerHTML = `${goal.toLocaleString()}字まで：${d >= 0 ? `<strong>あと${d.toLocaleString()}字</strong>` : `<strong class="error">${(-d).toLocaleString()}字オーバー</strong>`}（${Math.floor((r.withoutSpaces / goal) * 100)}%。空白・改行を除いた字数）`; }
   $('#bytes').textContent = r.utf8Bytes.toLocaleString();
 }
-ta.addEventListener('input', run);
+ta.addEventListener('input', run); $('#goal').addEventListener('input', run);
 $('#clear').addEventListener('click', () => { ta.value = ''; run(); ta.focus(); });
 </script>

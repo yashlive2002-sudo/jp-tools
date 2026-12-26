@@ -1,7 +1,7 @@
 <section class="tool" id="tool">
   <div class="tabs" role="tablist">
     <button type="button" data-tab="between">日付から日付まで</button>
-    <button type="button" data-tab="add">○日後・○日前</button>
+    <button type="button" data-tab="add">○日後・○か月後</button>
   </div>
   <div data-panel="between">
     <div class="row"><label>開始日 <input type="date" id="a"></label></div>
@@ -11,9 +11,11 @@
   <div data-panel="add">
     <div class="row"><label>基準日 <input type="date" id="c"></label></div>
     <div class="row">
-      <label><input type="number" id="n" inputmode="numeric" value="100" min="0" max="1000000"> 日</label>
+      <label><input type="number" id="n" inputmode="numeric" value="100" min="0" max="1000000"></label>
+      <select id="unit" aria-label="単位"><option value="d">日</option><option value="w">週間</option><option value="m">か月</option><option value="y">年</option></select>
       <select id="dir" aria-label="後か前か"><option value="1">後</option><option value="-1">前</option></select>
     </div>
+    <div class="row"><label><input type="checkbox" id="first"> 基準日を1日目として数える（「100日目」など）</label></div>
   </div>
   <div class="result" id="out" aria-live="polite"></div>
 </section>
@@ -21,8 +23,20 @@
 <h2>使い方</h2>
 <ul>
   <li><strong>日付から日付まで</strong>：2つの日付の間が何日あるかを出します。週や月に直した目安も出ます。</li>
-  <li><strong>○日後・○日前</strong>：基準日から指定した日数だけ進めた（戻した）日付と曜日を出します。</li>
+  <li><strong>○日後・○か月後</strong>：基準日から、日・週間・か月・年の単位で進めた（戻した）日付と曜日を出します。</li>
 </ul>
+
+<h2>日数を週・月・年に直した早見表</h2>
+<!--gen:days-table-->
+
+<h2>「1か月後」は何日？</h2>
+<p>1月15日の1か月後は2月15日のように、<strong>次の月の同じ日</strong>です。30日後とは1〜3日ずれることがあります。</p>
+<p>同じ日がない月は、その月の最後の日にします。1月31日の1か月後は2月28日（うるう年は29日）です。</p>
+<!--gen:days-month-->
+
+<h2>「100日目」と「100日後」は1日違う</h2>
+<p>生まれた日や記念日を1日目とすると、100日目は<strong>99日後</strong>です。お食い初め（生後100日ごろ）や「付き合って100日」は、1日目から数えることが多いので、「基準日を1日目として数える」にチェックを入れてください。</p>
+<p>四十九日や年忌の日取りは、<a href="{{base}}hoyo/">四十九日・法要の日程計算</a>でまとめて出せます。</p>
 
 <h2>「初日を含める」とは</h2>
 <p>例えば1月1日から1月3日までは、差は2日ですが、1日・2日・3日と数えると3日間です。</p>
@@ -41,7 +55,7 @@
 </dl>
 
 <script type="module">
-import { parseISODate, daysBetween, addDays, formatISO, weekday } from '{{base}}assets/js/lib/dates.js';
+import { parseISODate, daysBetween, addDays, shiftMonths, formatISO, weekday } from '{{base}}assets/js/lib/dates.js';
 import { $, num, tabs, todayISO, showError } from '{{base}}assets/js/ui.js';
 tabs($('#tool'));
 const out = $('#out');
@@ -57,14 +71,19 @@ function between() {
 }
 function add() {
   const c = parseISODate($('#c').value), n = num($('#n').value);
-  if (c === null || !Number.isInteger(n)) return showError(out, '基準日と日数（整数）を入れてください。');
-  if (n < 0 || n > 1000000) return showError(out, '日数は0〜1,000,000の整数で入れてください。');
-  const t = addDays(c, n * Number($('#dir').value));
-  if (t < Date.UTC(1000, 0, 1) || t > Date.UTC(9999, 11, 31)) return showError(out, '計算結果が西暦1000年〜9999年の範囲を超えます。日数を小さくしてください。');
-  out.innerHTML = `<span class="big">${fmt(t)}</span><br>${fmt(c)}の${n}日${$('#dir').value === '1' ? '後' : '前'}`;
+  if (c === null || !Number.isInteger(n)) return showError(out, '基準日と数（整数）を入れてください。');
+  if (n < 0 || n > 1000000) return showError(out, '0〜1,000,000の整数で入れてください。');
+  const u = $('#unit').value, k = Number($('#dir').value), unit = { d: '日', w: '週間', m: 'か月', y: '年' }[u];
+  const first = $('#first').checked && (u === 'd');
+  $('#first').disabled = u !== 'd';
+  if (first && n < 1) return showError(out, '1日目として数えるときは、1以上を入れてください。');
+  const steps = first ? n - 1 : n;
+  const t = u === 'd' ? addDays(c, steps * k) : u === 'w' ? addDays(c, n * 7 * k) : shiftMonths(c, n * k * (u === 'y' ? 12 : 1));
+  if (t < Date.UTC(1000, 0, 1) || t > Date.UTC(9999, 11, 31)) return showError(out, '計算結果が西暦1000年〜9999年の範囲を超えます。数を小さくしてください。');
+  out.innerHTML = `<span class="big">${fmt(t)}</span><br>${fmt(c)}${first ? `を1日目として${k > 0 ? '' : 'さかのぼって'}${n}日目` : `の${n}${unit}${k > 0 ? '後' : '前'}`}${u === 'd' ? '' : `（${Math.abs(daysBetween(c, t)).toLocaleString()}日）`}`;
 }
 ['#a', '#b', '#inc'].forEach((s) => $(s).addEventListener('input', between));
-['#c', '#n', '#dir'].forEach((s) => $(s).addEventListener('input', add));
+['#c', '#n', '#dir', '#unit', '#first'].forEach((s) => $(s).addEventListener('input', add));
 document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => (b.dataset.tab === 'add' ? add() : between())));
 between();
 </script>
