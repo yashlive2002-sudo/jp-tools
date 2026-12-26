@@ -1,0 +1,96 @@
+<section class="tool">
+  <div class="row"><label>いつの保険料？ <select id="year"><option value="2026">2026年度（2025年の収入）</option><option value="2027">2027年度の見込み（2026年の収入）</option></select></label></div>
+  <div class="row"><label>住んでいる都道府県 <select id="pref"><option value="tokyo">東京都</option><option value="hyogo">兵庫県</option><option value="own">ほか（率を入れる）</option></select></label></div>
+  <div id="own" hidden>
+    <p class="small">「（都道府県の名前） 後期高齢者医療 保険料率 令和8年度」で検索すると見つかります。</p>
+    <div class="row"><label>医療分の所得割 <input type="number" id="r1" inputmode="decimal" min="0" step="0.01" style="width:5em"> %</label> <label>均等割 <input type="number" id="k1" inputmode="numeric" min="0" style="width:6em"> 円</label></div>
+    <div class="row"><label>子ども分の所得割 <input type="number" id="r2" inputmode="decimal" min="0" step="0.01" style="width:5em"> %</label> <label>均等割 <input type="number" id="k2" inputmode="numeric" min="0" style="width:6em"> 円</label></div>
+  </div>
+  <div class="row"><label>本人の年金の年収 <input type="number" id="nen" inputmode="decimal" value="180" min="0" step="any" style="width:7em"> 万円</label></div>
+  <p class="small">遺族年金・障害年金は入れません。税金や保険料が引かれる前の額を入れます。</p>
+  <div class="row"><label>本人の給与の年収 <input type="number" id="pay" inputmode="decimal" placeholder="0" min="0" step="any" style="width:7em"> 万円</label></div>
+  <div class="row"><label>本人のほかの所得 <input type="number" id="oth" inputmode="decimal" placeholder="0" min="0" step="any" style="width:6em"> 万円</label></div>
+  <div class="row"><label>同じ世帯の家族 <select id="who"><option value="none">いない・住民票の世帯が別</option><option value="spouse">75歳以上の配偶者がいる</option><option value="head">世帯主は75歳未満の家族</option></select></label></div>
+  <div id="fam" hidden>
+    <div class="row"><label>その人の年金の年収 <input type="number" id="nen2" inputmode="decimal" placeholder="0" min="0" step="any" style="width:7em"> 万円</label></div>
+    <div class="row"><label>その人の給与の年収 <input type="number" id="pay2" inputmode="decimal" placeholder="0" min="0" step="any" style="width:7em"> 万円</label></div>
+  </div>
+  <div class="row"><label><input type="checkbox" id="dep"> 75歳になる前の日まで、会社などの健康保険の扶養に入っていた</label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>75歳になると、それまでの健康保険から<strong>後期高齢者医療制度</strong>に移り、保険料を1人ずつ納めます。前の年の年金や給与から、<strong>1年分とひと月あたりの保険料</strong>の目安を計算します。</p>
+
+<h2>年金の額別・保険料の早見表（1人暮らし・2026年度）</h2>
+<!--gen:kouki-table-->
+
+<h2>保険料の決まり方</h2>
+<ul>
+  <li><strong>均等割</strong>：全員が同じ額。所得が少ない世帯は7割・5割・2割の軽減があります</li>
+  <li><strong>所得割</strong>：前の年の所得から43万円を引いた額に、率を掛けます</li>
+  <li>2026年度から「子ども・子育て支援金分」が加わりました。1年の上限は、医療分85万円と子ども分2万1,000円を合わせて87万1,000円です</li>
+</ul>
+<p>率は都道府県ごとに決まり、<strong>2年に1度</strong>見直されます。同じ都道府県なら、市区町村が違っても原則として同じです。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>2026・2027年度</th><th>東京都</th><th>兵庫県</th></tr></thead>
+  <tbody>
+    <tr><th>医療分</th><td>53,300円<br>＋所得の9.88%</td><td>58,427円<br>＋所得の10.77%</td></tr>
+    <tr><th>子ども分</th><td>1,300円<br>＋所得の0.26%</td><td>1,351円<br>＋所得の0.24%</td></tr>
+  </tbody>
+</table></div>
+
+<h2>均等割が安くなる世帯</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>軽減</th><th>世帯の所得の合計</th></tr></thead>
+  <tbody>
+    <tr><th>7割</th><td>43万円以下</td></tr>
+    <tr><th>5割</th><td>43万円 ＋ 31万円 × 75歳以上の人数 以下</td></tr>
+    <tr><th>2割</th><td>43万円 ＋ 57万円 × 75歳以上の人数 以下</td></tr>
+  </tbody>
+</table></div>
+<ul>
+  <li>65歳以上の年金は、110万円を引いた所得から、さらに15万円を引いて判定します。1人暮らしで年金だけなら、<strong>168万円までが7割軽減</strong>です</li>
+  <li>給与や年金の収入がある人が2人以上いる世帯は、2人目から1人につき10万円を足した額で判定します</li>
+  <li>7割軽減の人の医療分は、2026・2027年度だけ7.2割軽減です</li>
+  <li><strong>世帯主の所得も判定に入ります</strong>。子どもが世帯主で収入が多いと、本人の年金が少なくても軽減されないことがあります</li>
+</ul>
+
+<h2>会社の健康保険の扶養だった人</h2>
+<p>75歳になる前の日まで、子どもや配偶者の会社の健康保険の扶養に入っていた人は、<strong>最初の2年間は均等割が5割軽減、所得割はなし</strong>です。東京都なら年27,200円です。国民健康保険だった人は対象になりません。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>いつから払いますか？</dt>
+  <dd>75歳の誕生日の月の分からです。はじめは納付書や口座振替で払い、しばらくすると年金からの天引きに変わる人が多くいます。</dd>
+  <dt>夫が75歳になったら、扶養されていた妻はどうなりますか？</dt>
+  <dd>夫が会社の健康保険から抜けるため、75歳未満の妻は扶養から外れ、自分で国民健康保険などに入ります。<a href="{{base}}kokuho/">国民健康保険料の計算</a>で見積もっておきましょう。</dd>
+  <dt>窓口で払う割合も変わりますか？</dt>
+  <dd>原則1割で、所得によって2割か3割です。<a href="{{base}}madoguchi/">医療費の窓口負担の計算</a>で確かめられます。</dd>
+  <dt>介護保険料も一緒ですか？</dt>
+  <dd>別にかかります。65歳からは市区町村に介護保険料を納めていて、75歳になっても続きます。</dd>
+  <dt>株の利益を申告すると、保険料は上がりますか？</dt>
+  <dd>源泉徴収ありの特定口座なら、申告しなければ保険料には影響しません。税金を取り戻すために申告すると、所得に含まれて保険料や窓口負担が上がることがあります。</dd>
+</dl>
+<p class="small">出典（2026年12月に確認）：<a href="https://www.city.tokyo-nakano.lg.jp/kurashi/koukikourei/santei.html" rel="noopener">中野区 後期高齢者医療制度 保険料の算定方法</a>（東京都の率） ・ <a href="https://www.nishi.or.jp/kurashi/iryoseido/hokenryo/h28-29hokenryo.html" rel="noopener">西宮市 令和8・9年度の保険料率</a>（兵庫県の率） ・ <a href="https://www.nishi.or.jp/kurashi/iryoseido/hokenryo/koreikeigen.html" rel="noopener">西宮市 保険料の軽減</a>。目安の計算です。正しい額は、7月ごろに届く通知書で確かめてください。</p>
+
+<script type="module">
+import { kouki, PREFS } from '{{base}}assets/js/lib/kouki.js';
+import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out'), v0 = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value)), man = (s) => Math.round(v0(s) * 10000);
+function run() {
+  const pref = $('#pref').value, who = $('#who').value; $('#own').hidden = pref !== 'own'; $('#fam').hidden = who === 'none';
+  try {
+    const rates = pref === 'own' ? { iryo: [v0('#r1'), v0('#k1')], kodomo: [v0('#r2'), v0('#k2')] } : PREFS[pref];
+    if (pref === 'own' && !rates.iryo[1]) { out.textContent = '率と均等割を入れると、ここに保険料が出ます。'; return; }
+    const other = { pension: man('#nen2'), salary: man('#pay2') }, year = Number($('#year').value);
+    const r = kouki({ me: { pension: man('#nen'), salary: man('#pay'), other: man('#oth') }, spouse: who === 'spouse' ? other : null, head: who === 'head' ? { ...other, age: 'adult' } : null, rates, dependent: $('#dep').checked, year });
+    const name = { iryo: '医療分', kodomo: '子ども分' };
+    out.innerHTML = `1年で <span class="big">約${yen(r.total)}</span><br>ひと月あたり <strong>約${yen(r.month)}</strong>（本人1人分）<br>` +
+      `${r.off ? `均等割は<strong>${r.off}割軽減</strong>${r.off === 7 ? '（医療分は7.2割）' : ''}` : '均等割の軽減はなし'}${r.shotokuOff ? `、所得割は${r.shotokuOff}%軽減（東京都の制度）` : ''}` +
+      `<div class="table-wrap text" style="margin-top:8px"><table><tbody>${r.parts.map((p) => `<tr><th>${name[p.key]}</th><td><strong>${yen(p.total)}</strong>${p.capped ? '（上限）' : ''}<br><span class="small">均等割 ${yen(p.kinto)}<br>所得割 ${yen(p.shotoku)}</span></td></tr>`).join('')}</tbody></table></div>` +
+      `<span class="small">所得割のもとになる所得 ${yen(r.base)}。それぞれ100円未満は切り捨て。${year === 2027 ? '軽減の基準は2026年度のもので計算した見込みです。' : ''}</span>`;
+  } catch (e) { showError(out, e.message); }
+}
+document.querySelector('.tool').addEventListener('input', run);
+run();
+</script>
