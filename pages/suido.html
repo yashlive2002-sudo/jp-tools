@@ -1,0 +1,96 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="bath">お風呂・シャワー</button>
+    <button type="button" role="tab" data-tab="save">節水</button>
+    <button type="button" role="tab" data-tab="bill">請求書から</button>
+  </div>
+  <div class="row" data-panel="bath"><label>湯船のお湯 <input type="number" id="tub" inputmode="decimal" min="0" step="any" value="200" style="width:6em"> L</label></div>
+  <div class="row" data-panel="bath"><label>シャワー <input type="number" id="min" inputmode="decimal" min="0" step="any" value="10" style="width:5em"> 分</label></div>
+  <div class="row" data-panel="save"><label>減らす時間 1日 <input type="number" id="cut" inputmode="decimal" min="0" step="any" value="3" style="width:5em"> 分</label></div>
+  <div class="row" data-panel="bath save"><label>1分に出る水 <input type="number" id="flow" inputmode="decimal" min="0" step="any" value="12" style="width:5em"> L</label></div>
+  <div class="row" data-panel="bath save"><label>水道の単価 <input type="number" id="water" inputmode="decimal" min="0" step="any" value="270" style="width:6em"> 円/m³（下水道も含む）</label></div>
+  <div class="row" data-panel="bath save"><label>お湯を沸かすガス <select id="gas"><option value="city">都市ガス</option><option value="lp">プロパンガス</option><option value="none">計算に入れない（水だけ）</option></select></label></div>
+  <div id="heat" data-panel="bath save">
+    <div class="row"><label>ガスの単価 <input type="number" id="price" inputmode="decimal" min="0" step="any" value="180" style="width:6em"> 円/m³</label></div>
+    <div class="row"><label>水の温度 <input type="number" id="from" inputmode="decimal" min="0" max="40" step="any" value="15" style="width:4.5em"> ℃</label> <label>お湯 <input type="number" id="to" inputmode="decimal" min="0" max="80" step="any" value="41" style="width:4.5em"> ℃</label></div>
+    <div class="row"><label>給湯器の効率 <input type="number" id="eff" inputmode="decimal" min="30" max="100" step="any" value="80" style="width:5em"> %</label></div>
+  </div>
+  <div class="row" data-panel="bill"><label>何の請求 <select id="kind"><option value="水道">水道・下水道</option><option value="ガス">ガス</option></select></label></div>
+  <div class="row" data-panel="bill"><label>請求の額 <input type="number" id="yen" inputmode="numeric" min="0" step="any" value="9900" style="width:7em"> 円</label></div>
+  <div class="row" data-panel="bill"><label>使用量 <input type="number" id="m3" inputmode="decimal" min="0" step="any" value="42" style="width:6em"> m³</label></div>
+  <div class="row" data-panel="bill"><label>何か月分 <select id="months"><option value="1">1か月</option><option value="2" selected>2か月</option></select></label></div>
+  <div class="row" data-panel="bill"><label>基本料金（わかれば） <input type="number" id="base" inputmode="numeric" min="0" step="any" value="" placeholder="0" style="width:6em"> 円</label></div>
+  <div class="row" data-panel="bill"><label>人数 <input type="number" id="people" inputmode="numeric" min="1" step="1" value="2" style="width:4.5em"> 人</label></div>
+  <p class="small">はじめの数字は計算の例です。単価は地域や会社で大きく違うので、検針票を見て書き換えてください。</p>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p><strong>お風呂1回・シャワー1回の水道代とガス代</strong>、節水でいくら減るか、請求書から1m³あたりの単価や1人1日の使用量を計算します。1m³（立方メートル）は1,000Lです。</p>
+
+<h2>シャワーは何分で、湯船1杯分になる？</h2>
+<p>シャワーは1分に約12Lの水が出ます（国土交通省 関東地方整備局・東京都水道局の目安）。湯船が200Lなら、<strong>約17分</strong>で同じ量になります。節水型のシャワーヘッドなら、もっと長く使えます。</p>
+<!--gen:suido-shower-->
+<p>1人が短いシャワーですませるならシャワー、何人かが続けて入るなら湯船のほうが、水もガスも少なくなりやすいといえます。湯船に入って、さらにシャワーも使う場合は、両方を足してください。</p>
+
+<h2>水道の単価の調べかた</h2>
+<p>検針票の「水道料金＋下水道使用料」を使用量で割ると、平均の単価が出ます。ただし、水道には使わなくてもかかる基本料金があり、使う量が増えるほど1m³の値段が上がる地域が多くあります。例として、西宮市の料金（口径20mm・2か月分・税込）です。</p>
+<!--gen:suido-table-->
+<p>節水で減るのは、いちばん上の段階の分からです。そのため、平均の単価で計算した額と、実際に減る額は少し違います。料金表の「いま使っている量の段階」の水道と下水道の単価を足して入れると、実際に近くなります。</p>
+
+<h2>ガス代の計算のしかた</h2>
+<ul>
+  <li>お湯に必要な熱（MJ） ＝ 水の量（L）× 上げる温度（℃）× 4.186 ÷ 1000</li>
+  <li>ガスの量（m³） ＝ 必要な熱 ÷ 給湯器の効率 ÷ ガス1m³の熱量</li>
+</ul>
+<p>例：200Lを15℃から41℃にするには約21.8MJ。都市ガスは1m³で45MJなので、効率80%なら約0.60m³です。プロパンガスは1m³で約100MJと、都市ガスの2倍以上の熱が出ます。1m³の値段だけでは、どちらが安いか比べられません。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>冬にガス代が高くなるのはなぜですか？</dt>
+  <dd>水道の水が冷たくなり、同じお湯を作るのに熱がたくさん必要になるためです。水の温度を25℃から8℃に変えると、41℃のお湯に使うガスは約2倍になります。</dd>
+  <dt>追いだきや保温の分は入っていますか？</dt>
+  <dd>入っていません。水からお湯を1回作る分だけです。冷めたお湯を温め直す分は、水の温度に冷めたときの温度を、湯船の量に残っている量を入れると目安が出ます（水道代は除いて見てください）。</dd>
+  <dt>電気温水器やエコキュートでも使えますか？</dt>
+  <dd>水道代だけなら使えます。ガスは「計算に入れない」を選んでください。電気の分は<a href="{{base}}denki/">電気代の計算</a>で見積もれます。</dd>
+  <dt>単価に消費税は入れますか？</dt>
+  <dd>検針票の請求額（税込）で割れば、税込の単価になります。料金表の単価を入れるときは、税込の数字を使ってください。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>西宮市 <a href="https://www.nishi.or.jp/kurashi/suido/jogesuidoryokin/ryokin.html" rel="noopener">水道料金・下水道使用料</a></li>
+  <li>国土交通省 関東地方整備局 <a href="https://www.ktr.mlit.go.jp/river/bousai/river_bousai00000060.html" rel="noopener">家庭での節水</a>（検索結果で確認）</li>
+  <li>経済産業省の審議会資料（東邦ガス）：13Aの標準熱量45MJ/m³。資源エネルギー庁の統計の改訂案：プロパンガスは約100.5MJ/m³（どちらも検索結果で確認）</li>
+</ul>
+<p class="small">2026年12月確認。都市ガスは13A（標準熱量45MJ/m³）の場合です。プロパンガスの熱量は資料によって少し違います。水が蒸発したり配管で冷めたりする分は入れていない、目安の計算です。</p>
+
+<script type="module">
+import { hotWater, bill } from '{{base}}assets/js/lib/suido.js';
+import { $, num, yen, tabs, showError } from '{{base}}assets/js/ui.js';
+const root = $('#tool'), out = $('#out'); tabs(root);
+let mode = 'bath';
+const v = (s, name) => { if ($(s).value.trim() === '') throw new Error(`${name}を入れてください`); return num($(s).value); };
+const y = (x) => yen(Math.round(x)), f = (x, d = 1) => x.toLocaleString('ja-JP', { maximumFractionDigits: d });
+function run() {
+  const gas = $('#gas').value; $('#heat').hidden = mode === 'bill' || gas === 'none';
+  try {
+    if (mode === 'bill') {
+      const kind = $('#kind').value, r = bill({ yen: v('#yen', '請求の額'), m3: v('#m3', '使用量'), months: Number($('#months').value), people: v('#people', '人数'), base: $('#base').value.trim() === '' ? 0 : num($('#base').value) });
+      out.innerHTML = `平均の単価 1m³あたり <span class="big">${f(r.avg)}円</span><br>${r.unit !== r.avg ? `基本料金を除くと：1m³あたり ${f(r.unit)}円<br>` : ''}1か月：${y(r.month)}${kind === '水道' ? `<br>1人1日：約${f(r.liters, 0)}L` : ''}`;
+      return;
+    }
+    const common = { water: v('#water', '水道の単価'), gas, ...(gas === 'none' ? {} : { from: v('#from', '水の温度'), to: v('#to', 'お湯の温度'), price: v('#price', 'ガスの単価'), eff: v('#eff', '給湯器の効率') }) }, flow = v('#flow', '1分に出る水');
+    if (mode === 'save') {
+      const r = hotWater({ liters: v('#cut', '減らす時間') * flow, ...common });
+      out.innerHTML = `1年で <span class="big">${y(r.total * 365)}</span> 減る<br>1か月：約${y(r.total * 365 / 12)}<br>1日：${f(r.liters)}L・${f(r.total)}円（水道 ${f(r.waterYen)}円${gas === 'none' ? '' : `・ガス ${f(r.gasYen)}円`}）${gas === 'none' ? '' : '<p class="small">お湯を減らす場合です。水だけを減らすときは、ガスを「計算に入れない」にしてください。</p>'}`;
+      return;
+    }
+    const a = hotWater({ liters: v('#tub', '湯船のお湯'), ...common }), b = hotWater({ liters: v('#min', 'シャワーの時間') * flow, ...common });
+    const row = (name, fn) => `<tr><th>${name}</th><td>${fn(a)}</td><td>${fn(b)}</td></tr>`;
+    out.innerHTML = `湯船1回 <span class="big">${y(a.total)}</span><br>シャワー1回 <span class="big">${y(b.total)}</span><div class="table-wrap" style="margin-top:8px"><table><thead><tr><th></th><th>湯船</th><th>シャワー</th></tr></thead><tbody>${row('水の量', (r) => `${f(r.liters)}L`)}${row('水道', (r) => `${f(r.waterYen)}円`)}${gas === 'none' ? '' : row('ガス', (r) => `${f(r.gasYen)}円`)}${row('30回分', (r) => y(r.total * 30))}</tbody></table></div>${b.liters > 0 && flow > 0 ? `<p class="small">シャワー${f(a.liters / flow)}分で、湯船1回と同じ額になります。</p>` : ''}`;
+  } catch (e) { showError(out, e.message); }
+}
+root.addEventListener('input', run);
+root.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.tab; run(); }));
+run();
+</script>

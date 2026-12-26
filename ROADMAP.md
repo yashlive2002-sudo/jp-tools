@@ -36,6 +36,7 @@
 - kaigo、koyokeizoku、kyoiku、jitan、saishushoku（12/26、計算のプログラムを読み直した。問題なし）。kogaku の70歳以上、taishoku の控除の調整、sozoku の小規模宅地は、公的資料の原文と照合して一致
 - shitsugyo、ikuji、izoku、shogai、inshi、gensen、genka、risoku、bmi（12/26、本文と早見表を読み直した。問題なし）、shotokuzei（基礎控除が下がる境目では手取りが減ることを書きもらしていたのを訂正）
 - loan、kuriage、furusato、nenkin、zangyo、yukyu、iryohi、tsumitate、hensachi、sozoku（12/26、本文と早見表の読み直し。sozoku は亡くなる前の贈与の加算の例外（合計100万円）が抜けていたのを追加、ほかは問題なし）
+- shoyo、nenkingaku、fudosan、jikyu、shohizei、kokunen、kabu、jutaku、zaishoku、nencho（12/26、本文と早見表の読み直し。kabu・fudosan は所得が約3億3,000万円を超える人の特例、nenkingaku は2027年9月からの月給の上限の引き上げ、zaishoku は65歳前の高年齢雇用継続給付との調整が抜けていたのを追加、ほかは問題なし）
 
 ## 案
 - 【2028年1月】`juminzei`：令和10年度の住民税（2027年の収入）に題名・説明・入力欄の年を切り替える。`nenshu.js` の控除の更新と一緒に
@@ -79,6 +80,7 @@
 - 日本語の文章の読みやすさチェック
 
 ## 済み
+- 2026-12-26 【2027年8月】`nenkingaku`・`zaishoku`・`tedori`：2027年9月に厚生年金の月給の上限が65万円から68万円に上がる。計算と説明を直す
 - 2026-12-26 【2027年2月】`kyuryobi`：2028年の祝日が発表されたら `holidays.js` に足し、2028年の給料日・年金の支給日の表を加える
 - 2026-12-26 【2027年4月】`touki`：住宅と抵当権の軽減、相続の100万円以下の土地の免税は2027年3月31日まで。延長されたかを国税庁 No.7191 で確認し、`touki.js` の later と説明を直す
 - 2026-12-26 まとめ記事には `short`（トップページのボタンに出す10字以内の名前）が必要

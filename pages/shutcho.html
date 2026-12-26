@@ -1,0 +1,65 @@
+<section class="tool" id="tool">
+  <div class="row"><label>日当 1日 <input type="number" id="daily" inputmode="numeric" min="0" step="any" value="2000" style="width:7em"> 円</label> <label>× <input type="number" id="days" inputmode="decimal" min="0" step="0.5" value="2" style="width:4.5em"> 日</label></div>
+  <div class="row"><label>宿泊費 1泊 <input type="number" id="hotel" inputmode="numeric" min="0" step="any" value="9000" style="width:7em"> 円</label> <label>× <input type="number" id="nights" inputmode="numeric" min="0" step="1" value="1" style="width:4.5em"> 泊</label></div>
+  <div class="row"><label>交通費など、払ったもの（1行に1つ）<br><textarea id="items" rows="4" style="width:100%">新幹線 14,000×2
+タクシー 1,800</textarea></label></div>
+  <div class="row"><label>自分の車 <input type="number" id="km" inputmode="decimal" min="0" step="any" value="" placeholder="0" style="width:5em"> km</label> <label>× <input type="number" id="kmYen" inputmode="decimal" min="0" step="any" value="" placeholder="0" style="width:4.5em"> 円/km</label></div>
+  <div class="row"><label>先に受け取ったお金（仮払い） <input type="number" id="advance" inputmode="numeric" min="0" step="any" value="30000" style="width:7em"> 円</label></div>
+  <p class="small">金額は計算の例です。日当や宿泊費は、会社の旅費規程の額を入れてください。</p>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>出張の<strong>日当・宿泊費・交通費の合計と、仮払いとの差額</strong>を計算します。会社から受け取る額か、返す額かがわかります。同じ金額が何回かあるときは「14,000×2」のように書けます。</p>
+
+<h2>計算のしかた</h2>
+<ul>
+  <li>旅費の合計 ＝ 日当 × 日数 ＋ 宿泊費 × 泊数 ＋ 交通費など</li>
+  <li>差額 ＝ 旅費の合計 − 仮払い（プラスなら受け取る、マイナスなら返す）</li>
+</ul>
+<p>例：1泊2日で、日当2,000円、宿泊費9,000円、新幹線の往復28,000円、タクシー1,800円なら、合計は 4,000 ＋ 9,000 ＋ 29,800 ＝ <strong>42,800円</strong>。仮払いが30,000円なら、12,800円を受け取ります。</p>
+
+<h2>日当・宿泊費の決まりかた</h2>
+<p>日当の額や、出すかどうかは、法律では決まっていません。会社の旅費規程で決まります。確かめておきたいのは次の点です。</p>
+<div class="table-wrap text"><table>
+  <thead><tr><th>項目</th><th>よくある決めかた</th></tr></thead>
+  <tbody><tr><th>日数</th><td>出発の日と帰る日を1日ずつ数える。午後の出発や日帰りは半日分（0.5日）にする会社もある</td></tr><tr><th>宿泊費</th><td>決まった額を出す「定額」と、実際に払った額を出す「実費」がある。実費なら上限がないかも見る</td></tr><tr><th>自分の車</th><td>走った距離に、1kmあたりの額をかける。高速代と駐車場代は、別に足すことが多い</td></tr></tbody>
+</table></div>
+
+<h2>日当に税金はかかる？</h2>
+<p>出張のための旅費や日当は、<strong>その出張に通常必要と認められる範囲なら、所得税がかかりません</strong>。給料とは別のお金なので、引かれずにそのまま受け取れます。範囲を超える分は、給料と同じように税金の対象になります。</p>
+<p>会社の消費税では、通常必要と認められる国内の出張旅費・宿泊費・日当は、社員からインボイスをもらえなくても、決まった事項を書いた帳簿を残せば仕入税額控除を受けられます。会社がホテルなどに直接払う分は、原則としてインボイスが必要です。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>個人事業主は、自分に日当を出せますか？</dt>
+  <dd>自分に払う日当は、経費になりません。実際に払った交通費や宿泊費を経費にします。</dd>
+  <dt>領収書がない交通費はどうしますか？</dt>
+  <dd>電車やバスのように領収書をもらいにくいものは、日付・区間・金額・用件を書いた精算書で認める会社が多くあります。会社の決まりに合わせてください。</dd>
+  <dt>朝食つきのホテルでは、日当は減りますか？</dt>
+  <dd>会社によります。食事の分を差し引く決まりがあれば、日当の額を引いたあとの数字に変えて計算してください。</dd>
+  <dt>入力した内容はどこかに送られますか？</dt>
+  <dd>いいえ。計算はお使いのブラウザの中だけで行います。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/gensen/2508.htm" rel="noopener">No.2508 給与所得となるもの</a></li>
+  <li>国税庁 質疑応答事例 <a href="https://www.nta.go.jp/law/shitsugi/shohi/18/08.htm" rel="noopener">出張旅費、宿泊費、日当等に係る仕入税額控除の適用要件</a></li>
+</ul>
+<p class="small">2026年12月確認。1円未満は四捨五入しています。</p>
+
+<script type="module">
+import { parseItems, settle } from '{{base}}assets/js/lib/shutcho.js';
+import { $, num, yen, showError, esc } from '{{base}}assets/js/ui.js';
+const root = $('#tool'), out = $('#out');
+const z = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
+function run() {
+  try {
+    const items = parseItems($('#items').value), advance = z('#advance');
+    const r = settle({ days: z('#days'), daily: z('#daily'), nights: z('#nights'), hotel: z('#hotel'), km: z('#km'), kmYen: z('#kmYen'), items, advance });
+    const rows = [['日当', r.daily], ['宿泊費', r.hotel], ...items.map((x) => [esc(x.name), x.yen]), ['自分の車', r.car]].filter((x) => x[1] > 0);
+    out.innerHTML = `${advance === 0 ? '受け取る額' : r.diff > 0 ? '会社から受け取る' : r.diff < 0 ? '会社に返す' : '差額なし'} <span class="big">${yen(Math.abs(r.diff))}</span><div class="table-wrap" style="margin-top:8px"><table><tbody>${rows.map(([a, b]) => `<tr><th>${a}</th><td>${yen(b)}</td></tr>`).join('')}<tr><th>合計</th><td><strong>${yen(r.total)}</strong></td></tr>${advance ? `<tr><th>仮払い</th><td>−${yen(advance)}</td></tr>` : ''}</tbody></table></div>`;
+  } catch (e) { showError(out, e.message); }
+}
+root.addEventListener('input', run); run();
+</script>

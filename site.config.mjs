@@ -113,6 +113,8 @@ export const keywords = {
   loan: '家 マンション 返済 金利 借入 住宅',
   kuriage: '住宅ローン 返済 期間短縮 利息 繰り上げ返済',
   shohizei: '税込 税抜 10% 8% 軽減税率',
+  suido: '水道料金 ガス料金 シャワー1回 お風呂1回 湯船 節水 下水道 プロパン 都市ガス 立方メートル 光熱費 給湯 水道代 ガス代',
+  shutcho: '出張 日当 旅費 精算 宿泊費 仮払い 立て替え 交通費 経費 旅費規程 出張費',
   denki: '電力 kwh ワット エアコン 暖房 家電 電気料金',
   nenpi: '車 ドライブ 高速 通勤手当 リットル',
   warikan: '飲み会 会計 幹事 忘年会',
@@ -179,7 +181,7 @@ export const keywords = {
 };
 
 // 入力をリンクにするボタンを出さないツール。名前やパスワードなど、他人に渡すと困る入力や長い文章が入るもの。
-export const noShare = ['gyoji', 'rosai', 'jifu', 'kaigohoken', 'jido', 'hikazei', 'ninshin', 'ryoshu', 'taisen', 'touban', 'bingo', 'sekigae', 'amida', 'password', 'qr', 'kuji', 'mojisu', 'romaji', 'seiri', 'sabun', 'speech', 'zenhan'];
+export const noShare = ['shutcho', 'gyoji', 'rosai', 'jifu', 'kaigohoken', 'jido', 'hikazei', 'ninshin', 'ryoshu', 'taisen', 'touban', 'bingo', 'sekigae', 'amida', 'password', 'qr', 'kuji', 'mojisu', 'romaji', 'seiri', 'sabun', 'speech', 'zenhan'];
 
 /** トップページで、分類ごとに先に見せるツール（8個まで表示し、残りは「ほか○個を表示」で開く）。 */
 export const picks = ['tedori', 'nenshu', 'zangyo', 'kabe', 'taishoku', 'jikyu', 'yukyu', 'shoyo', 'shohizei', 'furusato', 'juminzei', 'iryohi', 'shotokuzei', 'nencho', 'sozoku', 'kotei', 'nenkingaku', 'nenkintedori', 'nenkin', 'kaigohoken', 'jido', 'shitsugyo', 'ikuji', 'shobyo', 'kogaku', 'kokuho', 'sankyu', 'jifu', 'loan', 'kariire', 'tsubo', 'chintai', 'jutaku', 'kuriage', 'karikae', 'tsumitate', 'warikan', 'nenpi', 'denki', 'fire', 'kakei', 'tanka', 'risoku', 'age', 'wareki', 'days', 'jikan', 'eigyobi', 'yakudoshi', 'calendar', 'gakureki', 'rokuyo', 'percent', 'hayasa', 'tani', 'menseki', 'heikin', 'hiritsu', 'bunsu', 'ryori', 'kuji', 'sekigae', 'hensachi', 'drill', 'amida', 'taisen', 'calprint', 'bingo'];
@@ -212,7 +214,7 @@ export const related = {
   kariire: ['loan', 'jutaku', 'kuriage', 'nenshu', 'chintai', 'kotei', 'karikae'],
   ninshin: ['sankyu', 'ikuji', 'days', 'iryohi', 'age', 'jido', 'gyoji'],
   hoyo: ['sozoku', 'izoku', 'days', 'wareki', 'calendar', 'rokuyo'],
-  ryoshu: ['inshi', 'shohizei', 'jigyo', 'gensen', 'kanjisu'],
+  ryoshu: ['inshi', 'shohizei', 'jigyo', 'gensen', 'kanjisu', 'shutcho'],
   taisen: ['amida', 'kuji', 'timer', 'bingo', 'touban'],
   touban: ['sekigae', 'jikanwari', 'amida', 'calprint', 'taisen'],
   bingo: ['kuji', 'amida', 'warikan', 'timer', 'sekigae', 'taisen'],
@@ -229,7 +231,7 @@ export const related = {
   jikanwari: ['calprint', 'drill', 'jikan', 'timer', 'amida', 'mochimono', 'yoshi', 'sekigae', 'seiseki', 'touban'],
   daiyobi: ['calendar', 'calprint', 'eigyobi', 'days', 'rokuyo'],
   calprint: ['calendar', 'daiyobi', 'drill', 'kami', 'jikanwari', 'mochimono', 'yoshi', 'touban'],
-  chintai: ['tsubo', 'tedori', 'kakei', 'loan', 'naiso', 'mochimono'],
+  chintai: ['tsubo', 'tedori', 'kakei', 'loan', 'naiso', 'mochimono', 'suido'],
   saishushoku: ['shitsugyo', 'kyoiku', 'taishoku', 'tedori', 'koyokeizoku'],
   kami: ['aspect', 'tani', 'hiritsu', 'menseki', 'calprint', 'yoshi'],
   drill: ['bunsu', 'timer', 'yakusu', 'kuji', 'calprint', 'jikanwari', 'yoshi'],
@@ -244,7 +246,7 @@ export const related = {
   calendar: ['eigyobi', 'days', 'yukyu', 'wareki', 'yakudoshi', 'daiyobi', 'calprint', 'rokuyo', 'tsuki', 'kyuryobi'],
   tanka: ['percent', 'shohizei', 'warikan', 'rieki', 'kakei', 'point', 'ryori', 'bunkiten'],
   suimin: ['jikan', 'timer', 'taisha', 'alcohol'],
-  kakei: ['tedori', 'tsumitate', 'denki', 'tanka', 'ribo', 'point', 'chintai', 'jido'],
+  kakei: ['tedori', 'tsumitate', 'denki', 'tanka', 'ribo', 'point', 'chintai', 'jido', 'suido'],
   bunsu: ['yakusu', 'hiritsu', 'percent', 'shinsu', 'roman', 'drill', 'niji'],
   roman: ['shinsu', 'wareki', 'bunsu', 'kanjisu'],
   jitan: ['ikuji', 'tedori', 'sankyu', 'nenkingaku'],
@@ -293,8 +295,8 @@ export const related = {
   inshi: ['shohizei', 'loan', 'fudosan', 'sozoku', 'percent', 'kanjisu', 'ryoshu', 'kei', 'touki'],
   tsumitate: ['kuriage', 'nenkingaku', 'zoyo', 'kabu', 'risoku', 'kakei', 'jido', 'bukka', 'fire'],
   jikan: ['zangyo', 'hayasa', 'jikyu', 'days', 'jisa', 'speech', 'baito'],
-  nenpi: ['warikan', 'denki', 'genka', 'tedori', 'percent', 'tsukin', 'kei'],
-  tsukin: ['tedori', 'nenpi', 'nenshu', 'nencho', 'shotokuzei', 'kei'],
+  nenpi: ['warikan', 'denki', 'genka', 'tedori', 'percent', 'tsukin', 'kei', 'suido', 'shutcho'],
+  tsukin: ['tedori', 'nenpi', 'nenshu', 'nencho', 'shotokuzei', 'kei', 'shutcho'],
   hensachi: ['heikin', 'percent', 'wareki', 'mojisu', 'drill', 'seiseki'],
   shoyo: ['tedori', 'nenshu', 'furusato', 'tsumitate', 'jikyu'],
   tedori: ['shoyo', 'nenshu', 'juminzei', 'zangyo', 'jikyu', 'furusato', 'shobyo', 'kakei', 'jitan', 'kabe', 'tsukin', 'rosai', 'kyuryobi'],
@@ -315,11 +317,13 @@ export const related = {
   loan: ['kuriage', 'jutaku', 'nenshu', 'tsumitate', 'tsubo', 'ribo', 'chintai', 'kariire', 'kotei', 'karikae', 'touki'],
   kuriage: ['loan', 'jutaku', 'tsumitate', 'nenshu', 'taishoku', 'kariire', 'karikae'],
   shohizei: ['percent', 'inshi', 'gensen', 'warikan', 'rieki', 'tanka', 'ryoshu'],
-  denki: ['shohizei', 'nenpi', 'percent', 'tsubo', 'warikan', 'kakei'],
+  suido: ['denki', 'kakei', 'tani', 'nenpi'],
+  shutcho: ['tsukin', 'nenpi', 'ryoshu', 'warikan'],
+  denki: ['shohizei', 'nenpi', 'percent', 'tsubo', 'warikan', 'kakei', 'suido'],
   warikan: ['nenpi', 'percent', 'shohizei', 'days', 'kuji', 'tanka', 'anbun', 'amida', 'sekigae', 'bingo'],
   wareki: ['age', 'gakureki', 'yakudoshi', 'days', 'roman', 'nenreisa', 'calprint', 'hoyo'],
   days: ['eigyobi', 'jikan', 'wareki', 'age', 'timer', 'calendar', 'daiyobi', 'mochimono', 'hoyo', 'ninshin', 'tsuki'],
-  eigyobi: ['days', 'yukyu', 'zangyo', 'wareki', 'calendar', 'daiyobi', 'kyuryobi'],
+  eigyobi: ['days', 'yukyu', 'zangyo', 'wareki', 'calendar', 'daiyobi', 'kyuryobi', 'shutcho'],
   age: ['wareki', 'gakureki', 'yakudoshi', 'nenkin', 'days', 'nenreisa', 'ninshin', 'gyoji'],
   yakudoshi: ['age', 'wareki', 'days', 'nenreisa', 'hoyo', 'rokuyo'],
   percent: ['shohizei', 'warikan', 'hensachi', 'hiritsu', 'rieki', 'tanka', 'point', 'anbun', 'kishaku', 'bunkiten', 'kakuritsu', 'bukka'],
@@ -725,7 +729,7 @@ export const tools = [
     title: '株・投資信託の税金 計算',
     h1: '株・投資信託を売ったときの税金の計算（20.315%・NISA・損失）',
     description: '株や投資信託を売ったときの税金と手元に残る額を計算します。目標の利益から売値を逆算、買い増したときの平均の値段、NISA口座との差、損失の繰り越しに対応。利益ごとの税金の早見表と、確定申告が必要な場合の説明つき。',
-    updated: '2026-12-25',
+    updated: '2026-12-26',
   },
   {
     slug: 'entai',
@@ -773,7 +777,7 @@ export const tools = [
     title: '在職老齢年金の計算',
     h1: '在職老齢年金の計算（働きながらもらう年金はいくら止まる？）',
     description: '厚生年金を受け取りながら働くと、年金がいくら止まるかを計算します。2026年度の基準額65万円に対応。月給とボーナスから止まる額と受け取れる額、止まらずに働ける月給の目安がわかります。給料別の早見表つき。',
-    updated: '2026-12-25',
+    updated: '2026-12-26',
   },
   {
     slug: 'izoku',
@@ -1509,6 +1513,22 @@ export const tools = [
     title: '給料日・支払日の計算（土日祝なら？）',
     h1: '給料日・支払日の計算（土日祝の前倒し・締め日・2027年の一覧）',
     description: '給料日や支払日が土日・祝日に当たるとき、実際に振り込まれる日を計算します。前の営業日・次の営業日を選べて、締め日から対象の期間も表示。2027年の給料日と年金の支給日の一覧つき。',
+    updated: '2026-12-26',
+  },
+  {
+    slug: 'suido',
+    category: 'money',
+    title: '水道代・ガス代の計算（お風呂・シャワー）',
+    h1: '水道代・ガス代の計算（お風呂とシャワー1回・節水・単価）',
+    description: 'お風呂1回・シャワー1回の水道代とガス代を計算して比べます。節水で1年にいくら減るか、検針票の請求額から1m³あたりの単価や1人1日の使用量も。都市ガス・プロパンガスに対応。',
+    updated: '2026-12-26',
+  },
+  {
+    slug: 'shutcho',
+    category: 'work',
+    title: '出張の日当・旅費の精算',
+    h1: '出張旅費の精算の計算（日当・宿泊費・交通費と仮払いの差額）',
+    description: '出張の日当・宿泊費・交通費を合計し、仮払いとの差額を計算します。会社から受け取る額か、返す額かがすぐわかります。日当に税金がかからない範囲や、日数の数えかたの説明つき。',
     updated: '2026-12-26',
   },
 ];
