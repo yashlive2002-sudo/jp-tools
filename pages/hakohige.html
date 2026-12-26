@@ -1,0 +1,61 @@
+<section class="tool" id="tool">
+  <label>数字（改行・空白・カンマで区切る） <textarea id="a" rows="4" style="min-height:0;height:6.5em">42 55 58 61 64 67 70 73 78 91</textarea></label>
+  <label>くらべる数字（なくてもよい） <textarea id="b" rows="2" style="min-height:0;height:4.8em" placeholder="2つ目のグループ。入れると、箱ひげ図が2つ並びます"></textarea></label>
+  <div class="row"><label>階級の幅（空なら自動） <input type="number" id="w" step="any" min="0" inputmode="decimal" style="width:6em"></label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>数字を入れると、<strong>四分位数と箱ひげ図、度数分布表とヒストグラム</strong>を作ります。並べかえも自動です。2つのグループの箱ひげ図を並べて、ちらばりを比べることもできます。</p>
+
+<h2>四分位数の求めかた</h2>
+<p>例：42、55、58、61、64、67、70、73、78、91 の10個</p>
+<ol>
+  <li>小さい順に並べる</li>
+  <li><strong>第2四分位数（中央値）</strong>：10個なので、5番目と6番目の平均。(64 ＋ 67) ÷ 2 ＝ <strong>65.5</strong></li>
+  <li><strong>第1四分位数</strong>：前半の5個（42〜64）の真ん中で <strong>58</strong></li>
+  <li><strong>第3四分位数</strong>：後半の5個（67〜91）の真ん中で <strong>73</strong></li>
+  <li><strong>四分位範囲</strong>：73 − 58 ＝ <strong>15</strong></li>
+</ol>
+<p>個数が奇数のときは、真ん中の値を、前半にも後半にも入れずに分けます。9個なら、5番目が中央値で、前の4個と後ろの4個に分かれます。</p>
+
+<h2>箱ひげ図の読みかた</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th>場所</th><th>意味</th></tr></thead>
+  <tbody><tr><th>左右のひげの端</th><td>最小値と最大値</td></tr><tr><th>箱の左と右</th><td>第1四分位数と第3四分位数。箱の中に、真ん中の約半分のデータが入る</td></tr><tr><th>箱の中の線</th><td>中央値。平均値ではない</td></tr><tr><th>箱の長さ</th><td>四分位範囲。長いほど、真ん中あたりのちらばりが大きい</td></tr></tbody>
+</table></div>
+<p>箱やひげが長い所は、データが多いのではなく、<strong>広くちらばっている</strong>所です。ひげも箱の半分も、入っているデータの数はどれも全体の約4分の1です。</p>
+
+<h2>度数分布表の言葉</h2>
+<ul>
+  <li><strong>階級</strong>：「50以上60未満」のような区切り。ちょうど60の値は、次の階級に入ります</li>
+  <li><strong>度数</strong>：その階級に入るデータの数</li>
+  <li><strong>相対度数</strong>：度数 ÷ 全体の数。人数が違うクラスどうしを比べるときに使います</li>
+  <li><strong>累積相対度数</strong>：その階級までの相対度数を足したもの。最後は1になります</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>表計算ソフトの答えと違います。</dt>
+  <dd>四分位数には、いくつかの決めかたがあります。このツールは学校で習う方法です。表計算ソフトの QUARTILE.INC や QUARTILE.EXC は、間の値を割合で計算するので、少し違うことがあります。</dd>
+  <dt>外れ値はどう決めますか？</dt>
+  <dd>よく使われる目安は、箱の端から「四分位範囲の1.5倍」より遠い値です。当てはまる値があるときは、結果に表示します。目安なので、取り除くかどうかは理由を考えて決めます。図のひげは、外れ値も含めた最小値と最大値までのばしています。</dd>
+  <dt>平均や標準偏差も知りたいときは？</dt>
+  <dd><a href="{{base}}heikin/">平均・中央値・標準偏差の計算</a>に、同じ数字を貼り付けてください。偏差値は<a href="{{base}}hensachi/">偏差値の計算</a>で出せます。</dd>
+</dl>
+
+<script type="module">
+import { parseNumbers } from '{{base}}assets/js/lib/heikin.js';
+import { quartiles, classes, boxPlot, histogram, fmt } from '{{base}}assets/js/lib/hakohige.js';
+import { $, num, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out'), ROWS = [['最小値', 'min'], ['第1四分位数', 'q1'], ['中央値（第2）', 'q2'], ['第3四分位数', 'q3'], ['最大値', 'max'], ['四分位範囲', 'iqr'], ['範囲', 'range'], ['個数', 'n']];
+const some = (s) => (s.length > 12 ? `${s.slice(0, 5).map(fmt).join('、')}、…、${s.slice(-3).map(fmt).join('、')}` : s.map(fmt).join('、'));
+function run() {
+  try {
+    const xs = parseNumbers($('#a').value), q = quartiles(xs), two = $('#b').value.trim(), r = two ? quartiles(parseNumbers(two)) : null, w = $('#w').value.trim() ? num($('#w').value) : null, c = classes(xs, w);
+    const outs = [[r ? 'A：' : '', q], ...(r ? [['B：', r]] : [])].filter(([, k]) => k.out.length).map(([n, k]) => `<p class="small">${n}外れ値の目安に当てはまる値：${some(k.out)}</p>`).join('');
+    out.innerHTML = `四分位範囲 <span class="big">${fmt(q.iqr)}</span>${r ? `（B は ${fmt(r.iqr)}）` : ''}${boxPlot(r ? [['A', q], ['B', r]] : [['', q]])}<div class="table-wrap"><table>${r ? '<thead><tr><th></th><th>A</th><th>B</th></tr></thead>' : ''}<tbody>${ROWS.map(([n, k]) => `<tr><th>${n}</th><td>${fmt(q[k])}</td>${r ? `<td>${fmt(r[k])}</td>` : ''}</tr>`).join('')}</tbody></table></div>${outs}<ol style="padding-left:1.4em;margin:10px 0;overflow-wrap:anywhere"><li>前半：${some(q.low)}</li>${q.center === null ? '' : `<li>真ん中：${fmt(q.center)}（どちらにも入れない）</li>`}<li>後半：${some(q.high)}</li></ol><p><strong>度数分布表</strong>${r ? '（A）' : ''}　階級の幅 ${fmt(c.width)}</p>${histogram(c)}<div class="table-wrap"><table><thead><tr><th>階級</th><th>度数</th><th>相対度数</th><th>累積</th></tr></thead><tbody>${c.rows.map((x) => `<tr><td>${fmt(x.from)}〜${fmt(x.to)}</td><td>${x.count}</td><td>${x.rel.toFixed(3)}</td><td>${x.cum.toFixed(3)}</td></tr>`).join('')}</tbody></table></div><p class="small">階級は「以上〜未満」です。累積は累積相対度数。${c.top > 1 ? `最頻値（いちばん多い階級の真ん中）は ${c.modes.map(fmt).join('、')}。` : ''}</p>`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+run();
+</script>
