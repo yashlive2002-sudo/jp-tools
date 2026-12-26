@@ -442,6 +442,7 @@ const scenarios = {
   kogaku: async () => '自己負担の目安 92,940円',
   'kogaku#gassan': async (pg) => { await pg.fill('#cost', '20'); await pg.click('#tool [data-panel="u70 mix"] summary'); await pg.fill('#cost2', '20'); await pg.fill('#cost3', '5'); return '33,060円 が戻ります'; },
   'kogaku#o70': async (pg) => { await pg.click('[data-tab="o70"]'); await pg.fill('#stay1', '50'); await pg.click('#tool [data-panel="o70 mix"] summary'); await pg.fill('#out2', '5'); return '自己負担の目安 61,500円'; },
+  'kogaku#75': async (pg) => { await pg.click('[data-tab="o70"]'); await pg.fill('#stay1', '50'); await pg.check('#turn1'); return '自己負担の目安 30,750円'; },
   'kogaku#mix': async (pg) => { await pg.click('[data-tab="mix"]'); return '世帯の自己負担の目安 94,940円'; },
   'kogaku#old': async (pg) => { await pg.selectOption('#period', 'old'); return '自己負担の目安 87,430円'; },
   'kogaku#many': async (pg) => { await pg.check('#many'); return '自己負担の目安 44,400円'; },

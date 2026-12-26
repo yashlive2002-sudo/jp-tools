@@ -22,12 +22,14 @@ export function tsukinLimit({ km = 0, parking = 0, fare = 0, toll = 0, paid = nu
   if (!Number.isFinite(km) || km < 0 || km > 500) throw new Error('片道の距離は0〜500kmで入れてください');
   money(parking, '駐車場代'); money(fare, '定期代'); money(toll, '有料道路の料金');
   if (paid !== null) money(paid, '支給される通勤手当');
-  if (!km && !fare && !toll) throw new Error('片道の距離か、定期代を入れてください');
+  if (toll && !km) throw new Error('有料道路を使う場合は、片道の距離も入れてください');
+  if (!km && !fare) throw new Error('片道の距離か、定期代を入れてください');
   const car = commuteLimit(km);
   const park = km >= 2 ? Math.min(parking, PARKING_CAP) : 0; // 片道2km未満は駐車場代も対象外
-  const sum = car + park + fare + toll, limit = Math.min(sum, TOTAL_CAP);
+  const road = km >= 2 ? toll : 0; // 有料道路の料金も、片道2km未満は対象外（No.2585の3）
+  const sum = car + park + fare + road, limit = Math.min(sum, TOTAL_CAP);
   return {
-    car, park, fare, toll, sum, limit, capped: sum > TOTAL_CAP,
+    car, park, fare, toll: road, sum, limit, capped: sum > TOTAL_CAP,
     taxable: paid === null ? null : Math.max(0, paid - limit),
     free: paid === null ? null : Math.min(paid, limit),
   };

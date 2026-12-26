@@ -38,3 +38,8 @@ test('くり返しの確率', () => {
   for (const p of [0.001, 0.007, 0.01, 0.03, 1 / 6, 0.5]) for (const g of [0.5, 0.9, 0.95, 0.99]) { const n = tries(p, g); assert.ok(once(p, n) >= g - 1e-12 && (n === 1 || once(p, n - 1) < g)); }
   assert.equal(tries(0.01, 0.5), 69); assert.equal(tries(0.5, 0.5), 1); assert.throws(() => once(0, 1));
 });
+
+test('確率がとても小さくても必要な回数が出る（宝くじの1等など）', () => {
+  assert.equal(tries(1 / 2e7, 0.5), 13862944);
+  assert.equal(tries(1e-5, 0.5), 69315);
+});
