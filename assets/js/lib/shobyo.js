@@ -26,12 +26,16 @@ export function shobyoDaily(standard) {
  * @param {number} p.start 休み始めた日
  * @param {number} p.end 休む最後の日
  * @param {boolean} [p.short] いまの健康保険の加入が12か月未満
+ * @param {number} [p.pay] 休んでいる日について支払われる給料の1日あたりの額
+ *  健保法108条・協会けんぽ: 給料が傷病手当金より少なければ差額を支給。多ければ支給せず、
+ *  その期間は支給期間（通算1年6か月）が減らない（厚労省の通算化のQ&A 問5）。
  */
-export function shobyoPlan({ monthly, start, end, short = false }) {
+export function shobyoPlan({ monthly, start, end, short = false, pay = 0 }) {
   if (!Number.isFinite(monthly) || monthly <= 0) throw new Error('月給を入れてください');
   if (!Number.isFinite(start)) throw new Error('休み始めた日を入れてください');
   if (!Number.isFinite(end)) throw new Error('休む最後の日を入れてください');
   if (start < Date.UTC(2025, 3, 1) || start > Date.UTC(2035, 11, 31)) throw new Error('休み始めた日は2025年4月1日から2035年の間で入れてください');
+  if (!(Number.isFinite(pay) && pay >= 0 && pay <= 1e7)) throw new Error('休んでいる間の給料は0円以上で入れてください');
   if (end < start) throw new Error('休む最後の日は、休み始めた日以降にしてください');
   const own = kenpoGrade(monthly).standard;
   const standard = short ? Math.min(own, SHORT_CAP) : own;
@@ -40,16 +44,21 @@ export function shobyoPlan({ monthly, start, end, short = false }) {
   const payStart = start + 3 * DAY;
   const maxDays = Math.round((addMonths(payStart, 18) - payStart) / DAY);
   const wanted = Math.max(0, Math.round((end - payStart) / DAY) + 1);
-  const days = Math.min(wanted, maxDays);
+  // 支給される1日あたりの額（給料があれば差額）
+  const perDay = Math.max(0, daily - Math.round(pay));
+  const blocked = perDay === 0 && wanted > 0;
+  const days = perDay ? Math.min(wanted, maxDays) : 0;
   return {
     standard,
     daily,
-    month: daily * 30,
+    perDay,
+    blocked,
+    month: perDay * 30,
     payStart,
     payEnd: days ? payStart + (days - 1) * DAY : null,
     days,
     maxDays,
-    capped: wanted > maxDays,
-    total: daily * days,
+    capped: perDay > 0 && wanted > maxDays,
+    total: perDay * days,
   };
 }

@@ -127,7 +127,9 @@ export function isNenmatsuNenshi(t) {
 const MAX_CLOSED_ITEMS = 200;
 const DATE = String.raw`(?:(\d{4})\s*[年/]\s*)?(\d{1,2})\s*[月/]\s*(\d{1,2})\s*日?`;
 const WD = String.raw`(?:\s*\([日月火水木金土](?:曜日?)?\))?`;
-const CLOSED = new RegExp(String.raw`^${DATE}${WD}(?:\s*(?:[~〜\-–—−]|から)\s*(?:${DATE}|(\d{1,2})\s*日?)${WD}(?:\s*まで)?)?(?:\s*[:：]?\s+(.*)|\s*\((.*)\))?$`);
+// 日付に空白なしで続けて書いた名前（「8/13お盆」）。数字を含むものや、期間・別の日を表しそうな書き出しは名前とみなさない
+const ATTACHED = String.raw`((?!から|まで|より|以|日|と|の|か|及|前|後)[^\d\s~〜\-–—−・/.,()][^\d]*)`;
+const CLOSED = new RegExp(String.raw`^${DATE}${WD}(?:\s*(?:[~〜\-–—−]|から)\s*(?:${DATE}|(\d{1,2})\s*日?)${WD}(?:\s*まで)?)?(?:\s*[:：]?\s+(.*)|\s*\((.*)\)|\s*[:：]?\s*${ATTACHED})?$`);
 const validDate = (y, m, d) => { const x = new Date(Date.UTC(y, m - 1, d)); return x.getUTCMonth() === m - 1 && x.getUTCDate() === d ? x.getTime() : null; };
 
 /**
@@ -143,7 +145,7 @@ export function parseClosedDays(text) {
     // 「2027-06-01」「2027.6.1」は、先に「2027/6/1」にそろえる（範囲の「-」と区別するため）
     const m = CLOSED.exec(item.replace(/(\d{4})[-.](\d{1,2})[-.](\d{1,2})/g, '$1/$2/$3'));
     if (!m) throw bad();
-    const name = (m[8] ?? m[9] ?? '').trim();
+    const name = (m[8] ?? m[9] ?? m[10] ?? '').trim();
     // 名前の部分に日付が残っていたら、2つの日を続けて書いたものとみなして止める（黙って無視しない）
     if (/\d\s*[/月]\s*\d/.test(name)) throw bad();
     const y1 = m[1] ? Number(m[1]) : null, m1 = Number(m[2]), d1 = Number(m[3]);
