@@ -305,6 +305,7 @@ const scenarios = {
   sankaku: async () => '斜辺c ＝ 5',
   'sankaku#root': async (pg) => { await pg.fill('#ra', '1'); await pg.fill('#rb', '3'); return '√10（約3.1623）'; },
   'sankaku#ssa': async (pg) => { await pg.click('[data-tab=two]'); await pg.selectOption('#where', 'ssa'); await pg.fill('#t1', '6'); await pg.fill('#t2', '8'); await pg.fill('#tA', '40'); return '答えは2つあります'; },
+  'sankaku#pts': async (pg) => { await pg.click('[data-tab=pts]'); return '面積 14'; },
   shokuensui: async () => '濃度 10%',
   'shokuensui#mix': async (pg) => { await pg.click('[data-tab=mix]'); return '濃度 8%'; },
   'shokuensui#blend': async (pg) => { await pg.click('[data-tab=blend]'); return '5%を 120g、10%を 180g'; },
@@ -506,7 +507,9 @@ async function fuzz() {
   if (!tool) return [];
   const fire = (e) => { for (const t of ['input', 'change']) e.dispatchEvent(new Event(t, { bubbles: true })); };
   const check = (why) => {
-    const m = /NaN|undefined|Infinity|\[object|Invalid/.exec(tool.innerText);
+    // でたらめに作ったパスワードには、偶然「NaN」という並びができることがあるので、その文字列だけを除いて調べる
+    const made = location.pathname.includes('/password/') ? [...tool.querySelectorAll('code')].map((x) => x.innerText) : [];
+    const m = /NaN|undefined|Infinity|\[object|Invalid/.exec(made.reduce((s, x) => s.replace(x, ''), tool.innerText));
     if (m) bad.add(`${why} で「${m[0]}」と表示`);
     if (tool.querySelector('.xss')) bad.add(`${why} の入力がHTMLとして動く`);
     if (document.documentElement.scrollWidth > innerWidth + 1) bad.add(`${why} で横にはみ出し`);

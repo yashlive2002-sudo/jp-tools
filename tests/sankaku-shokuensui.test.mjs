@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { right, sss, sas, asa, ssa, kind, figure, sin, cos, tan, heron } from '../assets/js/lib/sankaku.js';
+import { points, right, sss, sas, asa, ssa, kind, figure, sin, cos, tan, heron } from '../assets/js/lib/sankaku.js';
 import { fromSalt, fromPercent, mix, change, toTarget, blend, fmt } from '../assets/js/lib/shokuensui.js';
 const near = (a, b, e = 1e-6) => assert.ok(Math.abs(a - b) <= e * Math.max(1, Math.abs(b)), `${a} ${b}`);
 
@@ -25,6 +25,7 @@ test('三角形: 作ってから、別の方法で同じ形に戻る', () => {
   }
   near(heron(3, 4, 5), 6);
 });
+test('三角形: 座標の3点', () => { assert.equal(points([0, 0], [6, 1], [2, 5]).area, 14); assert.equal(points([-3, 0], [0, 4], [0, 0]).C, 90); assert.throws(() => points([0, 0], [1, 1], [2, 2])); assert.throws(() => points([1, 1], [1, 1], [2, 5])); assert.throws(() => points([0, 0], [NaN, 1], [2, 5])); });
 test('三角比', () => { assert.deepEqual([sin(30), cos(60), tan(45), sin(180), cos(90), tan(90), tan(0), tan(135), cos(180), tan(270)], [0.5, 0.5, 1, 0, 0, null, 0, -1, -1, null]); near(tan(60), Math.sqrt(3)); near(sin(-30), -0.5); near(cos(300), 0.5); });
 test('食塩水: 本文の例', () => {
   assert.equal(fromSalt(20, 180).percent, 10); assert.equal(mix(5, 200, 10, 300).percent, 8); assert.deepEqual(blend(5, 10, 8, 300), { g1: 120, g2: 180 });
