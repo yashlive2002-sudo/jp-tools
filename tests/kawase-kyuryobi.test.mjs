@@ -45,3 +45,12 @@ test('一覧: 今日の後の分だけ、祝日のある年まで', () => {
   const n = schedule({ from: Date.UTC(2027, 0, 1), until: Date.UTC(2027, 11, 31), day: 15, shift: 'before', months: [2, 4, 6, 8, 10, 12] });
   assert.deepEqual(n.map((x) => iso(x.date)), ['2027-02-15', '2027-04-15', '2027-06-15', '2027-08-13', '2027-10-15', '2027-12-15']);
 });
+
+test('月末払いが休日で翌月にずれ込んだときも、次の支払日に出す（毎日の総当たり）', () => {
+  assert.equal(schedule({ from: Date.UTC(2026, 10, 1), until: Date.UTC(2027, 11, 31), day: 31, shift: 'after', n: 1 })[0].date, Date.UTC(2026, 10, 2));
+  assert.equal(schedule({ from: Date.UTC(2027, 0, 1), until: Date.UTC(2027, 11, 31), day: 31, shift: 'after', n: 1 })[0].date, Date.UTC(2027, 0, 4));
+  for (const shift of ['before', 'after', 'none']) for (const day of [1, 5, 25, 28, 30, 31]) {
+    const all = []; for (let i = 0; i < 26; i++) all.push(payday(2025 + Math.floor((i + 11) / 12), ((i + 11) % 12) + 1, day, shift).date);
+    for (let t = Date.UTC(2026, 0, 1); t <= Date.UTC(2027, 10, 30); t += 864e5) assert.equal(schedule({ from: t, until: Date.UTC(2027, 11, 31), day, shift, n: 1 })[0].date, all.find((x) => x >= t), `${shift} ${day} ${new Date(t).toISOString()}`);
+  }
+});

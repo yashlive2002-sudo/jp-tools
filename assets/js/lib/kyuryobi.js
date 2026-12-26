@@ -21,7 +21,8 @@ export function period(year, month, close, lag) {
 }
 /** from 以後の支払日を、until（年月日）まで順に n 回。months を渡すと、その月だけ。 */
 export function schedule({ from, until, day, shift, close = 31, lag = 0, n = 12, months = null }) {
-  const out = [], d = new Date(from); let y = d.getUTCFullYear(), m = d.getUTCMonth() + 1;
+  // 前の月の月末払いなどが、休日で今月にずれ込むことがあるので、1か月前から調べる
+  const out = [], d = new Date(from), p0 = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - 1, 1)); let y = p0.getUTCFullYear(), m = p0.getUTCMonth() + 1;
   for (; out.length < n && Date.UTC(y, m - 1, 1) <= until; m === 12 ? (y++, m = 1) : m++) {
     if (months && !months.includes(m)) continue;
     const p = payday(y, m, day, shift);

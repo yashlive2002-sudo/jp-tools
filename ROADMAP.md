@@ -96,6 +96,7 @@
 - 日本語の文章の読みやすさチェック
 
 ## 済み
+- 2026-12-26 `kyuryobi` の修正と、7個（kokuho、kouki、kaigohoken、kotei、rosai、kariire、karikae）の検算
 - 2026-12-26 `gold`・`manki` の説明の裏付けと、shinkoku・sozoku・zoyo からの案内
 - 2026-12-26 `manki` 保険の満期金・解約金・死亡保険金の税金（一時所得・贈与税・相続税の判定）
 - 2026-12-26 `gold` 金・貴金属を売ったときの税金（総合課税の譲渡所得）
