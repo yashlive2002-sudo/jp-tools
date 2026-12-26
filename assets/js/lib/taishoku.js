@@ -4,7 +4,8 @@
 // - 国税庁 No.1420「退職金を受け取ったとき」、No.2732「退職手当等に対する源泉徴収」（令和8年4月1日現在法令等）
 // - 国税庁 No.2737（特定役員退職手当等）、No.2740（短期退職手当等）、No.2260（所得税の税率）
 // - 住民税: 市町村民税6%・道府県民税4%、それぞれ100円未満切り捨て（総務省・自治体の案内を検索で確認）
-// 対象は、その年に受ける退職金が1つの場合。前の年までに受けた退職金・一時金は、1回分まで控除の調整を計算する
+// 同じ年の2か所は、どちらも勤続5年超の場合だけ合算して計算する（No.2735。5年以下が混じる場合の No.2741 は対象外）。
+// 対象は、前の年までに受けた退職金・一時金は、1回分まで控除の調整を計算する
 //（No.2732「退職所得控除額の計算」の重複期間の定め）。
 
 export const MAX_AMOUNT = 300000000;
@@ -109,6 +110,38 @@ export function choufuku({ kind, year, start, end, prev }) {
   return base;
 }
 
+// ---- 同じ年に2か所から受け取る場合（No.2735） ----
+
+/**
+ * 期間の重なりをならした勤続年数（1年未満は切り上げ）。重ならない期間は足し合わせる。
+ * 期間が離れているときの日数の端数は31日を1か月として数え、結果が数え方で変わる場合は near を true にする。
+ */
+export function combinedYears(periods) {
+  const list = periods.map((p, i) => period(p.start, p.end, `${i + 1}か所目の期間`)).sort((a, b) => a.s - b.s);
+  const merged = [];
+  for (const { s, e } of list) {
+    const last = merged.at(-1);
+    if (last && s <= last.e + DAY) last.e = Math.max(last.e, e);
+    else merged.push({ s, e });
+  }
+  let months = 0, days = 0;
+  for (const { s, e } of merged) {
+    const d = new Date(s);
+    const after = (m) => {
+      const y = d.getUTCFullYear(), mo = d.getUTCMonth() + m;
+      // 応当日がない月は、その月の末日の翌日を区切りにする
+      return Math.min(Date.UTC(y, mo, d.getUTCDate()), Date.UTC(y, mo + 1, 1));
+    };
+    let m = 0;
+    while (after(m + 1) - DAY <= e) m++;
+    months += m; days += Math.round((e - after(m)) / DAY) + 1;
+  }
+  const years = (perMonth) => Math.ceil((months + Math.ceil(days / perMonth)) / 12);
+  const n = years(31);
+  if (n > 60) throw new Error('勤続期間が60年を超えています。日付を確認してください');
+  return { n, near: years(28) !== n };
+}
+
 const floor1000 = (x) => Math.floor(x / 1000) * 1000;
 
 /** 課税退職所得金額（1,000円未満切り捨て）と区分。 */
@@ -142,10 +175,22 @@ export function juminzeiTaishoku(kazei) {
  * @param {boolean} [p.disability] 障害による退職
  * @param {object} [p.past] 前に受け取った退職金があるときの { kind, year, start, end, prev }（choufuku を参照）。
  *   指定すると、勤続年数は years・months ではなく start〜end から数える。
+ * @param {object} [p.same] 同じ年にもう1か所から受け取るときの { start, end, other: { amount, start, end } }。
+ *   amount はこの1か所目の額。返す amount は2か所の合計で、税金も合計に対する額。
  */
-export function taishokuPlan({ amount, years, months = 0, officer = false, disability = false, past }) {
+export function taishokuPlan({ amount, years, months = 0, officer = false, disability = false, past, same }) {
   if (!(Number.isInteger(amount) && amount > 0 && amount <= MAX_AMOUNT)) throw new Error('退職金の額を入れてください（3億円まで）');
-  const n = past ? yearsOfPeriod(past.start, past.end, '今回の期間') : serviceYears(years, months);
+  let near = false, n;
+  if (same) {
+    if (past) throw new Error('「前の年までの受け取り」と「同じ年にもう1か所」の両方がある場合は、このツールでは計算できません');
+    if (officer) throw new Error('役員等の退職金と合わせて受け取る場合は計算が変わるため、このツールでは計算できません（国税庁 No.2741）');
+    const other = same.other ?? {};
+    if (!(Number.isInteger(other.amount) && other.amount > 0 && other.amount <= MAX_AMOUNT)) throw new Error('もう1か所の額を入れてください（3億円まで）');
+    const each = [yearsOfPeriod(same.start, same.end, '1か所目の期間'), yearsOfPeriod(other.start, other.end, '2か所目の期間')];
+    if (each.some((y) => y <= 5)) throw new Error('勤続（加入）5年以下の退職金が含まれる場合は計算が変わるため、このツールでは計算できません（国税庁 No.2741）');
+    ({ n, near } = combinedYears([same, other]));
+    amount += other.amount;
+  } else n = past ? yearsOfPeriod(past.start, past.end, '今回の期間') : serviceYears(years, months);
   const adjust = past ? choufuku(past) : null;
   // 重複期間の分を引いた後に、80万円の下限と障害の100万円を当てる（No.2732 の注）。
   const kojo = adjust?.deduct
@@ -157,5 +202,5 @@ export function taishokuPlan({ amount, years, months = 0, officer = false, disab
   const tax = shotokuzei + jumin.total;
   // 「退職所得の受給に関する申告書」を出さない場合の所得税の源泉徴収（20.42%）。確定申告で精算できる。
   const noForm = Math.floor((amount * 2042) / 10000);
-  return { amount, n, kojo, adjust, type, kazei, shotokuzei, jumin, tax, tedori: amount - tax, noForm };
+  return { amount, n, near, kojo, adjust, type, kazei, shotokuzei, jumin, tax, tedori: amount - tax, noForm };
 }

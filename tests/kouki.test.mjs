@@ -39,3 +39,8 @@ test('令和9年度の給与所得と非課税の境目は、西宮市の案内�
   assert.equal(calcNenshu({ income: 1190000, pref: '東京都', age: 'under40' }).jumin.total, 0);
   assert.ok(calcNenshu({ income: 1190001, pref: '東京都', age: 'under40' }).jumin.total > 0);
 });
+test('世帯主が65歳以上の年金なら、判定の所得は65歳以上の計算になる', () => {
+  const r = (age) => kouki({ me: { pension: 1500000 }, head: { pension: 2000000, age }, rates: tokyo });
+  assert.deepEqual([r('senior').judge, r('senior').off], [1000000, 2]);
+  assert.deepEqual([r('adult').judge, r('adult').off], [1475000, 0]);
+});

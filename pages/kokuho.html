@@ -15,8 +15,10 @@
   <div id="people"></div>
   <div class="row"><label>1年のうち加入する月数 <select id="months"><option value="12">12か月（1年）</option><option>11</option><option>10</option><option>9</option><option>8</option><option>7</option><option>6</option><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label></div>
   <details><summary>世帯主が国保に入っていないとき</summary>
+    <div class="row"><label>世帯主の年齢 <select id="hage"><option value="adult">64歳以下</option><option value="senior">65歳以上（75歳以上も含む）</option></select></label></div>
+    <div class="row"><label>世帯主の年金の年収 <input type="number" id="hnen" inputmode="decimal" min="0" step="any" placeholder="なし" style="width:7em"> 万円</label></div>
     <div class="row"><label>世帯主の給与の年収 <input type="number" id="head" inputmode="decimal" min="0" step="any" placeholder="なし" style="width:7em"> 万円</label></div>
-    <p class="small">会社の健康保険に入っている世帯主などです。保険料はかかりませんが、所得が少ない世帯の軽減を判定するときに使われます。</p>
+    <p class="small">会社の健康保険や後期高齢者医療に入っている世帯主などです。保険料はかかりませんが、所得が少ない世帯の軽減を判定するときに使われます。</p>
   </details>
   <div class="result" id="out" aria-live="polite"></div>
 </section>
@@ -124,7 +126,7 @@ function run() {
     if (city === 'own' && !KEYS.some((k) => rates[k].some(Boolean))) { out.textContent = '料率を入れると、ここに保険料が出ます。'; return; }
     const man = (s) => Math.round(v0(s) * 10000), year = Number($('#year').value), months = Number($('#months').value);
     const people = [...box.children].map((_, i) => ({ age: $(`#age${i}`).value, salary: man(`#pay${i}`), pension: man(`#nen${i}`), other: man(`#oth${i}`), lost: $(`#lost${i}`).checked }));
-    const head = $('#head').value.trim() === '' ? null : { age: 'adult', salary: man('#head') };
+    const head = $('#head').value.trim() === '' && $('#hnen').value.trim() === '' ? null : { age: $('#hage').value, salary: man('#head'), pension: man('#hnen') };
     const r = kokuho({ people, head, rates, months, year });
     const about = (x) => yen(Math.round(x));
     out.innerHTML = `1年で <span class="big">約${yen(r.year)}</span><br>ひと月あたり <strong>約${yen(r.month)}</strong>${months < 12 ? `<br>${months}か月分なら <strong>約${yen(r.total)}</strong>` : ''}` +
