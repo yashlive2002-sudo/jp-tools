@@ -30,7 +30,9 @@
     </div>
     <div class="row"><label><input type="checkbox" id="spouse"> 配偶者を扶養している（配偶者の給与が年136万円以下）</label></div>
     <details>
-      <summary>扶養の家族・配偶者の年収・生命保険料を入れる</summary>
+      <summary>扶養の家族（70歳以上の親など）・iDeCo・生命保険料を入れる</summary>
+      <div class="row"><label>iDeCoの掛金（年額） <input type="number" id="ideco" inputmode="numeric" placeholder="0" min="0" style="width:7em"> 円</label></div>
+      <p class="small">その年に払う掛金の合計です（月2万円なら240000）。会社が出す掛金は含めません。</p>
       <!--gen:kojo-inputs-->
     </details>
   </div>
@@ -71,6 +73,29 @@
   <li><strong>住民税</strong>：前の年の所得に対して、翌年6月から1年間かけて引かれます。所得に対する分は標準で10%、そのほかに1人あたり年5,000円（均等割4,000円と森林環境税1,000円）が標準です。</li>
 </ul>
 
+<h2>70歳以上の親や配偶者を扶養している場合</h2>
+<p>その年の12月31日に70歳以上の家族は、控除の額が大きくなります。右の列は、年収500万円の例（東京都、39歳以下、賞与なし、ほかの扶養なし）で、1人を扶養に入れたときに手取りが増える額です。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>扶養する人</th><th>控除額<br>（所得税）</th><th>控除額<br>（住民税）</th><th>増える<br>手取り（年）</th></tr></thead>
+  <tbody>
+    <tr><th>23〜69歳の家族</th><td>38万円</td><td>33万円</td><td>52,400円</td></tr>
+    <tr><th>70歳以上<br><span class="small">別居の親など</span></th><td>48万円</td><td>38万円</td><td>66,200円</td></tr>
+    <tr><th>70歳以上<br><span class="small">同居の親・祖父母</span></th><td>58万円</td><td>45万円</td><td>81,100円</td></tr>
+    <tr><th>70歳以上の配偶者</th><td>48万円</td><td>38万円</td><td>66,200円</td></tr>
+  </tbody>
+</table></div>
+<ul>
+  <li>「同居の親・祖父母」は、自分か配偶者の父母・祖父母などで、いつも同居している人です。病気の治療で入院している間は同居とみなせますが、老人ホームに入っている場合は同居になりません。</li>
+  <li>扶養に入れられるのは、生計が同じで、2026年の合計所得が62万円以下の家族です。親が年金だけで暮らしている場合は、65歳以上なら年金が年172万円以下が目安です（公的年金等控除110万円を引いて62万円以下）。遺族年金は税金がかからないので、含めません。</li>
+  <li>1人の親を、兄弟などの2人以上が同時に扶養に入れることはできません。</li>
+  <li>配偶者の控除額は、自分の合計所得が900万円以下の場合です。900万円を超えると減り、1,000万円を超えるとなくなります。</li>
+</ul>
+
+<h2>iDeCoの掛金で税金はいくら減る？</h2>
+<p>iDeCo（個人型確定拠出年金）の掛金は、その年に払った<strong>全額</strong>が所得から引かれます（小規模企業共済等掛金控除）。年収500万円の例で月2万円（年24万円）を払うと、所得税が12,200円、翌年度の住民税が24,000円、合わせて<strong>年36,200円</strong>減ります。社会保険料は変わりません。</p>
+<p>計算結果の「手取り」は、<strong>掛金を払う前</strong>の額です。掛金を払った後に残る額は、その下に表示します。掛金は自分の年金として積み立てられますが、原則60歳まで引き出せません。</p>
+<p>会社員の掛金の上限は、制度の改正で、2026年12月分（2027年1月の引き落とし）から月6万2,000円になりました。会社に企業型の確定拠出年金などがある人は、その掛金などと合わせて月6万2,000円までです。それより前の引き落とし分の上限は、もっと低い額です（企業年金がない会社員で月2万3,000円）。</p>
+
 <h2>1年目と2年目で手取りが変わる理由</h2>
 <p>このツールの住民税は、<strong>入力した年収に対して、翌年度にかかる額</strong>です。毎年同じくらいの年収なら、実際に引かれる額に近くなります。新卒1年目のように前の年の所得がほとんどない人は、住民税がかからない分だけ手取りが多くなります（結果の「住民税がない1年目なら」の額）。反対に、年収が大きく下がった年は、前の年の高い所得に対する住民税が引かれるので、計算より手取りが少なくなります。</p>
 
@@ -88,8 +113,8 @@
   <dd>入力欄を開いて、今年払う保険料の年額を入れると計算します。所得税の控除は最大12万円、住民税は最大7万円で、払った保険料がそのまま税金から引かれるわけではありません。23歳未満の扶養親族がいる人は、2026年分と2027年分の所得税で、一般の生命保険料（新）の限度が4万円から6万円に上がります（このツールでは、扶養の人数を入れた場合に反映します）。</dd>
   <dt>所得金額調整控除とは何ですか？</dt>
   <dd>給与が850万円を超える人で、23歳未満の扶養親族がいる場合などに、給与所得から（給与 − 850万円）× 10%（最大15万円）を引くものです。扶養の人数を入れると自動で反映します。本人や家族が特別障害者の場合も対象ですが、このツールでは判定していません。</dd>
-  <dt>iDeCo・ふるさと納税・住宅ローン控除は入っていますか？</dt>
-  <dd>入っていません。これらを使うと、税金は計算結果より少なくなります。ふるさと納税でいくらまで寄附できるかは、<a href="{{base}}furusato/">ふるさと納税の上限額 計算</a>で調べられます。</dd>
+  <dt>ふるさと納税・住宅ローン控除・医療費控除は入っていますか？</dt>
+  <dd>入っていません。これらを使うと、税金は計算結果より少なくなります。iDeCoの掛金は、入力欄を開いて年額を入れると反映します。ふるさと納税でいくらまで寄附できるかは、<a href="{{base}}furusato/">ふるさと納税の上限額 計算</a>で調べられます。</dd>
   <dt>住民税が通知書の額と違うのはなぜですか？</dt>
   <dd>住民税は標準の税率で計算した目安です。均等割に上乗せがある地域や、税金がかからない人の基準額が低い地域があります。また、このツールの結果は今年の年収に対する額で、手元の通知書は前の年の所得に対する額です。</dd>
   <dt>健康保険組合に入っていても使えますか？</dt>
@@ -107,7 +132,9 @@
   <li>国税庁 <a href="https://www.nta.go.jp/publication/pamph/gensen/nencho2026/01.htm" rel="noopener">「令和8年分 年末調整のしかた」</a>（給与所得控除後の金額の表、端数処理）</li>
   <li>協会けんぽ <a href="https://www.kyoukaikenpo.or.jp/about/business/insurance_rate/rate_prefectures/r08" rel="noopener">「令和8年度保険料率」</a>、日本年金機構 <a href="https://www.nenkin.go.jp/service/kounen/hokenryo/hoshu/20141203.html" rel="noopener">「従業員に賞与を支給したときの手続き」</a>（標準賞与額と上限）、厚生労働省 <a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000108634.html" rel="noopener">「令和8年度 雇用保険料率」</a></li>
   <li>扶養の控除などの追加分：国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1195.htm" rel="noopener">No.1195 配偶者特別控除</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1140.htm" rel="noopener">No.1140 生命保険料控除</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1411.htm" rel="noopener">No.1411 所得金額調整控除</a></li>
-  <li>住民税（令和9年度）：標準税率と、東京23区などの非課税の基準をもとにした目安です。配偶者特別控除と生命保険料控除の住民税の額も、自治体の案内をもとにしています。正確な額は、お住まいの市区町村の案内で確認してください。</li>
+  <li>70歳以上の扶養と同居の扱い：国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1180.htm" rel="noopener">No.1180 扶養控除</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1191.htm" rel="noopener">No.1191 配偶者控除</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/yogo/senmon.htm" rel="noopener">用語の解説</a>、公的年金等控除は<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1600.htm" rel="noopener">No.1600</a>、遺族年金は<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1605.htm" rel="noopener">No.1605</a></li>
+  <li>iDeCo：国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1135.htm" rel="noopener">No.1135 小規模企業共済等掛金控除</a>（令和8年4月1日現在法令等）、厚生労働省 <a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/nenkin/nenkin/kyoshutsu/2025kaisei.html" rel="noopener">「2025年の制度改正」</a>（掛金の上限。2026年12月1日施行）、iDeCo公式サイト <a href="https://www.ideco-koushiki.jp/library/pdf/notice202612-02.pdf" rel="noopener">掛金額変更の案内</a>（2026年12月分＝2027年1月の引き落としから）</li>
+  <li>住民税（令和9年度）：標準税率と、東京23区などの非課税の基準をもとにした目安です。配偶者特別控除と生命保険料控除の住民税の額も、自治体の案内をもとにしています。扶養控除の額と調整控除は、西宮市 <a href="https://www.nishi.or.jp/kurashi/shizei/kojinshiminzei/kisotishiki/juminshotoku-sa.html" rel="noopener">「住民税と所得税の人的控除額の差」</a>（令和8年度以降）で確認しました。正確な額は、お住まいの市区町村の案内で確認してください。</li>
 </ul>
 <p class="small">2026年12月確認。</p>
 
@@ -115,6 +142,7 @@
 
 <script type="module">
 import { calcNenshu, incomeForTedori } from '{{base}}assets/js/lib/nenshu.js';
+import { idecoKojo } from '{{base}}assets/js/lib/kojo.js';
 import { $, num, tabs, yen, showError, readKojo, KOJO_IDS } from '{{base}}assets/js/ui.js';
 tabs($('#tool'));
 $('#pref').value = '東京都';
@@ -124,18 +152,24 @@ const v0 = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
 const row = (k, v, note = '') => `<tr><th>${k}</th><td>${yen(v)}${note ? `<br><span class="small">${note}</span>` : ''}</td></tr>`;
 const pct = (a, b) => `${(Math.floor((a / b) * 1000) / 10).toFixed(1)}%`;
 // 入力に応じて使った控除（所得税の額）
-const applied = (r) => [['配偶者（特別）控除', r.haigusha[0]], ['生命保険料控除', r.seimei[0]], ['所得金額調整控除', r.chosei]]
+const applied = (r, ideco) => [['配偶者（特別）控除', r.haigusha[0]], ['扶養控除', r.fuyo[0]], ['iDeCoの掛金の控除', ideco], ['生命保険料控除', r.seimei[0]], ['所得金額調整控除', r.chosei]]
   .filter(([, v]) => v).map(([k, v]) => `<br>${k} ${yen(v)}`).join('');
-function table(r) {
+// iDeCoで減る税金と、掛金を払った後の額
+function idecoNote(r, p) {
+  if (!p.other) return '';
+  const cut = r.tedori - calcNenshu({ ...p, other: 0 }).tedori;
+  return `<br>iDeCoで減る税金 年 ${yen(cut)}、掛金を払った後は年 ${yen(r.tedori - p.other)}`;
+}
+function table(r, ideco) {
   return '<div class="table-wrap"><table><tbody>' +
     row('社会保険料', r.shakai, `健康保険${yen(r.kenko)}、子ども・子育て支援金${yen(r.shienkin)}、厚生年金${yen(r.nenkin)}、雇用保険${yen(r.koyo)}`) +
-    row('所得税', r.tax, `課税される所得 ${yen(r.kazei)}` + applied(r)) +
+    row('所得税', r.tax, `課税される所得 ${yen(r.kazei)}` + applied(r, ideco)) +
     row('住民税（目安）', r.jumin.total, r.jumin.total ? `うち均等割など ${yen(r.jumin.kintowari)}` : '東京23区などの基準では非課税') +
     row('引かれる額の合計', r.total) + '</tbody></table></div>';
 }
 function run() {
   try {
-    const opts = { pref: $('#pref').value, age: $('#age').value, spouse: $('#spouse').checked, ...readKojo() };
+    const opts = { pref: $('#pref').value, age: $('#age').value, spouse: $('#spouse').checked, ...readKojo(), other: idecoKojo(v0('#ideco')) };
     if (tab === 'need') {
       if ($('#want').value.trim() === '') { out.textContent = 'ほしい手取りを入れると、ここに必要な年収が出ます。'; return; }
       const target = Math.round(num($('#want').value) * 10000) * ($('#unit').value === 'month' ? 12 : 1);
@@ -144,18 +178,19 @@ function run() {
       const r = calcNenshu({ ...opts, income });
       out.innerHTML = `<span class="big">年収 約${(income / 10000).toLocaleString('ja-JP')}万円</span>が必要です<br>` +
         (income === 1000000 ? '<span class="small">年収100万円より下は計算していません。</span><br>' : '') +
-        `そのときの手取りは年 ${yen(r.tedori)}（12で割ると ${yen(Math.floor(r.tedori / 12))}）、額面の月給は ${yen(r.monthlyPay)}（賞与なし）` + table(r);
+        `そのときの手取りは年 ${yen(r.tedori)}（12で割ると ${yen(Math.floor(r.tedori / 12))}）、額面の月給は ${yen(r.monthlyPay)}（賞与なし）` + idecoNote(r, { ...opts, income }) + table(r, opts.other);
       return;
     }
     if ($('#man').value.trim() === '') { out.textContent = '年収を入れると、ここに手取りが出ます。'; return; }
     const income = Math.round(num($('#man').value) * 10000);
-    const r = calcNenshu({ ...opts, income, bonus: Math.round(v0('#bonus') * 10000), times: Number($('#times').value) });
+    const p = { ...opts, income, bonus: Math.round(v0('#bonus') * 10000), times: Number($('#times').value) };
+    const r = calcNenshu(p);
     out.innerHTML = `<span class="big">手取り 約${(Math.round(r.tedori / 10000)).toLocaleString('ja-JP')}万円</span><br>` +
       `年 ${yen(r.tedori)}（年収の${pct(r.tedori, income)}）、12で割ると ${yen(Math.floor(r.tedori / 12))}<br>` +
-      `<span class="small">住民税がない1年目なら ${yen(r.firstYear)}</span>` + table(r);
+      `<span class="small">住民税がない1年目なら ${yen(r.firstYear)}</span>` + idecoNote(r, p) + table(r, opts.other);
   } catch (e) { showError(out, e.message); }
 }
 document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { tab = b.dataset.tab; run(); }));
-['#man', '#bonus', '#times', '#unit', '#want', '#pref', '#age', '#spouse', ...KOJO_IDS].forEach((s) => $(s).addEventListener('input', run));
+['#man', '#bonus', '#times', '#unit', '#want', '#pref', '#age', '#spouse', '#ideco', ...KOJO_IDS].forEach((s) => $(s).addEventListener('input', run));
 run();
 </script>

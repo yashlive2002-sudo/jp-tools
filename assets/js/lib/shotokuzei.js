@@ -1,8 +1,9 @@
 // 所得税（総合課税）の計算と、公的年金の所得・税金の目安。DOM に触らない純粋関数。金額は円。
 //
 // 出典（2026年12月に確認）: 国税庁 No.2260（税率）、No.1199（基礎控除。令和8・9年分）、No.1600（公的年金等。ほかの所得が1,000万円以下の表）、No.1191（配偶者控除）、No.1411（所得金額調整控除）
-// 住民税の老人配偶者控除（38・26・13万円）と人的控除の差（10・6・3万円）は、自治体の案内を検索で確認
-import { juminzei, haigushaKojo, kyuyoShotoku } from './nenshu.js';
+// 住民税の老人配偶者控除（38・26・13万円）と人的控除の差（10・6・3万円）は、西宮市「住民税と所得税の人的控除額の差」（令和8年度以降）で確認
+import { juminzei, haigushaKojo, rojinHaigusha, kyuyoShotoku } from './nenshu.js';
+export { rojinHaigusha };
 
 /** [課税所得がこの額未満, 税率%, 控除額] */
 export const RATES = [[1950000, 5, 0], [3300000, 10, 97500], [6950000, 20, 427500], [9000000, 23, 636000], [18000000, 33, 1536000], [40000000, 40, 2796000], [Infinity, 45, 4796000]];
@@ -37,13 +38,6 @@ export function nenkinShotoku(income, senior) {
   if (a < 7700000) return Math.floor((a * 85) / 100) - 685000;
   if (a < 10000000) return Math.floor((a * 95) / 100) - 1455000;
   return a - 1955000;
-}
-/** 70歳以上の配偶者の配偶者控除 [所得税, 住民税, 人的控除の差]。 */
-export function rojinHaigusha(shotoku) {
-  if (shotoku <= 9000000) return [480000, 380000, 100000];
-  if (shotoku <= 9500000) return [320000, 260000, 60000];
-  if (shotoku <= 10000000) return [160000, 130000, 30000];
-  return [0, 0, 0];
 }
 /** 給料と年金の両方がある人の所得金額調整控除（No.1411）。 */
 export const choseiBoth = (kyuyo, nenkin) => (kyuyo > 0 && nenkin > 0 ? Math.max(0, Math.min(kyuyo, 100000) + Math.min(nenkin, 100000) - 100000) : 0);

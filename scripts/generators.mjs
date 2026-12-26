@@ -74,9 +74,12 @@ const mainGenerators = {
     const n = (id, label, unit, step = '1') => `<div class="row"><label>${label} <input type="number" id="${id}" inputmode="${step === '1' ? 'numeric' : 'decimal'}" placeholder="0" min="0" step="${step}" style="width:6em"> ${unit}</label></div>`;
     return ['<p><strong>子ども・親などの扶養</strong>（人数）</p>',
       n('child', '16歳未満', '人'), n('teen', '16〜18歳', '人'), n('student', '19〜22歳', '人'), n('general', '23〜69歳', '人'),
+      n('elderHome', '70歳以上（同居の親・祖父母）', '人'), n('elder', '70歳以上（それ以外）', '人'),
       '<p class="small">自分の扶養に入れる人数です。年齢は12月31日時点で、給与だけなら年収136万円以下の家族が対象です。16歳未満の子どもは扶養控除がありませんが、住民税の非課税の判定などに使います。</p>',
+      '<p class="small">「同居の親・祖父母」には、配偶者の親・祖父母も含みます。入院中は同居、老人ホームに入っている場合は「それ以外」です。</p>',
       '<div class="row"><label><input type="checkbox" id="kidsElsewhere"> 23歳未満の子どもは配偶者の扶養に入れている</label></div>',
       '<p class="small">年収850万円を超える人は、この場合も所得金額調整控除を受けられるのでチェックしてください。</p>',
+      '<div class="row"><label><input type="checkbox" id="spouseOld"> 扶養している配偶者は70歳以上</label></div>',
       '<p><strong>配偶者の年収が136万円を超える場合</strong>（配偶者特別控除）</p>',
       n('spousePay', '配偶者の給与年収', '万円', 'any'),
       '<p class="small">入れると、上の「配偶者を扶養している」のチェックより、この金額を優先して判定します。給与だけの配偶者向けです。</p>',
