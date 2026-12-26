@@ -37,6 +37,8 @@ import { zaishoku, izoku, shogai } from '../assets/js/lib/nenkin3.js';
 import { gakureki } from '../assets/js/lib/gakureki.js';
 import { DRINKS, grams } from '../assets/js/lib/alcohol.js';
 import { hms } from '../assets/js/lib/hayasa.js';
+import { kouki as koukiPlan, PREFS as KOUKI } from '../assets/js/lib/kouki.js';
+import { chars as speechChars } from '../assets/js/lib/speech.js';
 import { kokuho as kokuhoPlan, CITIES as KOKUHO } from '../assets/js/lib/kokuho.js';
 import { kariire, flatRatio } from '../assets/js/lib/kariire.js';
 import { loan as loanPlan } from '../assets/js/lib/loan.js';
@@ -290,4 +292,7 @@ export const kurashiGenerators = {
     const one = (c) => `<h3>${KOKUHO[c].name}</h3>${table(['所得', '39歳以下・<br>65〜74歳', '40〜64歳'], [0, 50, 100, 150, 200, 250, 300, 400, 500, 600, 800, 1000].map((m) => [`${m.toLocaleString('ja-JP')}万円`, f('adult', m, KOKUHO[c]), f('mid', m, KOKUHO[c])]))}`;
     return one('nakano') + one('nishinomiya') + '<p class="small">保険料は1年分（円）。所得は、収入から給与所得控除や経費を引いたあとの額です。給与だけなら、年収300万円で所得202万円、年収500万円で所得356万円になります（2025年分）。65歳以上で年金の人は、軽減の判定で15万円が引かれるため、これより安くなることがあります。</p>';
   },
+  'kouki-table': () => table(['年金の年収', '東京都', '兵庫県'], [80, 110, 150, 168, 180, 200, 220, 250, 300, 350, 400, 500].map((m) => [`${m}万円`, ...['tokyo', 'hyogo'].map((p) => { const r = koukiPlan({ me: { pension: m * 10000 }, rates: KOUKI[p] }); return `${r.total.toLocaleString('ja-JP')}円${r.off ? `<br><span class="small">${r.off}割軽減</span>` : ''}`; })])) + '<p class="small">収入が年金だけの場合の1年分です。「○割軽減」は均等割の軽減。東京都は所得割の軽減も入れています。</p>',
+  'speech-scene': () => table(['場面', '時間', '文字数の目安'], [['面接の自己紹介', 1], ['朝礼のひとこと', 1], ['乾杯のあいさつ', 1], ['送別会・歓迎会', 2], ['結婚式のスピーチ', 3], ['卒業式の答辞', 5], ['会議・学会の発表', 10], ['講演', 60]].map(([a, m]) => [a, `${m}分`, `${(speechChars(m * 60, 300) * 0.9).toLocaleString('ja-JP')}〜${speechChars(m * 60, 300).toLocaleString('ja-JP')}字`])) + '<p class="small">1分300字で、持ち時間の9割からちょうどまでの字数です。時間は一般的な例なので、頼まれた時間に合わせてください。</p>',
+  'kinzoku-nenme': () => { const y = new Date(Date.now() + 9 * 3600000).getUTCFullYear(); return table(['入社', `${y}年9月30日の時点`, `${y + 1}年3月31日の時点`], [0, 1, 2, 4, 9, 19].map((k) => { const f = (m) => { const p = period(`${y - k}-04-01`, m === 9 ? `${y}-09-30` : `${y + 1}-03-31`); return `${k + 1}年目<br><span class="small">勤続${p.years}年${p.months ? `${p.months}か月` : ''}${p.days ? `${p.days}日` : ''}</span>`; }; return [`${y - k}年4月`, f(9), f(3)]; })); },
 };

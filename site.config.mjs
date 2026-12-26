@@ -26,6 +26,7 @@ export const categories = [
 // 書いていないツールは、同じカテゴリから自動で選ばれる。
 // トップページの検索にだけ使う言葉（題名や説明にない言い方）。ツールを足したら必ず書く。
 export const keywords = {
+  kouki: '後期高齢者 75歳 保険料 年金 高齢者 医療保険 親 年金天引き 均等割',
   kokuho: '国保 保険料 健康保険 退職 無職 フリーランス 自営業 任意継続 均等割 所得割 平等割 軽減 市役所',
   kariire: '住宅ローン いくら借りられる 借入可能額 年収 返済負担率 フラット35 審査 マイホーム 家',
   ninshin: '出産予定日 妊娠週数 妊婦 最終月経 戌の日 安定期 何週 マタニティ 臨月 体外受精 胚移植 産休',
@@ -156,7 +157,8 @@ export const keywords = {
 export const noShare = ['ninshin', 'ryoshu', 'taisen', 'touban', 'bingo', 'sekigae', 'amida', 'password', 'qr', 'kuji', 'mojisu', 'romaji', 'seiri', 'sabun', 'speech', 'zenhan'];
 
 export const related = {
-  kokuho: ['kokunen', 'jigyo', 'kabe', 'shitsugyo', 'nenshu', 'taishoku'],
+  kouki: ['kokuho', 'madoguchi', 'nenkinzei', 'kogaku', 'nenkingaku'],
+  kokuho: ['kokunen', 'jigyo', 'kabe', 'shitsugyo', 'nenshu', 'taishoku', 'kouki'],
   kariire: ['loan', 'jutaku', 'kuriage', 'nenshu', 'chintai'],
   ninshin: ['sankyu', 'ikuji', 'days', 'iryohi', 'age'],
   hoyo: ['sozoku', 'izoku', 'days', 'wareki', 'calendar'],
@@ -205,14 +207,14 @@ export const related = {
   zenhan: ['seiri', 'mojisu', 'romaji', 'sabun', 'kanjisu'],
   kinzoku: ['taishoku', 'yukyu', 'gakureki', 'days', 'kyoiku'],
   kakyu: ['nenkingaku', 'nenkin', 'zaishoku', 'izoku'],
-  madoguchi: ['kogaku', 'iryohi', 'nenkinzei', 'shobyo'],
+  madoguchi: ['kogaku', 'iryohi', 'nenkinzei', 'shobyo', 'kouki'],
   nencho: ['nenshu', 'shotokuzei', 'iryohi', 'jutaku', 'furusato', 'kabe', 'tsukin'],
   rieki: ['percent', 'shohizei', 'jigyo', 'warikan'],
   password: ['qr', 'shinsu', 'kuji', 'mojisu'],
   seiri: ['zenhan', 'mojisu', 'romaji', 'sabun', 'heikin', 'password'],
   iro: ['shinsu', 'qr', 'hiritsu', 'percent', 'aspect'],
   shotokuzei: ['nenshu', 'jigyo', 'nenkinzei', 'iryohi', 'nencho', 'tsukin'],
-  nenkinzei: ['nenkingaku', 'zaishoku', 'shotokuzei', 'izoku', 'madoguchi'],
+  nenkinzei: ['nenkingaku', 'zaishoku', 'shotokuzei', 'izoku', 'madoguchi', 'kouki'],
   risoku: ['tsumitate', 'kabu', 'percent', 'loan', 'ribo'],
   menseki: ['tsubo', 'tani', 'hiritsu', 'shaku', 'kenpei', 'kami', 'naiso'],
   hiritsu: ['percent', 'menseki', 'yakusu', 'tani', 'bunsu', 'aspect', 'kami', 'anbun', 'kishaku'],
@@ -235,7 +237,7 @@ export const related = {
   gensen: ['genka', 'shohizei', 'iryohi', 'inshi', 'jigyo', 'ryoshu'],
   genka: ['gensen', 'shohizei', 'nenpi', 'inshi', 'jigyo'],
   fudosan: ['inshi', 'sozoku', 'loan', 'tsubo', 'kenpei'],
-  nenkingaku: ['nenkin', 'zaishoku', 'nenshu', 'kokunen', 'nenkinzei', 'koyokeizoku'],
+  nenkingaku: ['nenkin', 'zaishoku', 'nenshu', 'kokunen', 'nenkinzei', 'koyokeizoku', 'kouki'],
   sozoku: ['zoyo', 'izoku', 'taishoku', 'fudosan', 'entai', 'hoyo'],
   zoyo: ['sozoku', 'tsumitate', 'loan', 'furusato', 'kabu'],
   inshi: ['shohizei', 'loan', 'fudosan', 'sozoku', 'percent', 'kanjisu', 'ryoshu'],
@@ -257,7 +259,7 @@ export const related = {
   shitsugyo: ['taishoku', 'shobyo', 'yukyu', 'nenkin', 'kokunen', 'kyoiku', 'saishushoku', 'kokuho'],
   ikuji: ['sankyu', 'tedori', 'shobyo', 'yukyu', 'jitan', 'kaigo', 'ninshin'],
   shobyo: ['kogaku', 'shogai', 'shitsugyo', 'tedori', 'yukyu', 'kaigo'],
-  kogaku: ['iryohi', 'shobyo', 'tedori', 'sankyu', 'madoguchi', 'kaigo'],
+  kogaku: ['iryohi', 'shobyo', 'tedori', 'sankyu', 'madoguchi', 'kaigo', 'kouki'],
   iryohi: ['kogaku', 'furusato', 'nenshu', 'sankyu', 'shotokuzei'],
   sankyu: ['ikuji', 'shobyo', 'tedori', 'days', 'jitan', 'ninshin'],
   loan: ['kuriage', 'jutaku', 'nenshu', 'tsumitate', 'tsubo', 'ribo', 'chintai', 'kariire'],
@@ -473,7 +475,7 @@ export const tools = [
     title: '不動産を売ったときの税金 計算',
     h1: '不動産を売ったときの税金の計算（家・土地・マンション）',
     description: '家・土地・マンションを売ったときの所得税と住民税の目安を計算します。5年以下と5年超の税率、建物の減価償却、買った金額がわからない場合の5%、マイホームの3,000万円控除と10年超の軽減税率に対応。',
-    updated: '2026-12-25',
+    updated: '2026-12-26',
   },
   {
     slug: 'jikyu',
@@ -865,7 +867,7 @@ export const tools = [
     title: 'パスワード作成',
     h1: 'パスワード作成（ランダム・記号の指定・長さの変更ができる）',
     description: '推測されにくいランダムなパスワードを、まとめて作ります。長さ、大文字・小文字・数字・記号、使う記号の種類を指定できます。見間違えやすい文字を除くことも可能。作ったパスワードは送信も保存もしません。',
-    updated: '2026-12-25',
+    updated: '2026-12-26',
   },
   {
     slug: 'zenhan',
@@ -913,7 +915,7 @@ export const tools = [
     title: '勤続年数の計算',
     h1: '勤続年数・在籍期間の計算（○年○か月・退職金の年数）',
     description: '入社日と退職日から、勤続年数を○年○か月○日で計算します。退職金の税金で使う切り上げの年数、勤続10年・20年がそろう日、いくつかの会社の期間の合計にも対応。入社年ごとの早見表と、場面ごとの数え方の違いつき。',
-    updated: '2026-12-25',
+    updated: '2026-12-26',
   },
   {
     slug: 'calendar',
@@ -1001,7 +1003,7 @@ export const tools = [
     title: 'スピーチ・原稿の時間計算',
     h1: 'スピーチ・原稿を読む時間の計算（3分は何文字？）',
     description: 'スピーチや発表、ナレーションの原稿を読むのに何分かかるかを、文字数から計算します。「3分で話すには何文字か」の逆算もでき、速さと間の時間も選べます。1分〜30分の文字数の早見表と、時間どおりに終えるコツつき。',
-    updated: '2026-12-25',
+    updated: '2026-12-26',
   },
   {
     slug: 'kabe',
@@ -1273,6 +1275,14 @@ export const tools = [
     title: '国民健康保険料の計算',
     h1: '国民健康保険料の計算（退職後・自営業の年額と月額の目安）',
     description: '前の年の収入と家族の年齢から、国民健康保険料の1年分とひと月あたりの目安を計算します。市区町村の料率を入れて使えます。7割・5割・2割の軽減、失業した人や子どもの軽減にも対応。',
+    updated: '2026-12-26',
+  },
+  {
+    slug: 'kouki',
+    category: 'benefit',
+    title: '後期高齢者医療の保険料',
+    h1: '後期高齢者医療の保険料の計算（75歳からの年額・月額の目安）',
+    description: '75歳からの後期高齢者医療の保険料を、年金や給与の年収から計算します。東京都・兵庫県の2026・2027年度の率を内蔵し、ほかの県は率を入れて計算。均等割の軽減、扶養だった人の軽減にも対応。',
     updated: '2026-12-26',
   },
 ];
