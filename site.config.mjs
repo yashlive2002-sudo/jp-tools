@@ -26,6 +26,7 @@ export const categories = [
 // 書いていないツールは、同じカテゴリから自動で選ばれる。
 // トップページの検索にだけ使う言葉（題名や説明にない言い方）。ツールを足したら必ず書く。
 export const keywords = {
+  kaigohoken: '介護保険料 65歳以上 第1号被保険者 段階 年金 天引き 所得段階 中野区 西宮市',
   kotei: '固定資産税 都市計画税 土地 家屋 評価額 新築 マンション 一戸建て 更地 空き家 路線価',
   jido: '児童手当 子ども手当 第3子 3万円 いくら いつまで 高校生 支給日 総額 子育て',
   hikazei: '住民税非課税世帯 給付金 年収 年金 級地 均等割 世帯 低所得 無職 高齢者',
@@ -157,14 +158,15 @@ export const keywords = {
 };
 
 // 入力をリンクにするボタンを出さないツール。名前やパスワードなど、他人に渡すと困る入力や長い文章が入るもの。
-export const noShare = ['jido', 'hikazei', 'ninshin', 'ryoshu', 'taisen', 'touban', 'bingo', 'sekigae', 'amida', 'password', 'qr', 'kuji', 'mojisu', 'romaji', 'seiri', 'sabun', 'speech', 'zenhan'];
+export const noShare = ['kaigohoken', 'jido', 'hikazei', 'ninshin', 'ryoshu', 'taisen', 'touban', 'bingo', 'sekigae', 'amida', 'password', 'qr', 'kuji', 'mojisu', 'romaji', 'seiri', 'sabun', 'speech', 'zenhan'];
 
 export const related = {
+  kaigohoken: ['kouki', 'nenkinzei', 'hikazei', 'kokuho', 'kaigo'],
   kotei: ['loan', 'jutaku', 'fudosan', 'tsubo', 'kariire'],
   jido: ['ikuji', 'tsumitate', 'gakureki', 'ninshin', 'kakei'],
-  hikazei: ['juminzei', 'kabe', 'kogaku', 'kokuho', 'nenkinzei'],
-  kouki: ['kokuho', 'madoguchi', 'nenkinzei', 'kogaku', 'nenkingaku'],
-  kokuho: ['kokunen', 'jigyo', 'kabe', 'shitsugyo', 'nenshu', 'taishoku', 'kouki', 'hikazei'],
+  hikazei: ['juminzei', 'kabe', 'kogaku', 'kokuho', 'nenkinzei', 'kaigohoken'],
+  kouki: ['kokuho', 'madoguchi', 'nenkinzei', 'kogaku', 'nenkingaku', 'kaigohoken'],
+  kokuho: ['kokunen', 'jigyo', 'kabe', 'shitsugyo', 'nenshu', 'taishoku', 'kouki', 'hikazei', 'kaigohoken'],
   kariire: ['loan', 'jutaku', 'kuriage', 'nenshu', 'chintai', 'kotei'],
   ninshin: ['sankyu', 'ikuji', 'days', 'iryohi', 'age', 'jido'],
   hoyo: ['sozoku', 'izoku', 'days', 'wareki', 'calendar'],
@@ -189,7 +191,7 @@ export const related = {
   saishushoku: ['shitsugyo', 'kyoiku', 'taishoku', 'tedori', 'koyokeizoku'],
   kami: ['aspect', 'tani', 'hiritsu', 'menseki', 'calprint', 'yoshi'],
   drill: ['bunsu', 'timer', 'yakusu', 'kuji', 'calprint', 'jikanwari', 'yoshi'],
-  kaigo: ['ikuji', 'shobyo', 'yukyu', 'kogaku'],
+  kaigo: ['ikuji', 'shobyo', 'yukyu', 'kogaku', 'kaigohoken'],
   baito: ['jikyu', 'jikan', 'zangyo', 'tedori', 'kabe'],
   kabe: ['jikyu', 'baito', 'nenshu', 'juminzei', 'tedori', 'nencho', 'kokuho', 'hikazei'],
   koyokeizoku: ['zaishoku', 'nenkin', 'tedori', 'shitsugyo', 'saishushoku'],
@@ -220,7 +222,7 @@ export const related = {
   seiri: ['zenhan', 'mojisu', 'romaji', 'sabun', 'heikin', 'password'],
   iro: ['shinsu', 'qr', 'hiritsu', 'percent', 'aspect'],
   shotokuzei: ['nenshu', 'jigyo', 'nenkinzei', 'iryohi', 'nencho', 'tsukin'],
-  nenkinzei: ['nenkingaku', 'zaishoku', 'shotokuzei', 'izoku', 'madoguchi', 'kouki', 'hikazei'],
+  nenkinzei: ['nenkingaku', 'zaishoku', 'shotokuzei', 'izoku', 'madoguchi', 'kouki', 'hikazei', 'kaigohoken'],
   risoku: ['tsumitate', 'kabu', 'percent', 'loan', 'ribo'],
   menseki: ['tsubo', 'tani', 'hiritsu', 'shaku', 'kenpei', 'kami', 'naiso'],
   hiritsu: ['percent', 'menseki', 'yakusu', 'tani', 'bunsu', 'aspect', 'kami', 'anbun', 'kishaku'],
@@ -889,7 +891,7 @@ export const tools = [
     title: '改行・重複行の削除',
     h1: '改行・空白・重複行の削除と並べ替え（テキスト整理）',
     description: '文章やリストの改行をまとめて消したり、空の行・重なっている行・余分な空白を消したりできます。並べ替え、行番号や記号の追加、改行を「、」や「,」に変えることにも対応。入力した内容は送信されません。',
-    updated: '2026-12-25',
+    updated: '2026-12-26',
   },
   {
     slug: 'iro',
@@ -945,7 +947,7 @@ export const tools = [
     title: '睡眠時間の計算・何時に寝る？',
     h1: '睡眠時間の計算（何時に寝ればいいかを逆算）',
     description: '起きる時刻から、何時に布団に入ればよいかを逆算します。寝つくまでの時間も含めて計算し、大人・高齢者・中高生・小学生・幼児それぞれの睡眠時間の目安に合うかも表示。起きる時刻別の早見表つき。',
-    updated: '2026-12-25',
+    updated: '2026-12-26',
   },
   {
     slug: 'ribo',
@@ -1233,7 +1235,7 @@ export const tools = [
     title: '当番表の作成・印刷',
     h1: '当番表の作成（掃除・給食・日直を無料で印刷）',
     description: '名前と係を入れると、日付つきの当番表を作ってA4に印刷できます。1週間ごと・毎日・平日だけの交代に対応。全員が全部の係を同じ回数ずつ受け持つように回します。名前はどこにも送信しません。',
-    updated: '2026-12-25',
+    updated: '2026-12-26',
   },
   {
     slug: 'tsukin',
@@ -1313,6 +1315,14 @@ export const tools = [
     title: '固定資産税の計算',
     h1: '固定資産税・都市計画税の計算（土地・家・新築の減額）',
     description: '土地と建物の評価額から、固定資産税と都市計画税の1年分を計算します。住宅の土地の特例、新築の減額と終わったあとの額、更地にしたときの税額、4回に分けた額、早見表も確認できます。',
+    updated: '2026-12-26',
+  },
+  {
+    slug: 'kaigohoken',
+    category: 'benefit',
+    title: '介護保険料の計算（65歳以上）',
+    h1: '65歳以上の介護保険料の計算（2026年度・段階と年額）',
+    description: '65歳以上の人の介護保険料を、年金と給与の額から計算します。何段階になるか、年額とひと月の額、次の段階になる所得がわかります。中野区と西宮市の2026年度の表、ほかの市区町村の目安にも対応しています。',
     updated: '2026-12-26',
   },
 ];

@@ -37,6 +37,8 @@ import { zaishoku, izoku, shogai } from '../assets/js/lib/nenkin3.js';
 import { gakureki } from '../assets/js/lib/gakureki.js';
 import { DRINKS, grams } from '../assets/js/lib/alcohol.js';
 import { hms } from '../assets/js/lib/hayasa.js';
+import { kaigohoken, CITIES as KAIGO } from '../assets/js/lib/kaigohoken.js';
+import { tidy } from '../assets/js/lib/seiri.js';
 import { kotei } from '../assets/js/lib/kotei.js';
 import { jido, ym } from '../assets/js/lib/jido.js';
 import { limit as freeLimit, salaryLimit, AREAS } from '../assets/js/lib/hikazei.js';
@@ -78,7 +80,7 @@ import { convert as spoon, toFraction, toFine } from '../assets/js/lib/ryori.js'
 import { layout as yoshiLayout } from '../assets/js/lib/yoshi.js';
 import { SPEED } from '../assets/js/lib/bingo.js';
 import { roundRobin, tournament } from '../assets/js/lib/taisen.js';
-import { fullCycle } from '../assets/js/lib/touban.js';
+import { touban, fullCycle } from '../assets/js/lib/touban.js';
 import { needed } from '../assets/js/lib/seiseki.js';
 import { PARKING_CAP } from '../assets/js/lib/tsukin.js';
 import { byTimes, ml } from '../assets/js/lib/kishaku.js';
@@ -313,4 +315,10 @@ export const kurashiGenerators = {
   'point-kiriste': () => table(['買い物', '100円ごとに1', '200円ごとに2'], [190, 390, 550, 980, 1500, 3000].map((price) => [`${n(price)}円`, ...[100, 200].map((unit) => { const p = Math.floor(price / unit) * (unit / 100); return `${Math.floor(p)}ポイント<br><span class="small">実際は${((Math.floor(p) / price) * 100).toFixed(2)}%</span>`; })])),
   'kotei-table': () => table(['土地の評価', '建物 500', '建物 1,000', '建物 1,500'], [500, 1000, 1500, 2000, 3000, 4000, 5000].map((l) => [n(l), ...[500, 1000, 1500].map((h) => `${n(kotei({ land: l * 10000, area: 100, house: h * 10000, floor: 100 }).total)}`)])) + '<p class="small">評価額の単位は万円、税額は1年分（円）。固定資産税1.4%・都市計画税0.3%の合計で、新築の減額がない場合です。</p>',
   'kotei-sarachi': () => table(['土地の評価', '住宅あり', '住宅なし'], [500, 1000, 1500, 2000, 3000].map((l) => [`${n(l)}万円`, ...[true, false].map((home) => `${n(kotei({ land: l * 10000, area: 150, home }).total)}円`)])) + '<p class="small">土地だけの1年分（150㎡・固定資産税と都市計画税の合計）。住宅なしは、課税標準額が上限の70%の場合。建物の税金は、取り壊すとなくなります。</p>',
+  'kaigohoken-nenkin': () => table(['年金の年収', '中野区', '西宮市'], [80, 100, 120, 150, 155, 160, 200, 250, 300, 350, 400].map((m) => [`${m}万円`, ...['nakano', 'nishinomiya'].map((c) => `${n(kaigohoken({ pension: m * 10000, city: KAIGO[c] }).year)}円`)])) + '<p class="small">2026年度の年額。65歳以上で、ほかの収入も扶養する人もない場合。</p>',
+  'kaigohoken-dan': () => table(['段階', '本人の年金とほかの所得', '同じ世帯の家族'], [['第1', '82万6,500円以下', '課税なし'], ['第2', '120万円以下', '課税なし'], ['第3', '120万円を超える', '課税なし'], ['第4', '82万6,500円以下', '課税の人がいる'], ['第5', '82万6,500円を超える', '課税の人がいる']]) + '<p class="small">第1〜第5は、本人に住民税がかからない人。「課税」は住民税がかかること。生活保護を受けている人は第1段階です。</p>',
+  'kaigohoken-city': () => { const N = KAIGO.nakano, S = KAIGO.nishinomiya, top = (c, i) => (i < 5 ? '' : i - 5 < c.tops.length ? `${n(c.tops[i - 5])}万円未満` : `${n(c.tops.at(-1))}万円以上`), cell = (c, i) => (c.amounts[i] ? `${n(c.amounts[i])}円${i < 5 ? '' : `<br><span class="small">${top(c, i)}</span>`}` : '—'); return table(['段階', '中野区', '西宮市'], N.amounts.map((_, i) => [`第${i + 1}`, cell(N, i), cell(S, i)])) + '<p class="small">2026年度の年額。小さい字は、その段階になる合計所得です。</p>'; },
+  'seiri-rei': () => table(['したいこと', '貼り付けた文', '結果'], [['改行を消す', ['お世話に', 'なっております'], { join: '' }], ['重なりをまとめる', ['りんご', 'みかん', 'りんご'], { dedupe: true }], ['数の順に並べる', ['第10回', '第2回', '第1回'], { sort: 'asc' }], ['1行につなげる', ['東京', '大阪', '福岡'], { join: '、' }], ['番号を付ける', ['牛乳', '卵'], { number: true }], ['引用符で囲む', ['A01', 'A02'], { prefix: '"', suffix: '"', join: ',' }]].map(([t, l, o]) => [t, l.join('<br>'), tidy(l.join('\n'), o).text.replace(/"/g, '&quot;').replace(/\n/g, '<br>')])),
+  'suimin-kodomo': () => table(['起きる', '小学生', '中高生', '3〜5歳'], [360, 375, 390, 405, 420, 435, 450].map((w) => [clock(w), ...['child', 'teen', 'infant'].map((k) => clock(bedtime(w, SLEEP[k].min, 15)))])) + '<p class="small">この時刻までに布団に入れば、目安のいちばん短い時間（小学生9時間、中高生8時間、3〜5歳10時間）眠れます。寝つくまで15分で計算。</p>',
+  'touban-rei': () => table(['回', '教室', 'ろうか', 'トイレ'], touban({ names: ['1班', '2班', '3班', '4班', '5班'], duties: ['教室', 'ろうか', 'トイレ'], start: Date.UTC(2027, 0, 11), unit: 'week', count: 5 }).map((r, i) => [`${i + 1}回目`, ...r.who])),
 };

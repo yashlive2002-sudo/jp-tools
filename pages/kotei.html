@@ -14,7 +14,7 @@
   <div class="result" id="out" aria-live="polite"></div>
 </section>
 
-<p>土地と建物の<strong>固定資産税評価額</strong>から、固定資産税と都市計画税の1年分の目安を計算します。住宅の土地の特例と、新築の減額にも対応しています。マンションは、自分の持ち分にあたる土地と部屋の額を入れてください。</p>
+<p>土地と建物の<strong>固定資産税評価額</strong>から、固定資産税と都市計画税の1年分の目安を計算します。住宅の土地の特例と、新築の減額にも対応しています。マンションは、自分の持ち分にあたる土地の額と面積、部屋の額を入れます。床面積は、廊下などの共用部分の持ち分も足した広さで、課税明細書にのっています。</p>
 
 <h2>評価額はどこでわかる？</h2>
 <ul>
@@ -72,7 +72,7 @@ function run() {
     if (!p.land && !p.house) { out.textContent = '土地か建物の評価額を入れると、ここに税額が出ます。'; return; }
     const r = kotei(p), free = [r.free.land ? '土地' : '', r.free.house ? '建物' : ''].filter(Boolean).join('と');
     out.innerHTML = `1年で <span class="big">約${yen(r.total)}</span><br>ひと月あたり 約${yen(Math.round(r.total / 12))}` +
-      (r.after ? `<br>新築の減額が終わると <strong>約${yen(r.after)}</strong>（年 ${yen(r.after - r.total)} 増える）` : '') + (free ? `<br>${free}は免税点より少ないため、かかりません。` : '') +
+      (r.cut && (p.floor < 50 || p.floor > 240) ? `<br><span class="small">この床面積で新築の減額を受けられるのは、${p.floor < 50 ? '2026年4月1日以後' : '2026年3月31日まで'}に建てた家です。</span>` : '') + (r.after ? `<br>新築の減額が終わると <strong>約${yen(r.after)}</strong>（年 ${yen(r.after - r.total)} 増える）` : '') + (free ? `<br>${free}は免税点より少ないため、かかりません。` : '') +
       `<div class="table-wrap text" style="margin-top:8px"><table><tbody><tr><th>固定資産税</th><td><strong>${yen(r.kotei)}</strong>${r.cut ? `<br><span class="small">新築の減額 ${yen(r.cut)} を引いた額</span>` : ''}</td></tr><tr><th>都市計画税</th><td><strong>${yen(r.toshi)}</strong></td></tr>` +
       `<tr><th>課税標準額</th><td><span class="small">土地 ${yen(r.base.land)}<br>（都市計画税は ${yen(r.base.landCity)}）<br>建物 ${yen(r.base.house)}</span></td></tr><tr><th>4回に分けると</th><td>1回目 ${yen(r.periods[0])}<br>2〜4回目 ${yen(r.periods[1])}</td></tr></tbody></table></div>`;
   } catch (e) { showError(out, e.message); }
