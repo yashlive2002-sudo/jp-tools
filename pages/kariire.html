@@ -77,7 +77,7 @@ function run() {
     if (!top.amount) { out.innerHTML = `ほかの借入れの返済だけで、上限（毎月 ${yen(top.all)}）に届いています。先に返す額を減らすと、借りられる額が増えます。`; return; }
     const pay = (a) => (a >= 100000 ? yen(loan({ principal: a, rate, months }).monthly.first) : '—');
     const row = (label, r) => `<tr><th>${label}</th><td>${r.amount ? man(r.amount) : '—'}</td><td>${r.amount ? pay(r.amount) : '—'}</td></tr>`;
-    out.innerHTML = `借りられる額の目安は <span class="big">約${man(top.amount)}</span>まで<br>` +
+    out.innerHTML = `借りられる額の目安は <span class="big">約${man(Math.floor(top.amount / 10000) * 10000)}</span>まで<br>` +
       `年収の約${top.times.toFixed(1)}倍。${strict === rate ? '' : `審査の金利${strict}%で計算。`}返済負担率${limit}%（年収${income < 4000000 ? '400万円未満' : '400万円以上'}の【フラット35】の基準）${base.other ? `、ほかの返済 ${yen(base.other)} を引いたあと` : ''}` +
       `<div class="table-wrap" style="margin-top:8px"><table><thead><tr><th>返済負担率</th><th>借入額</th><th>毎月の返済<br>（金利${rate}%）</th></tr></thead><tbody>` +
       row('20%<br><span class="small">余裕がある</span>', kariire({ ...base, rate, ratio: 20 })) + row('25%<br><span class="small">無理が少ない</span>', kariire({ ...base, rate, ratio: 25 })) + row(`${limit}%<br><span class="small">上限の目安</span>`, top) +

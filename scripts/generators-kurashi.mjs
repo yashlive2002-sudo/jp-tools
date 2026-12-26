@@ -37,6 +37,7 @@ import { zaishoku, izoku, shogai } from '../assets/js/lib/nenkin3.js';
 import { gakureki } from '../assets/js/lib/gakureki.js';
 import { DRINKS, grams } from '../assets/js/lib/alcohol.js';
 import { hms } from '../assets/js/lib/hayasa.js';
+import { jido, ym } from '../assets/js/lib/jido.js';
 import { limit as freeLimit, salaryLimit, AREAS } from '../assets/js/lib/hikazei.js';
 import { kouki as koukiPlan, PREFS as KOUKI } from '../assets/js/lib/kouki.js';
 import { chars as speechChars } from '../assets/js/lib/speech.js';
@@ -306,4 +307,7 @@ export const kurashiGenerators = {
   'hayasa-toho': () => table(['距離', '歩く（分速80m）', '自転車（時速15km）'], [400, 800, 1000, 1200, 1500, 2000, 3000, 5000].map((m) => [m < 1000 ? `${m}m` : `${m / 1000}km`, `${Math.ceil(m / 80)}分`, `${Math.ceil((m / 250) - 1e-9)}分`])),
   'roman-dates': () => table(['日付', '日・月・年の順'], [[1, 1, 2027], [14, 2, 2027], [4, 7, 2026], [22, 11, 2026], [25, 12, 2026]].map(([d, m, y]) => [`${y}年${m}月${d}日`, `${toRoman(d)}.${toRoman(m)}.${toRoman(y)}`])),
   'daiyobi-fifth': () => table(['曜日', '第5がある月（2027年）'], [1, 2, 3, 4, 5, 6, 0].map((w) => [`${'日月火水木金土'[w]}曜日`, Array.from({ length: 12 }, (_, m) => m).filter((m) => [29, 30, 31].some((d) => { const x = new Date(Date.UTC(2027, m, d)); return x.getUTCMonth() === m && x.getUTCDay() === w; })).map((m) => `${m + 1}月`).join('・')])),
+  'jido-umare': () => pairs('生まれ月', '合計', [4, 5, 6, 7, 8, 9, 10, 11, 12, 1, 2, 3].map((m) => `${m}月`), (x) => { const m = parseInt(x, 10); return `${n(jido({ kids: [{ birth: Date.UTC(m < 4 ? 2027 : 2026, m - 1, 15) }], from: ym(2026, 4) }).total / 10000)}万円`; }),
+  'nenreisa-oya': () => table(['出生時', '小学校入学', '高校卒業', '大学卒業'], [20, 25, 28, 30, 33, 35, 38, 40, 45].map((a) => [`${a}歳`, ...[6, 18, 22].map((k) => `${a + k}〜${a + k + 1}`)])) + '<p class="small">数字は親の年齢（歳）です。大学は4年で卒業する場合。</p>',
+  'point-kiriste': () => table(['買い物', '100円ごとに1', '200円ごとに2'], [190, 390, 550, 980, 1500, 3000].map((price) => [`${n(price)}円`, ...[100, 200].map((unit) => { const p = Math.floor(price / unit) * (unit / 100); return `${Math.floor(p)}ポイント<br><span class="small">実際は${((Math.floor(p) / price) * 100).toFixed(2)}%</span>`; })])),
 };

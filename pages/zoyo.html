@@ -93,7 +93,7 @@ function run() {
     const r = rekinen({ special: opt('#special'), general: opt('#general') });
     out.innerHTML = r.tax
       ? `<span class="big">贈与税 ${yen(r.tax)}</span><br>手元に残る額 ${yen(r.total - r.tax)}<br>もらった合計 ${man(r.total)} − 110万円 ＝ ${man(r.base)} に課税 ／ 税金の割合 ${((r.tax / r.total) * 100).toFixed(1)}%`
-      : `<span class="big">贈与税はかかりません</span>${r.left > 0 ? `<br>今年はあと ${man(r.left)} まで非課税でもらえます` : ''}`;
+      : `<span class="big">贈与税はかかりません</span>${r.left > 0 ? `<br>今年はあと ${yen(r.left)} まで非課税でもらえます` : ''}`;
   } catch (e) { showError(out, e.message); }
 }
 tabs($('#tool'));
