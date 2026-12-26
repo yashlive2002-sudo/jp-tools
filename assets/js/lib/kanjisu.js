@@ -60,7 +60,9 @@ const D = {}, U = {}, B = {};
 ['万萬', '億', '兆'].forEach((s, i) => { for (const c of s) B[c] = 10 ** (4 * (i + 1)); });
 /** 「金壱百弐拾参万円也」「3万5千」「一二三」を数にする。決まりに合わない並びはエラー。 */
 export function fromKanji(text) {
-  const s = String(text).normalize('NFKC').replace(/[\s,、]/g, '').replace(/^(金|¥|\\)/, '').replace(/(也|整|-)$/, '').replace(/[円圓]$/, '').replace(/[円圓](?=也|整)/, '');
+  const s = String(text).normalize('NFKC').replace(/[\s,、]/g, '').replace(/。$/, '').replace(/^金?[¥\\]?/, '')
+    // 金額の終わりに付ける「-」「ー」「.-」や「也」「整」を外す
+    .replace(/(也|整|\.?[-‐‑‒–—―−ー])$/, '').replace(/[円圓]$/, '').replace(/[円圓](?=也|整)/, '');
   const bad = () => new Error('読み取れませんでした。「1234567」「百二十三万」「金壱万円也」のように入れてください');
   if (!s) throw new Error('数字か漢数字を入れてください');
   let total = 0, group = 0, digits = '', lastBig = Infinity, lastUnit = Infinity;
@@ -75,6 +77,7 @@ export function fromKanji(text) {
       total += v * B[c]; lastBig = B[c]; group = 0; digits = ''; lastUnit = Infinity;
     } else throw bad();
   }
+  if (/^\d{16,}$/.test(s)) throw new Error('999兆までの数で入れてください');
   if (digits.length > 15 || (group && digits.length > 1) || (lastBig < Infinity && digits.length > 4)) throw bad();
   const n = total + group + Number(digits || 0);
   if (n > MAX) throw new Error('999兆までの数で入れてください');

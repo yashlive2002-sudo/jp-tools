@@ -1,7 +1,7 @@
 // パーセント（割合・割引・増減率）の計算。DOM に触らない純粋関数。
 // 小数の誤差（0.1 + 0.2 = 0.30000000000000004 など）を表示に出さないため、
 // 割合は有効数字12桁に整え、円の計算は「0.01%単位の整数」に直して整数のまま行う。
-import { divRound, ROUNDING } from './shohizei.js';
+import { divRound, ROUNDING, fromExcluded, fromIncluded } from './shohizei.js';
 
 export { ROUNDING };
 
@@ -68,6 +68,21 @@ export function chainDiscount(price, pcts, mode = 'floor') {
     remain *= (10000 - toBasisPoints(p)) / 10000;
   }
   return { price, after: cur, off: price - cur, steps, combined: clean((1 - remain) * 100) };
+}
+
+/**
+ * 消費税がある値段の割引を、2つの順番で計算する。basis は price が税抜（excl）か税込（incl）か。
+ * beforeTax は「税抜の値段を割引してから消費税」、afterTax は「税込の値段を割引」。どちらも税込の支払額。
+ * 端数はその都度 mode で処理する。price が税込のときの税抜は、消費税額を同じ mode で丸めて求める。
+ */
+export function discountWithTax(price, pct, rate, basis = 'excl', mode = 'floor') {
+  if (basis !== 'excl' && basis !== 'incl') throw new Error('税抜・税込の指定が正しくありません');
+  checkPrice(price);
+  const base = basis === 'excl' ? fromExcluded(price, rate, mode) : fromIncluded(price, rate, mode);
+  const cut = discount(base.excl, pct, mode);
+  const beforeTax = fromExcluded(cut.after, rate, mode).incl;
+  const afterTax = discount(base.incl, pct, mode).after;
+  return { excl: base.excl, incl: base.incl, cutExcl: cut.after, beforeTax, afterTax, gap: beforeTax - afterTax };
 }
 
 /**

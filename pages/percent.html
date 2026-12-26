@@ -3,6 +3,7 @@
     <button type="button" data-tab="ratio">何%？</button>
     <button type="button" data-tab="of">○%はいくつ？</button>
     <button type="button" data-tab="off">割引</button>
+    <button type="button" data-tab="tax">税と割引</button>
     <button type="button" data-tab="orig">元の値段</button>
     <button type="button" data-tab="change">増減率</button>
   </div>
@@ -17,10 +18,19 @@
   <div data-panel="off">
     <div class="row"><label>もとの価格 <input type="number" id="price" inputmode="numeric" value="1980" min="0"> 円</label></div>
   </div>
+  <div data-panel="tax">
+    <div class="row">
+      <label>値札の価格 <input type="number" id="taxPrice" inputmode="numeric" value="1980" min="0"> 円</label>
+      <select id="basis" aria-label="税抜か税込か"><option value="excl">税抜</option><option value="incl">税込</option></select>
+    </div>
+    <div class="row"><label>消費税率
+      <select id="taxRate"><option value="10">10%</option><option value="8">8%（飲食料品など）</option><option value="1">1%（飲食料品：2027年4月から）</option></select>
+    </label></div>
+  </div>
   <div data-panel="orig">
     <div class="row"><label>割引後の価格 <input type="number" id="after" inputmode="numeric" value="1683" min="0"> 円</label></div>
   </div>
-  <div data-panel="off orig">
+  <div data-panel="off tax orig">
     <div class="row">
       <label>割引 <input type="number" id="rate1" inputmode="decimal" value="15" min="0" max="100" step="any" style="width:6em"></label>
       <select id="unit" aria-label="割引の単位"><option value="pct">%引き</option><option value="wari">割引</option></select>
@@ -49,6 +59,7 @@
   <li><strong>何%？</strong>：「30は120の何%？」のように、ある数がもとにする数のどれだけの割合かを出します（答えは25%）。テストの正答率、予算の消化率、達成率などに。</li>
   <li><strong>○%はいくつ？</strong>：「2,500円の8%はいくら？」のように、もとにする数の○%にあたる数を出します（答えは200円）。</li>
   <li><strong>割引</strong>：「1,980円の15%引き」の値段と値引き額を出します。「2割引のさらに1割引」のような2段階の割引にも対応しています。</li>
+  <li><strong>税と割引</strong>：税抜や税込の値札が割引になるとき、支払う税込の金額を出します。「税抜を割引してから消費税」と「税込を割引」の両方を並べます。</li>
   <li><strong>元の値段</strong>：「15%引きで1,683円だった。元はいくら？」のように、割引後の価格から割引前の価格を逆算します。</li>
   <li><strong>増減率</strong>：「80から100に増えたら何%増？」のように、前と後の数から増えた・減った割合と倍率を出します。</li>
 </ul>
@@ -65,6 +76,33 @@
   </tbody>
 </table></div>
 <p>「もとにする数」（全体・割引前・前の数）で割るのがポイントです。どれを「もと」にするかを取り違えると、答えが変わります。</p>
+
+<h2>税抜で割引と税込で割引は、どちらが安い？</h2>
+<p>割引も消費税も掛け算なので、<strong>順番を変えても金額はほとんど同じ</strong>です。違いが出るのは1円未満の端数の処理だけです。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>税抜1,000円・税率10%・20%引き</th><th>計算</th><th>支払う額</th></tr></thead>
+  <tbody>
+    <tr><th>税抜を割引してから消費税</th><td>1,000円 × 0.8 ＝ 800円<br>800円 × 1.1</td><td><strong>880円</strong></td></tr>
+    <tr><th>税込にしてから割引</th><td>1,000円 × 1.1 ＝ 1,100円<br>1,100円 × 0.8</td><td><strong>880円</strong></td></tr>
+  </tbody>
+</table></div>
+<p>端数が出る値段では、1〜2円の差が出ることがあります。たとえば税抜101円の30%引き（税率8%、切り捨て）は次のようになります。</p>
+<ul>
+  <li>税抜を割引してから消費税：101円 × 0.7 ＝ 70.7円 → 70円、70円 × 1.08 ＝ 75.6円 → <strong>75円</strong></li>
+  <li>税込にしてから割引：101円 × 1.08 ＝ 109.08円 → 109円、109円 × 0.7 ＝ 76.3円 → <strong>76円</strong></li>
+</ul>
+<p>どの順番で計算し、端数をどうするかは、お店やレジによって違います。税込の値札から税抜の額を出すときは、消費税額を端数処理して引いています。</p>
+
+<h3>「10%引き」と「消費税10%分の値引き」は違う</h3>
+<p>税込1,100円の10%引きは<strong>990円</strong>で、税抜価格の1,000円より安くなります。「消費税分を値引き（税込の値段を税抜の額にする）」は、税込価格から見ると10%引きではありません。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>消費税率</th><th>消費税分の値引きは<br>税込の何%引きか</th><th>割り算</th></tr></thead>
+  <tbody>
+    <tr><th>10%</th><td>約9.09%引き</td><td>10 ÷ 110</td></tr>
+    <tr><th>8%</th><td>約7.41%引き</td><td>8 ÷ 108</td></tr>
+  </tbody>
+</table></div>
+<p>反対に、「税抜価格の10%引きに消費税10%」は、0.9 × 1.1 ＝ 0.99 なので、定価の税抜価格より1%安いだけです。</p>
 
 <h2>割・分・厘（歩合）とパーセント</h2>
 <div class="table-wrap"><table>
@@ -100,7 +138,7 @@
   <dt>前年比と増減率の違いは何ですか？</dt>
   <dd>前年比は「今年 ÷ 前年 × 100」で、前年と同じなら100%です。増減率は「(今年 − 前年) ÷ 前年 × 100」で、同じなら0%です。前年比125%は、増減率でいうと25%増です。このツールの「増減率」タブでは、両方を表示します。</dd>
   <dt>割引後の値段が1円単位でお店と合いません。</dt>
-  <dd>1円未満の端数を切り捨てるか、四捨五入するか、切り上げるかはお店によって違います。「1円未満の端数」を切り替えて比べてみてください。また、税抜価格を割引してから消費税をかけるお店と、税込価格を割引するお店があり、端数の出方が変わることがあります。消費税の計算は<a href="{{base}}shohizei/">消費税計算ツール</a>で確かめられます。</dd>
+  <dd>1円未満の端数を切り捨てるか、四捨五入するか、切り上げるかはお店によって違います。「1円未満の端数」を切り替えて比べてみてください。また、税抜価格を割引してから消費税をかけるお店と、税込価格を割引するお店があり、端数の出方が変わることがあります。「税と割引」のタブで両方を確かめられます。消費税だけの計算は<a href="{{base}}shohizei/">消費税計算ツール</a>で確かめられます。</dd>
   <dt>「元の値段」で候補が2つ出るのはなぜですか？</dt>
   <dd>端数処理をすると、違う値段から同じ割引後の価格になることがあるからです。たとえば1,000円の20%引きは800円、1,001円の20%引きは800.8円で、切り捨てるとどちらも800円になります。</dd>
   <dt>入力した数はどこかに送られますか？</dt>
@@ -110,7 +148,7 @@
 <p class="small">関連ツール：<a href="{{base}}shohizei/">消費税計算</a> ・ <a href="{{base}}warikan/">割り勘計算</a> ・ <a href="{{base}}jikyu/">時給・月給・年収 換算</a></p>
 
 <script type="module">
-import { ratio, percentOf, chainDiscount, originalPrice, changeRate, toBuai, roundTo, ROUNDING } from '{{base}}assets/js/lib/percent.js';
+import { ratio, percentOf, chainDiscount, discountWithTax, originalPrice, changeRate, toBuai, roundTo, ROUNDING } from '{{base}}assets/js/lib/percent.js';
 import { $, num, tabs, yen, showError } from '{{base}}assets/js/ui.js';
 tabs($('#tool'));
 const out = $('#out');
@@ -148,6 +186,16 @@ function run() {
       let html = `<span class="big">${yen(c.after)}</span><br>${yen(price)} の ${rateLabel(r1)}${r2 === null ? '' : `、さらに ${rateLabel(r2)}`}（値引き ${yen(c.off)}）`;
       if (r2 !== null) html += `<br>1段目で ${yen(c.steps[0].after)}。あわせて ${roundTo(c.combined, 4)}%引きです（${roundTo(r1 + r2, 6)}%引きではありません）`;
       out.innerHTML = html + `<br><span class="small">1円未満は段階ごとに${ROUNDING[mode]}</span>`;
+    } else if (tab === 'tax') {
+      const price = num($('#taxPrice').value), r1 = rateOf('#rate1');
+      if (!Number.isFinite(price) || !Number.isFinite(r1)) { out.textContent = '値札の価格と割引率を入れると、ここに支払う額が出ます。'; return; }
+      const basis = $('#basis').value, t = Number($('#taxRate').value);
+      const w = discountWithTax(price, r1, t, basis, mode);
+      const head = w.gap === 0 ? yen(w.beforeTax) : `${yen(Math.min(w.beforeTax, w.afterTax))}〜${yen(Math.max(w.beforeTax, w.afterTax))}`;
+      out.innerHTML = `<span class="big">税込 ${head}</span><br>割引前は 税抜 ${yen(w.excl)}／税込 ${yen(w.incl)}<br>` +
+        `税抜を割引してから消費税：${yen(w.cutExcl)} ＋ 税 ＝ <strong>${yen(w.beforeTax)}</strong><br>` +
+        `税込を割引：<strong>${yen(w.afterTax)}</strong><br>` +
+        `<span class="small">${w.gap === 0 ? 'どちらの順番でも同じ金額です' : `端数の処理で${yen(Math.abs(w.gap))}の差が出ます`}。消費税と割引の1円未満は${ROUNDING[mode]}。税率${t}%</span>`;
     } else if (tab === 'orig') {
       const after = num($('#after').value), r1 = rateOf('#rate1');
       if (!Number.isFinite(after) || !Number.isFinite(r1)) { out.textContent = '割引後の価格と割引率を入れると、ここに元の価格が出ます。'; return; }
@@ -170,6 +218,6 @@ function run() {
   } catch (e) { showError(out, e.message); }
 }
 document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { tab = b.dataset.tab; run(); }));
-['#part', '#whole', '#base', '#pct', '#price', '#after', '#rate1', '#rate2', '#unit', '#mode', '#from', '#to', '#digits'].forEach((s) => $(s).addEventListener('input', run));
+['#part', '#whole', '#base', '#pct', '#price', '#after', '#taxPrice', '#basis', '#taxRate', '#rate1', '#rate2', '#unit', '#mode', '#from', '#to', '#digits'].forEach((s) => $(s).addEventListener('input', run));
 run();
 </script>
