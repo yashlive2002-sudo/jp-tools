@@ -75,6 +75,11 @@ const scenarios = {
   'romaji#err': async (pg) => { await pg.fill('#sei', '佐藤'); return '漢字は変換できません'; },
   tedori: async (pg) => { await pg.fill('#pay', '300000'); await pg.selectOption('#pref', '東京都'); await pg.selectOption('#year', '2026'); return '手取り 249,590円'; },
   'tedori#40': async (pg) => { await pg.fill('#pay', '300000'); await pg.selectOption('#age', '40to64'); await pg.selectOption('#year', '2026'); await pg.fill('#jumin', '10000'); return '17,205円'; },
+  // 健康保険組合：同じ4.5%でも、本人負担の率なら13,500円、全体の率なら6,750円。取り違えには注意が出る
+  'tedori#kumiai': async (pg) => { await pg.selectOption('#hoken', 'kumiai'); await pg.selectOption('#year', '2026'); await pg.fill('#kRate', '4.5'); return '13,500円'; },
+  'tedori#kumiai-total': async (pg) => { await pg.selectOption('#hoken', 'kumiai'); await pg.selectOption('#age', '40to64'); await pg.check('#basisTotal'); await pg.fill('#kRate', '9'); await pg.fill('#kKaigo', '1.8'); return '本人負担 5.4%'; },
+  'tedori#kumiai-low': async (pg) => { await pg.selectOption('#hoken', 'kumiai'); await pg.check('#basisTotal'); await pg.fill('#kRate', '4.5'); return '全体の率としては低めです'; },
+  'tedori#kumiai-err': async (pg) => { await pg.selectOption('#hoken', 'kumiai'); await pg.fill('#kRate', '9'); return '「全体の率」を選んでください'; },
   juminzei: async () => '175,500円',
   'juminzei#june': async () => '14,900円',
   'juminzei#elder': async (pg) => { await pg.fill('#man', '500'); await pg.click('summary'); await pg.fill('#elderHome', '1'); return '191,500円'; },
