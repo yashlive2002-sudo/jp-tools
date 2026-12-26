@@ -1,0 +1,82 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="two">2点を通る</button>
+    <button type="button" role="tab" data-tab="slope">傾きと1点</button>
+    <button type="button" role="tab" data-tab="cross">2直線の交点</button>
+  </div>
+  <div data-panel="two">
+    <div class="row pt">1つ目の点（<input type="text" id="x1" value="1" maxlength="14" aria-label="1つ目の点のx">，<input type="text" id="y1" value="3" maxlength="14" aria-label="1つ目の点のy">）</div>
+    <div class="row pt">2つ目の点（<input type="text" id="x2" value="3" maxlength="14" aria-label="2つ目の点のx">，<input type="text" id="y2" value="7" maxlength="14" aria-label="2つ目の点のy">）</div>
+  </div>
+  <div data-panel="slope">
+    <div class="row pt"><label>傾き <input type="text" id="s" value="-1/2" maxlength="14"></label></div>
+    <div class="row pt">通る点（<input type="text" id="x3" value="4" maxlength="14" aria-label="通る点のx">，<input type="text" id="y3" value="1" maxlength="14" aria-label="通る点のy">）</div>
+  </div>
+  <div data-panel="cross">
+    <div class="row pt">y ＝ <input type="text" id="a1" value="2" maxlength="14" aria-label="1つ目の式の傾き"> x ＋ <input type="text" id="b1" value="1" maxlength="14" aria-label="1つ目の式の切片"></div>
+    <div class="row pt">y ＝ <input type="text" id="a2" value="-1" maxlength="14" aria-label="2つ目の式の傾き"> x ＋ <input type="text" id="b2" value="7" maxlength="14" aria-label="2つ目の式の切片"></div>
+  </div>
+  <p class="small">マイナスの数、小数（0.5）、分数（1/2）も入れられます。空欄は0として計算します。</p>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+<style>.pt input{width:4.2em;text-align:right}</style>
+
+<p><strong>直線の式 y ＝ ax ＋ b</strong> を、2つの点や、傾きと1つの点から求めます。途中の式とグラフつきで、2つの直線の交点も計算できます。</p>
+
+<h2>直線の式の求めかた</h2>
+<p>例：2点（1，3）と（3，7）を通る直線</p>
+<ol>
+  <li>傾きを出す：a ＝ yの増えた量 ÷ xの増えた量 ＝ (7 − 3) ÷ (3 − 1) ＝ <strong>2</strong></li>
+  <li>y ＝ 2x ＋ b に、x ＝ 1、y ＝ 3 を入れる：3 ＝ 2 × 1 ＋ b だから <strong>b ＝ 1</strong></li>
+  <li>答えは <strong>y ＝ 2x ＋ 1</strong>。もう1つの点を入れて、2 × 3 ＋ 1 ＝ 7 で合っていることを確かめる</li>
+</ol>
+
+<h2>傾きと切片の意味</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th>言葉</th><th>意味</th><th>y ＝ 2x ＋ 1 なら</th></tr></thead>
+  <tbody><tr><th>傾き a</th><td>x が1増えるときに y が増える量。マイナスなら右下がり</td><td>2</td></tr><tr><th>切片 b</th><td>x が0のときの y。y軸と交わる高さ</td><td>1</td></tr><tr><th>x軸との交点</th><td>y が0になる x。−b ÷ a</td><td>−1/2</td></tr></tbody>
+</table></div>
+
+<h2>平行・垂直の見分けかた</h2>
+<ul>
+  <li><strong>平行</strong>：傾きが同じで、切片が違う。交点はない</li>
+  <li><strong>同じ直線</strong>：傾きも切片も同じ</li>
+  <li><strong>垂直</strong>：傾きどうしをかけると −1 になる（2 と −1/2 など）。縦の直線と横の直線も垂直</li>
+</ul>
+
+<h2>くらしの中の一次関数</h2>
+<p>「基本料金 ＋ 使った量 × 単価」は、一次関数です。基本料金が切片、単価が傾きにあたります。料金プランAが月1,000円＋1回50円、Bが月2,200円＋1回20円なら、y ＝ 50x ＋ 1000 と y ＝ 20x ＋ 2200 の交点は x ＝ 40 なので、<strong>月40回</strong>で同じ3,000円になり、それより多く使うならBが安くなります。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>「x ＝ 3」のような答えになるのはなぜですか？</dt>
+  <dd>2つの点の x が同じだと、直線は縦（y軸に平行）になります。傾きを決められないので、y ＝ ax ＋ b の形では書けません。</dd>
+  <dt>「2x ＋ 3y ＝ 6」の形の式はどうしますか？</dt>
+  <dd>y ＝ の形に直して入れます。この例なら y ＝ −2/3 x ＋ 2 です。そのままの形で2つの式を解くなら、<a href="{{base}}renritsu/">連立方程式の計算</a>が使えます。</dd>
+  <dt>比例とは何が違いますか？</dt>
+  <dd>比例 y ＝ ax は、一次関数の切片が0のものです。グラフは必ず原点（0，0）を通ります。</dd>
+</dl>
+
+<script type="module">
+import { parse, text, decimal } from '{{base}}assets/js/lib/renritsu.js';
+import { fromPoints, fromSlope, cross, xCross, lineText, graph, toNum } from '{{base}}assets/js/lib/chokusen.js';
+import { $, showError, tabs } from '{{base}}assets/js/ui.js';
+const root = $('#tool'), out = $('#out'); let mode = 'two'; tabs(root);
+const p = (id) => parse($(`#${id}`).value), dec = (v) => { const d = decimal(v); return d ? `（${d}）` : ''; }, row = (k, v) => `<tr><th>${k}</th><td>${v}</td></tr>`, pt = (x, y) => `（${text(x)}，${text(y)}）`;
+const steps = (s) => `<ol style="padding-left:1.4em;margin:10px 0">${s.map((t) => `<li>${t}</li>`).join('')}</ol>`;
+function run() {
+  try {
+    if (mode === 'cross') {
+      const l = { a: p('a1'), b: p('b1') }, m = { a: p('a2'), b: p('b2') }, r = cross(l, m), names = `<p class="small">緑：${lineText(l)}　だいだい：${lineText(m)}</p>`, base = [[0, toNum(l.b), ''], [0, toNum(m.b), '']];
+      if (r.kind !== 'one') { out.innerHTML = `<span class="big">${r.kind === 'same' ? '同じ直線です' : '交点はありません'}</span><br>${r.kind === 'same' ? 'すべての点が重なります。' : '傾きが同じなので、平行です。'}${graph([l, m], base)}${names}`; return; }
+      out.innerHTML = `交点 <span class="big">${pt(r.x, r.y)}</span>${decimal(r.x) || decimal(r.y) ? `<br>x ＝ ${text(r.x)}${dec(r.x)}、y ＝ ${text(r.y)}${dec(r.y)}` : ''}${r.vertical ? '<br>2つの直線は垂直に交わります。' : ''}${graph([l, m], [[toNum(r.x), toNum(r.y), '交点'], ...base])}${names}${steps(r.steps)}`; return;
+    }
+    const pts = mode === 'two' ? [[p('x1'), p('y1')], [p('x2'), p('y2')]] : [[p('x3'), p('y3')]], l = mode === 'two' ? fromPoints(...pts) : fromSlope(p('s'), pts[0]), xc = xCross(l);
+    const g = pts.map(([x, y]) => [toNum(x), toNum(y), '点']), big = Math.max(1, ...g.flat().filter(Number.isFinite).map(Math.abs)); if (!l.x && Math.abs(toNum(l.b)) <= big * 3) g.push([0, toNum(l.b), '']);
+    out.innerHTML = `<span class="big">${lineText(l)}</span>${graph([l], g)}<div class="table-wrap text"><table><tbody>${l.x ? row('傾き', 'なし（縦の直線）') : row('傾き', `${text(l.a)}${dec(l.a)}`) + row('切片', `${text(l.b)}${dec(l.b)}`)}${row('x軸との交点', xc === null ? 'なし（平行）' : xc === 'all' ? 'x軸と重なる' : `${pt(xc, parse('0'))}`)}</tbody></table></div>${steps(l.steps)}`;
+  } catch (e) { showError(out, e.message); }
+}
+root.addEventListener('input', run);
+root.addEventListener('click', (e) => { if (e.target.dataset.tab) { mode = e.target.dataset.tab; run(); } });
+run();
+</script>

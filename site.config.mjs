@@ -44,6 +44,8 @@ export const keywords = {
   kakuritsu: '確率 ガチャ くじ サイコロ 当選 当たる 何回 期待値 数学 抽選 宝くじ',
   bunkiten: '損益分岐点 固定費 変動費 限界利益 採算 黒字 赤字 売上目標 お店 開業 飲食店 副業 ハンドメイド',
   tsushin: 'ダウンロード アップロード 通信速度 通信時間 ファイルサイズ データ量 ギガ mbps gbps mb gb tb バイト ビット 動画 スマホ 速度制限',
+  ketsuatsu: '血圧 高血圧 家庭血圧 記録表 血圧手帳 平均 基準 正常値 135 140 上 下 印刷 無料 健診',
+  chokusen: '一次関数 1次関数 直線の式 傾き 切片 グラフ 2点を通る 交点 数学 中2 比例 途中式 宿題',
   niji: '二次方程式 2次方程式 解の公式 因数分解 判別式 平方根 ルート √ 数学 中学 高校 宿題 立方根',
   nenkintedori: '年金 手取り 天引き 振込額 介護保険料 国民健康保険 後期高齢者 所得税 住民税 夫婦 一人暮らし 老後',
   jifu: '児童扶養手当 ひとり親 母子家庭 父子家庭 シングルマザー 離婚 養育費 所得制限 全部支給 一部支給 母子手当 父子手当',
@@ -184,7 +186,7 @@ export const keywords = {
 };
 
 // 入力をリンクにするボタンを出さないツール。名前やパスワードなど、他人に渡すと困る入力や長い文章が入るもの。
-export const noShare = ['seikyusho', 'shutcho', 'gyoji', 'rosai', 'jifu', 'kaigohoken', 'jido', 'hikazei', 'ninshin', 'ryoshu', 'taisen', 'touban', 'bingo', 'sekigae', 'amida', 'password', 'qr', 'kuji', 'mojisu', 'romaji', 'seiri', 'sabun', 'speech', 'zenhan'];
+export const noShare = ['ketsuatsu', 'seikyusho', 'shutcho', 'gyoji', 'rosai', 'jifu', 'kaigohoken', 'jido', 'hikazei', 'ninshin', 'ryoshu', 'taisen', 'touban', 'bingo', 'sekigae', 'amida', 'password', 'qr', 'kuji', 'mojisu', 'romaji', 'seiri', 'sabun', 'speech', 'zenhan'];
 
 /** トップページで、分類ごとに先に見せるツール（8個まで表示し、残りは「ほか○個を表示」で開く）。 */
 export const picks = ['tedori', 'nenshu', 'zangyo', 'kabe', 'taishoku', 'jikyu', 'yukyu', 'shoyo', 'shohizei', 'furusato', 'juminzei', 'iryohi', 'shotokuzei', 'nencho', 'sozoku', 'kotei', 'nenkingaku', 'nenkintedori', 'nenkin', 'kaigohoken', 'jido', 'shitsugyo', 'ikuji', 'shobyo', 'kogaku', 'kokuho', 'sankyu', 'jifu', 'loan', 'kariire', 'tsubo', 'chintai', 'jutaku', 'kuriage', 'karikae', 'tsumitate', 'warikan', 'nenpi', 'denki', 'fire', 'kakei', 'tanka', 'risoku', 'age', 'wareki', 'days', 'jikan', 'eigyobi', 'yakudoshi', 'calendar', 'gakureki', 'rokuyo', 'percent', 'hayasa', 'tani', 'menseki', 'heikin', 'hiritsu', 'bunsu', 'ryori', 'kuji', 'sekigae', 'hensachi', 'drill', 'amida', 'taisen', 'calprint', 'bingo'];
@@ -205,7 +207,9 @@ export const related = {
   kakuritsu: ['junretsu', 'percent', 'heikin', 'kuji'],
   bunkiten: ['rieki', 'jigyo', 'tanka', 'percent'],
   tsushin: ['shinsu', 'aspect', 'hayasa', 'qr'],
-  niji: ['menseki', 'bunsu', 'yakusu', 'heikin', 'junretsu', 'renritsu'],
+  ketsuatsu: ['bmi', 'taisha', 'alcohol', 'undo'],
+  chokusen: ['renritsu', 'niji', 'bunsu', 'hiritsu'],
+  niji: ['menseki', 'bunsu', 'yakusu', 'heikin', 'junretsu', 'renritsu', 'chokusen'],
   nenkintedori: ['nenkinzei', 'kaigohoken', 'kouki', 'kokuho', 'nenkingaku', 'kyuryobi'],
   jifu: ['jido', 'hikazei', 'baito', 'juminzei'],
   kaigohoken: ['kouki', 'nenkinzei', 'hikazei', 'kokuho', 'kaigo', 'nenkintedori'],
@@ -218,7 +222,7 @@ export const related = {
   ninshin: ['sankyu', 'ikuji', 'days', 'iryohi', 'age', 'jido', 'gyoji'],
   hoyo: ['sozoku', 'izoku', 'days', 'wareki', 'calendar', 'rokuyo'],
   seikyusho: ['ryoshu', 'gensen', 'shohizei', 'jigyo'],
-  renritsu: ['niji', 'bunsu', 'hissan', 'yakusu'],
+  renritsu: ['niji', 'bunsu', 'hissan', 'yakusu', 'chokusen'],
   ryoshu: ['inshi', 'shohizei', 'jigyo', 'gensen', 'kanjisu', 'shutcho', 'seikyusho'],
   taisen: ['amida', 'kuji', 'timer', 'bingo', 'touban'],
   touban: ['sekigae', 'jikanwari', 'amida', 'calprint', 'taisen'],
@@ -253,7 +257,7 @@ export const related = {
   tanka: ['percent', 'shohizei', 'warikan', 'rieki', 'kakei', 'point', 'ryori', 'bunkiten'],
   suimin: ['jikan', 'timer', 'taisha', 'alcohol'],
   kakei: ['tedori', 'tsumitate', 'denki', 'tanka', 'ribo', 'point', 'chintai', 'jido', 'suido'],
-  bunsu: ['yakusu', 'hiritsu', 'percent', 'shinsu', 'roman', 'drill', 'niji', 'hissan', 'renritsu'],
+  bunsu: ['yakusu', 'hiritsu', 'percent', 'shinsu', 'roman', 'drill', 'niji', 'hissan', 'renritsu', 'chokusen'],
   roman: ['shinsu', 'wareki', 'bunsu', 'kanjisu'],
   jitan: ['ikuji', 'tedori', 'sankyu', 'nenkingaku'],
   pfc: ['taisha', 'bmi', 'undo', 'alcohol', 'ryori'],
@@ -275,7 +279,7 @@ export const related = {
   nenkinzei: ['nenkingaku', 'zaishoku', 'shotokuzei', 'izoku', 'madoguchi', 'kouki', 'hikazei', 'kaigohoken', 'nenkintedori'],
   risoku: ['tsumitate', 'kabu', 'percent', 'loan', 'ribo'],
   menseki: ['tsubo', 'tani', 'hiritsu', 'shaku', 'kenpei', 'kami', 'naiso', 'niji'],
-  hiritsu: ['percent', 'menseki', 'yakusu', 'tani', 'bunsu', 'aspect', 'kami', 'anbun', 'kishaku'],
+  hiritsu: ['percent', 'menseki', 'yakusu', 'tani', 'bunsu', 'aspect', 'kami', 'anbun', 'kishaku', 'chokusen'],
   timer: ['jikan', 'days', 'hayasa', 'kuji', 'jisa', 'suimin', 'speech', 'drill', 'jikanwari', 'amida', 'taisen', 'hissan'],
   kuji: ['warikan', 'timer', 'qr', 'password', 'amida', 'sekigae', 'bingo', 'taisen', 'junretsu', 'kakuritsu'],
   qr: ['mojisu', 'kuji', 'shinsu', 'password', 'seiri', 'iro', 'tsushin'],
@@ -284,7 +288,7 @@ export const related = {
   izoku: ['shogai', 'nenkingaku', 'sozoku', 'kokunen', 'nenkinzei', 'kakyu', 'hoyo'],
   shogai: ['shobyo', 'izoku', 'kokunen', 'nenkingaku'],
   gakureki: ['age', 'wareki', 'jikyu', 'kinzoku', 'hensachi', 'seiseki', 'jido', 'gyoji'],
-  alcohol: ['undo', 'taisha', 'bmi', 'percent', 'suimin'],
+  alcohol: ['undo', 'taisha', 'bmi', 'percent', 'suimin', 'ketsuatsu'],
   hayasa: ['jikan', 'undo', 'nenpi', 'timer', 'jisa', 'tsushin'],
   kokunen: ['nenkingaku', 'shogai', 'nenkin', 'jigyo', 'shitsugyo', 'kokuho'],
   kabu: ['tsumitate', 'zoyo', 'iryohi', 'entai', 'risoku'],
@@ -337,11 +341,11 @@ export const related = {
   romaji: ['zenhan', 'mojisu', 'wareki', 'seiri', 'sabun'],
   tsubo: ['shaku', 'tani', 'loan', 'percent', 'menseki', 'kenpei', 'chintai', 'naiso', 'kotei'],
   shaku: ['tsubo', 'tani', 'bmi', 'percent', 'menseki', 'naiso'],
-  bmi: ['taisha', 'undo', 'age', 'shaku', 'pfc'],
-  undo: ['taisha', 'hayasa', 'alcohol', 'bmi', 'jikan', 'pfc'],
+  bmi: ['taisha', 'undo', 'age', 'shaku', 'pfc', 'ketsuatsu'],
+  undo: ['taisha', 'hayasa', 'alcohol', 'bmi', 'jikan', 'pfc', 'ketsuatsu'],
   tani: ['shaku', 'tsubo', 'nenpi', 'percent', 'menseki', 'aspect', 'kami', 'ryori', 'kishaku', 'kawase'],
   heikin: ['hensachi', 'percent', 'shinsu', 'yakusu', 'kuji', 'seiseki', 'niji', 'kakuritsu'],
-  taisha: ['bmi', 'alcohol', 'undo', 'age', 'percent', 'suimin', 'pfc', 'ryori'],
+  taisha: ['bmi', 'alcohol', 'undo', 'age', 'percent', 'suimin', 'pfc', 'ryori', 'ketsuatsu'],
 };
 
 export const tools = [
@@ -1559,6 +1563,22 @@ export const tools = [
     title: '連立方程式の計算（途中の式つき）',
     h1: '連立方程式の計算（2元・3元、加減法の途中の式つき）',
     description: '連立方程式の答えを、加減法の途中の式つきで表示します。x・yの2つと、x・y・zの3つに対応。小数や分数も誤差なく計算し、答えがない場合や無数にある場合も判定します。文章題の式の例つき。',
+    updated: '2026-12-26',
+  },
+  {
+    slug: 'ketsuatsu',
+    category: 'health',
+    title: '血圧の平均と記録表（A4印刷）',
+    h1: '血圧の平均の計算と記録表（家庭血圧の基準・A4印刷）',
+    description: '朝と夜に測った血圧の平均を計算し、家と病院で違う高血圧の基準と比べます。1か月分を書きこめる血圧の記録表をA4で無料印刷。家での正しい測りかたと受診の目安つき。入力は送信も保存もしません。',
+    updated: '2026-12-26',
+  },
+  {
+    slug: 'chokusen',
+    category: 'school',
+    title: '一次関数・直線の式の計算（グラフつき）',
+    h1: '一次関数・直線の式の計算（2点を通る直線・交点・グラフ）',
+    description: '2点を通る直線の式、傾きと1点から求める式、2つの直線の交点を計算します。途中の式とグラフつき。分数や小数も誤差なく計算し、縦の直線や平行な直線も判定。中学の一次関数の答え合わせに。',
     updated: '2026-12-26',
   },
 ];
