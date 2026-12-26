@@ -48,6 +48,9 @@ import { karikae } from '../assets/js/lib/karikae.js';
 import { CARS, BIKES, heavyYear } from '../assets/js/lib/kei.js';
 import { comb as nCr, fact as nFact, text as bigText } from '../assets/js/lib/junretsu.js';
 import { once as winOnce, tries as winTries } from '../assets/js/lib/kakuritsu.js';
+import { baseDaily as rosaiBase, perDay as rosaiDay } from '../assets/js/lib/rosai.js';
+import { bukka, half as halfYears } from '../assets/js/lib/bukka.js';
+import { need as fireNeed } from '../assets/js/lib/fire.js';
 import { kotei } from '../assets/js/lib/kotei.js';
 import { jido, ym } from '../assets/js/lib/jido.js';
 import { limit as freeLimit, salaryLimit, AREAS } from '../assets/js/lib/hikazei.js';
@@ -350,4 +353,9 @@ export const kurashiGenerators = {
   'kakuritsu-table': () => table(['1回の確率', '50%', '90%', '99%'], [0.1, 0.5, 1, 2, 3, 5, 10, 20].map((p) => [`${p}%`, ...[0.5, 0.9, 0.99].map((g) => `${n(winTries(p / 100, g))}回`)])) + '<p class="small">上の行は、少なくとも1回当たる確率。</p>',
   'kakuritsu-saikoro': () => table(['回数', '6が1回以上出る'], [1, 2, 3, 4, 6, 10, 20].map((k) => [`${k}回`, `約${(winOnce(1 / 6, k) * 100).toFixed(1)}%`])),
   'kakuritsu-kai': () => table(['確率と回数', '1回以上当たる'], [2, 6, 10, 100, 1000].map((k) => [`${n(k)}分の1を${n(k)}回`, `${k === 2 ? '' : '約'}${(winOnce(1 / k, k) * 100).toFixed(k === 2 ? 0 : 1)}%`])),
+  'rosai-table': () => table(['月給', '日額', '1日', '30日分'], [10, 15, 20, 25, 30, 35, 40, 50].map((m) => { const b = rosaiBase({ total: m * 30000, days: 92 }).base, d = rosaiDay(b).sum; return [`${m}万円`, n(b), n(d), n(d * 30)]; })) + '<p class="small">単位は円。前の3か月が92日の場合。月給10万円は最低保障額の4,350円で計算。</p>',
+  'bukka-worth': () => table(['年数', '年1%', '年2%', '年3%'], [5, 10, 20, 30, 40].map((y) => [`${y}年後`, ...[1, 2, 3].map((r) => `${(bukka(100, r, y).worth).toFixed(1)}`)])) + '<p class="small">単位は万円。</p>',
+  'bukka-price': () => table(['年数', '年1%', '年2%', '年3%'], [5, 10, 20, 30, 40].map((y) => [`${y}年後`, ...[1, 2, 3].map((r) => `${(bukka(100, r, y).price).toFixed(1)}`)])) + '<p class="small">単位は万円。</p>',
+  'bukka-half': () => table(['物価の上がり方', '半分になるまで'], [1, 2, 3, 4, 5, 10].map((r) => [`年${r}%`, `約${halfYears(r).toFixed(1)}年`])),
+  'fire-table': () => table(['生活費（月）', '3%', '4%', '5%'], [10, 15, 20, 25, 30, 40].map((c) => [`${c}万円`, ...[3, 4, 5].map((r) => `${n(Math.ceil(fireNeed({ cost: c * 120000, rate: r }) / 10000 - 1e-6))}`)])) + '<p class="small">単位は万円。上の行は、1年に取りくずす割合。ほかの収入がない場合。1万円未満は切り上げ。</p>',
 };

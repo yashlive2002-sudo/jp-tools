@@ -29,6 +29,9 @@ export const categories = [
 // 書いていないツールは、同じカテゴリから自動で選ばれる。
 // トップページの検索にだけ使う言葉（題名や説明にない言い方）。ツールを足したら必ず書く。
 export const keywords = {
+  rosai: '労災 労災保険 休業補償 休業給付 休業手当 仕事中 通勤中 ケガ けが 事故 特別支給金 給付基礎日額 いくら 計算',
+  bukka: 'インフレ 物価上昇 値上げ お金の価値 貯金 目減り デフレ 実質 インフレ率 将来の値段',
+  fire: 'FIRE ファイア 早期リタイア 早期退職 サイドFIRE 4%ルール 25倍 取りくずし 取り崩し 資産運用 老後資金',
   karikae: '借り換え 借換え 借換 住宅ローン 金利 諸費用 手数料 マイホーム 乗り換え 見直し',
   kei: '軽自動車税 自動車税 種別割 車 バイク 原付 軽トラ 重課 13年 二輪 125cc 250cc 税額 いくら グリーン化特例 納税',
   junretsu: '順列 組み合わせ 組合せ 場合の数 階乗 円順列 重複組合せ nPr nCr パーミュテーション コンビネーション 数学 高校 宿題 総当たり 試合数',
@@ -170,12 +173,15 @@ export const keywords = {
 };
 
 // 入力をリンクにするボタンを出さないツール。名前やパスワードなど、他人に渡すと困る入力や長い文章が入るもの。
-export const noShare = ['jifu', 'kaigohoken', 'jido', 'hikazei', 'ninshin', 'ryoshu', 'taisen', 'touban', 'bingo', 'sekigae', 'amida', 'password', 'qr', 'kuji', 'mojisu', 'romaji', 'seiri', 'sabun', 'speech', 'zenhan'];
+export const noShare = ['rosai', 'jifu', 'kaigohoken', 'jido', 'hikazei', 'ninshin', 'ryoshu', 'taisen', 'touban', 'bingo', 'sekigae', 'amida', 'password', 'qr', 'kuji', 'mojisu', 'romaji', 'seiri', 'sabun', 'speech', 'zenhan'];
 
 /** トップページで、分類ごとに先に見せるツール（8個まで表示し、残りは「ほか○個を表示」で開く）。 */
 export const picks = ['tedori', 'nenshu', 'zangyo', 'kabe', 'taishoku', 'jikyu', 'yukyu', 'shoyo', 'shohizei', 'furusato', 'juminzei', 'iryohi', 'shotokuzei', 'nencho', 'sozoku', 'kotei', 'nenkingaku', 'nenkintedori', 'nenkin', 'kaigohoken', 'jido', 'shitsugyo', 'ikuji', 'shobyo', 'kogaku', 'kokuho', 'sankyu', 'jifu', 'loan', 'kariire', 'tsubo', 'chintai', 'tsumitate', 'warikan', 'nenpi', 'denki', 'age', 'wareki', 'days', 'jikan', 'eigyobi', 'yakudoshi', 'calendar', 'gakureki', 'percent', 'hayasa', 'tani', 'menseki', 'heikin', 'hiritsu', 'bunsu', 'ryori', 'kuji', 'sekigae', 'hensachi', 'drill', 'amida', 'taisen', 'calprint', 'bingo'];
 
 export const related = {
+  rosai: ['shobyo', 'tedori', 'shitsugyo', 'kogaku'],
+  bukka: ['fire', 'tsumitate', 'percent', 'nenkingaku'],
+  fire: ['tsumitate', 'bukka', 'nenkingaku', 'kokuho'],
   karikae: ['loan', 'kuriage', 'kariire', 'jutaku'],
   kei: ['nenpi', 'kotei', 'tsukin', 'inshi'],
   junretsu: ['kakuritsu', 'niji', 'yakusu', 'kuji'],
@@ -190,7 +196,7 @@ export const related = {
   jido: ['ikuji', 'tsumitate', 'gakureki', 'ninshin', 'kakei', 'jifu'],
   hikazei: ['juminzei', 'kabe', 'kogaku', 'kokuho', 'nenkinzei', 'kaigohoken', 'jifu'],
   kouki: ['kokuho', 'madoguchi', 'nenkinzei', 'kogaku', 'nenkingaku', 'kaigohoken', 'nenkintedori'],
-  kokuho: ['kokunen', 'jigyo', 'kabe', 'shitsugyo', 'nenshu', 'taishoku', 'kouki', 'hikazei', 'kaigohoken'],
+  kokuho: ['kokunen', 'jigyo', 'kabe', 'shitsugyo', 'nenshu', 'taishoku', 'kouki', 'hikazei', 'kaigohoken', 'fire'],
   kariire: ['loan', 'jutaku', 'kuriage', 'nenshu', 'chintai', 'kotei', 'karikae'],
   ninshin: ['sankyu', 'ikuji', 'days', 'iryohi', 'age', 'jido'],
   hoyo: ['sozoku', 'izoku', 'days', 'wareki', 'calendar'],
@@ -269,17 +275,17 @@ export const related = {
   gensen: ['genka', 'shohizei', 'iryohi', 'inshi', 'jigyo', 'ryoshu'],
   genka: ['gensen', 'shohizei', 'nenpi', 'inshi', 'jigyo'],
   fudosan: ['inshi', 'sozoku', 'loan', 'tsubo', 'kenpei', 'kotei'],
-  nenkingaku: ['nenkin', 'zaishoku', 'nenshu', 'kokunen', 'nenkinzei', 'koyokeizoku', 'kouki', 'nenkintedori'],
+  nenkingaku: ['nenkin', 'zaishoku', 'nenshu', 'kokunen', 'nenkinzei', 'koyokeizoku', 'kouki', 'nenkintedori', 'bukka', 'fire'],
   sozoku: ['zoyo', 'izoku', 'taishoku', 'fudosan', 'entai', 'hoyo'],
   zoyo: ['sozoku', 'tsumitate', 'loan', 'furusato', 'kabu'],
   inshi: ['shohizei', 'loan', 'fudosan', 'sozoku', 'percent', 'kanjisu', 'ryoshu', 'kei'],
-  tsumitate: ['kuriage', 'nenkingaku', 'zoyo', 'kabu', 'risoku', 'kakei', 'jido'],
+  tsumitate: ['kuriage', 'nenkingaku', 'zoyo', 'kabu', 'risoku', 'kakei', 'jido', 'bukka', 'fire'],
   jikan: ['zangyo', 'hayasa', 'jikyu', 'days', 'jisa', 'speech', 'baito'],
   nenpi: ['warikan', 'denki', 'genka', 'tedori', 'percent', 'tsukin', 'kei'],
   tsukin: ['tedori', 'nenpi', 'nenshu', 'nencho', 'shotokuzei', 'kei'],
   hensachi: ['heikin', 'percent', 'wareki', 'mojisu', 'drill', 'seiseki'],
   shoyo: ['tedori', 'nenshu', 'furusato', 'tsumitate', 'jikyu'],
-  tedori: ['shoyo', 'nenshu', 'juminzei', 'zangyo', 'jikyu', 'furusato', 'shobyo', 'kakei', 'jitan', 'kabe', 'tsukin'],
+  tedori: ['shoyo', 'nenshu', 'juminzei', 'zangyo', 'jikyu', 'furusato', 'shobyo', 'kakei', 'jitan', 'kabe', 'tsukin', 'rosai'],
   juminzei: ['nenshu', 'furusato', 'tedori', 'kabe', 'taishoku', 'hikazei', 'jifu'],
   nenshu: ['juminzei', 'furusato', 'tedori', 'shoyo', 'loan', 'jikyu', 'taishoku', 'kabe', 'tsukin', 'kariire'],
   zangyo: ['tedori', 'jikan', 'jikyu', 'yukyu', 'nenshu'],
@@ -288,10 +294,10 @@ export const related = {
   taishoku: ['shitsugyo', 'nenkingaku', 'tsumitate', 'sozoku', 'kinzoku', 'kyoiku', 'saishushoku', 'kokuho'],
   furusato: ['nenshu', 'juminzei', 'iryohi', 'tedori', 'taishoku', 'nencho'],
   nenkin: ['nenkingaku', 'zaishoku', 'taishoku', 'kokunen', 'kakyu', 'koyokeizoku', 'nenkintedori'],
-  shitsugyo: ['taishoku', 'shobyo', 'yukyu', 'nenkin', 'kokunen', 'kyoiku', 'saishushoku', 'kokuho'],
+  shitsugyo: ['taishoku', 'shobyo', 'yukyu', 'nenkin', 'kokunen', 'kyoiku', 'saishushoku', 'kokuho', 'rosai'],
   ikuji: ['sankyu', 'tedori', 'shobyo', 'yukyu', 'jitan', 'kaigo', 'ninshin', 'jido'],
-  shobyo: ['kogaku', 'shogai', 'shitsugyo', 'tedori', 'yukyu', 'kaigo'],
-  kogaku: ['iryohi', 'shobyo', 'tedori', 'sankyu', 'madoguchi', 'kaigo', 'kouki', 'hikazei'],
+  shobyo: ['kogaku', 'shogai', 'shitsugyo', 'tedori', 'yukyu', 'kaigo', 'rosai'],
+  kogaku: ['iryohi', 'shobyo', 'tedori', 'sankyu', 'madoguchi', 'kaigo', 'kouki', 'hikazei', 'rosai'],
   iryohi: ['kogaku', 'furusato', 'nenshu', 'sankyu', 'shotokuzei'],
   sankyu: ['ikuji', 'shobyo', 'tedori', 'days', 'jitan', 'ninshin'],
   loan: ['kuriage', 'jutaku', 'nenshu', 'tsumitate', 'tsubo', 'ribo', 'chintai', 'kariire', 'kotei', 'karikae'],
@@ -304,7 +310,7 @@ export const related = {
   eigyobi: ['days', 'yukyu', 'zangyo', 'wareki', 'calendar', 'daiyobi'],
   age: ['wareki', 'gakureki', 'yakudoshi', 'nenkin', 'days', 'nenreisa', 'ninshin'],
   yakudoshi: ['age', 'wareki', 'days', 'nenreisa', 'hoyo'],
-  percent: ['shohizei', 'warikan', 'hensachi', 'hiritsu', 'rieki', 'tanka', 'point', 'anbun', 'kishaku', 'bunkiten', 'kakuritsu'],
+  percent: ['shohizei', 'warikan', 'hensachi', 'hiritsu', 'rieki', 'tanka', 'point', 'anbun', 'kishaku', 'bunkiten', 'kakuritsu', 'bukka'],
   mojisu: ['zenhan', 'romaji', 'seiri', 'sabun', 'qr', 'speech', 'kanjisu', 'yoshi'],
   romaji: ['zenhan', 'mojisu', 'wareki', 'seiri', 'sabun'],
   tsubo: ['shaku', 'tani', 'loan', 'percent', 'menseki', 'kenpei', 'chintai', 'naiso', 'kotei'],
@@ -1419,6 +1425,30 @@ export const tools = [
     title: '確率の計算（ガチャ・くじ・サイコロ）',
     h1: '確率の計算（何回引けば当たる？ガチャ・くじ・サイコロ）',
     description: '1回の確率と回数から、少なくとも1回当たる確率を計算します。何回以上当たる確率、50%・90%・99%に必要な回数もわかります。ガチャやくじ、サイコロの早見表つき。1%を100回で約63.4%です。',
+    updated: '2026-12-26',
+  },
+  {
+    slug: 'rosai',
+    category: 'benefit',
+    title: '労災の休業補償の計算',
+    h1: '労災の休業補償の計算（1日いくら？給料の約80%・4日目から）',
+    description: '仕事中や通勤中のケガで休んだとき、労災保険からもらえる休業給付と特別支給金の目安を計算します。月給と休む期間から、1日の額、もらえる日数、合計を表示。待期の3日間、傷病手当金との違いも説明します。',
+    updated: '2026-12-26',
+  },
+  {
+    slug: 'bukka',
+    category: 'money',
+    title: '物価上昇（インフレ）の計算',
+    h1: '物価上昇（インフレ）でお金の価値がどう変わるかの計算',
+    description: '物価が年2%上がると、20年後の100万円は今のいくら分になるかを計算します。将来の値段、預金の実際の価値、2つの値段から1年あたりの上昇率も求められます。年1〜3%の早見表つきです。',
+    updated: '2026-12-26',
+  },
+  {
+    slug: 'fire',
+    category: 'money',
+    title: 'FIRE（早期リタイア）の計算',
+    h1: 'FIREの計算（早期リタイアに必要な資産と、あと何年か）',
+    description: '生活費から、FIRE（早期リタイア）に必要な資産と、今の資産と毎月の積立であと何年かかるかを計算します。物価の上昇、働きながらのサイドFIREにも対応。4%ルールの意味と注意点も説明します。',
     updated: '2026-12-26',
   },
 ];

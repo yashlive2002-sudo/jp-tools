@@ -1,0 +1,84 @@
+<section class="tool" id="tool">
+  <div class="row"><label>給料の形 <select id="kind"><option value="m">月給</option><option value="d">日給・時給</option></select></label></div>
+  <div class="row"><label><span id="lab">1か月の給料（総支給）</span> <input type="number" id="pay" inputmode="decimal" min="0" step="any" value="28" style="width:5.5em"> 万円</label></div>
+  <div class="row" id="wr" hidden><label>前の3か月に働いた日数 <input type="number" id="worked" inputmode="numeric" min="1" max="92" value="45" style="width:4.5em"> 日</label></div>
+  <p class="small">事故の前3か月の平均。残業代・通勤手当は入れ、賞与は入れません。</p>
+  <div class="row"><label>休み始めた日 <input type="date" id="start" value="2027-01-12"></label></div>
+  <div class="row"><label>休む最後の日（予定） <input type="date" id="end" value="2027-02-28"></label></div>
+  <div class="row"><label>原因 <select id="why"><option value="work">仕事中（業務災害）</option><option value="way">通勤中（通勤災害）</option></select></label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>仕事中や通勤中のケガ・病気で会社を休んだとき、<strong>労災保険の休業（補償）給付</strong>がいくらもらえるかの目安を計算します。休業4日目から、1日あたり<strong>給料の約80%</strong>（給付60%＋特別支給金20%）です。</p>
+
+<h2>月給ごとの早見表</h2>
+<!--gen:rosai-table-->
+
+<h2>計算のしかた</h2>
+<ol>
+  <li><strong>給付基礎日額</strong> ＝ 事故の前3か月の賃金の合計 ÷ その3か月の日数（休日も入れた暦の日数）。1円未満は切り上げ</li>
+  <li><strong>休業（補償）給付</strong> ＝ 給付基礎日額 × 60%</li>
+  <li><strong>休業特別支給金</strong> ＝ 給付基礎日額 × 20%</li>
+</ol>
+<p>厚生労働省の例：月20万円で10月に事故があった場合、600,000 ÷ 92日 ＝ 6,521円73銭なので、日額は6,522円。3,913円＋1,304円で、1日<strong>5,217円</strong>です。</p>
+<ul>
+  <li>日額が<strong>4,350円</strong>より低いときは、4,350円で計算します（2026年8月から。毎年8月に見直し）</li>
+  <li>日給・時給の人は、「賃金の合計 ÷ 働いた日数 × 60%」のほうが高ければ、そちらを使います</li>
+  <li>賃金の締め日があるときは、事故の直前の締め日からさかのぼった3か月です。このツールは月末締めとして計算します</li>
+</ul>
+
+<h2>最初の3日間（待期）は？</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th>原因</th><th>1〜3日目</th></tr></thead>
+  <tbody><tr><th style="white-space:nowrap">仕事中</th><td>労災保険からは出ず、<strong>会社</strong>が平均賃金の60%以上を払う（労働基準法の休業補償）</td></tr><tr><th style="white-space:nowrap">通勤中</th><td>会社が払う義務はない。有給休暇を使うことはできる</td></tr></tbody>
+</table></div>
+
+<h2>傷病手当金との違い</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th style="white-space:nowrap">くらべる点</th><th>労災の休業給付</th><th>傷病手当金</th></tr></thead>
+  <tbody><tr><th>原因</th><td>仕事・通勤</td><td>それ以外</td></tr><tr><th>額</th><td>約80%</td><td>約67%</td></tr><tr><th>期間</th><td>治るまで（1年6か月で見直し）</td><td>通算1年6か月</td></tr><tr><th>治療費</th><td>原則かからない</td><td>原則3割</td></tr></tbody>
+</table></div>
+<p>仕事と関係のない病気やケガは、<a href="{{base}}shobyo/">傷病手当金の計算</a>を使ってください。仕事中のケガに健康保険は使えません。まちがえて使ったときは、早めに病院と会社に伝えてください。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>パートやアルバイトでももらえますか？</dt>
+  <dd>もらえます。労災保険は、働く時間や雇われた期間に関係なく、雇われて働く人が対象です。</dd>
+  <dt>休みの日の分も出ますか？</dt>
+  <dd>出ます。ケガのために働けない状態なら、土日や祝日も1日として数えます。</dd>
+  <dt>有給休暇を使った日ももらえますか？</dt>
+  <dd>もらえません。給料が出ていない日が対象です。会社が休んだ日の給料を60%以上払っている場合も、給付は出ません。</dd>
+  <dt>午前中だけ働いた日は？</dt>
+  <dd>日額からその日の賃金を引いた額の80%が出ます。日額15,000円で4,500円分働いた日は、6,300円＋2,100円＝8,400円です。</dd>
+  <dt>税金はかかりますか？</dt>
+  <dd>かかりません。ただし、休んでいる間も社会保険料と前の年の住民税の支払いは続きます。</dd>
+  <dt>いつまでに請求しますか？</dt>
+  <dd>働けなかった日ごとに、翌日から2年です。労働基準監督署に請求書を出します。会社が協力してくれないときも、本人から相談・請求できます。</dd>
+  <dt>1年6か月を過ぎたら？</dt>
+  <dd>障害の重さが決まった等級に当たるときは、傷病（補償）年金に切り替わります。当たらなければ休業の給付が続きますが、年齢ごとの上限と下限が使われるので、額が変わることがあります。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>厚生労働省 <a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000154476.html" rel="noopener">休業（補償）等給付の計算方法</a>、<a href="https://www.mhlw.go.jp/content/001080229.pdf" rel="noopener">一部だけ働いた日の計算例</a></li>
+  <li>厚生労働省 <a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/roudoukijun/rousai/topics/rousainenkin-slideinfo.html" rel="noopener">給付基礎日額の最低保障額（2026年8月から）</a></li>
+</ul>
+<p class="small">2026年12月に確認。実際の額は、労働基準監督署が賃金の記録をもとに決めます。</p>
+
+<script type="module">
+import { rosai } from '{{base}}assets/js/lib/rosai.js';
+import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+const root = $('#tool'), out = $('#out'), d = (t) => new Date(t).toLocaleDateString('ja-JP', { timeZone: 'UTC', month: 'long', day: 'numeric' });
+function run() {
+  const day = $('#kind').value === 'd'; $('#wr').hidden = !day; $('#lab').textContent = day ? '前の3か月の給料の合計' : '1か月の給料（総支給）';
+  try {
+    const p = num($('#pay').value) * 10000, start = Date.parse($('#start').value), worked = day ? num($('#worked').value) : 0;
+    if (day && !(worked >= 1)) throw new Error('働いた日数を入れてください');
+    const r = rosai({ total: Math.round(day ? p : p * 3), start, end: Date.parse($('#end').value), worked, commute: $('#why').value === 'way' }), row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
+    out.innerHTML = `1日あたり <span class="big">${yen(r.sum)}</span><div class="table-wrap text" style="margin-top:8px"><table><tbody>${row('休業給付（60%）', `${yen(r.main)}／日`)}${row('特別支給金（20%）', `${yen(r.extra)}／日`)}${row('給付基礎日額', `${yen(r.base)}${r.raised ? '（最低保障額）' : ''}`)}${row(`もらえる日数`, r.paid ? `${r.paid.toLocaleString('ja-JP')}日（${d(start + 3 * 864e5)}から）` : '0日')}${row('合計の目安', `<strong>${yen(r.total)}</strong>`)}${r.wait ? row('最初の3日分（会社から）', `${yen(r.wait)} 以上`) : ''}</tbody></table></div><p class="small">${r.paid ? `休む${r.all.toLocaleString('ja-JP')}日のうち、最初の3日を引いた日数です。30日分では約${yen(r.month)}。` : '休みが3日以内なので、労災保険からの休業給付はありません。'}${r.byWork ? '働いた日数で計算した最低保障（60%）を使いました。' : ''}${r.long ? '1年6か月を過ぎた分は、年金への切り替えなどで額が変わることがあります。' : ''}</p>`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#kind').addEventListener('change', () => { $('#pay').value = $('#kind').value === 'd' ? 36 : 28; });
+root.addEventListener('input', run); root.addEventListener('change', run);
+run();
+</script>

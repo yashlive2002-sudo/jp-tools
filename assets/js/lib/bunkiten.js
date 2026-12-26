@@ -1,6 +1,6 @@
 // 損益分岐点。DOM に触らない純粋関数。金額は円。
 const EPS = 1e-9;
-const chk = (v, name, zero = true) => { if (!Number.isFinite(v) || v < 0 || (!zero && v === 0) || v > 1e12) throw new Error(`${name}は${zero ? '0円以上' : '0より大きい数'}で入れてください`); };
+const chk = (v, name, zero = true) => { if (!Number.isFinite(v) || v < 0 || (!zero && v === 0) || v > 1e12) throw new Error(`${name}は${zero ? '0円以上' : '0より大きく'}、1兆円以下で入れてください`); };
 const ceil = (x) => Math.ceil(x - Math.max(EPS, x * 1e-12)) + 0; // 小数の誤差で1つ多くならないように
 
 /** 1つの売値と変動費（1つ売るごとにかかる費用）から。target はほしい利益。 */

@@ -59,10 +59,11 @@
 import { byUnit, byRate, safety } from '{{base}}assets/js/lib/bunkiten.js';
 import { $, num, yen, showError, tabs } from '{{base}}assets/js/ui.js';
 const root = $('#tool'), out = $('#out'), v0 = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value)), f = (x) => x.toLocaleString('ja-JP');
+const must = (s, name) => { if ($(s).value.trim() === '') throw new Error(`${name}を入れてください`); return num($(s).value); };
 tabs(root);
 function run() {
   try {
-    const unit = $('[data-tab="unit"]').getAttribute('aria-selected') === 'true', fixed = v0('#fixed'), target = v0('#target'), days = v0('#days');
+    const unit = $('[data-tab="unit"]').getAttribute('aria-selected') === 'true', fixed = must('#fixed', '固定費'), target = v0('#target'), days = v0('#days');
     if (!(days >= 1 && days <= 31)) throw new Error('営業日数は1〜31日で入れてください');
     const per = (x) => (unit ? `${f(Math.ceil(x / days))}個` : yen(Math.ceil(x / days)));
     const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
@@ -71,7 +72,7 @@ function run() {
       const r = byUnit({ fixed, price: v0('#price'), variable: v0('#var'), target });
       html = `損益分岐点 <span class="big">${f(r.count)}個</span><br>売上 <strong>${yen(r.sales)}</strong>（1日 ${per(r.count)}）<div class="table-wrap text" style="margin-top:8px"><table><tbody>${row('1つ売って残る額', `${yen(r.margin)}（売値の${r.rate.toFixed(1)}%）`)}${target ? row(`利益${yen(target)}なら`, `<strong>${f(r.goal)}個</strong><br>売上 ${yen(r.goalSales)}（1日 ${per(r.goal)}）`) : ''}</tbody></table></div>`;
     } else {
-      const r = byRate({ fixed, rate: v0('#vr'), target }), now = v0('#now'), s = now > 0 ? safety(now, r.sales, r.rate, fixed) : null;
+      const r = byRate({ fixed, rate: must('#vr', '変動費率'), target }), now = v0('#now'), s = now > 0 ? safety(now, r.sales, r.rate, fixed) : null;
       html = `損益分岐点 <span class="big">${yen(r.sales)}</span><br>1日あたり <strong>${per(r.sales)}</strong><div class="table-wrap text" style="margin-top:8px"><table><tbody>${row('売上から残る割合', `${Math.round(r.rate * 10) / 10}%`)}${target ? row(`利益${yen(target)}なら`, `<strong>${yen(r.goalSales)}</strong><br>1日 ${per(r.goalSales)}`) : ''}${s ? row('今の利益', s.profit < 0 ? `${yen(-s.profit)} の赤字` : yen(s.profit)) + (s.rate < 0 ? row('黒字まで', `あと ${yen(r.sales - now)}`) : row('安全余裕率', `${s.rate.toFixed(1)}%`)) : ''}</tbody></table></div>`;
     }
     out.innerHTML = html;

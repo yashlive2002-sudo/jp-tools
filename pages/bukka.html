@@ -1,0 +1,67 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="price">将来の値段</button>
+    <button type="button" role="tab" data-tab="keep">貯金の価値</button>
+    <button type="button" role="tab" data-tab="rate">上昇率を出す</button>
+  </div>
+  <div data-panel="price keep">
+    <div class="row"><label>金額 <input type="number" id="amt" inputmode="decimal" min="0" step="any" value="100" style="width:7em"> 万円</label></div>
+    <div class="row"><label>物価の上がり方（年） <input type="number" id="r" inputmode="decimal" min="-10" max="50" step="any" value="2" style="width:5em"> %</label></div>
+  </div>
+  <div data-panel="keep"><div class="row"><label>預金などの金利（年） <input type="number" id="i" inputmode="decimal" min="-20" max="30" step="any" value="0.5" style="width:5em"> %</label></div></div>
+  <div data-panel="rate"><div class="row"><label>前の値段 <input type="number" id="b" inputmode="decimal" min="0" step="any" value="100" style="width:7em"> 円</label></div><div class="row"><label>今の値段 <input type="number" id="a" inputmode="decimal" min="0" step="any" value="130" style="width:7em"> 円</label></div></div>
+  <div class="row"><label>年数 <input type="number" id="y" inputmode="decimal" min="0" max="100" step="any" value="20" style="width:5em"> 年</label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>物価が上がり続ける（<strong>インフレ</strong>）と、同じ金額で買えるものが減っていきます。将来の値段、貯金の実際の価値、2つの値段から1年あたりの上がり方を計算します。</p>
+
+<h2>今の100万円の価値は、何年後にいくら分？</h2>
+<!--gen:bukka-worth-->
+<p>年2%で物価が上がると、20年後の100万円で買えるのは、今の約67万円分です。</p>
+
+<h2>今100万円のものは、何年後にいくら？</h2>
+<!--gen:bukka-price-->
+
+<h2>お金の価値が半分になる年数</h2>
+<!--gen:bukka-half-->
+<p>「<strong>72 ÷ 物価の上昇率</strong>」でも、おおよその年数が出ます。</p>
+
+<h2>計算式</h2>
+<ul>
+  <li>将来の値段 ＝ 今の値段 ×（1 + 上昇率）を年数だけかける</li>
+  <li>将来の価値 ＝ 金額 ÷（1 + 上昇率）を年数だけかけた数</li>
+  <li>1年あたりの上がり方 ＝（今の値段 ÷ 前の値段）の「年数」乗根 − 1</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>物価の上がり方は、何%を入れればよいですか？</dt>
+  <dd>将来のことは誰にもわからないので、1%・2%・3%など、いくつかで比べてください。日本銀行は、物価が年2%上がる状態を目標にしています。実際の上がり方は、総務省の消費者物価指数で確かめられます。</dd>
+  <dt>預金の金利が物価より低いとどうなりますか？</dt>
+  <dd>金額は増えても、買えるものは減ります。「貯金の価値」では、利息にかかる20.315%の税金も引いて計算します。</dd>
+  <dt>借金やローンはどうなりますか？</dt>
+  <dd>金利が固定なら、物価と給料が上がるほど、返す額の負担は軽くなります。給料が上がらなければ、軽くはなりません。</dd>
+  <dt>年金も物価に合わせて上がりますか？</dt>
+  <dd>毎年見直されますが、物価ほどには上がらない年があります。</dd>
+</dl>
+
+<script type="module">
+import { bukka, keep, yearly } from '{{base}}assets/js/lib/bukka.js';
+import { $, num, yen, showError, tabs } from '{{base}}assets/js/ui.js';
+const root = $('#tool'), out = $('#out'); let mode = 'price';
+const man = (x) => (x >= 1e8 ? `約${(x / 1e4).toLocaleString('ja-JP', { maximumFractionDigits: 0 })}万円` : x >= 1e5 ? `約${(x / 1e4).toLocaleString('ja-JP', { maximumFractionDigits: 1 })}万円` : `約${yen(x)}`), v = (s) => num($(s).value);
+tabs(root);
+function run() {
+  try {
+    const y = v('#y');
+    if (mode === 'rate') { const r = yearly(v('#b'), v('#a'), y), t = (v('#a') / v('#b') - 1) * 100; out.innerHTML = `1年に <span class="big">約${r.toFixed(2).replace('-', '−')}%</span><br>${y}年間の合計では ${t < 0 ? '−' : '+'}${Math.abs(t).toFixed(1)}%`; return; }
+    const a = v('#amt') * 10000, rate = v('#r'), r = bukka(a, rate, y);
+    if (mode === 'price') out.innerHTML = `今 ${man(a).replace('約', '')} のものは、${y}年後に<br><span class="big">${man(r.price)}</span><br>逆に、${y}年後の ${man(a).replace('約', '')} で買えるのは、今の <strong>${man(r.worth)}分</strong>です。`;
+    else { const k = keep({ amount: a, interest: v('#i'), rate, years: y }), diff = k.real - a; out.innerHTML = `${y}年後の額は ${man(k.face)}<br>今の価値では <span class="big">${man(k.real)}分</span><br>${Math.abs(diff) < 1 ? '今と同じだけ買えます。' : `買えるものは、今より <strong>${man(Math.abs(diff))}分${diff < 0 ? '減ります' : '増えます'}</strong>。`}<br><span class="small">税引き後の金利は年${Number(k.net.toFixed(3))}%（1年ごとの複利）。</span>`; }
+  } catch (e) { showError(out, e.message); }
+}
+root.addEventListener('input', run);
+root.addEventListener('click', (e) => { if (e.target.dataset.tab) { mode = e.target.dataset.tab; run(); } });
+run();
+</script>

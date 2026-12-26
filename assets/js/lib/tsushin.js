@@ -1,6 +1,6 @@
 // データ量・通信速度・時間。DOM に触らない純粋関数。1GB＝1,000MB、1バイト＝8ビットで計算する。
 export const UNITS = { KB: 1e3, MB: 1e6, GB: 1e9, TB: 1e12 };
-const pos = (v, name) => { if (!Number.isFinite(v) || v <= 0 || v > 1e9) throw new Error(`${name}は0より大きい数で入れてください`); };
+const pos = (v, name) => { if (!Number.isFinite(v) || v <= 0 || v > 1e9) throw new Error(`${name}は0より大きく、10億以下の数で入れてください`); };
 /** size と unit のファイルを、mbps の速さで送るのにかかる秒数。 */
 export function seconds(size, unit, mbps) { pos(size, 'データ量'); pos(mbps, '通信速度'); return (size * UNITS[unit] * 8) / (mbps * 1e6); }
 /** その時間で終えるのに必要な速さ（Mbps）。 */
