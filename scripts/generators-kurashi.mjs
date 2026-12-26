@@ -45,6 +45,8 @@ import { byUnit, byRate } from '../assets/js/lib/bunkiten.js';
 import { seconds as sendSec, usage as gigaUse, timeText } from '../assets/js/lib/tsushin.js';
 import { solve as solve2, simplify as simpleRoot, rootText } from '../assets/js/lib/niji.js';
 import { touki } from '../assets/js/lib/touki.js';
+import { exchange } from '../assets/js/lib/kawase.js';
+import { payday } from '../assets/js/lib/kyuryobi.js';
 import { karikae } from '../assets/js/lib/karikae.js';
 import { CARS, BIKES, heavyYear } from '../assets/js/lib/kei.js';
 import { comb as nCr, fact as nFact, text as bigText } from '../assets/js/lib/junretsu.js';
@@ -367,4 +369,8 @@ export const kurashiGenerators = {
   'touki-buy': () => table(['土地・建物<br>借入', '新築', '中古', '中古で<br>軽減なし'], [[1000, 500, 2000], [1500, 1000, 3000], [2000, 1500, 4000], [3000, 2000, 5000]].map(([l, h, b]) => { const man = (x) => String(x / 1e4), v = { land: l * 1e4, house: h * 1e4, loan: b * 1e4 }; return [`<span style="white-space:nowrap">${n(l)}・${n(h)}</span><br>${n(b)}`, man(touki({ kind: 'new', own: true, ...v }).total), man(touki({ kind: 'used', own: true, ...v }).total), man(touki({ kind: 'used', ...v }).total)]; }), '単位はすべて万円。左の列は、上が土地と建物の評価額、下が借りる額。右の3列は、土地・建物・抵当権の合計。2027年3月31日までに登記する場合。'),
   'touki-inherit': () => table(['評価額', '土地', '建物'], [50, 100, 300, 500, 1000, 2000, 3000, 5000].map((m) => [`${n(m)}万円`, ...['land', 'house'].map((k) => { const r = touki({ kind: 'inherit', [k]: m * 1e4 }); return r.free ? '免税' : `${n(r.total)}円`; })]), '2027年3月31日までに登記する場合。'),
   'gyoji-753': () => table(['年齢', '2027年に祝う子', '2028年に祝う子'], [3, 5, 7].map((a) => [`${a}歳`, ...[2027, 2028].map((y) => `満 ${y - a}年<br>数え ${y - a + 1}年`)]), '数字は生まれた年。「満」は満年齢、「数え」は数え年で行う場合。'),
+  'kawase-fee': () => table(['手数料<br>（1ドル）', '10万円で<br>買えるドル', '1,000ドルを<br>円に戻すと'], [0, 0.25, 1, 3, 5, 10].map((f) => [`${f}円`, `${exchange({ to: 'foreign', amount: 1e5, rate: 150, fee: f }).get.toFixed(2)}ドル`, `${n(exchange({ to: 'yen', amount: 1000, rate: 150, fee: f }).get)}円`]), '1ドル150円の場合。'),
+  'kawase-move': () => table(['外貨の額', '1円の円安', '10円の円安'], [100, 500, 1000, 3000, 10000].map((d) => [`${n(d)}ドル`, `＋${n(d)}円`, `＋${n(d * 10)}円`]), '同じドルの額を円に直したときの差。円高なら、同じ額だけ減ります。'),
+  ...Object.fromEntries([['kyuryobi-2027', () => { const c = (m, d) => { const p = payday(2027, m, d), t = new Date(p.date), s = `${t.getUTCMonth() + 1}/${t.getUTCDate()} ${'日月火水木金土'[t.getUTCDay()]}`; return p.moved ? `<strong>${s}</strong>` : s; }; return table(['月', '15日払い', '25日払い', '月末払い'], Array.from({ length: 12 }, (_, i) => [`<span style="white-space:nowrap">${i + 1}月</span>`, c(i + 1, 15), c(i + 1, 25), c(i + 1, 31)])); }],
+    ['kyuryobi-nenkin', () => table(['支給日', '何月分'], [2, 4, 6, 8, 10, 12].map((m) => { const t = new Date(payday(2027, m, 15).date); return [`${t.getUTCMonth() + 1}月${t.getUTCDate()}日（${'日月火水木金土'[t.getUTCDay()]}）`, m === 2 ? '12月・1月分' : `${m - 2}月・${m - 1}月分`]; }))]]),
 };
