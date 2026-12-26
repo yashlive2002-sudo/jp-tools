@@ -48,3 +48,26 @@ export function kogaku({ total, cls, period = 'new', rate = 3, many = false }) {
   const refund = Math.max(0, paid - cap);
   return { total, paid, limit: cap, refund, burden: paid - refund, annual: CLASSES[cls][period].annual ?? null };
 }
+
+/** 70歳未満の世帯合算で、合算の対象になる1件あたりの自己負担額の下限。 */
+export const GASSAN_MIN = 21000;
+
+/**
+ * 70歳未満の世帯合算。items は同じ月・同じ健康保険の受診を「医療機関ごと・入院と外来・医科と歯科」に分けた1件ずつ。
+ * 自己負担が21,000円以上の件だけを合算し、限度額の1%部分は合算した件の総医療費で計算する。
+ * @param {object} p
+ * @param {{total:number, rate?:2|3}[]} p.items
+ */
+export function kogakuGassan({ items, cls, period = 'new', many = false }) {
+  if (!items?.length) throw new Error('医療費を入れてください');
+  const rows = items.map(({ total, rate = 3 }) => {
+    const one = kogaku({ total, cls, period, rate, many });
+    return { total, rate, paid: one.paid, counted: one.paid >= GASSAN_MIN };
+  });
+  const counted = rows.filter((r) => r.counted);
+  const sum = (list, key) => list.reduce((a, r) => a + r[key], 0);
+  const paid = sum(rows, 'paid'), countedPaid = sum(counted, 'paid'), countedTotal = sum(counted, 'total');
+  const cap = limit({ cls, total: countedTotal, period, many });
+  const refund = Math.max(0, countedPaid - cap);
+  return { rows, paid, countedPaid, countedTotal, limit: cap, refund, burden: paid - refund, annual: CLASSES[cls][period].annual ?? null };
+}

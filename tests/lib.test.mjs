@@ -15,7 +15,7 @@ import { AGE_BANDS, BENEFIT_MIN, ageBand, wageDaily, benefitDaily, benefitDays, 
 import { TYPES as Y_TYPES, addMonths, grant, yukyuPlan } from '../assets/js/lib/yukyu.js';
 import { shobyoDaily, shobyoPlan } from '../assets/js/lib/shobyo.js';
 import { passportRomaji, toRomaji } from '../assets/js/lib/romaji.js';
-import { CLASSES, limit, copay, kogaku } from '../assets/js/lib/kogaku.js';
+import { CLASSES, limit, copay, kogaku, kogakuGassan } from '../assets/js/lib/kogaku.js';
 import { iryohiKojo, selfMedKojo, genzei } from '../assets/js/lib/iryohi.js';
 import { sankyuPlan, teate, dueFromLmp, gestation } from '../assets/js/lib/sankyu.js';
 import { DAILY_MAX, DAILY_MIN, wageDaily as ikujiDaily, amount, ikujiPlan } from '../assets/js/lib/ikuji.js';
@@ -1343,4 +1343,23 @@ test('医療費控除で減る税金：税率の境目をまたぐ場合', () =>
 
 test('医療費控除：所得税がかからなくても住民税は減ることがある', () => {
   assert.deepEqual(genzei({ kazei: 0, juminKazei: 500000, deduction: 100000 }), { shotoku: 0, jumin: 10000, total: 10000 });
+});
+
+test('高額療養費の世帯合算：21,000円以上だけを足し、1%部分は足した件の総医療費で計算する', () => {
+  const items = [{ total: 200000 }, { total: 200000 }, { total: 50000 }];
+  const r = kogakuGassan({ items, cls: 'u' });
+  assert.deepEqual(r.rows.map((x) => x.counted), [true, true, false]);
+  assert.equal(r.limit, 86940);
+  assert.equal(r.refund, 33060);
+  assert.equal(r.burden, 135000 - 33060);
+  // 21,000円ちょうどは対象。2割の未就学児は総医療費105,000円から
+  assert.equal(kogakuGassan({ items: [{ total: 70000 }], cls: 'u' }).rows[0].counted, true);
+  assert.equal(kogakuGassan({ items: [{ total: 104900, rate: 2 }], cls: 'u' }).rows[0].counted, false);
+  assert.equal(kogakuGassan({ items: [{ total: 105000, rate: 2 }], cls: 'u' }).rows[0].counted, true);
+  // 1件だけなら、合算しない計算と同じ
+  for (const cls of Object.keys(CLASSES)) for (const total of [30000, 70000, 500000, 3000000]) for (const many of [false, true]) {
+    assert.equal(kogakuGassan({ items: [{ total }], cls, many }).burden, kogaku({ total, cls, many }).burden);
+  }
+  assert.throws(() => kogakuGassan({ items: [], cls: 'u' }), /医療費/);
+  assert.throws(() => kogakuGassan({ items: [{ total: 1000 }, { total: -1 }], cls: 'u' }), /医療費/);
 });

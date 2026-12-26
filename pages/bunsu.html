@@ -6,7 +6,7 @@
   <div class="row"><label>数 <input type="text" id="a" value="1 2/3" maxlength="32" style="width:5.5em" autocomplete="off"></label>
     <span data-panel="calc"><select id="op" aria-label="計算の種類"><option value="+">＋</option><option value="-">−</option><option value="*">×</option><option value="/">÷</option></select></span>
     <span data-panel="calc"><input type="text" id="b" value="3/4" maxlength="32" style="width:5.5em" autocomplete="off" aria-label="2つ目の数"></span></div>
-  <p class="small">分数は「3/4」、帯分数は間を空けて「1&nbsp;2/3」、小数は「0.75」と入れます。</p>
+  <p class="small">分数は「3/4」、帯分数は間を空けて「1&nbsp;2/3」、小数は「0.75」と入れます。「3分の2」「1と3分の2」と書いても読めます。</p>
   <div class="result" id="out" aria-live="polite"></div>
 </section>
 
@@ -27,6 +27,8 @@
 
 <h2>よくある質問</h2>
 <dl class="faq">
+  <dt>「3分の2」はどう入力しますか？</dt>
+  <dd>「2/3」または「3分の2」と入れます。分母が3、分子が2です。帯分数の「1と3分の2」は「1 2/3」と同じです。</dd>
   <dt>小数を分数に直すには？</dt>
   <dd>小数点の下が2けたなら、分母を100にして約分します。0.75＝75/100＝3/4です。</dd>
   <dt>0.333…は分数でいくつですか？</dt>

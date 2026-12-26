@@ -16,6 +16,18 @@
     <option value="2">2割（小学校入学前）</option>
   </select></label></div>
   <div class="row"><label><input type="checkbox" id="many"> 直近12か月で3回以上、高額療養費の対象になった（多数回該当）</label></div>
+  <details>
+    <summary>家族や別の病院の分を足す（世帯合算）</summary>
+    <p class="small">同じ月・同じ健康保険の本人と家族（70歳未満）の分を、1件ずつ入れます。<strong>医療機関ごと</strong>で、同じ病院でも入院と外来、医科と歯科は別の件です。院外処方の薬代は、処方せんを出した病院の分に足してください。上の欄が1件目です。</p>
+    <div class="row"><label>2件目の総医療費 <input type="number" id="cost2" inputmode="decimal" min="0" step="any" style="width:6em"> 万円</label>
+      <select id="rate2" aria-label="2件目の負担割合"><option value="3">3割</option><option value="2">2割</option></select></div>
+    <div class="row"><label>3件目の総医療費 <input type="number" id="cost3" inputmode="decimal" min="0" step="any" style="width:6em"> 万円</label>
+      <select id="rate3" aria-label="3件目の負担割合"><option value="3">3割</option><option value="2">2割</option></select></div>
+    <div class="row"><label>4件目の総医療費 <input type="number" id="cost4" inputmode="decimal" min="0" step="any" style="width:6em"> 万円</label>
+      <select id="rate4" aria-label="4件目の負担割合"><option value="3">3割</option><option value="2">2割</option></select></div>
+    <div class="row"><label>5件目の総医療費 <input type="number" id="cost5" inputmode="decimal" min="0" step="any" style="width:6em"> 万円</label>
+      <select id="rate5" aria-label="5件目の負担割合"><option value="3">3割</option><option value="2">2割</option></select></div>
+  </details>
   <div class="result" id="out" aria-live="polite"></div>
 </section>
 
@@ -30,6 +42,25 @@
 <!--gen:kogaku-table-->
 <p class="small">70歳未満・3割負担の1人が、1つの医療機関でその月に受けた診療だけの場合（多数回該当ではない場合）です。2026年8月〜2027年7月の限度額で計算しています。</p>
 
+<h2>世帯合算：家族や別の病院の分を足せる</h2>
+<p>1人・1つの病院では限度額に届かなくても、<strong>同じ月の自己負担を合算して限度額を超えれば、超えた分が戻ります</strong>。合算できるのは、同じ健康保険に入っている本人（被保険者）と家族（被扶養者）の分です。共働きで別々の健康保険に入っている夫婦の分は合算できません。</p>
+<ul>
+  <li>自己負担は<strong>医療機関ごと</strong>に数えます。同じ病院でも「医科の入院」「医科の外来」「歯科の入院」「歯科の外来」は別です</li>
+  <li>70歳未満は、<strong>1件の自己負担が21,000円以上</strong>のものだけを合算します（3割負担なら総医療費7万円から）</li>
+  <li>院外処方で薬局に払った分は、処方せんを出した病院の分に足して数えます</li>
+</ul>
+<div class="table-wrap"><table>
+  <thead><tr><th>区分ウ・同じ月の受診（3割負担）</th><th>窓口で払う額</th></tr></thead>
+  <tbody>
+    <tr><th>本人の入院（総医療費20万円）</th><td>60,000円</td></tr>
+    <tr><th>配偶者の外来（総医療費20万円）</th><td>60,000円</td></tr>
+    <tr><th>子どもの外来（総医療費5万円・対象外）</th><td>15,000円</td></tr>
+    <tr><th>合算の限度額<br>85,800円＋（40万円−286,000円）×1%</th><td>86,940円</td></tr>
+    <tr><th>戻る額（120,000円−86,940円）</th><td><strong>33,060円</strong></td></tr>
+  </tbody>
+</table></div>
+<p class="small">それぞれ単独では限度額（85,800円ほど）に届かないので、合算しないと戻りません。70歳以上の方がいる世帯の合算は計算のしかたが違うため、このツールでは対象外です。</p>
+
 <h2>2026年8月・2027年8月の見直し</h2>
 <ul>
   <li><strong>2026年8月から</strong>：月の限度額が上がり、新たに<strong>年間の上限</strong>ができました。年間は<strong>8月から翌年7月</strong>までです。多数回該当の額は変わっていません</li>
@@ -41,7 +72,7 @@
 <ul>
   <li><strong>月ごと（1日から末日まで）</strong>に計算します。同じ治療でも月をまたぐと、それぞれの月で限度額がかかります。例えば区分ウで総医療費100万円なら、1つの月におさまれば自己負担は92,940円ですが、50万円ずつ2か月に分かれると合わせて175,880円です</li>
   <li><strong>対象にならないもの</strong>：入院中の食事代・居住費、差額ベッド代、保険がきかない治療（先進医療の技術料など）</li>
-  <li><strong>世帯合算</strong>：同じ健康保険の本人と家族は、同じ月の自己負担を合算できます。70歳未満は、<strong>1つの医療機関ごと（入院と外来、医科と歯科は別）に21,000円以上</strong>のものだけが合算の対象です。このツールは合算の計算はしていません</li>
+  <li><strong>世帯合算</strong>：同じ健康保険の本人と家族の分は合算できます。上の「家族や別の病院の分を足す」で計算できます</li>
   <li>健康保険組合では、独自の上乗せ（付加給付）で自己負担がさらに少なくなることがあります</li>
 </ul>
 
@@ -89,23 +120,28 @@
 <p class="small">関連ツール：<a href="{{base}}iryohi/">医療費控除の計算</a></p>
 
 <script type="module">
-import { kogaku } from '{{base}}assets/js/lib/kogaku.js';
+import { kogaku, kogakuGassan, GASSAN_MIN } from '{{base}}assets/js/lib/kogaku.js';
 import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
 const out = $('#out');
 function run() {
   try {
-    const r = kogaku({
-      total: Math.round(num($('#cost').value) * 10000), cls: $('#cls').value, period: $('#period').value,
-      rate: Number($('#rate').value), many: $('#many').checked,
-    });
-    const row = (k, val) => `<tr><th>${k}</th><td>${val}</td></tr>`;
+    const common = { cls: $('#cls').value, period: $('#period').value, many: $('#many').checked };
+    const first = { total: Math.round(num($('#cost').value) * 10000), rate: Number($('#rate').value) };
+    // 2件目からは、入力のある欄だけを足す
+    const others = [2, 3, 4, 5].filter((n) => $(`#cost${n}`).value.trim() !== '')
+      .map((n) => ({ no: n, total: Math.round(num($(`#cost${n}`).value) * 10000), rate: Number($(`#rate${n}`).value) }));
+    const gassan = others.length > 0;
+    const r = gassan ? kogakuGassan({ ...common, items: [first, ...others] }) : kogaku({ ...common, ...first });
+    const row = (k, val) => `<tr><th style="white-space:nowrap">${k}</th><td>${val}</td></tr>`;
     out.innerHTML = (r.refund
       ? `<span class="big">自己負担の目安 ${yen(r.burden)}</span><br>高額療養費として ${yen(r.refund)} が戻ります`
       : `<span class="big">自己負担の目安 ${yen(r.burden)}</span><br>限度額を超えないので、高額療養費はありません`) +
       `<div class="table-wrap" style="margin-top:8px"><table><tbody>` +
-      row('窓口の負担割合どおりの額', yen(r.paid)) +
-      row('この月の限度額', yen(r.limit)) +
-      (r.annual ? row('年間の上限（8月〜翌7月）', yen(r.annual)) : '') +
+      (gassan ? r.rows.map((x, i) => row(`${[1, ...others.map((o) => o.no)][i]}件目`, `${yen(x.paid)}${x.counted ? '' : `<br><span class="small" style="white-space:normal">対象外（${yen(GASSAN_MIN)}未満）</span>`}`)).join('') +
+        row('合算する分', yen(r.countedPaid)) : '') +
+      row(gassan ? '窓口の合計' : '窓口の支払い', yen(r.paid)) +
+      row('月の限度額', yen(r.limit)) +
+      (r.annual ? row('年間の上限<br>（8月〜翌7月）', yen(r.annual)) : '') +
       `</tbody></table></div>`;
   } catch (e) { showError(out, e.message); }
 }
