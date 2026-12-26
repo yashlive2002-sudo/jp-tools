@@ -14,7 +14,9 @@ export const DAILY_MAX = 16540;
 export const DAILY_MIN = 3203;
 
 /** 休む期間の選び方。 */
-export const LENGTHS = { w2: '2週間', m1: '1か月', m3: '3か月', m6: '6か月', y1: '子が1歳になる前まで' };
+export const LENGTHS = { w2: '2週間', m1: '1か月', m3: '3か月', m6: '6か月', y1: '子が1歳になる前まで', y15: '延長して1歳6か月になる前まで', y2: '延長して2歳になる前まで' };
+// 誕生日から数えて何か月後の前々日までか（「○歳○か月に達する日の前日」まで。達する日は応当日の前日）
+const UNTIL = { y1: 12, y15: 18, y2: 24 };
 
 /** 開始日から n か月後の応当日。応当日がない月は、その月の末日（厚労省の手引きの支給単位期間の数え方）。 */
 export function monthlyDay(start, n) {
@@ -34,11 +36,11 @@ export const amount = (daily, days, rate) => Math.floor((daily * days * rate) / 
 /** 育休の開始日。母親は産後休業（8週間）の後なので、出生日から起算して58日目。 */
 export const startDate = (birth, who) => birth + (who === 'mother' ? 57 * DAY : 0);
 
-/** 育休の最後の日。1歳まで取る場合は、1歳の誕生日の前々日。 */
+/** 育休の最後の日。1歳まで取る場合は1歳の誕生日の前々日。延長（1歳6か月・2歳）も同じ数え方。 */
 export function endDate(birth, who, length) {
   const start = startDate(birth, who);
   if (length === 'w2') return start + 13 * DAY;
-  if (length === 'y1') return addMonths(birth, 12) - 2 * DAY;
+  if (UNTIL[length]) return addMonths(birth, UNTIL[length]) - 2 * DAY;
   const months = { m1: 1, m3: 3, m6: 6 }[length];
   if (!months) throw new Error('休む期間を選んでください');
   return addMonths(start, months) - DAY;

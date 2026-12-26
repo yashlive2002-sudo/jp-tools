@@ -3,7 +3,8 @@
   <div class="row"><label>前月の給料の額面 <input type="number" id="pay" inputmode="numeric" value="300000" min="0"> 円</label></div>
   <div class="row"><label>扶養している家族の数 <input type="number" id="dep" inputmode="numeric" value="0" min="0" max="20"> 人</label></div>
   <p class="small">所得税の「源泉控除対象配偶者」と「源泉控除対象親族（16歳以上の扶養親族など）」の合計です。16歳未満の子どもは数えません。</p>
-  <div class="row"><label>勤務先の都道府県 <select id="pref"><!--gen:pref-options--></select></label></div>
+  <!--gen:kumiai-inputs-->
+  <div class="row" id="prefRow"><label>勤務先の都道府県 <select id="pref"><!--gen:pref-options--></select></label></div>
   <div class="row">
     <label>年齢
       <select id="age">
@@ -43,7 +44,7 @@
 <div class="table-wrap"><table>
   <thead><tr><th></th><th>本人の負担</th></tr></thead>
   <tbody>
-    <tr><th>健康保険</th><td>都道府県の料率の半分（東京都は4.925%）</td></tr>
+    <tr><th>健康保険</th><td>協会けんぽは都道府県の料率の半分（東京都は4.925%）。健康保険組合は組合ごとの率</td></tr>
     <tr><th>介護保険（40〜64歳）</th><td>0.81%</td></tr>
     <tr><th>子ども・子育て支援金</th><td>0.115%</td></tr>
     <tr><th>厚生年金（70歳未満）</th><td>9.15%</td></tr>
@@ -85,7 +86,7 @@
   <dt>年4回以上ボーナスがある場合は？</dt>
   <dd>年4回以上支給されるものは、社会保険では賞与ではなく毎月の給料（標準報酬月額）に含めます。このツールの社会保険料の計算は、年3回以下の賞与が対象です。</dd>
   <dt>健康保険組合に入っている場合は？</dt>
-  <dd>料率や負担の割合が組合ごとに違います。給与明細の率で確かめてください。</dd>
+  <dd>「健康保険」で「健康保険組合（率を入れる）」を選び、組合の料率を入れてください。本人負担の率と全体の率のどちらでも計算できます（<a href="{{base}}tedori/#kumiai">率の見方</a>）。前月の給料の社会保険料も、同じ率で計算します。標準賞与額の上限（年度573万円）は協会けんぽと同じです。</dd>
 </dl>
 
 <h2>出典</h2>
@@ -98,22 +99,27 @@
 
 <script type="module">
 import { calcShoyo } from '{{base}}assets/js/lib/shoyo.js';
+import { readKumiai } from '{{base}}assets/js/kumiai-ui.js';
 import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
 const out = $('#out');
 $('#pref').value = '東京都';
 if (new Date().getFullYear() >= 2027) $('#year').value = '2027';
 const v = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
 function run() {
+  const k = readKumiai($('#age').value);
+  if (k.wait) { out.textContent = k.wait; return; }
+  if (k.error) return showError(out, k.error);
   try {
     const bonus = num($('#bonus').value);
     const r = calcShoyo({
       bonus, pay: num($('#pay').value), commute: v('#commute'), prevShakai: $('#prev').value.trim() === '' ? undefined : num($('#prev').value),
-      pref: $('#pref').value, age: $('#age').value, koyo: $('#koyo').value, dependents: v('#dep'), year: Number($('#year').value), priorBonus: v('#prior'), over6: $('#over6').checked,
+      pref: $('#pref').value, kumiai: k.kumiai, age: $('#age').value, koyo: $('#koyo').value, dependents: v('#dep'), year: Number($('#year').value), priorBonus: v('#prior'), over6: $('#over6').checked,
     });
     const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
     const note = r.method === 'table' ? `所得税の率 ${(r.rate / 1000).toFixed(3)}%（前月の給料 社会保険料を引いて ${yen(r.prevAfter)}）`
       : `${r.method === 'noprev' ? '前月の給料がない' : '賞与が前月の給料の10倍を超える'}ため、月額表を使う方法で計算した目安です（数百円ずれることがあります）。`;
     out.innerHTML = `<span class="big">手取り ${yen(r.tedori)}</span><br>額面 ${yen(bonus)} から ${yen(r.shakai + r.tax)} 引かれます${bonus > 0 ? `（手取りは額面の${Math.floor((r.tedori / bonus) * 1000) / 10}%）` : ''}` +
+      (k.note ? `<br><span class="error">${k.note}</span>` : '') +
       `<div class="table-wrap"><table><tbody>${row($('#age').value === '40to64' ? '健康保険料（介護保険料を含む）' : '健康保険料', yen(r.kenko))}${row('子ども・子育て支援金', yen(r.shienkin))}${row('厚生年金保険料', yen(r.nenkin))}${row('雇用保険料', yen(r.koyo))}${row('所得税', yen(r.tax))}${row('住民税', '引かれません')}</tbody></table></div><div class="small">${note}</div>`;
   } catch (e) { showError(out, e.message); }
 }

@@ -8,7 +8,7 @@
 // - 住民税: 標準税率（所得割10%、均等割4,000円＋森林環境税1,000円）、調整控除、非課税の基準は自治体の案内を検索で確認。
 //   老人扶養控除（38万円、同居老親等45万円）と人的控除の差（10万円・13万円）は、西宮市「住民税と所得税の人的控除額の差」（令和8年度以降）の原文で確認。
 //   市区町村で違う部分（均等割の上乗せ、非課税の基準額）があるため、住民税は「目安」。
-import { calcTedori, halfPremium, koyoPremium, KENPO_RATES_R8, KAIGO_RATE, SHIENKIN_RATE, KOSEI_NENKIN_RATE, KOYO_RATES_R8 } from './tedori.js';
+import { calcTedori, halfPremium, kumiaiPremium, kumiaiRate, koyoPremium, KENPO_RATES_R8, KAIGO_RATE, SHIENKIN_RATE, KOSEI_NENKIN_RATE, KOYO_RATES_R8 } from './tedori.js';
 import { choseiKojo, haigushaTokubetsu, seimeiKojo } from './kojo.js';
 
 export const MIN_INCOME = 1000000;
@@ -89,14 +89,17 @@ export function juminzei({ shotoku, kojo, diff, people }) {
 }
 
 /** 賞与1回分ずつの社会保険料の合計。年額 bonus を times 回に等分して払うとみなす。 */
-export function bonusPremium({ bonus, times, pref, age, koyo = 'general', prior = 0 }) {
+export function bonusPremium({ bonus, times, pref, kumiai, age, koyo = 'general', prior = 0 }) {
+  const withKaigo = age === '40to64';
+  // 健康保険組合は入れた料率、協会けんぽは都道府県の料率（どちらも上限の573万円は同じ）
+  const percent = kumiai ? kumiaiRate(kumiai, withKaigo) : null;
   let kenko = 0, shienkin = 0, nenkin = 0, koyoTotal = 0, left = Math.max(0, KENPO_BONUS_CAP - prior);
   for (let i = 0; i < times; i++) {
     const pay = Math.floor(bonus / times) + (i < bonus % times ? 1 : 0);
     const std = Math.floor(pay / 1000) * 1000;
     const k = Math.min(std, left);
     left -= k;
-    kenko += halfPremium(k, KENPO_RATES_R8[pref] + (age === '40to64' ? KAIGO_RATE : 0));
+    kenko += kumiai ? kumiaiPremium(k, percent, kumiai.basis) : halfPremium(k, KENPO_RATES_R8[pref] + (withKaigo ? KAIGO_RATE : 0));
     shienkin += halfPremium(k, SHIENKIN_RATE);
     if (age !== '70over') nenkin += halfPremium(Math.min(std, NENKIN_BONUS_CAP), KOSEI_NENKIN_RATE);
     koyoTotal += koyoPremium(pay, KOYO_RATES_R8[koyo]);
@@ -114,7 +117,8 @@ const count = (n, name) => {
  * @param {number} p.income 年収（額面。賞与を含み、非課税の通勤手当は含まない）
  * @param {number} [p.bonus] そのうち賞与の年額
  * @param {number} [p.times] 賞与の回数（1〜3）
- * @param {string} p.pref 勤務先の都道府県（協会けんぽ）
+ * @param {string} [p.pref] 勤務先の都道府県（協会けんぽ。kumiai を渡すときは不要）
+ * @param {{basis:'self'|'total', kenko:number, kaigo?:number}} [p.kumiai] 健康保険組合の料率（%。tedori.js と同じ）
  * @param {'under40'|'40to64'|'65to69'|'70over'} p.age
  * @param {boolean} [p.spouse] 配偶者控除の対象になる配偶者（70歳未満）がいるか
  * @param {boolean} [p.spouseOld] その配偶者が70歳以上か（配偶者控除だけが増え、配偶者特別控除は変わらない）
@@ -130,7 +134,7 @@ const count = (n, name) => {
  * @param {number} [p.shakaiPaid] 実際に払った社会保険料の年額。指定すると計算した額の代わりに使う
  * @param {number} [p.child] 16歳未満の扶養親族の数（住民税の非課税の判定だけに使う）
  */
-export function calcNenshu({ income, bonus = 0, times = 2, pref, age, koyo = 'general', spouse = false, spouseOld = false, spousePay, life, teen = 0, general = 0, elder = 0, elderHome = 0, kidsElsewhere = false, student = 0, child = 0, other = 0, shakaiPaid }) {
+export function calcNenshu({ income, bonus = 0, times = 2, pref, kumiai, age, koyo = 'general', spouse = false, spouseOld = false, spousePay, life, teen = 0, general = 0, elder = 0, elderHome = 0, kidsElsewhere = false, student = 0, child = 0, other = 0, shakaiPaid }) {
   if (!Number.isFinite(income) || income < MIN_INCOME || income > MAX_INCOME) throw new Error('年収は100万円〜2,000万円で入れてください');
   if (!Number.isFinite(bonus) || bonus < 0) throw new Error('賞与は0円以上で入れてください');
   if (!Number.isFinite(other) || other < 0) throw new Error('そのほかの控除は0円以上で入れてください');
@@ -140,8 +144,8 @@ export function calcNenshu({ income, bonus = 0, times = 2, pref, age, koyo = 'ge
   if (spousePay !== undefined && (!Number.isFinite(spousePay) || spousePay < 0)) throw new Error('配偶者の年収は0円以上で入れてください');
   if (bonus >= income) throw new Error('賞与は年収より少なくしてください');
   const monthlyPay = Math.floor((income - bonus) / 12);
-  const m = calcTedori({ pay: monthlyPay, pref, age, koyo, year: 2026 });
-  const b = bonusPremium({ bonus, times, pref, age, koyo });
+  const m = calcTedori({ pay: monthlyPay, pref, kumiai, age, koyo, year: 2026 });
+  const b = bonusPremium({ bonus, times, pref, kumiai, age, koyo });
   const kenko = m.kenko * 12 + b.kenko, shienkin = m.shienkin * 12 + b.shienkin;
   const nenkin = m.nenkinPremium * 12 + b.nenkin, koyoTotal = m.koyo * 12 + b.koyo;
   if (shakaiPaid !== undefined && (!Number.isFinite(shakaiPaid) || shakaiPaid < 0 || shakaiPaid > income)) throw new Error('社会保険料は0円以上、年収以下で入れてください');

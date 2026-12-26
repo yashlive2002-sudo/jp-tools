@@ -87,6 +87,16 @@ export function kumiaiPremium(standard, percent, basis) {
   return rest * 2 > d ? yen + 1 : yen;
 }
 
+/**
+ * 健康保険組合の料率（%）。介護保険料がかかる人は介護保険料率を足す。入力がおかしければ理由を投げる。
+ * 月給と賞与の両方で使う。
+ */
+export function kumiaiRate(kumiai, withKaigo) {
+  const k = { ...kumiai, kaigo: withKaigo ? kumiai.kaigo ?? NaN : 0 }, { error } = checkKumiai(k);
+  if (error) throw new Error(error);
+  return (Math.round(k.kenko * 10000) + Math.round(k.kaigo * 10000)) / 10000;
+}
+
 /** 雇用保険料（労働者負担）。賃金総額 × 料率、端数は50銭以下切り捨て・50銭超切り上げ。 */
 export function koyoPremium(wage, perMille) {
   const n = Math.round(wage) * perMille, d = 1000;
@@ -154,11 +164,9 @@ export function calcTedori(p) {
   const withKaigo = p.age === '40to64';
   let rate, kenko; // rate は 0.01% 単位の、会社と本人を合わせた率（組合で本人負担の率を入れたときは、本人の率）
   if (kumiai) {
-    const k = { ...kumiai, kaigo: withKaigo ? kumiai.kaigo ?? NaN : 0 }, { error } = checkKumiai(k);
-    if (error) throw new Error(error);
-    const percent = (Math.round(k.kenko * 10000) + Math.round(k.kaigo * 10000)) / 10000;
+    const percent = kumiaiRate(kumiai, withKaigo);
     rate = percent * 100;
-    kenko = kumiaiPremium(kg.standard, percent, k.basis);
+    kenko = kumiaiPremium(kg.standard, percent, kumiai.basis);
   } else {
     rate = kenpoRate + (withKaigo ? KAIGO_RATE : 0);
     kenko = halfPremium(kg.standard, rate);

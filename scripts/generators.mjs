@@ -70,6 +70,25 @@ const mainGenerators = {
     return `<tr><th>${60 + i}歳</th><td>${m ? rateText(p) : '—'}</td><td>${Math.floor(adjusted(KISO_FULL_R8, p) / 12).toLocaleString('ja-JP')}円</td><td>${be ? ageText(be) : '—'}</td></tr>`;
   }).join('\n')}\n</tbody></table></div>`,
   // 年収から手取り・ふるさと納税で共通の、扶養と控除の入力欄（読み取りは ui.js の readKojo）
+  // 給料・賞与・年収の手取りで共通の、健康保険（協会けんぽ／健康保険組合）の入力欄（読み取りは kumiai-ui.js の readKumiai）
+  'kumiai-inputs': () => `  <div class="row">
+    <label>健康保険
+      <select id="hoken">
+        <option value="kyokai">協会けんぽ</option>
+        <option value="kumiai">健康保険組合（率を入れる）</option>
+      </select>
+    </label>
+  </div>
+  <div id="kumiaiBox" hidden>
+    <fieldset class="row">
+      <legend>どちらの率を入れますか？</legend>
+      <label><input type="radio" name="basis" id="basisSelf" value="self" checked> 本人負担の率（「被保険者」の欄）</label>
+      <label><input type="radio" name="basis" id="basisTotal" value="total"> 全体の率（会社＋本人の合計）</label>
+    </fieldset>
+    <div class="row"><label><span id="kenkoLabel">健康保険料率（本人負担）</span> <input type="number" id="kRate" inputmode="decimal" min="0" step="any"> %</label></div>
+    <div class="row" id="kaigoRow"><label><span id="kaigoLabel">介護保険料率（本人負担）</span> <input type="number" id="kKaigo" inputmode="decimal" min="0" step="any"> %</label></div>
+    <p class="small">率は組合のホームページの「保険料率」の表にあります。「1,000分の45」は4.5%です。子ども・子育て支援金は別に計算するので、含めないでください。</p>
+  </div>`,
   'kojo-inputs': () => {
     const n = (id, label, unit, step = '1') => `<div class="row"><label>${label} <input type="number" id="${id}" inputmode="${step === '1' ? 'numeric' : 'decimal'}" placeholder="0" min="0" step="${step}" style="width:6em"> ${unit}</label></div>`;
     return ['<p><strong>子ども・親などの扶養</strong>（人数）</p>',

@@ -1,24 +1,7 @@
 <section class="tool" id="tool">
   <div class="row"><label>額面の月給（総支給額） <input type="number" id="pay" inputmode="numeric" value="300000" min="0"> 円</label></div>
   <div class="row"><label>うち通勤手当（非課税分） <input type="number" id="commute" inputmode="numeric" value="0" min="0"> 円</label></div>
-  <div class="row">
-    <label>健康保険
-      <select id="hoken">
-        <option value="kyokai">協会けんぽ</option>
-        <option value="kumiai">健康保険組合（率を入れる）</option>
-      </select>
-    </label>
-  </div>
-  <div id="kumiaiBox" hidden>
-    <fieldset class="row">
-      <legend>どちらの率を入れますか？</legend>
-      <label><input type="radio" name="basis" id="basisSelf" value="self" checked> 本人負担の率（「被保険者」の欄）</label>
-      <label><input type="radio" name="basis" id="basisTotal" value="total"> 全体の率（会社＋本人の合計）</label>
-    </fieldset>
-    <div class="row"><label><span id="kenkoLabel">健康保険料率（本人負担）</span> <input type="number" id="kRate" inputmode="decimal" min="0" step="any"> %</label></div>
-    <div class="row" id="kaigoRow"><label><span id="kaigoLabel">介護保険料率（本人負担）</span> <input type="number" id="kKaigo" inputmode="decimal" min="0" step="any"> %</label></div>
-    <p class="small">率は組合のホームページの「保険料率」の表にあります。「1,000分の45」は4.5%です。子ども・子育て支援金は別に計算するので、含めないでください。</p>
-  </div>
+  <!--gen:kumiai-inputs-->
   <div class="row" id="prefRow">
     <label>勤務先の都道府県
       <select id="pref"><!--gen:pref-options--></select>
@@ -150,40 +133,25 @@
 <p class="small">関連ツール：<a href="{{base}}shobyo/">傷病手当金の計算</a> ・ <a href="{{base}}ikuji/">育児休業給付金の計算</a> ・ <a href="{{base}}shitsugyo/">失業保険の計算</a> ・ <a href="{{base}}furusato/">ふるさと納税の上限額</a> ・ <a href="{{base}}nenshu/">年収から手取り計算</a> ・ <a href="{{base}}jikyu/">時給・月給・年収 換算</a> ・ <a href="{{base}}taishoku/">退職金の手取り計算</a></p>
 
 <script type="module">
-import { calcTedori, checkKumiai } from '{{base}}assets/js/lib/tedori.js';
+import { calcTedori } from '{{base}}assets/js/lib/tedori.js';
+import { readKumiai, KUMIAI_IDS } from '{{base}}assets/js/kumiai-ui.js';
 import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
 const out = $('#out');
 $('#pref').value = '東京都';
 if (new Date().getFullYear() >= 2027) $('#year').value = '2027';
 const pct = (bp) => `${(bp / 100).toFixed(2)}%`;
 const pctFree = (v) => `${Number(v.toFixed(4))}%`;
-/** 健康保険組合を選んでいるときの欄の切り替え。 */
-function layout() {
-  const on = $('#hoken').value === 'kumiai', side = $('#basisSelf').checked ? '本人負担' : '会社＋本人';
-  $('#kumiaiBox').hidden = !on;
-  $('#prefRow').hidden = on;
-  $('#kaigoRow').hidden = $('#age').value !== '40to64';
-  $('#kenkoLabel').textContent = `健康保険料率（${side}）`;
-  $('#kaigoLabel').textContent = `介護保険料率（${side}）`;
-  return on;
-}
 function run() {
-  const useKumiai = layout();
+  const k = readKumiai($('#age').value);
   const pay = num($('#pay').value), commute = num($('#commute').value || '0'), dep = num($('#dep').value || '0'), jumin = num($('#jumin').value || '0');
   if (!Number.isFinite(pay) || pay <= 0) { out.textContent = '額面の月給を入れると、ここに手取りが出ます。'; return; }
   if (pay > 10000000) return showError(out, '月給は1,000万円以下で入れてください。');
   if (!Number.isFinite(commute) || commute < 0 || commute > pay) return showError(out, '通勤手当は0円以上、月給以下で入れてください。');
   if (!Number.isInteger(dep) || dep < 0 || dep > 20) return showError(out, '扶養している家族の数は0〜20の整数で入れてください。');
   if (!Number.isFinite(jumin) || jumin < 0) return showError(out, '住民税は0円以上で入れてください。');
-  let kumiai, note = '';
-  if (useKumiai) {
-    const withKaigo = $('#age').value === '40to64';
-    if ($('#kRate').value.trim() === '' || (withKaigo && $('#kKaigo').value.trim() === '')) { out.textContent = `組合の健康保険料率${withKaigo ? 'と介護保険料率' : ''}を入れると、ここに手取りが出ます。`; return; }
-    kumiai = { basis: $('#basisSelf').checked ? 'self' : 'total', kenko: num($('#kRate').value), kaigo: withKaigo ? num($('#kKaigo').value) : 0 };
-    const c = checkKumiai(kumiai);
-    if (c.error) return showError(out, c.error);
-    note = c.note ?? '';
-  }
+  if (k.wait) { out.textContent = k.wait; return; }
+  if (k.error) return showError(out, k.error);
+  const { kumiai, note = '' } = k;
   const r = calcTedori({ kumiai, pay, commute, pref: $('#pref').value, age: $('#age').value, koyo: $('#koyo').value, dependents: dep, year: Number($('#year').value), juminzei: jumin });
   const row = (k, v, note = '') => `<tr><th>${k}</th><td>${yen(v)}${note ? `<br><span class="small">${note}</span>` : ''}</td></tr>`;
   const self = r.kenpo.basis === 'self', percent = r.kenpo.rate / 100;
@@ -200,6 +168,6 @@ function run() {
     row('住民税', r.jumin) +
     `</tbody></table></div>${kumiaiNote}`;
 }
-['#pay', '#commute', '#hoken', '#basisSelf', '#basisTotal', '#kRate', '#kKaigo', '#pref', '#age', '#dep', '#koyo', '#year', '#jumin'].forEach((s) => $(s).addEventListener('input', run));
+['#pay', '#commute', ...KUMIAI_IDS, '#pref', '#age', '#dep', '#koyo', '#year', '#jumin'].forEach((s) => $(s).addEventListener('input', run));
 run();
 </script>
