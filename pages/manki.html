@@ -1,0 +1,88 @@
+<section class="tool" id="tool">
+  <div class="row"><label>受け取った理由 <select id="event"><option value="manki">満期・解約</option><option value="shibo">人が亡くなった（死亡保険金）</option></select></label></div>
+  <div class="row"><label>保険料を払っていた人 <select id="payer"><option value="me">受け取る自分</option><option value="dead" id="odead">亡くなった人</option><option value="other">自分以外の人</option></select></label></div>
+  <div id="oya"><label><input type="checkbox" id="parent" checked> 払っていたのは父母・祖父母で、自分は18歳以上</label></div>
+  <div class="row"><label>受け取った一時金 <input type="number" id="got" inputmode="decimal" min="0" step="any" value="500" style="width:6em"> 万円</label></div>
+  <div id="mine">
+    <div class="row"><label>払った保険料の合計 <input type="number" id="paid" inputmode="decimal" min="0" step="any" value="400" style="width:6em"> 万円</label></div>
+    <div class="row" id="sh"><label><input type="checkbox" id="short"> 一括払いの養老保険などで、5年以内に受け取った</label></div>
+  </div>
+  <div id="kyu">
+    <div class="row"><label>その年の給与の年収 <input type="number" id="pay" inputmode="decimal" min="0" step="any" value="500" style="width:6em"> 万円</label></div>
+    <div class="row"><label>同じ年の、ほかの一時所得の利益 <input type="number" id="extra" inputmode="decimal" min="0" step="any" value="0" style="width:6em"> 万円</label></div>
+    <div class="row"><label>年金・事業など、ほかの所得 <input type="number" id="other" inputmode="decimal" min="0" step="any" value="0" style="width:6em"> 万円</label></div>
+  </div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>生命保険の<strong>満期金・解約返戻金・死亡保険金</strong>を一度に受け取ったときの税金を計算します。保険料を払っていた人がだれかで、税金の種類が変わります。</p>
+
+<h2>だれが払っていたかで、税金が変わる</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th>保険料を払った人</th><th>満期・解約</th><th>死亡保険金</th></tr></thead>
+  <tbody><tr><th>受け取る自分</th><td>所得税・住民税（一時所得）</td><td>所得税・住民税（一時所得）</td></tr><tr><th>亡くなった人</th><td>−</td><td>相続税</td></tr><tr><th>そのほかの人</th><td>贈与税</td><td>贈与税</td></tr></tbody>
+</table></div>
+<p>見るのは、契約者の名前ではなく、<strong>実際に保険料を払っていた人</strong>です。同じ額を受け取っても、贈与税になると税金が重くなることがあります。</p>
+
+<h2>利益と税金の早見表（給与の年収500万円・自分で払った場合）</h2>
+<!--gen:manki-table-->
+
+<h2>一時所得の計算のしかた</h2>
+<ol>
+  <li><strong>利益</strong> ＝ 受け取った額 − 払った保険料の合計</li>
+  <li>利益から<strong>50万円</strong>を引く（1年分。懸賞や競馬の払戻金など、ほかの一時所得と合わせて50万円まで）</li>
+  <li>残りの<strong>2分の1</strong>を、給料などの所得に足して税金を計算する</li>
+</ol>
+<p>例：400万円払って500万円受け取ると、利益は100万円。50万円を引いて50万円、その半分の<strong>25万円</strong>が所得に足されます。</p>
+
+<h2>会社員は、利益90万円までなら申告がいらないことが多い</h2>
+<p>勤め先が1か所で、給与の年収が2,000万円以下、ほかに所得がない人は、<strong>2分の1にしたあとの額が20万円以下</strong>なら、所得税の確定申告は原則いりません。利益で見ると 20万円 × 2 ＋ 50万円 ＝ <strong>90万円</strong>までです。医療費控除などで申告するときは、この分も書きます。住民税の申告が必要かは、市区町村に確認してください。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>途中で解約して、払った額より少なかったときは？</dt>
+  <dd>利益がないので、税金はかかりません。給料などの所得から損を引くことはできません。</dd>
+  <dt>一括払いで、5年以内に受け取った場合は？</dt>
+  <dd>一括払い（一時払い）の養老保険などで、保険期間が5年以内のものや、5年以内に解約したものは、利益に20.315%の税金が引かれて終わりです。50万円の控除はなく、確定申告もできません。当てはまるかは、保険会社に確認してください。</dd>
+  <dt>年金の形で、毎年受け取る場合は？</dt>
+  <dd>このツールでは計算できません。自分で払った分の年金は「雑所得」になり、50万円の控除と2分の1はありません。その年の年金額から、それに対応する保険料を引いた額に税金がかかります。</dd>
+  <dt>親が払っていた学資保険の満期金を、親が受け取ったら？</dt>
+  <dd>払った人と受け取る人が同じなので、親の一時所得です。利益が50万円以下なら税金はかかりません。子どもが受取人なら、贈与になります。</dd>
+  <dt>死亡保険金で、相続税がかからない額は？</dt>
+  <dd>亡くなった人が保険料を払い、相続人が受け取るときは、「500万円 × 法定相続人の数」まで相続税がかかりません。<a href="{{base}}sozoku/">相続税の計算</a>で、全体の税額を確かめてください。</dd>
+</dl>
+
+<h2>出典と注意</h2>
+<ul class="small">
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1755.htm" rel="noopener">No.1755 満期保険金等を受け取ったとき</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1750.htm" rel="noopener">No.1750 死亡保険金を受け取ったとき</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1490.htm" rel="noopener">No.1490 一時所得</a></li>
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1903.htm" rel="noopener">No.1903 給与所得者に満期返戻金などがあった場合</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1610.htm" rel="noopener">No.1610 個人年金</a></li>
+</ul>
+<p class="small">2026年12月確認。2026年分の税率で計算した目安です。給与の控除は、39歳以下・東京都の協会けんぽの社会保険料だけを引いています。扶養などの控除がある人の税金は、これより少なくなることがあります。配当金（剰余金）を受け取っていた人は、払った保険料からその分を引いて入れてください。</p>
+
+<script type="module">
+import { kind, ichiji, bunri } from '{{base}}assets/js/lib/manki.js';
+import { extraTax } from '{{base}}assets/js/lib/gold.js';
+import { rekinen } from '{{base}}assets/js/lib/zoyo.js';
+import { kyuyo } from '{{base}}assets/js/lib/shinkoku.js';
+import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out'), v = (s) => ($(s).value.trim() === '' ? 0 : Math.round(num($(s).value) * 10000)), row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`, box = (r) => `<div class="table-wrap"><table><tbody>${r.join('')}</tbody></table></div>`;
+function run() {
+  try {
+    const event = $('#event').value, dead = $('#odead'); dead.hidden = dead.disabled = event === 'manki';
+    if (event === 'manki' && $('#payer').value === 'dead') $('#payer').value = 'me';
+    const payer = $('#payer').value; $('#mine').hidden = payer !== 'me'; $('#sh').hidden = event !== 'manki'; $('#oya').hidden = payer !== 'other';
+    const k = kind({ event, payer, short: event === 'manki' && $('#short').checked }), got = v('#got'), paid = v('#paid'); $('#kyu').hidden = k !== 'ichiji';
+    if (k === 'sozoku') { out.innerHTML = `<span class="big">相続税の対象です</span><p>受け取った人が相続人なら、500万円 × 法定相続人の数までは相続税がかかりません。所得税はかかりません。</p><p><a href="{{base}}sozoku/">相続税の計算</a>で、ほかの財産と合わせて確かめてください。</p>`; return; }
+    if (k === 'zoyo') { const g = rekinen($('#parent').checked ? { special: got } : { general: got }); out.innerHTML = `贈与税 <span class="big">${yen(g.tax)}</span><p>払っていた人から、受け取った額をもらった扱いになります。110万円を引いた残りに税金がかかります。</p><p class="small">同じ年に、ほかにもらった物がない場合です。合わせて110万円を超えると申告が必要です（<a href="{{base}}zoyo/">贈与税の計算</a>）。</p>`; return; }
+    if (k === 'bunri') { const b = bunri({ got, paid }); out.innerHTML = `引かれる税金 <span class="big">約${yen(b.tax)}</span><p>利益${yen(Math.max(0, b.profit))} × 20.315%。受け取るときに引かれて終わりで、確定申告はしません。</p>`; return; }
+    const pay = v('#pay'), other = v('#other'), r = ichiji({ got, paid, extra: v('#extra') });
+    if (r.taxable <= 0) { out.innerHTML = `<span class="big">税金はかかりません</span><p>${r.profit < 0 ? `払った保険料より${yen(-r.profit)}少ないため、利益がありません。` : `利益${yen(r.all)}は、特別控除の50万円以下です。`}</p>`; return; }
+    const t = extraTax({ pay, other, taxable: r.taxable }), s = pay > 0 ? kyuyo({ pay, other: other + r.taxable }) : null;
+    const note = s && !s.need ? `<p><strong>所得税の確定申告は、原則いりません</strong>（勤め先が1か所の場合）。申告しなければ、所得税の${yen(t.shotoku)}は納めなくてすみます。住民税の申告は、市区町村に確認してください。</p>` : t.shotoku > 0 ? '<p>所得税の確定申告が必要です。期間は、受け取った年の翌年の2月16日〜3月15日です。</p>' : '<p>所得税は増えません。住民税の申告が必要かは、市区町村に確認してください。</p>';
+    out.innerHTML = `増える税金 <span class="big">約${yen(t.total)}</span>${box([row('利益', yen(r.all)), row('特別控除', `−${yen(r.kojo)}`), row('所得に足す額', `${yen(r.shotoku)} ÷ 2 ＝ ${yen(r.taxable)}`), row('増える所得税', yen(t.shotoku)), row('増える住民税', `約${yen(t.jumin)}（翌年度）`)])}${note}`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+$('#tool').addEventListener('change', run);
+run();
+</script>
