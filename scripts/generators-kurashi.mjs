@@ -8,6 +8,7 @@ import { sozokuPlan } from '../assets/js/lib/sozoku.js';
 import { rekinen } from '../assets/js/lib/zoyo.js';
 import { DOCS, inshi } from '../assets/js/lib/inshi.js';
 import { ACTIVITIES, byKey, burn } from '../assets/js/lib/undo.js';
+import { ichiji as mankiIchiji } from '../assets/js/lib/manki.js';
 import { gain as goldGain, extraTax as goldTax } from '../assets/js/lib/gold.js';
 import { walk, SPEEDS as WALK_SPEEDS } from '../assets/js/lib/hosu.js';
 import { feetInches, convert } from '../assets/js/lib/tani.js';
@@ -363,6 +364,7 @@ export const kurashiGenerators = {
   'tsushin-giga': () => table(['1秒のデータ量', '1時間', '20GBなら'], [0.5, 1, 2.5, 5, 10, 25].map((m) => [`${m}Mbps`, `${Math.round(gigaUse(m, 1) * 100) / 100}GB`, `約${20 / gigaUse(m, 1) < 10 ? Math.round(200 / gigaUse(m, 1)) / 10 : n(20 / gigaUse(m, 1))}時間`])),
   'niji-rei': () => table(['式', '答え'], [[1, -5, 6], [1, 2, -8], [1, -6, 9], [2, 3, -2], [1, 3, 1], [1, -4, -1], [3, -5, 1], [1, 0, -12]].map(([a, b, c]) => [`${a === 1 ? '' : a}x²${b ? ` ${b < 0 ? '−' : '+'} ${Math.abs(b) === 1 ? '' : Math.abs(b)}x` : ''}${c ? ` ${c < 0 ? '−' : '+'} ${Math.abs(c)}` : ''} = 0`, `x = ${solve2(a, b, c).exact.join('、')}`])),
   'sankaku-trig': () => table(['角度', 'sin', 'cos', 'tan'], Array.from({ length: 19 }, (_, i) => i * 5).map((d) => [`${d}度`, sinD(d).toFixed(4), cosD(d).toFixed(4), tanD(d) === null ? 'なし' : tanD(d).toFixed(4)]), '小数第4位まで（四捨五入）。√で書くと、sin 45度 ＝ √2/2、sin 60度 ＝ √3/2、tan 30度 ＝ √3/3、tan 60度 ＝ √3 です。'),
+  'manki-table': () => table(['利益', '所得に足す額', '増える税金'], [50, 70, 90, 100, 150, 200, 300, 500, 1000].map((m) => { const x = mankiIchiji({ got: m * 10000, paid: 0 }).taxable, t = goldTax({ pay: 5000000, taxable: x }).total; return [`${n(m)}万円`, x ? `${n(x / 10000)}万円` : '0円', t ? `約${(t / 10000).toFixed(1)}万円` : '0円']; })) + '<p class="small">増える所得税と翌年度の住民税の合計。90万円までの行は、確定申告がいらない人なら所得税の分がかかりません。</p>',
   'gold-table': () => table(['利益', '5年以内', '5年超'], [50, 100, 200, 300, 500, 1000, 2000].map((m) => [`${n(m)}万円`, ...[false, true].map((long) => { const t = goldTax({ pay: 5000000, taxable: goldGain([{ sell: m * 10000, buy: 0, long }]).taxable }).total; return t ? `約${(t / 10000).toFixed(1)}万円` : '0円'; })])) + '<p class="small">増える所得税と翌年度の住民税の合計。39歳以下・東京都の協会けんぽ、扶養なしの場合。</p>',
   'hosu-speeds': () => WALK_SPEEDS.map(([k, name]) => `<option value="${k}">${name}</option>`).join(''),
   'hosu-table': () => table(['歩数', '距離', '時間', 'カロリー'], [1000, 2000, 3000, 5000, 6000, 8000, 10000, 12000, 15000, 20000].map((s) => { const r = walk({ by: 'steps', value: s, stride: 70, speed: 'slow', weight: 60 }), m = Math.round(r.minutes); return [`${n(s)}歩`, `${Math.round(r.km * 10) / 10}km`, m < 60 ? `${m}分` : `${Math.floor(m / 60)}時間${m % 60}分`, `${Math.round(r.total)}kcal`]; })) + '<p class="small">歩幅70cm、体重60kg、ふつうの速さ（分速67m）の場合。カロリーは、座っていても使う分を含みます。</p>',
