@@ -35,6 +35,7 @@
     <option value="2">2割</option>
     <option value="1">1割</option>
   </select></label></div>
+  <div class="row"><label><input type="checkbox" id="turn1"> この月に75歳になる（誕生日が1日の人は除く）</label></div>
   <details>
     <summary>70歳以上の家族の分を足す（2人目）</summary>
     <p class="small">同じ健康保険の70歳以上の方（夫婦など）の分です。後期高齢者医療（75歳以上）の方は、後期高齢者医療の方どうしでだけ合算できます。</p>
@@ -44,6 +45,7 @@
       <option value="2">2割</option>
       <option value="1">1割</option>
     </select></label></div>
+    <div class="row"><label><input type="checkbox" id="turn2"> 2人目がこの月に75歳になる</label></div>
   </details>
   </div>
   <div class="row"><label>診療した時期 <select id="period">
@@ -74,7 +76,7 @@
   <div class="result" id="out" aria-live="polite"></div>
 </section>
 
-<p>医療費が高くなった月に、<strong>自分で払う上限（自己負担限度額）</strong>と、払い戻される<strong>高額療養費</strong>の目安を計算します。<strong>会社の健康保険（協会けんぽなど）の方は、70歳未満、70歳以上、両方がいる世帯</strong>を計算できます。75歳以上の後期高齢者医療も限度額は同じです。国民健康保険と後期高齢者医療は区分の決め方が違うので、ご自分の区分は市区町村で確認してください。</p>
+<p>医療費が高くなった月に、<strong>自分で払う上限（自己負担限度額）</strong>と、払い戻される<strong>高額療養費</strong>の目安を計算します。<strong>会社の健康保険（協会けんぽなど）の方は、70歳未満、70歳以上、両方がいる世帯</strong>を計算できます。75歳の誕生月の特例（限度額が半分）にも対応しています。75歳以上の後期高齢者医療も限度額は同じです。国民健康保険と後期高齢者医療は区分の決め方が違うので、ご自分の区分は市区町村で確認してください。</p>
 <p>区分は、毎月の給料から決まる<strong>標準報酬月額</strong>（被保険者本人のもの）で決まります。家族（被扶養者）の医療費でも、本人の区分を使います。</p>
 
 <h2>自己負担限度額の一覧（2026年8月〜2027年7月）</h2>
@@ -159,8 +161,22 @@
 <ul>
   <li>外来の年間上限（一般216,000円など）と世帯の年間上限は、<strong>8月から翌年7月</strong>の合計にかかります。このツールの結果は1か月分です</li>
   <li>外来の限度額だけを超えて戻った月は、多数回該当の回数に数えません</li>
-  <li>75歳の誕生月は、それまでの健康保険と後期高齢者医療のそれぞれで限度額が半分になる特例があります。このツールは対応していません</li>
 </ul>
+
+<h3>75歳の誕生月は、限度額が半分</h3>
+<p>75歳になると、誕生日から後期高齢者医療に移ります。月の途中で移ると1か月に2つの制度の限度額がかかるため、<strong>誕生月だけは、それまでの健康保険と後期高齢者医療のそれぞれで、本人の限度額が半分</strong>になります。<strong>1日生まれの人は対象外</strong>です（月の初日から移るため）。上の「この月に75歳になる」にチェックを入れると、<strong>どちらか片方の制度で受けた分</strong>を計算できます。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>区分（2026年8月〜）</th><th>外来（個人）</th><th>本人の外来＋入院</th></tr></thead>
+  <tbody>
+    <tr><th>現役並み（83万円以上）</th><td>—</td><td>135,150円＋（総医療費−450,500円）×1%</td></tr>
+    <tr><th>現役並み（53万〜79万円）</th><td>—</td><td>89,550円＋（総医療費−298,500円）×1%</td></tr>
+    <tr><th>現役並み（28万〜50万円）</th><td>—</td><td>42,900円＋（総医療費−143,000円）×1%</td></tr>
+    <tr><th>一般</th><td>11,000円</td><td>30,750円</td></tr>
+    <tr><th>住民税非課税Ⅱ</th><td>5,500円</td><td>12,850円</td></tr>
+    <tr><th>住民税非課税Ⅰ</th><td>4,000円</td><td>7,850円</td></tr>
+  </tbody>
+</table></div>
+<p>本人の分を半分の限度額までにしたあと、ほかの70歳以上の家族の分と足して、通常の世帯の限度額をかけます。会社の健康保険の本人（被保険者）が75歳になって、扶養されていた家族が国民健康保険などに移る月は、その家族の限度額も半分になります。70歳以上の家族はチェックで計算できますが、<strong>70歳未満の家族の半額の特例には対応していません</strong>。</p>
 
 <h3>70歳未満と70歳以上が混じる世帯の順番</h3>
 <ol>
@@ -198,6 +214,7 @@
   <li>協会けんぽ <a href="https://www.kyoukaikenpo.or.jp/benefit/high_cost_medical_expenses/002/" rel="noopener">高額療養費</a> ・ <a href="https://www.kyoukaikenpo.or.jp/benefit/high_cost_medical_expenses/001/" rel="noopener">限度額適用認定証</a> ・ <a href="https://www.kyoukaikenpo.or.jp/g6/cat620/r304/" rel="noopener">申請の時効</a></li>
   <li>厚生労働省 <a href="https://www.mhlw.go.jp/content/000333280.pdf" rel="noopener">高額療養費制度を利用される皆さまへ（70歳以上の合算の順番、70歳未満と混じる世帯）</a> ・ <a href="https://www.mhlw.go.jp/content/001726232.pdf" rel="noopener">高額療養費制度の見直しについて（令和8年8月診療分から）</a></li>
   <li>厚生労働省 <a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/iryouhoken/juuyou/kougakuiryou/index.html" rel="noopener">高額療養費制度を利用される皆さまへ</a> ・ <a href="https://www.mhlw.go.jp/web/t_doc?dataId=84081000&amp;dataType=0&amp;pageNo=2" rel="noopener">国民健康保険法施行令（端数処理の参照）</a></li>
+  <li>厚生労働省法令データベース <a href="https://www.mhlw.go.jp/web/t_doc?dataId=84025000&amp;dataType=0&amp;pageNo=2" rel="noopener">健康保険法施行令（75歳到達時特例対象療養）</a></li>
   <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1120.htm" rel="noopener">医療費を支払ったとき（医療費控除）</a></li>
 </ul>
 
@@ -212,7 +229,7 @@ const row = (k, val) => `<tr><th style="white-space:nowrap">${k}</th><td>${val}<
 const man = (id) => ($(id).value.trim() === '' ? 0 : Math.round(num($(id).value) * 10000));
 /** 70歳以上の人の入力。2人目は入力があるときだけ。 */
 function persons70() {
-  const person = (n) => ({ out: man(`#out${n}`), stay: man(`#stay${n}`), rate: Number($(`#orate${n}`).value) });
+  const person = (n) => ({ out: man(`#out${n}`), stay: man(`#stay${n}`), rate: Number($(`#orate${n}`).value), turning75: $(`#turn${n}`).checked });
   const list = [person(1)];
   if ($('#out2').value.trim() !== '' || $('#stay2').value.trim() !== '') list.push(person(2));
   return list;
@@ -236,6 +253,7 @@ function runMix() {
     (r.refund ? `高額療養費として ${yen(r.refund)} が戻ります` : '限度額を超えないので、高額療養費はありません') +
     `<div class="table-wrap" style="margin-top:8px"><table><tbody>` +
     row('窓口の合計', yen(r.paid)) +
+    r.over.rows.map((x, i) => (x.ownLimit !== null ? row(`${persons.length > 1 ? `${i + 1}人目の` : ''}限度額<br>（75歳の月・半額）`, `${x.outLimit ? `外来 ${yen(x.outLimit)}<br>外来＋入院 ` : ''}${yen(x.ownLimit)}`) : '')).join('') +
     row('70歳以上の分<br>（先に計算した後）', yen(r.over.burden)) +
     row('70歳未満の<br>合算する分', `${yen(r.under.countedPaid)}${r.under.countedPaid < r.under.paid ? `<br><span class="small" style="white-space:normal">${yen(GASSAN_MIN)}未満の件は対象外</span>` : ''}`) +
     row('合算する額', yen(r.combined)) +
@@ -253,7 +271,8 @@ function run70() {
     (r.refund ? `窓口でそのまま払った場合、${yen(r.refund)} が戻ります` : '限度額を超えないので、高額療養費はありません') +
     `<div class="table-wrap" style="margin-top:8px"><table><tbody>` +
     r.rows.map((x, i) => (x.outPaid ? row(`${two ? `${i + 1}人目の` : ''}外来`, `${yen(x.outPaid)}${x.outBurden < x.outPaid ? ` → ${yen(x.outBurden)}` : ''}`) : '') +
-      (x.stayPaid ? row(`${two ? `${i + 1}人目の` : ''}入院`, yen(x.stayPaid)) : '')).join('') +
+      (x.stayPaid ? row(`${two ? `${i + 1}人目の` : ''}入院`, yen(x.stayPaid)) : '') +
+      (x.ownLimit !== null ? row(`${two ? `${i + 1}人目の` : ''}限度額<br>（75歳の月・半額）`, `${x.outLimit ? `外来 ${yen(x.outLimit)}<br>外来＋入院 ` : ''}${yen(x.ownLimit)}`) : '')).join('') +
     (r.outLimit ? row('外来の限度額<br>（1人・1か月）', yen(r.outLimit)) : '') +
     row('世帯の月の限度額', yen(r.limit)) +
     (r.annual ? row('世帯の年間上限<br>（8月〜翌7月）', yen(r.annual)) : '') +

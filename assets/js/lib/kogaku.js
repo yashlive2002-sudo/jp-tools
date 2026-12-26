@@ -93,7 +93,9 @@ export const CLASSES70 = {
  * 70歳以上の人だけの分の目安（同じ月・同じ健康保険）。21,000円未満の分もすべて合算する。
  * 一般と住民税非課税は、①外来を個人ごとに限度額まで、②残った外来と入院を世帯で合わせて限度額まで、の順に計算する。
  * @param {object} p
- * @param {{out?:number, stay?:number, rate?:1|2|3}[]} p.persons 1人ずつの外来と入院の総医療費（10割、円）。rate は負担割合（現役並みは3割に固定）
+ * @param {{out?:number, stay?:number, rate?:1|2|3, turning75?:boolean}[]} p.persons 1人ずつの外来と入院の総医療費（10割、円）。rate は負担割合（現役並みは3割に固定）。
+ *   turning75 は、この月に75歳になる人（誕生日が1日の人は除く）。その人の限度額は半分になる（健康保険法施行令41条・42条の「75歳到達時特例対象療養」）。
+ *   半分の限度額は、①外来、②その人の外来＋入院、の順にかけ、③世帯の合算には通常の額を使う。
  * @param {'g3'|'g2'|'g1'|'ippan'|'low2'|'low1'} p.cls
  */
 export function kogaku70({ persons, cls, period = 'new', many = false }) {
@@ -103,14 +105,25 @@ export function kogaku70({ persons, cls, period = 'new', many = false }) {
   if (values.some((v) => !Number.isFinite(v) || v < 0 || v > 1e9)) throw new Error('医療費は0円以上、10億円以下で入れてください');
   if (!values.some((v) => v > 0)) throw new Error('医療費を入れてください');
   const v = c.active ? null : c[period];
-  const rows = persons.map(({ out = 0, stay = 0, rate = 2 }) => {
+  const rows = persons.map(({ out = 0, stay = 0, rate = 2, turning75 = false }) => {
     const r = c.active ? 3 : rate;
     const outPaid = copay(out, r), stayPaid = copay(stay, r);
-    return { rate: r, outPaid, stayPaid, outBurden: v ? Math.min(outPaid, v.out) : outPaid };
+    const outLimit = v ? (turning75 ? v.out / 2 : v.out) : null;
+    const outBurden = v ? Math.min(outPaid, outLimit) : outPaid;
+    // 75歳になる人は、この人だけの外来＋入院にも、半分の限度額をかける
+    let ownLimit = null;
+    if (turning75) {
+      if (c.active) {
+        const h = CLASSES[c.active][period];
+        ownLimit = many ? h.many / 2 : h.base / 2 + Math.round(Math.max(0, out + stay - h.over / 2) / 100);
+      } else ownLimit = (many && v.many ? v.many : v.base) / 2;
+    }
+    const burden = ownLimit === null ? outBurden + stayPaid : Math.min(outBurden + stayPaid, ownLimit);
+    return { rate: r, outPaid, stayPaid, outBurden, outLimit, ownLimit, burden };
   });
   const sum = (key) => rows.reduce((a, x) => a + x[key], 0);
   const paid = sum('outPaid') + sum('stayPaid');
-  const afterOut = sum('outBurden') + sum('stayPaid');
+  const afterOut = sum('burden');
   const cap = c.active
     ? limit({ cls: c.active, total: values.reduce((a, x) => a + x, 0), period, many })
     : (many && v.many ? v.many : v.base);

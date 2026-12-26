@@ -15,5 +15,5 @@ export function exactly(p, n, k) {
 }
 /** n回のうち、k回以上当たる確率。 */
 export function atLeast(p, n, k) { if (k <= 0) return 1; let s = 0; for (let i = 0; i < k && i <= n; i++) s += exactly(p, n, i); return Math.max(0, 1 - s); }
-/** 当たる確率が goal（0〜1）以上になる、いちばん少ない回数。 */
-export function tries(p, goal) { chk(p); if (p === 1 || p >= goal) return 1; let n = Math.max(1, Math.ceil(Math.log1p(-goal) / Math.log1p(-p)) - 2); while (once(p, n) < goal - 1e-12) n++; return n; }
+/** 当たる確率が goal（0〜1）以上になる、いちばん少ない回数。確率がとても小さいと100万回を超えるので、once の回数の上限は使わない。 */
+export function tries(p, goal) { chk(p); if (p === 1 || p >= goal) return 1; const at = (n) => -Math.expm1(n * Math.log1p(-p)); let n = Math.max(1, Math.ceil(Math.log1p(-goal) / Math.log1p(-p)) - 2); while (at(n) < goal - 1e-12) n++; return n; }

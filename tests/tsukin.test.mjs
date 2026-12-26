@@ -27,3 +27,9 @@ test('距離の区分の境目、2km未満、定期代・有料道路', () => {
 test('おかしな入力はエラー', () => {
   for (const p of [{}, { km: -1 }, { km: NaN }, { km: 501 }, { km: 5, parking: -1 }, { fare: 1.5 }, { km: 5, paid: NaN }]) assert.throws(() => tsukinLimit(p));
 });
+
+test('片道2km未満は有料道路の料金も非課税にならない', () => {
+  assert.equal(tsukinLimit({ km: 1, toll: 5000 }).limit, 0);
+  assert.equal(tsukinLimit({ km: 2, toll: 5000 }).limit, 9200);
+  assert.throws(() => tsukinLimit({ toll: 5000, fare: 1000 }));
+});
