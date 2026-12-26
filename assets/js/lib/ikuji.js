@@ -14,7 +14,7 @@ export const DAILY_MAX = 16540;
 export const DAILY_MIN = 3203;
 
 /** 休む期間の選び方。 */
-export const LENGTHS = { w2: '2週間', m1: '1か月', m3: '3か月', m6: '6か月', y1: '子が1歳になる前まで', y15: '延長して1歳6か月になる前まで', y2: '延長して2歳になる前まで' };
+export const LENGTHS = { w2: '2週間', m1: '1か月', m3: '3か月', m6: '6か月', y1: '子が1歳になる前まで', y15: '延長して1歳6か月になる前まで', y2: '延長して2歳になる前まで', plus: 'パパ・ママ育休プラス（1歳2か月になる前まで）' };
 // 誕生日から数えて何か月後の前々日までか（「○歳○か月に達する日の前日」まで。達する日は応当日の前日）
 const UNTIL = { y1: 12, y15: 18, y2: 24 };
 
@@ -36,6 +36,25 @@ export const amount = (daily, days, rate) => Math.floor((daily * days * rate) / 
 /** 育休の開始日。母親は産後休業（8週間）の後なので、出生日から起算して58日目。 */
 export const startDate = (birth, who) => birth + (who === 'mother' ? 57 * DAY : 0);
 
+/**
+ * パパ・ママ育休プラスの期間（厚労省の手引き「パパ・ママ育休プラス制度」）。
+ * 最後の日は1歳2か月に達する日の前日まで。ただし1人あたり最大1年
+ * （母親は出産日と産後休業の57日を含む。taken はこれより前に取った育休の日数）。
+ * 配偶者の条件（配偶者が先に育休を取っている・1歳の誕生日の前日以前に取っている）は入力できないので、満たすものとする。
+ */
+export function plusPeriod(birth, who, start, taken = 0) {
+  if (!Number.isFinite(start)) throw new Error('育休を始める日を入れてください');
+  if (!Number.isInteger(taken) || taken < 0 || taken > 366) throw new Error('すでに取った育休の日数は0〜366の整数で入れてください');
+  if (start < startDate(birth, who)) throw new Error(who === 'mother' ? '育休を始める日は、産後休業が終わった後（出産日の57日後以降）にしてください' : '育休を始める日は、出産日以降にしてください');
+  const birthday = addMonths(birth, 12);
+  if (start > birthday) throw new Error('パパ・ママ育休プラスは、子の1歳の誕生日までに育休を始める場合が対象です');
+  const rest = Math.round((birthday - birth) / DAY) - (who === 'mother' ? 57 : 0) - taken;
+  if (rest <= 0) throw new Error('育休は1人あたり最大1年です。すでに取った日数を確認してください');
+  const byAge = addMonths(birth, 14) - 2 * DAY;
+  const byYear = start + (rest - 1) * DAY;
+  return { end: Math.min(byAge, byYear), limitedByYear: byYear < byAge };
+}
+
 /** 育休の最後の日。1歳まで取る場合は1歳の誕生日の前々日。延長（1歳6か月・2歳）も同じ数え方。 */
 export function endDate(birth, who, length) {
   const start = startDate(birth, who);
@@ -53,14 +72,20 @@ export function endDate(birth, who, length) {
  * @param {'mother'|'father'} p.who
  * @param {keyof LENGTHS} p.length
  * @param {boolean} [p.support] 出生後休業支援給付金の条件を満たすか
+ * @param {number} [p.start] パパ・ママ育休プラスのときの育休開始日
+ * @param {number} [p.taken] パパ・ママ育休プラスのときの、これより前に取った育休の日数（180日と1年の上限に数える）
+ * @param {number} [p.wage] 育休中に会社から出る給料（30日あたり。短い期間は日数で割る）
  */
-export function ikujiPlan({ monthly, birth, who, length, support = true }) {
+export function ikujiPlan({ monthly, birth, who, length, support = true, start: from0, taken = 0, wage = 0 }) {
   if (!Number.isFinite(monthly) || monthly <= 0) throw new Error('月給を入れてください');
   if (!Number.isFinite(birth)) throw new Error('出産日（予定日）を入れてください');
   if (birth < Date.UTC(2025, 3, 1) || birth > Date.UTC(2035, 11, 31)) throw new Error('出産日は2025年4月1日から2035年の間で入れてください');
   const daily = wageDaily(monthly);
-  const start = startDate(birth, who);
-  const end = endDate(birth, who, length);
+  if (!Number.isFinite(wage) || wage < 0 || wage > 1e8) throw new Error('育休中の給料は0円以上（1億円まで）で入れてください');
+  const plus = length === 'plus' ? plusPeriod(birth, who, from0, taken) : null;
+  const start = plus ? from0 : startDate(birth, who);
+  const end = plus ? plus.end : endDate(birth, who, length);
+  const before = plus ? taken : 0;
   // 支給単位期間（開始日から1か月ごと）。最後だけ実際の日数、ほかは30日。
   const periods = [];
   let used = 0;
@@ -72,11 +97,23 @@ export function ikujiPlan({ monthly, birth, who, length, support = true }) {
     const to = last ? end : next - DAY;
     const days = last ? Math.round((to - from) / DAY) + 1 : 30;
     // 67% は通算180日まで。181日目からは50%。
-    const high = Math.max(0, Math.min(days, 180 - used));
+    const high = Math.max(0, Math.min(days, 180 - before - used));
     used += days;
-    periods.push({ from, to, days, high, pay: amount(daily, high, 67) + amount(daily, days - high, 50) });
+    const full = amount(daily, high, 67) + amount(daily, days - high, 50);
+    // 給料が出る場合：給付金と給料の合計が賃金日額×日数の80%を超える分を減らす（80%以上の給料なら不支給）。
+    const paid = Math.floor((wage * Math.min(days, 30)) / 30);
+    const pay = Math.max(0, Math.min(full, amount(daily, days, 80) - paid));
+    periods.push({ from, to, days, high, full, paid, pay });
   }
-  const supportDays = support ? Math.min(28, periods.reduce((s, p) => s + p.days, 0)) : 0;
+  // 出生後休業支援給付金は出生直後の育休が対象（父親は出生後8週、母親は16週の範囲）。減額はないが、育児休業給付金が出ない期間には出ない。
+  const inWindow = start <= birth + (who === 'mother' ? 112 : 56) * DAY && before === 0;
+  let supportLeft = support && inWindow ? 28 : 0;
+  let supportDays = 0;
+  for (const p of periods) {
+    const n = Math.min(supportLeft, p.days);
+    supportLeft -= n;
+    if (p.pay > 0) supportDays += n;
+  }
   const supportPay = amount(daily, supportDays, 13);
   const benefit = periods.reduce((s, p) => s + p.pay, 0);
   return {
@@ -90,6 +127,10 @@ export function ikujiPlan({ monthly, birth, who, length, support = true }) {
     supportPay,
     benefit,
     total: benefit + supportPay,
+    reduced: periods.reduce((s, p) => s + p.full - p.pay, 0),
+    wageTotal: periods.reduce((s, p) => s + p.paid, 0),
+    limitedByYear: plus?.limitedByYear ?? false,
+    supportOutside: Boolean(support) && !inWindow,
     capped: Math.floor((monthly * 6) / 180) > DAILY_MAX,
   };
 }

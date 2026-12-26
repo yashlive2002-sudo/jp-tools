@@ -15,9 +15,16 @@
       <option value="y1" selected>子が1歳になる前まで</option>
       <option value="y15">延長して1歳6か月になる前まで</option>
       <option value="y2">延長して2歳になる前まで</option>
+      <option value="plus">パパ・ママ育休プラス（1歳2か月になる前まで）</option>
     </select></label></div>
+  <div id="plus-box" hidden>
+    <div class="row"><label>自分が育休を始める日 <input type="date" id="from" value="2027-09-01"></label></div>
+    <div class="row"><label>それより前に取った自分の育休（産後パパ育休を含む） <input type="number" id="taken" inputmode="numeric" placeholder="0" min="0" max="366" style="width:5em"> 日</label></div>
+    <p class="small">配偶者が自分より先に（または同じ日から）育休を取り、子の1歳の誕生日の前日までに取っていることが条件です。産後休業は、配偶者の育休に数えません。</p>
+  </div>
   <div class="row"><label><input type="checkbox" id="support" checked> 出生後休業支援給付金（13%上乗せ）の条件を満たす</label></div>
   <p class="small">母親は「父親も出産後8週間以内に14日以上育休を取る」か「配偶者が専業主夫・自営業、ひとり親など」の場合です。父親は、配偶者が出産していれば、自分が14日以上取れば原則として対象です。</p>
+  <div class="row"><label>育休中に会社から出る給料（30日あたり） <input type="number" id="wage" inputmode="decimal" placeholder="0" min="0" step="any" style="width:5.5em"> 万円</label></div>
   <div class="result" id="out" aria-live="polite"></div>
 </section>
 
@@ -72,7 +79,21 @@
   <li>自分の育休の開始日が、配偶者の育休の初日以後（先に取り始めた人は対象になりません）</li>
   <li>配偶者が、子の1歳の誕生日の前日以前に育休を取っている</li>
 </ul>
-<p>このツールの計算は、パパ・ママ育休プラスの期間には対応していません。</p>
+<p>配偶者には、事実婚の相手も含みます。上の「休む期間」で「パパ・ママ育休プラス」を選ぶと、始める日と、それより前に取った日数から期間と金額を計算します。</p>
+<h3>例：母親の育休が終わるころに、父親が交代して取る</h3>
+<p>2027年1月15日生まれ、月給25万円の父親が、2027年12月1日から育休を取ると、最後の日は<strong>2028年3月13日</strong>（1歳2か月になる前の日まで）です。1歳までの育休（2028年1月13日まで）より2か月長くなります。</p>
+
+<h2>育休中に給料が出る場合の減額</h2>
+<p>会社から給料が出ると、給付金が減ることがあります。1か月（支給単位期間）ごとに、「賃金日額×日数」に対する給料の割合で決まります。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>給料の割合</th><th>育児休業給付金</th></tr></thead>
+  <tbody>
+    <tr><th>13%以下<br><span class="small">181日目からは30%以下</span></th><td>減らない</td></tr>
+    <tr><th>上の割合を超え80%未満</th><td>「賃金日額×日数×80%」から給料を引いた額</td></tr>
+    <tr><th>80%以上</th><td>支給されない</td></tr>
+  </tbody>
+</table></div>
+<p class="small">たとえば賃金日額10,000円で、30日の期間に給料が12万円出ると、給付金は240,000円−120,000円＝<strong>120,000円</strong>です（厚労省の手引きの例）。出生後休業支援給付金（13%）は減りませんが、給付金が支給されない期間は出ません。このツールは、入力した30日あたりの給料が毎月同じだけ出るものとし、30日より短い期間は日数で割って計算します。実際は、その期間中に支払日がある給料で判定されます。</p>
 
 <h2>申請と振り込みの時期</h2>
 <p>申請は原則として会社を通じて、<strong>2か月に一度</strong>行います。支給が決まってから約1週間で振り込まれます。<strong>育休に入ってすぐは入金がない</strong>ので、数か月分の生活費を用意しておくと安心です。母親の産休中（出産後8週間まで）は、この給付ではなく、健康保険の<strong>出産手当金</strong>（給料のおよそ3分の2）が対象です。</p>
@@ -85,7 +106,7 @@
   <dt>産後パパ育休（出生時育児休業）も同じ額ですか？</dt>
   <dd>出生時育児休業給付金も67%で、上乗せの条件も同じです。出産後8週間以内に最大4週間（28日）、2回に分けて取れます。このツールは父親の場合、出産日から続けて休むとして計算します。産後パパ育休で取った日数も、67%の180日に数えます。</dd>
   <dt>育休中に給料が少し出たら？</dt>
-  <dd>給料が賃金日額×日数の13%（181日目からは30%）以下なら減りません。それを超えると給付金が減り、80%以上になると支給されません。このツールは、給料が出ない場合の額です。</dd>
+  <dd>給料が賃金日額×日数の13%（181日目からは30%）以下なら減りません。それを超えると給付金が減り、80%以上になると支給されません。上の「育休中に会社から出る給料」に入れると反映されます。</dd>
   <dt>保育園に入れず延長すると、給付金は減りますか？</dt>
   <dd>1か月あたりの額は、181日目以降の50%の額のままです（月給25万円なら1か月124,995円）。上の「休む期間」で「延長して1歳6か月になる前まで」を選ぶと、期間ごとの額が出ます。</dd>
   <dt>賞与は計算に入りますか？</dt>
@@ -113,19 +134,28 @@ import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
 const out = $('#out');
 const slash = (t) => { const d = new Date(t); return `${d.getUTCFullYear()}/${d.getUTCMonth() + 1}/${d.getUTCDate()}`; };
 function run() {
+  const plus = $('#length').value === 'plus';
+  $('#plus-box').hidden = !plus;
   try {
+    const man = (s) => ($(s).value.trim() === '' ? 0 : Math.round(num($(s).value) * 10000));
     const r = ikujiPlan({
       monthly: Math.round(num($('#man').value) * 10000), birth: parseISODate($('#birth').value) ?? NaN,
-      who: $('#who').value, length: $('#length').value, support: $('#support').checked,
+      who: $('#who').value, length: $('#length').value, support: $('#support').checked, wage: man('#wage'),
+      start: parseISODate($('#from').value) ?? NaN, taken: $('#taken').value.trim() === '' ? 0 : num($('#taken').value),
     });
     const row = (k, val, note = '') => `<tr><th>${k}${note ? `<br><span class="small">${note}</span>` : ''}</th><td>${val}</td></tr>`;
     out.innerHTML = `<span class="big">総額の目安 ${yen(r.total)}</span><br>${slash(r.start)} 〜 ${slash(r.end)}の育休` +
       `<div class="table-wrap" style="margin-top:8px"><table><tbody>` +
       row('賃金日額', yen(r.daily), r.capped ? '上限額' : '6か月の賃金÷180') +
-      row('1か月（67%）', yen(r.month67), '開始から180日まで') +
-      (r.periods.some((p) => p.high < p.days) ? row('1か月（50%）', yen(r.month50), '181日目から') : '') +
+      row('1か月（67%）', yen(r.month67), r.reduced ? '給料が出ない場合' : '開始から180日まで') +
+      (r.periods.some((p) => p.high < p.days) ? row('1か月（50%）', yen(r.month50), r.reduced ? '給料が出ない場合' : '181日目から') : '') +
       (r.supportDays ? row('13%の上乗せ', yen(r.supportPay), `${r.supportDays}日分・1回`) : '') +
+      (r.reduced ? row('給料による減額', `−${yen(r.reduced)}`, '期間の合計') : '') +
+      (r.wageTotal ? row('会社からの給料', yen(r.wageTotal), '総額の目安には含みません') : '') +
       `</tbody></table></div>` +
+      (r.limitedByYear ? '<p class="small">1人あたり最大1年の上限のため、1歳2か月より前に終わります。</p>' : '') +
+      (r.supportOutside ? '<p class="small">13%の上乗せは出生直後の育休が対象のため、この計算には含めていません。</p>' : '') +
+      (plus ? '<p class="small">配偶者の条件を満たす場合の金額です。</p>' : '') +
       `<h3>期間ごとの給付金</h3><div class="table-wrap"><table><thead><tr><th>期間</th><th>日数</th><th>給付金</th></tr></thead><tbody>` +
       r.periods.map((p) => `<tr><td>${slash(p.from)}<br>〜${slash(p.to)}</td><td>${p.days}日</td><td>${yen(p.pay)}</td></tr>`).join('') +
       '</tbody></table></div><p class="small">上乗せ分は上の表に含みません（総額には含みます）。</p>' +
