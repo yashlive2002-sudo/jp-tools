@@ -96,6 +96,7 @@
 - 日本語の文章の読みやすさチェック
 
 ## 済み
+- 2026-12-26 `gold` 金・貴金属を売ったときの税金（総合課税の譲渡所得）
 - 2026-12-26 確定申告特集（令和8年分）との見比べ：iryohi、jutaku、furusato、kabu、fudosan、zoyo、jigyo
 - 2026-12-26 `shinkoku` 確定申告は必要？の判定（給与・かけもち・年金・個人事業）
 - 2026-12-26 `hosu` 歩数・距離・消費カロリー。早見表（ougi、sankaku、suretsu）、題名の見直し（tedori、jikyu、zangyo）

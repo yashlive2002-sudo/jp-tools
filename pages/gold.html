@@ -1,0 +1,87 @@
+<section class="tool" id="tool">
+    <div class="row"><label>売った金額 <input type="number" id="s1" inputmode="decimal" min="0" step="any" value="300" style="width:6em"> 万円</label></div>
+    <div class="row"><label>買った金額（不明なら空） <input type="number" id="b1" inputmode="decimal" min="0" step="any" value="100" style="width:6em"> 万円</label></div>
+    <div class="row"><label>買い・売りの手数料 <input type="number" id="c1" inputmode="decimal" min="0" step="any" value="0" style="width:5em"> 万円</label></div>
+    <div class="row"><label>持っていた期間 <select id="p1"><option value="long" selected>5年を超える</option><option value="short">5年以内</option></select></label></div>
+  <div class="row"><label><input type="checkbox" id="more"> 同じ年に、ほかの時期に買った分も売った</label></div>
+  <div id="two">
+    <div class="row"><label>売った金額 <input type="number" id="s2" inputmode="decimal" min="0" step="any" value="100" style="width:6em"> 万円</label></div>
+    <div class="row"><label>買った金額（不明なら空） <input type="number" id="b2" inputmode="decimal" min="0" step="any" value="60" style="width:6em"> 万円</label></div>
+    <div class="row"><label>買い・売りの手数料 <input type="number" id="c2" inputmode="decimal" min="0" step="any" value="0" style="width:5em"> 万円</label></div>
+    <div class="row"><label>持っていた期間 <select id="p2"><option value="long">5年を超える</option><option value="short" selected>5年以内</option></select></label></div>
+  </div>
+  <div class="row"><label>その年の給与の年収 <input type="number" id="pay" inputmode="decimal" min="0" step="any" value="500" style="width:6em"> 万円</label></div>
+  <div class="row"><label>年金・事業など、ほかの所得 <input type="number" id="other" inputmode="decimal" min="0" step="any" value="0" style="width:6em"> 万円</label></div>
+  <div class="row"><label>控除の合計（基礎控除を除く。空なら目安） <input type="number" id="kojo" inputmode="decimal" min="0" step="any" value="" style="width:6em"> 万円</label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p><strong>金の地金（インゴット）や金貨、プラチナ、宝石などを売ったとき</strong>に増える税金の目安を計算します。利益から50万円を引けて、5年を超えて持っていた分は、さらに半分だけに税金がかかります。</p>
+
+<h2>利益と税金の早見表（給与の年収500万円の場合）</h2>
+<!--gen:gold-table-->
+
+<h2>計算のしかた</h2>
+<ol>
+  <li><strong>利益</strong> ＝ 売った金額 −（買った金額 ＋ 手数料）</li>
+  <li>利益から、<strong>特別控除の50万円</strong>を引く。1年に1回分で、何度売っても合計で50万円まで。5年以内と5年超の両方があれば、5年以内の利益から先に引きます</li>
+  <li>持っていた期間が<strong>5年を超える</strong>分は、残りを<strong>2分の1</strong>にする</li>
+  <li>給料などの所得に足して、所得税と住民税を計算する。株のような一律20.315%ではなく、収入が多い人ほど率が上がります</li>
+</ol>
+<p>例：100万円で買った金を、6年後に300万円で売ると、利益は200万円。50万円を引いて150万円、その半分の<strong>75万円</strong>が給料などの所得に足されます。</p>
+
+<h2>税金がかからない場合</h2>
+<ul>
+  <li><strong>1年の利益の合計が50万円以下</strong>：ほかに売った物（株・土地・建物を除く）の利益も合わせて考えます</li>
+  <li><strong>売って損をした</strong>：税金はかかりません</li>
+  <li><strong>普段使っていた指輪やネックレスなど</strong>：1個または1組が30万円以下なら、生活用の物として税金はかかりません。30万円を超える貴金属や宝石は対象です</li>
+</ul>
+
+<h2>計算が違うもの</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th>種類</th><th>税金</th></tr></thead>
+  <tbody><tr><th>金投資口座・金貯蓄口座</th><td>利益に20.315%。引かれて終わりで、確定申告はできません</td></tr><tr><th>金のETF・投資信託</th><td>上場株式などと同じ20.315%。<a href="{{base}}kabu/">株の税金</a>で計算できます</td></tr><tr><th>もうけるために、くり返し売買</th><td>事業所得か雑所得。50万円の控除と2分の1は使えません</td></tr></tbody>
+</table></div>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>買った値段がわかりません。</dt>
+  <dd>売った金額の5%を、買った金額として計算してよいことになっています。300万円で売ったら15万円です。利益が大きくなり税金が増えるので、買ったときの計算書や領収書を先に探してください。</dd>
+  <dt>親からもらった金や、相続した金は？</dt>
+  <dd>親が買った金額と、買った時期を引き継ぎます。親が10年前に買った物なら、相続してすぐに売っても5年を超えた扱いです。</dd>
+  <dt>売ったことは、税務署にわかりますか？</dt>
+  <dd>金やプラチナの地金・金貨などを業者に売り、代金が200万円を超えると、業者が税務署に「支払調書」を出します。200万円以下でも、税金がかかる利益があれば申告は必要です。</dd>
+  <dt>200万円以下に分けて売れば、税金は減りますか？</dt>
+  <dd>同じ年に分けても、利益は合計するので変わりません。年をまたいで売ると、50万円の控除をそれぞれの年に使えます。ただし、値段が変わるおそれもあります。</dd>
+  <dt>会社員でも確定申告が必要ですか？</dt>
+  <dd>税金がかかる利益があれば、原則必要です。勤め先が1か所で、ほかの所得と合わせて20万円以下なら、いらない場合があります。<a href="{{base}}shinkoku/">確定申告は必要？の判定</a>で確かめ、迷ったら税務署に聞いてください。</dd>
+</dl>
+
+<h2>出典と注意</h2>
+<ul class="small">
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/joto/3161.htm" rel="noopener">No.3161 金地金の譲渡による所得</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/joto/3152.htm" rel="noopener">No.3152 譲渡所得の計算のしかた（総合課税）</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/joto/3105.htm" rel="noopener">No.3105 譲渡所得の対象となる資産</a></li>
+  <li>国税庁 <a href="https://www.nta.go.jp/law/tsutatsu/kihon/shotoku/05/18.htm" rel="noopener">所得税基本通達38-16</a>（買った金額の5%）、<a href="https://www.nta.go.jp/taxes/tetsuzuki/shinsei/annai/hotei/1251.htm" rel="noopener">金地金等の譲渡の対価の支払調書</a>（200万円の基準は、国税庁の公表資料の検索結果で確認）</li>
+</ul>
+<p class="small">2026年12月確認。2026年分の税率で計算した目安です。控除を空にすると、39歳以下・東京都の協会けんぽの社会保険料だけを引きます。扶養や保険料控除がある人の税金は、これより少なくなることがあります。所得が増えると、配偶者控除や、国民健康保険料・介護保険料などが変わることがありますが、入れていません。</p>
+
+<script type="module">
+import { gain, extraTax } from '{{base}}assets/js/lib/gold.js';
+import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out'), blank = (s) => $(s).value.trim() === '', v = (s) => (blank(s) ? 0 : Math.round(num($(s).value) * 10000));
+const lot = (n) => ({ sell: v(`#s${n}`), buy: blank(`#b${n}`) ? null : v(`#b${n}`), cost: v(`#c${n}`), long: $(`#p${n}`).value === 'long' });
+const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
+function run() {
+  try {
+    $('#two').hidden = !$('#more').checked;
+    const g = gain([lot(1), ...($('#more').checked ? [lot(2)] : [])]), t = extraTax({ pay: v('#pay'), other: v('#other'), kojo: blank('#kojo') ? null : v('#kojo'), taxable: g.taxable });
+    if (g.taxable <= 0) {
+      out.innerHTML = `<span class="big">税金はかかりません</span><p>${g.profit < 0 ? `${yen(-g.profit)}の損です。` : `利益${yen(g.profit)}は、特別控除の50万円以下です。`}</p><p class="small">同じ年に、ほかの貴金属などを売った利益があれば、合計で50万円を超えないか確かめてください。</p>`;
+      return;
+    }
+    out.innerHTML = `増える税金 <span class="big">約${yen(t.total)}</span><div class="table-wrap"><table><tbody>${row('利益', yen(g.profit))}${row('特別控除', `−${yen(g.kojo)}`)}${g.long ? row('5年超の分', `${yen(g.long)} ÷ 2`) : ''}${row('所得に足す額', yen(g.taxable))}${row('増える所得税', yen(t.shotoku))}${row('増える住民税', `約${yen(t.jumin)}（翌年度）`)}${row('税金を引いた利益', `約${yen(g.profit - t.total)}`)}</tbody></table></div><p class="small">所得税の率は、足したあとで${t.rate}%の段です。${blank('#kojo') ? `控除は社会保険料の目安${yen(t.kojo)}で計算しました。` : ''}</p>`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+$('#tool').addEventListener('change', run);
+run();
+</script>
