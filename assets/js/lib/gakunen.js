@@ -36,6 +36,19 @@ export function gradeTable(fy) {
 }
 
 /**
+ * year 年の4月に入学する人と、同じ年の3月に卒業する人の生年月日の範囲。
+ * 大学の卒業は4年制で、浪人・留年などがない場合の目安。
+ */
+export function entryGraduation(year) {
+  const entry = [['幼稚園の年少（3年保育）', -3], ['小学校', 0], ['中学校', 6], ['高校', 9], ['大学（目安）', 12]];
+  const graduation = [['幼稚園・保育所', -1], ['小学校', 5], ['中学校', 8], ['高校', 11], ['大学（4年制・目安）', 15]];
+  return {
+    entry: entry.map(([label, offset]) => ({ label, ...birthRange(year, offset) })),
+    graduation: graduation.map(([label, offset]) => ({ label, ...birthRange(year - 1, offset) })),
+  };
+}
+
+/**
  * 生年月日 birth の人が、年度 fy に何年生か。
  * 表の範囲外なら { label: '…前' / '…後' } を返す（offset は数値のまま）。
  */

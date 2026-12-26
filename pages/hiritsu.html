@@ -52,7 +52,7 @@
 </dl>
 
 <script type="module">
-import { fourth, simplify, share, real, onMap, scaleOf } from '{{base}}assets/js/lib/hi.js';
+import { parseRatio, fourth, simplify, share, real, onMap, scaleOf } from '{{base}}assets/js/lib/hi.js';
 import { $, num, showError, tabs } from '{{base}}assets/js/ui.js';
 const out = $('#out');
 let mode = 'fourth';
@@ -64,7 +64,7 @@ function run() {
       const [a, b, c] = ['#a', '#b', '#c'].map((s) => num($(s).value)), x = fourth(a, b, c);
       out.innerHTML = `<span class="big">□ ＝ ${f(x)}</span><div>${f(a)}：${f(b)} ＝ ${f(c)}：${f(x)}</div><div class="small">${f(b)} × ${f(c)} ÷ ${f(a)}</div>`;
     } else if (mode === 'simple') {
-      const list = $('#list').value.replace(/[０-９．]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0)).split(/[\s:：,、]+/).filter(Boolean).map(Number);
+      const list = parseRatio($('#list').value);
       const s = simplify(list), t = $('#total').value.trim();
       out.innerHTML = `<span class="big">${s.map((x) => x.toLocaleString('ja-JP')).join('：')}</span>${list.length === 2 ? `<div>1：${f(list[1] / list[0])}（${f((list[1] / list[0]) * 100, 2)}%）</div>` : ''}${t === '' ? '' : `<div>${f(num(t))}を分けると <strong>${share(num(t), list).map((x) => f(x, 2)).join(' と ')}</strong></div>`}`;
     } else {

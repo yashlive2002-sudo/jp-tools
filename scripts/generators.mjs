@@ -1,7 +1,7 @@
 // ページ内の <!--gen:名前--> に差し込むHTMLを作る。ビルドした年を基準にするので、年が変わっても古くならない。
 import { erasOfYear } from '../assets/js/lib/wareki.js';
 import { eto, etoYomi, parseISODate, weekday } from '../assets/js/lib/dates.js';
-import { fiscalYear, gradeTable } from '../assets/js/lib/gakunen.js';
+import { fiscalYear, gradeTable, entryGraduation } from '../assets/js/lib/gakunen.js';
 import { toWareki } from '../assets/js/lib/wareki.js';
 import { HOLIDAYS } from '../assets/js/lib/holidays.js';
 import { fromExcluded, fromIncluded, compareFood, RATES } from '../assets/js/lib/shohizei.js';
@@ -259,6 +259,17 @@ const mainGenerators = {
       `<tr><td>${g.label}</td><td>${g.from.y}年4月2日〜<br>${g.to.y}年4月1日</td><td>${wa(g.from)}〜<br>${wa(g.to)}</td></tr>`).join('\n');
     return `<p>${fy}年度（${fy}年4月〜${fy + 1}年3月）の学年と、生まれた日の範囲です。</p>` +
       `<div class="table-wrap"><table><thead><tr><th>学年</th><th>生まれた日（西暦）</th><th>和暦</th></tr></thead><tbody>\n${rows}\n</tbody></table></div>`;
+  },
+  // 次の春に入学・卒業する人の生まれた日（年末から春にかけて調べる人が多い）
+  'nyugaku-table': () => {
+    const year = fiscalYear(jstNow()) + 1;
+    const wa = (p) => toWareki(p.y, p.m, p.d).label;
+    const { entry, graduation } = entryGraduation(year);
+    // スマホで折り返しすぎないように2列にし、和暦は西暦の下に小さく添える
+    const table = (head, list) => `<div class="table-wrap"><table><thead><tr><th>${head}</th><th>生まれた日</th></tr></thead><tbody>\n${list.map((g) =>
+      `<tr><td>${g.label}</td><td>${g.from.y}年4月2日〜<br>${g.to.y}年4月1日<br><span class="small">${wa(g.from)}〜<br>${wa(g.to)}</span></td></tr>`).join('\n')}\n</tbody></table></div>`;
+    return `<h2>${year}年（${erasOfYear(year)[0].label}）春に入学・卒業する人の生まれ年</h2>\n` +
+      `<h3>${year}年4月の入学</h3>\n${table('入学する学校', entry)}\n<h3>${year}年3月の卒業</h3>\n${table('卒業する学校', graduation)}`;
   },
   'holiday-table': () => {
     const rows = Object.entries(HOLIDAYS).map(([iso, name]) => {
