@@ -3,7 +3,8 @@
 // 出典（2026年12月に確認。令和8年4月1日現在法令等）:
 // - 国税庁 No.4152（計算の順序・基礎控除）、No.4155（税率）、No.4132（相続人の範囲・法定相続分）
 // - 国税庁 No.4158（配偶者の税額軽減）、No.4157（2割加算）、No.4114（死亡保険金の非課税）
-// 小規模宅地等の特例、生前贈与の加算、未成年者控除などは入れていない。
+// - 国税庁 No.4124（小規模宅地等の特例。ここでは特定居住用宅地等＝330㎡まで80%減額だけ）
+// 事業用・貸付用の宅地、生前贈与の加算、未成年者控除などは入れていない。
 
 const RATES = [
   [10000000, 10, 0], [30000000, 15, 500000], [50000000, 20, 2000000], [100000000, 30, 7000000],
@@ -33,6 +34,18 @@ export function legalShares({ spouse, kind, count }) {
   return { spouse: [a, b], other: [b - a, b * count], n: count + 1 };
 }
 
+/** 特定居住用宅地等（自宅の土地）の限度面積（㎡）と減額の割合（%）。 */
+export const HOME_AREA = 330;
+export const HOME_RATE = 80;
+
+/** 小規模宅地等の特例で下がる評価額（円、1円未満切り捨て）。value は土地の評価額、area は面積（㎡）。 */
+export function homeReduction(value, area) {
+  if (!Number.isFinite(value) || value < 0 || value > 1e12) throw new Error('自宅の土地の評価額は0円以上、1兆円以下で入れてください');
+  if (!Number.isFinite(area) || area <= 0 || area > 1e6) throw new Error('土地の面積は0より大きく、100万㎡以下で入れてください');
+  const part = area > HOME_AREA ? (value * HOME_AREA) / area : value;
+  return Math.floor((part * HOME_RATE) / 100 + 1e-6);
+}
+
 /**
  * @param {object} p
  * @param {number} p.estate 遺産の額（借金・葬式費用を引いた額。死亡保険金は含めない）
@@ -41,16 +54,21 @@ export function legalShares({ spouse, kind, count }) {
  * @param {'child'|'parent'|'sibling'} p.kind 配偶者以外の相続人
  * @param {number} p.count その人数
  * @param {number} [p.spouseRate] 配偶者が実際に受け取る割合（%）。省略すると法定相続分
+ * @param {{value:number, area:number}} [p.home] 特例を使う自宅の土地（評価額は estate に含まれていること）
  */
-export function sozokuPlan({ estate, insurance = 0, spouse, kind, count, spouseRate }) {
+export function sozokuPlan({ home, estate, insurance = 0, spouse, kind, count, spouseRate }) {
   for (const [v, name] of [[estate, '遺産の額'], [insurance, '死亡保険金']]) {
     if (!Number.isFinite(v) || v < 0 || v > 1e12) throw new Error(`${name}は0円以上、1兆円以下で入れてください`);
   }
   const shares = legalShares({ spouse, kind, count });
   const { n } = shares;
   const exempt = Math.min(insurance, 5000000 * n);
-  const total = floorTo(estate + insurance - exempt, 1000);
+  const reduction = home ? homeReduction(home.value, home.area) : 0;
+  if (home && home.value > estate) throw new Error('自宅の土地の評価額は、遺産の額に含めて入れてください（遺産の額より大きくなっています）');
+  const total = floorTo(estate - reduction + insurance - exempt, 1000);
   const basic = basicDeduction(n);
+  // 特例を使わなければ基礎控除を超える場合は、税額が0円でも申告が必要
+  const needsReturn = reduction > 0 && floorTo(estate + insurance - exempt, 1000) > basic;
   const taxable = Math.max(0, total - basic);
   const part = ([a, b]) => rateTax(floorTo((taxable * a) / b, 1000));
   // 相続税の総額（100円未満切り捨て）
@@ -70,7 +88,7 @@ export function sozokuPlan({ estate, insurance = 0, spouse, kind, count, spouseR
   const surcharge = kind === 'sibling' ? 1.2 : 1;
   const each = count ? floorTo((sum * (1 - ratio) * surcharge) / count + 1e-6, 100) : 0;
   return {
-    n, exempt, total, basic, taxable, sum, spouseGets, spouseTax, relief: Math.round(relief), eachGets: count ? (total - spouseGets) / count : 0, eachTax: each,
+    n, exempt, reduction, needsReturn, total, basic, taxable, sum, spouseGets, spouseTax, relief: Math.round(relief), eachGets: count ? (total - spouseGets) / count : 0, eachTax: each,
     payable: spouseTax + each * count, surcharge: surcharge > 1, shares,
   };
 }
