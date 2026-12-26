@@ -118,3 +118,26 @@ export function kogaku70({ persons, cls, period = 'new', many = false }) {
   const annual = (c.active ? CLASSES[c.active][period] : v).annual ?? null;
   return { rows, paid, afterOut, limit: cap, burden, refund: paid - burden, annual, outLimit: v?.out ?? null, outAnnual: v?.outAnnual ?? null };
 }
+
+/** 70歳未満の区分と、70歳以上の区分の、同じ健康保険でありえる組み合わせ。 */
+export const PAIRS = { g3: ['a'], g2: ['i'], g1: ['u'], ippan: ['a', 'i', 'u', 'e'], low2: ['o'], low1: ['o'] };
+
+/**
+ * 70歳未満と70歳以上が混じる世帯の目安（同じ月・同じ健康保険）。
+ * ①②70歳以上の分を kogaku70 で先に計算し、③残った自己負担と、70歳未満の21,000円以上の件を足して、70歳未満の区分の限度額をかける。
+ * 1%部分の総医療費は、合算した70歳未満の件と、70歳以上のすべての分（国民健康保険法施行令29条の3の式と同じ）。
+ * @param {object} p
+ * @param {{total:number, rate?:2|3}[]} p.items 70歳未満の受診（kogakuGassan と同じ）
+ * @param {{out?:number, stay?:number, rate?:1|2|3}[]} p.persons 70歳以上の人（kogaku70 と同じ）
+ */
+export function kogakuKonzai({ items, persons, cls, cls70, period = 'new', many = false }) {
+  if (!PAIRS[cls70]?.includes(cls)) throw new Error('70歳未満と70歳以上の区分の組み合わせを確認してください（住民税非課税は両方とも非課税、現役並みは同じ月給の区分です）');
+  const under = kogakuGassan({ items, cls, period, many });
+  const over = kogaku70({ persons, cls: cls70, period, many });
+  const overTotal = persons.reduce((a, x) => a + (x.out ?? 0) + (x.stay ?? 0), 0);
+  const combined = under.countedPaid + over.burden;
+  const cap = limit({ cls, total: under.countedTotal + overTotal, period, many });
+  const paid = under.paid + over.paid;
+  const refund = over.refund + Math.max(0, combined - cap);
+  return { under, over, combined, limit: cap, paid, refund, burden: paid - refund, annual: CLASSES[cls][period].annual ?? null };
+}

@@ -15,7 +15,7 @@ import { AGE_BANDS, BENEFIT_MIN, ageBand, wageDaily, benefitDaily, benefitDays, 
 import { TYPES as Y_TYPES, addMonths, grant, yukyuPlan } from '../assets/js/lib/yukyu.js';
 import { shobyoDaily, shobyoPlan } from '../assets/js/lib/shobyo.js';
 import { passportRomaji, toRomaji } from '../assets/js/lib/romaji.js';
-import { CLASSES, CLASSES70, limit, copay, kogaku, kogaku70, kogakuGassan } from '../assets/js/lib/kogaku.js';
+import { CLASSES, CLASSES70, limit, copay, kogaku, kogaku70, kogakuGassan, kogakuKonzai, PAIRS } from '../assets/js/lib/kogaku.js';
 import { iryohiKojo, selfMedKojo, genzei } from '../assets/js/lib/iryohi.js';
 import { sankyuPlan, teate, dueFromLmp, gestation } from '../assets/js/lib/sankyu.js';
 import { DAILY_MAX, DAILY_MIN, wageDaily as ikujiDaily, amount, ikujiPlan } from '../assets/js/lib/ikuji.js';
@@ -1395,4 +1395,32 @@ test('高額療養費70歳以上：現役並みは外来の限度額がなく、
   assert.throws(() => kogaku70({ persons: [{}], cls: 'ippan' }), /医療費/);
   assert.throws(() => kogaku70({ persons: [{ out: -1 }], cls: 'ippan' }), /医療費/);
   assert.throws(() => kogaku70({ persons: [{ out: 1000 }], cls: 'u' }), /区分/);
+});
+
+test('高額療養費：70歳未満と70歳以上が混じる世帯は、70歳以上を先に計算してから合算する', () => {
+  const persons = [{ out: 200000 }];
+  const r = kogakuKonzai({ items: [{ total: 1000000 }], persons, cls: 'u', cls70: 'ippan' });
+  assert.equal(r.over.burden, 22000);
+  assert.equal(r.combined, 322000);
+  assert.equal(r.limit, 94940); // 85,800＋(120万−286,000)×1%
+  assert.equal(r.burden, 94940);
+  assert.equal(r.refund, 245060);
+  // 70歳未満が21,000円未満だけなら、合算には入らず、そのまま払う
+  const s = kogakuKonzai({ items: [{ total: 50000 }], persons, cls: 'u', cls70: 'ippan' });
+  assert.equal(s.burden, 15000 + 22000);
+  assert.equal(s.refund, 18000);
+  // 現役並みの本人（70歳以上）と70歳未満の配偶者
+  const g = kogakuKonzai({ items: [{ total: 500000 }], persons: [{ stay: 500000 }], cls: 'u', cls70: 'g1' });
+  assert.equal(g.over.burden, 87940); // 85,800＋(50万−286,000)×1%
+  assert.equal(g.limit, 92940);
+  assert.equal(g.burden, 92940);
+  // 払う額と戻る額の合計は、窓口の合計
+  assert.equal(g.burden + g.refund, g.paid);
+});
+test('高額療養費：混じる世帯の区分の組み合わせ', () => {
+  const p = { items: [{ total: 100000 }], persons: [{ out: 100000 }] };
+  for (const [cls70, list] of Object.entries(PAIRS)) for (const cls of list) assert.ok(kogakuKonzai({ ...p, cls, cls70 }).burden > 0);
+  assert.throws(() => kogakuKonzai({ ...p, cls: 'o', cls70: 'ippan' }), /組み合わせ/);
+  assert.throws(() => kogakuKonzai({ ...p, cls: 'u', cls70: 'g3' }), /組み合わせ/);
+  assert.throws(() => kogakuKonzai({ ...p, persons: [{}], cls: 'u', cls70: 'ippan' }), /医療費/);
 });
