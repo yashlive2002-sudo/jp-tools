@@ -50,3 +50,9 @@ test('ひらがな⇔カタカナ', () => {
   assert.deepEqual(convert('ﾔﾏﾀﾞ', { kanaType: 'hira', kana: 'zen' }), { text: 'やまだ', changed: 4 });
   assert.equal(run('か\u3099っこう', { kanaType: 'kata' }), 'ガッコウ');
 });
+
+test('電話番号の数字の間の「−」「‐」は半角の「-」にし、ほかの場所は変えない', () => {
+  assert.equal(convert('０３−１２３４‐５６７８', PRESETS.han.opts).text, '03-1234-5678');
+  assert.equal(convert('−5℃ と A−B', PRESETS.han.opts).text.replace(' ℃', '℃'), '−5℃ と A−B');
+  assert.equal(convert('1−2', PRESETS.zen.opts).text, '１−２');
+});

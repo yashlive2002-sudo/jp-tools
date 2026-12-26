@@ -5,8 +5,8 @@
 // - 国税庁 No.2737（特定役員退職手当等）、No.2740（短期退職手当等）、No.2260（所得税の税率）
 // - 住民税: 市町村民税6%・道府県民税4%、それぞれ100円未満切り捨て（総務省・自治体の案内を検索で確認）
 // 同じ年の2か所は、どちらも勤続5年超の場合だけ合算して計算する（No.2735。5年以下が混じる場合の No.2741 は対象外）。
-// 対象は、前の年までに受けた退職金・一時金は、1回分まで控除の調整を計算する
-//（No.2732「退職所得控除額の計算」の重複期間の定め）。
+// 前の年までに受けた退職金・一時金は、2回分まで控除の調整を計算する
+//（No.2732「退職所得控除額の計算」の重複期間の定め。2回分の重なりは、同じ時期を二重に数えずに通して数える）。
 
 export const MAX_AMOUNT = 300000000;
 
@@ -84,46 +84,72 @@ const kojoByYears = (n) => (n <= 20 ? 400000 * n : 8000000 + 700000 * (n - 20));
  * @param {string} p.start 今回の勤続（加入）期間の開始日 'YYYY-MM-DD'
  * @param {string} p.end 同じく終了日
  * @param {{kind:'company'|'dc', year:number, start:string, end:string, amount:number}} p.prev 前に受け取ったもの
+ * @param {object} [p.prev2] 前に受け取ったものがもう1つあるとき（prev と同じ形）
+ * @returns prev2 があるときは、items（1つずつの within・applies・deemed）と near も返す。
  */
-export function choufuku({ kind, year, start, end, prev }) {
-  for (const k of [kind, prev?.kind]) if (k !== 'company' && k !== 'dc') throw new Error('受け取るものの種類を選んでください');
-  for (const [y, name] of [[year, '今回受け取る年'], [prev.year, '前に受け取った年']]) {
-    if (!(Number.isInteger(y) && y >= 1970 && y <= 2100)) throw new Error(`${name}を西暦4桁で入れてください`);
-  }
-  if (prev.year > year) throw new Error('前に受け取った年が、今回より後になっています');
-  if (prev.year === year) throw new Error('同じ年に受け取る分は合算して計算するため、このツールでは計算できません');
-  if (!(Number.isInteger(prev.amount) && prev.amount > 0 && prev.amount <= MAX_AMOUNT)) throw new Error('前に受け取った額を入れてください（3億円まで）');
+export function choufuku({ kind, year, start, end, prev, prev2 }) {
+  const list = prev2 ? [prev, prev2] : [prev];
+  for (const k of [kind, ...list.map((p) => p?.kind)]) if (k !== 'company' && k !== 'dc') throw new Error('受け取るものの種類を選んでください');
+  const checkYear = (y, name) => { if (!(Number.isInteger(y) && y >= 1970 && y <= 2100)) throw new Error(`${name}を西暦4桁で入れてください`); };
+  checkYear(year, '今回受け取る年');
+  const head = (i) => (i ? '2つ目の' : '');
+  list.forEach((p, i) => {
+    checkYear(p.year, `${head(i)}前に受け取った年`);
+    if (p.year > year) throw new Error(`${head(i)}前に受け取った年が、今回より後になっています`);
+    if (p.year === year) throw new Error('同じ年に受け取る分は合算して計算するため、このツールでは計算できません');
+    if (!(Number.isInteger(p.amount) && p.amount > 0 && p.amount <= MAX_AMOUNT)) throw new Error(`${head(i)}前に受け取った額を入れてください（3億円まで）`);
+  });
   const now = period(start, end, '今回の期間');
-  const old = period(prev.start, prev.end, '前の期間');
-  const within = lookbackYears(kind, prev.kind, prev.year);
-  const base = { within, applies: year - prev.year <= within, years: 0, deduct: 0, deemed: null };
-  if (!base.applies) return base;
-  // 前の退職金が、その勤続年数の控除額より少なかったときは、金額に見合う年数だけ使ったものとみなす。
-  let oldEnd = old.e;
-  if (prev.amount < kojoByYears(yearsOfPeriod(prev.start, prev.end, '前の期間'))) {
-    base.deemed = prev.amount <= 8000000 ? Math.floor(prev.amount / 400000) : Math.floor((prev.amount - 8000000) / 700000) + 20;
-    oldEnd = Math.min(oldEnd, periodEnd(old.s, base.deemed));
+  const olds = list.map((p, i) => period(p.start, p.end, `${head(i)}前の期間`));
+  // 2026年以後に受けた一時金が前年以前9年内にあると、2026年以後に受けたほかの退職金も9年内が対象になる（No.2732 ロ）。
+  const recentDc = list.some((p) => p.kind === 'dc' && p.year >= 2026 && year - p.year <= 9);
+  const items = list.map((p, i) => {
+    const within = kind === 'dc' ? 19 : recentDc && p.year >= 2026 ? 9 : lookbackYears(kind, p.kind, p.year);
+    return { within, applies: year - p.year <= within, deemed: null, old: olds[i], p };
+  });
+  const used = items.filter((t) => t.applies);
+  if (used.length === 2 && list[0].year === list[1].year) throw new Error('前の2つを同じ年に受け取っている場合は、合算して考える必要があるため、このツールでは計算できません');
+  const overlaps = [];
+  for (const t of used) {
+    const { p, old } = t;
+    // 前の退職金が、その勤続年数の控除額より少なかったときは、金額に見合う年数だけ使ったものとみなす。
+    let oldEnd = old.e;
+    if (p.amount < kojoByYears(yearsOfPeriod(p.start, p.end, '前の期間'))) {
+      t.deemed = p.amount <= 8000000 ? Math.floor(p.amount / 400000) : Math.floor((p.amount - 8000000) / 700000) + 20;
+      oldEnd = Math.min(oldEnd, periodEnd(old.s, t.deemed));
+    }
+    const s = Math.max(now.s, old.s), e = Math.min(now.e, oldEnd);
+    if (e >= s) overlaps.push({ s, e });
   }
-  const s = Math.max(now.s, old.s), e = Math.min(now.e, oldEnd);
-  base.years = e < s ? 0 : fullYears(s, e);
-  base.deduct = kojoByYears(base.years);
-  return base;
+  // 2回分の重なりは、同じ時期を二重に数えない
+  const merged = mergePeriods(overlaps);
+  let years = 0, near = false;
+  if (merged.length === 1) years = fullYears(merged[0].s, merged[0].e);
+  else if (merged.length > 1) {
+    const { months, days } = monthsAndDays(merged);
+    const count = (perMonth) => Math.floor((months + Math.floor(days / perMonth)) / 12);
+    years = count(31);
+    near = count(28) !== years;
+  }
+  const first = items[0];
+  const result = { within: first.within, applies: used.length > 0, years, deduct: kojoByYears(years), deemed: first.deemed };
+  if (!prev2) return result;
+  return { ...result, near, items: items.map(({ within, applies, deemed }) => ({ within, applies, deemed })) };
 }
 
-// ---- 同じ年に2か所から受け取る場合（No.2735） ----
-
-/**
- * 期間の重なりをならした勤続年数（1年未満は切り上げ）。重ならない期間は足し合わせる。
- * 期間が離れているときの日数の端数は31日を1か月として数え、結果が数え方で変わる場合は near を true にする。
- */
-export function combinedYears(periods) {
-  const list = periods.map((p, i) => period(p.start, p.end, `${i + 1}か所目の期間`)).sort((a, b) => a.s - b.s);
+/** 重なる期間・続いている期間をまとめる。 */
+function mergePeriods(periods) {
   const merged = [];
-  for (const { s, e } of list) {
+  for (const { s, e } of [...periods].sort((a, b) => a.s - b.s)) {
     const last = merged.at(-1);
     if (last && s <= last.e + DAY) last.e = Math.max(last.e, e);
     else merged.push({ s, e });
   }
+  return merged;
+}
+
+/** 離れた期間の長さを、まるまるの月数と残りの日数に分けて足す。 */
+function monthsAndDays(merged) {
   let months = 0, days = 0;
   for (const { s, e } of merged) {
     const d = new Date(s);
@@ -136,6 +162,17 @@ export function combinedYears(periods) {
     while (after(m + 1) - DAY <= e) m++;
     months += m; days += Math.round((e - after(m)) / DAY) + 1;
   }
+  return { months, days };
+}
+
+// ---- 同じ年に2か所から受け取る場合（No.2735） ----
+
+/**
+ * 期間の重なりをならした勤続年数（1年未満は切り上げ）。重ならない期間は足し合わせる。
+ * 期間が離れているときの日数の端数は31日を1か月として数え、結果が数え方で変わる場合は near を true にする。
+ */
+export function combinedYears(periods) {
+  const { months, days } = monthsAndDays(mergePeriods(periods.map((p, i) => period(p.start, p.end, `${i + 1}か所目の期間`))));
   const years = (perMonth) => Math.ceil((months + Math.ceil(days / perMonth)) / 12);
   const n = years(31);
   if (n > 60) throw new Error('勤続期間が60年を超えています。日付を確認してください');
