@@ -59,8 +59,8 @@ function run() {
         more = `<div>${f(o)}%引きの ${f(d.price)}円 にすると、利益率 <strong>${f(d.margin)}%</strong>${t === null ? '。値引き後は利益が出ません' : `。同じ利益を出すには ${f(t, 2)}倍 の数を売る必要があります`}</div>`;
       }
       out.innerHTML = `<span class="big">利益率 ${f(r.margin)}%</span>${more}${table(r)}`;
-    } else if (mode === 'price') { const c = num($('#cost').value), p = priceFor(c, num($('#margin').value)); out.innerHTML = `<span class="big">売値 ${f(Math.ceil(p - 1e-9), 0)}円</span><div class="small">1円未満は切り上げ</div>${table(fromPrice(c, Math.ceil(p - 1e-9)))}`; }
-    else { const p = num($('#price').value), c = costFor(p, num($('#margin').value)); out.innerHTML = `<span class="big">原価は ${f(Math.floor(c + 1e-9), 0)}円 まで</span><div class="small">1円未満は切り捨て</div>${table(fromPrice(Math.floor(c + 1e-9), p))}`; }
+    } else if (mode === 'price') { const c = num($('#cost').value), p = priceFor(c, num($('#margin').value)); out.innerHTML = `<span class="big">売値 ${f(Math.ceil(p), 0)}円</span><div class="small">1円未満は切り上げ</div>${table(fromPrice(c, Math.ceil(p)))}`; }
+    else { const p = num($('#price').value), c = costFor(p, num($('#margin').value)); out.innerHTML = `<span class="big">原価は ${f(Math.floor(c), 0)}円 まで</span><div class="small">1円未満は切り捨て</div>${table(fromPrice(Math.floor(c), p))}`; }
   } catch (e) { showError(out, e.message); }
 }
 tabs($('#tool'));

@@ -66,20 +66,21 @@ const money = (v, name, max) => { if (!Number.isFinite(v) || v < 0 || v > max) t
  * @param {number} p.pay 前月の給与の額面（通勤手当を含む）。前月の給与がなければ0
  * @param {number} [p.commute] 前月の給与のうち非課税の通勤手当
  * @param {number} [p.prevShakai] 前月の給与から引かれた社会保険料の合計（省略すると前月の給与から計算）
+ * @param {{basis:'self'|'total', kenko:number, kaigo?:number}} [p.kumiai] 健康保険組合の料率（%）。指定すると pref は使わない
  * @param {number} [p.priorBonus] 今年度（4月〜）にこれまで受け取った賞与（健康保険の上限573万円の判定）
  */
-export function calcShoyo({ bonus, pay, commute = 0, prevShakai, pref, age, koyo = 'general', dependents = 0, year, priorBonus = 0, over6 = false }) {
+export function calcShoyo({ bonus, pay, commute = 0, prevShakai, pref, kumiai, age, koyo = 'general', dependents = 0, year, priorBonus = 0, over6 = false }) {
   money(bonus, '賞与', 1e8); money(pay, '前月の給与', 1e7); money(commute, '通勤手当', 1e7); money(priorBonus, 'これまでの賞与', 1e8);
   if (commute > pay) throw new Error('通勤手当は前月の給与以下で入れてください');
   if (prevShakai !== undefined) money(prevShakai, '前月の社会保険料', 1e7);
   if (!Number.isInteger(dependents) || dependents < 0 || dependents > 20) throw new Error('扶養している家族の数は0〜20の整数で入れてください');
-  if (!KENPO_RATES_R8[pref]) throw new Error('都道府県を選んでください');
+  if (!kumiai && !KENPO_RATES_R8[pref]) throw new Error('都道府県を選んでください');
   bonus = Math.floor(bonus);
   const prior = Math.min(Math.floor(priorBonus / 1000) * 1000, KENPO_BONUS_CAP);
-  const s = bonusPremium({ bonus, times: 1, pref, age, koyo, prior });
+  const s = bonusPremium({ bonus, times: 1, pref, kumiai, age, koyo, prior });
   const shakai = s.kenko + s.shienkin + s.nenkin + s.koyo;
   const after = Math.max(0, bonus - shakai);
-  const prevSi = pay > 0 ? (prevShakai ?? calcTedori({ pay, pref, age, koyo, year }).shakai) : 0;
+  const prevSi = pay > 0 ? (prevShakai ?? calcTedori({ pay, pref, kumiai, age, koyo, year }).shakai) : 0;
   const prevAfter = Math.max(0, Math.floor(pay - commute - prevSi));
   const t = shoyoTax({ after, prevAfter, dependents, year, over6 });
   return { ...s, shakai, after, prevShakai: prevSi, prevAfter, method: t.method, rate: t.rate, months: t.months, tax: t.tax, tedori: bonus - shakai - t.tax };

@@ -17,7 +17,8 @@
     </div>
   </div>
   <div data-panel="net need">
-    <div class="row"><label>勤務先の都道府県 <select id="pref"><!--gen:pref-options--></select></label></div>
+    <!--gen:kumiai-inputs-->
+    <div class="row" id="prefRow"><label>勤務先の都道府県 <select id="pref"><!--gen:pref-options--></select></label></div>
     <div class="row">
       <label>年齢
         <select id="age">
@@ -45,7 +46,7 @@
   <li><strong>うち賞与</strong>：賞与があれば入れてください。社会保険料のかかり方が月給と違うため、手取りが少し変わります。空欄なら、年収を12か月で等分します。</li>
   <li><strong>手取りから年収を逆算</strong>：「手取りで月25万円ほしい」といったときに、必要な年収（賞与なし）を1万円きざみで探します。</li>
 </ul>
-<p>協会けんぽの健康保険と厚生年金・雇用保険に入り、1つの会社から給料をもらう人向けの計算です。自営業の人や、家族の扶養に入って働く人の計算には使えません。</p>
+<p>勤め先の健康保険（協会けんぽか健康保険組合）・厚生年金・雇用保険に入り、1つの会社から給料をもらう人向けの計算です。健康保険組合の人は、「健康保険」で組合を選んで料率を入れてください（<a href="{{base}}tedori/#kumiai">率の見方</a>）。自営業の人や、家族の扶養に入って働く人の計算には使えません。</p>
 
 <h2>年収別の手取り早見表（2026年）</h2>
 <!--gen:nenshu-tedori-table-->
@@ -118,7 +119,7 @@
   <dt>住民税が通知書の額と違うのはなぜですか？</dt>
   <dd>住民税は標準の税率で計算した目安です。均等割に上乗せがある地域や、税金がかからない人の基準額が低い地域があります。また、このツールの結果は今年の年収に対する額で、手元の通知書は前の年の所得に対する額です。</dd>
   <dt>健康保険組合に入っていても使えますか？</dt>
-  <dd>健康保険料は協会けんぽの料率で計算するので、組合の料率が違えばその分だけずれます。毎月の手取りは、「<a href="{{base}}tedori/">給料の手取り計算</a>」で組合の料率を入れて計算できます。厚生年金と税金の計算方法は同じです。</dd>
+  <dd>はい。「健康保険」で「健康保険組合（率を入れる）」を選び、組合の料率を入れてください。毎月の給料と賞与の両方をその率で計算します。厚生年金と税金の計算方法は同じです。早見表と計算の例は、東京都の協会けんぽの率です。</dd>
   <dt>年収2,000万円を超える場合は？</dt>
   <dd>対応していません。給与が2,000万円を超えると年末調整の対象外になり、確定申告が必要です。</dd>
   <dt>入力した金額はどこかに送られますか？</dt>
@@ -143,6 +144,7 @@
 <script type="module">
 import { calcNenshu, incomeForTedori } from '{{base}}assets/js/lib/nenshu.js';
 import { idecoKojo } from '{{base}}assets/js/lib/kojo.js';
+import { readKumiai, KUMIAI_IDS } from '{{base}}assets/js/kumiai-ui.js';
 import { $, num, tabs, yen, showError, readKojo, KOJO_IDS } from '{{base}}assets/js/ui.js';
 tabs($('#tool'));
 $('#pref').value = '東京都';
@@ -168,8 +170,12 @@ function table(r, ideco) {
     row('引かれる額の合計', r.total) + '</tbody></table></div>';
 }
 function run() {
+  const k = readKumiai($('#age').value);
+  if (k.wait) { out.textContent = k.wait; return; }
+  if (k.error) return showError(out, k.error);
+  const note = k.note ? `<br><span class="error">${k.note}</span>` : '';
   try {
-    const opts = { pref: $('#pref').value, age: $('#age').value, spouse: $('#spouse').checked, ...readKojo(), other: idecoKojo(v0('#ideco')) };
+    const opts = { kumiai: k.kumiai, pref: $('#pref').value, age: $('#age').value, spouse: $('#spouse').checked, ...readKojo(), other: idecoKojo(v0('#ideco')) };
     if (tab === 'need') {
       if ($('#want').value.trim() === '') { out.textContent = 'ほしい手取りを入れると、ここに必要な年収が出ます。'; return; }
       const target = Math.round(num($('#want').value) * 10000) * ($('#unit').value === 'month' ? 12 : 1);
@@ -178,7 +184,7 @@ function run() {
       const r = calcNenshu({ ...opts, income });
       out.innerHTML = `<span class="big">年収 約${(income / 10000).toLocaleString('ja-JP')}万円</span>が必要です<br>` +
         (income === 1000000 ? '<span class="small">年収100万円より下は計算していません。</span><br>' : '') +
-        `そのときの手取りは年 ${yen(r.tedori)}（12で割ると ${yen(Math.floor(r.tedori / 12))}）、額面の月給は ${yen(r.monthlyPay)}（賞与なし）` + idecoNote(r, { ...opts, income }) + table(r, opts.other);
+        `そのときの手取りは年 ${yen(r.tedori)}（12で割ると ${yen(Math.floor(r.tedori / 12))}）、額面の月給は ${yen(r.monthlyPay)}（賞与なし）` + note + idecoNote(r, { ...opts, income }) + table(r, opts.other);
       return;
     }
     if ($('#man').value.trim() === '') { out.textContent = '年収を入れると、ここに手取りが出ます。'; return; }
@@ -187,10 +193,10 @@ function run() {
     const r = calcNenshu(p);
     out.innerHTML = `<span class="big">手取り 約${(Math.round(r.tedori / 10000)).toLocaleString('ja-JP')}万円</span><br>` +
       `年 ${yen(r.tedori)}（年収の${pct(r.tedori, income)}）、12で割ると ${yen(Math.floor(r.tedori / 12))}<br>` +
-      `<span class="small">住民税がない1年目なら ${yen(r.firstYear)}</span>` + idecoNote(r, p) + table(r, opts.other);
+      `<span class="small">住民税がない1年目なら ${yen(r.firstYear)}</span>` + note + idecoNote(r, p) + table(r, opts.other);
   } catch (e) { showError(out, e.message); }
 }
 document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { tab = b.dataset.tab; run(); }));
-['#man', '#bonus', '#times', '#unit', '#want', '#pref', '#age', '#spouse', '#ideco', ...KOJO_IDS].forEach((s) => $(s).addEventListener('input', run));
+['#man', '#bonus', '#times', '#unit', '#want', ...KUMIAI_IDS, '#pref', '#age', '#spouse', '#ideco', ...KOJO_IDS].forEach((s) => $(s).addEventListener('input', run));
 run();
 </script>
