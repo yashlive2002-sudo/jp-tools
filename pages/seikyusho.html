@@ -1,0 +1,123 @@
+<style>
+#sheet{background:#fff}.sq{background:#fff;color:#000;border:1px solid #888;padding:14px;font-size:.8rem;line-height:1.5}
+.sq h3{margin:0 0 8px;text-align:center;font-size:1.25rem;letter-spacing:.4em}.sq p{margin:0;overflow-wrap:anywhere}.sq .r{text-align:right}.sq .to{border-bottom:1px solid #000;font-size:1.05rem;display:inline-block;min-width:55%;margin:4px 0}
+.sq .by{white-space:pre-line;margin:6px 0 8px auto;width:fit-content;max-width:100%}.sq .amt small{font-size:.7em}.sq .amt{font-size:1.15rem;font-weight:700;border-bottom:2px solid #000;display:inline-block;margin:6px 0}
+.sq table{width:100%;font-size:.75rem;margin:6px 0;background:#fff;border-collapse:collapse}.sq th,.sq td{padding:3px 5px;background:#fff;color:#000;border:1px solid #888;text-align:right;white-space:nowrap}.sq th:first-child,.sq td:first-child{text-align:left;white-space:normal;overflow-wrap:anywhere}.sq thead th{background:#eee}
+.sq .sum{width:auto;margin-left:auto}.sq .memo{white-space:pre-line;margin-top:8px}
+.ln{border-top:1px solid var(--line);padding-top:6px}
+@media print{
+  body>:not(main),main>:not(#tool),#tool>:not(#out),#out>:not(#sheet){display:none!important}
+  body,main,#tool,#out,#sheet{margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;max-width:none!important}
+  .sq{border:0;padding:0 1mm;font-size:10.5pt}.sq h3{font-size:19pt;margin-bottom:6mm}.sq .to{font-size:13pt}.sq .amt{font-size:15pt;margin:4mm 0}.sq table{font-size:10pt}.sq th,.sq td{padding:1.4mm 2mm}.sq thead th{-webkit-print-color-adjust:exact;print-color-adjust:exact}.sq tr{break-inside:avoid}
+}
+</style>
+<section class="tool" id="tool">
+  <div class="row"><label>書類 <select id="doc"><option>請求書</option><option>見積書</option><option>納品書</option></select></label> <label>日付 <input type="date" id="date"></label></div>
+  <div class="row"><label for="to">宛名</label><input type="text" id="to" value="" maxlength="40" placeholder="例：株式会社さくら"> <select id="kei" aria-label="敬称"><option>御中</option><option>様</option></select></div>
+  <div class="row"><label>金額の入れかた <select id="mode"><option value="excl">税抜の単価で入れる</option><option value="incl">税込の単価で入れる</option><option value="none">消費税を書かない（免税事業者など）</option></select></label></div>
+  <div id="lines"></div>
+  <div class="row"><button type="button" id="more">行を増やす</button></div>
+  <div class="row" id="foodrow"><label>食品の税率 <select id="food"><option value="8">8%</option><option value="1">1%（2027年4月〜2029年3月に渡す分）</option></select></label></div>
+  <div class="row"><label><input type="checkbox" id="gensen"> 源泉徴収を引く（原稿料・デザイン料など）</label></div>
+  <div class="row"><label for="by">発行する人（住所・名前・電話）</label><textarea id="by" style="min-height:80px" maxlength="200"></textarea></div>
+  <div class="row"><label>登録番号（インボイス） <input type="text" id="reg" value="" maxlength="20" placeholder="T1234567890123" style="width:11em"></label></div>
+  <div class="row"><label>書類の番号 <input type="text" id="no" value="" maxlength="20" style="width:8em"></label></div>
+  <div class="row"><label><span id="kl">取引の日・期間</span> <input type="text" id="kikan" value="" maxlength="30" placeholder="例：2026年12月分" style="width:12em"></label></div>
+  <div class="row"><label><span id="dl">支払期限</span> <input type="date" id="due"></label></div>
+  <div class="row"><label for="memo">振込先・備考</label><textarea id="memo" style="min-height:70px" maxlength="300"></textarea></div>
+  <div class="row"><button type="button" id="print">印刷する・PDFにする</button></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>品名・数量・単価を入れるだけで、<strong>請求書・見積書・納品書を作ってA4に印刷</strong>できます。消費税は税率ごとに、源泉徴収もあわせて計算します。印刷の画面で「PDFとして保存」を選べば、メールで送れるファイルになります。</p>
+
+<h2>使い方</h2>
+<ol>
+  <li>書類の種類と、宛名・日付を入れる</li>
+  <li>品名・数量・単価を入れる。値引きは、単価をマイナスにした行を足す</li>
+  <li>自分の名前と住所、振込先を入れて印刷する（またはPDFで保存する）</li>
+</ol>
+<p>入れた内容は、<strong>送信も保存もしません</strong>。ページを閉じると消えるので、控えはPDFで残してください。</p>
+
+<h2>インボイスの請求書に必要なこと</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th>書くこと</th><th>このツールの欄</th></tr></thead>
+  <tbody><tr><th>発行する人の名前と登録番号</th><td>発行する人、登録番号</td></tr><tr><th>取引の年月日</th><td>取引の日・期間（1か月分をまとめて「12月分」でもよい）</td></tr><tr><th>取引の内容</th><td>品名。軽減税率の品物には、自動で「※」がつく</td></tr><tr><th>税率ごとの合計と税率</th><td>自動で計算</td></tr><tr><th>税率ごとの消費税の額</th><td>自動で計算</td></tr><tr><th>受け取る人の名前</th><td>宛名</td></tr></tbody>
+</table></div>
+<p>インボイスを出せるのは、税務署長の登録を受けた事業者だけです。登録していない人は、登録番号を空のまま使えます。</p>
+
+<h2>消費税の端数は、税率ごとに1回</h2>
+<p>インボイスでは、1円未満の端数の処理は<strong>1枚の書類につき、税率ごとに1回</strong>と決まっています。1行ずつ消費税を出して端数を切ってから足すと、決まりに合いません。このツールは、税率ごとに合計してから消費税を計算し、1円未満を切り捨てます。</p>
+<p>例：税抜 105円の品物が3行なら、合計315円 × 10% ＝ 31.5円 → <strong>31円</strong>。1行ずつだと 10円 × 3 ＝ 30円で、1円違います。</p>
+
+<h2>源泉徴収を引くのはどんなとき？</h2>
+<p>個人が、会社などから原稿料・デザイン料・講演料などを受け取るときは、払う側が<strong>10.21%</strong>（1回の支払いで100万円を超える分は20.42%）を引いて振り込みます。請求書に引く額を書いておくと、振込額の食い違いを防げます。</p>
+<ul>
+  <li>消費税を分けて書いた請求書なら、<strong>税抜の額</strong>に率をかけます。このツールもそうしています</li>
+  <li>商品の販売のように、源泉徴収の対象ではない仕事では、チェックを外してください</li>
+  <li>チェックを入れると、<strong>すべての行の合計</strong>から計算します。対象ではない品物が混ざるときは、請求書を2枚に分けてください</li>
+  <li>会社（法人）が受け取る報酬には、ふつう源泉徴収はありません</li>
+</ul>
+<p>くわしくは<a href="{{base}}gensen/">源泉徴収の計算</a>へ。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>はんこは必要ですか？</dt>
+  <dd>インボイスに必要な項目に、押印は入っていません。取引先に求められたら、印刷して名前の横に押してください。</dd>
+  <dt>見積書や請求書に、収入印紙はいりますか？</dt>
+  <dd>ふつうの見積書・請求書にはいりません。「代金を受け取りました」と書いて領収書を兼ねると、必要になることがあります。領収書は<a href="{{base}}ryoshu/">領収書の作成</a>で作れます。</dd>
+  <dt>請求書の控えは、残さないといけませんか？</dt>
+  <dd>インボイスの登録をしている事業者には、渡した書類の写しを保存する義務があります。登録していなくても、売上の記録として残しておきましょう。</dd>
+  <dt>数量に小数は使えますか？</dt>
+  <dd>「1.5時間」のように、小数第3位まで使えます。1行の金額の1円未満は切り捨てます。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shohi/6625.htm" rel="noopener">No.6625 適格請求書等の記載事項</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shohi/6498.htm" rel="noopener">No.6498 適格請求書等保存方式</a></li>
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/gensen/2792.htm" rel="noopener">No.2792 源泉徴収が必要な報酬・料金等とは</a>（2026年12月確認）</li>
+</ul>
+
+<script type="module">
+import { bill } from '{{base}}assets/js/lib/seikyusho.js';
+import { regNo } from '{{base}}assets/js/lib/ryoshu.js';
+import { $, num, yen, showError, esc, todayISO } from '{{base}}assets/js/ui.js';
+const root = $('#tool'), out = $('#out'), page = document.createElement('style'); page.textContent = '@page{size:A4 portrait;margin:15mm}'; document.head.append(page);
+$('#date').value = todayISO();
+const MAX = 20; let count = 0;
+function addLine(name = '', qty = '1', price = '') {
+  if (count >= MAX) return; count += 1; const i = count, d = document.createElement('div'); d.className = 'ln';
+  d.innerHTML = `<div class="row"><label>品名${i} <input type="text" id="n${i}" maxlength="60" style="width:14em"></label></div><div class="row"><label>数量 <input type="number" id="q${i}" inputmode="decimal" min="0" step="any" style="width:4.5em"></label> <label>単価 <input type="text" id="p${i}" inputmode="text" maxlength="14" style="width:6.5em"> 円</label> <label class="fd"><input type="checkbox" id="f${i}"> 食品</label></div>`;
+  $('#lines').append(d); $(`#n${i}`).value = name; $(`#q${i}`).value = qty; $(`#p${i}`).value = price; $('#more').hidden = count >= MAX;
+}
+addLine('デザイン料', '1', '50000'); addLine('修正作業（時間）', '1.5', '4000'); addLine();
+const v = (s) => esc($(s).value.trim()), jp = (iso) => { const [y, m, d] = iso.split('-').map(Number); return `${y}年${m}月${d}日`; }, n = (x) => x.toLocaleString('ja-JP', { maximumFractionDigits: 3 }).replace('-', '−');
+function run() {
+  const doc = $('#doc').value, mode = $('#mode').value;
+  $('#dl').textContent = { 請求書: '支払期限', 見積書: '見積の有効期限', 納品書: '支払期限' }[doc]; $('#kl').textContent = doc === '見積書' ? '納期・期間' : '取引の日・期間';
+  root.querySelectorAll('.fd').forEach((e) => { e.hidden = mode === 'none'; });
+  let anyFood = false; const lines = [];
+  try {
+    for (let i = 1; i <= count; i++) {
+      const name = $(`#n${i}`).value.trim(), p = $(`#p${i}`).value.trim(); if (!name && !p) continue;
+      if (!p) throw new Error(`「${name.slice(0, 15)}」の単価を入れてください`);
+      const q = $(`#q${i}`).value.trim(); if (!q) throw new Error(`品名${i}の数量を入れてください`);
+      const food = mode !== 'none' && $(`#f${i}`).checked; anyFood ||= food;
+      lines.push({ name: name || '（品名なし）', qty: num(q), price: num(p.normalize('NFKC').replace(/[−ー–]/g, '-')), food });
+    }
+    $('#foodrow').hidden = !anyFood;
+    const r = bill({ lines, mode, foodRate: Number($('#food').value), withhold: $('#gensen').checked }), reg = regNo($('#reg').value);
+    if (!$('#date').value) throw new Error('日付を入れてください');
+    const row = (l) => `<tr><td>${esc(l.name)}${l.food ? '※' : ''}</td><td>${n(l.qty)}</td><td>${n(l.price)}</td><td>${n(l.amount)}</td></tr>`;
+    const g = r.groups.map((x) => (mode === 'none' ? '' : `<tr><th>${x.rate}%対象${x.food ? '※' : ''}（税抜）</th><td>${yen(x.excl)}</td></tr><tr><th>消費税（${x.rate}%）</th><td>${yen(x.tax)}</td></tr>`)).join('');
+    const word = { 請求書: '下記のとおりご請求申し上げます。', 見積書: '下記のとおりお見積り申し上げます。', 納品書: '下記のとおり納品いたしました。' }[doc], label = { 請求書: 'ご請求額', 見積書: 'お見積額', 納品書: '合計' }[doc];
+    out.innerHTML = `<p style="margin:0 0 8px">${label} <span class="big">${yen(r.pay)}</span>${mode === 'none' ? '' : `<br><span class="small">税抜${yen(r.excl)}・消費税${yen(r.tax)}${r.withheld ? `・源泉徴収 −${yen(r.withheld)}` : ''}</span>`}</p>
+<div id="sheet"><div class="sq"><h3>${doc}</h3><p class="r">${v('#no') ? `No.${v('#no')}<br>` : ''}${jp($('#date').value)}</p><p class="to">${v('#to') || '　　　　　　　　'}　${v('#kei')}</p><p class="by">${v('#by')}${reg ? `\n登録番号 ${reg}` : ''}</p><p>${word}</p><p class="amt">${label}　${yen(r.pay)}<small>${r.withheld ? '（源泉徴収後）' : mode === 'none' ? '' : '（税込）'}</small></p>${v('#kikan') ? `<p>${$('#kl').textContent}：${v('#kikan')}</p>` : ''}${$('#due').value ? `<p>${$('#dl').textContent}：${jp($('#due').value)}</p>` : ''}
+<table><thead><tr><th>品名</th><th>数量</th><th>単価</th><th>金額${mode === 'none' ? '' : mode === 'incl' ? '（税込）' : '（税抜）'}</th></tr></thead><tbody>${r.items.map(row).join('')}</tbody></table>
+<table class="sum"><tbody>${g}<tr><th>合計</th><td>${yen(r.incl)}</td></tr>${r.withheld ? `<tr><th>源泉徴収税</th><td>−${yen(r.withheld)}</td></tr><tr><th>お支払額</th><td><strong>${yen(r.pay)}</strong></td></tr>` : ''}</tbody></table>${anyFood ? '<p><small>※は軽減税率の対象です。</small></p>' : ''}${v('#memo') ? `<p class="memo">${v('#memo')}</p>` : ''}</div></div>`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#more').addEventListener('click', () => { addLine(); run(); });
+$('#print').addEventListener('click', () => window.print());
+root.addEventListener('input', run); run();
+</script>

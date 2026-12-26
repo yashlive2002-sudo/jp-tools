@@ -39,6 +39,7 @@
 - shoyo、nenkingaku、fudosan、jikyu、shohizei、kokunen、kabu、jutaku、zaishoku、nencho（12/26、本文と早見表の読み直し。kabu・fudosan は所得が約3億3,000万円を超える人の特例、nenkingaku は2027年9月からの月給の上限の引き上げ、zaishoku は65歳前の高年齢雇用継続給付との調整が抜けていたのを追加、ほかは問題なし）
 - kakyu、madoguchi、menseki、entai、jigyo、nenkinzei、koyokeizoku、kariire、hoyo、ninshin（12/26、本文と早見表の読み直し。madoguchi は所得の合計が210万円以下なら3割にならない条件を計算に追加、kakyu は2028年4月の改正を追加、kariire は「3%で約7.5倍」を表と同じ約7.6倍に、hoyo は3か月にまたがる日を計算で確かめて書き直し、nenkinzei は出典の重複と申告不要の例外を直した。ほかは問題なし）
 - zenhan、kenpei（12/26。zenhan は電話番号の数字の間の「−」が半角にならなかったのを修正、kenpei は問題なし）
+- wareki、days、age、yakudoshi、mojisu、romaji、warikan、percent、tani、shaku（12/26、本文と早見表の読み直し。days は「1か月後」と「30日後」の差を1〜3日と書いていたのを1〜2日に修正、ほかは問題なし）
 
 ## 案
 - 【2028年1月】`juminzei`：令和10年度の住民税（2027年の収入）に題名・説明・入力欄の年を切り替える。`nenshu.js` の控除の更新と一緒に
@@ -82,6 +83,7 @@
 - 日本語の文章の読みやすさチェック
 
 ## 済み
+- 2026-12-26 【2027年4月】`seikyusho`：食品の税率の最初の選択を1%に切り替える
 - 2026-12-26 【2028年4月】`kakyu`：加給年金の額が変わる（配偶者は下がり、子は上がる）。計算を直す
 - 2026-12-26 【2027年8月】`nenkingaku`・`zaishoku`・`tedori`：2027年9月に厚生年金の月給の上限が65万円から68万円に上がる。計算と説明を直す
 - 2026-12-26 【2027年2月】`kyuryobi`：2028年の祝日が発表されたら `holidays.js` に足し、2028年の給料日・年金の支給日の表を加える

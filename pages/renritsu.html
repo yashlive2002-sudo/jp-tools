@@ -1,0 +1,60 @@
+<section class="tool" id="tool">
+  <div class="row"><label>文字の数 <select id="k"><option value="2">x・y の2つ</option><option value="3">x・y・z の3つ</option></select></label></div>
+  <div id="eqs"></div>
+  <p class="small">「2x − y」の y の数は −1 です。小数（0.5）や分数（1/2）も使えます。空欄は0として計算します。</p>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+<style>.eq{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:8px 0}.eq input{width:3.6em;padding:8px 4px;text-align:right}</style>
+
+<p>x と y（または x・y・z）の<strong>連立方程式の答えを、途中の式つき</strong>で出します。分数のまま計算するので、答えに誤差がありません。答えがない場合や、無数にある場合もわかります。</p>
+
+<h2>加減法の解きかた</h2>
+<p>例：① 2x ＋ 3y ＝ 12、② x − y ＝ 1</p>
+<ol>
+  <li>x の数をそろえるため、②を2倍する：2x − 2y ＝ 2</li>
+  <li>①から引いて、x を消す：5y ＝ 10 だから、<strong>y ＝ 2</strong></li>
+  <li>①に y ＝ 2 を入れる：2x ＋ 6 ＝ 12 だから、<strong>x ＝ 3</strong></li>
+  <li>②に入れて確かめる：3 − 2 ＝ 1 で、合っている</li>
+</ol>
+<p>数の符号が同じなら<strong>引いて</strong>、違うなら<strong>足して</strong>消します。小数や分数があるときは、先に両辺を何倍かして整数にすると、間違えにくくなります。</p>
+
+<h2>答えがない・無数にあるとき</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th>答え</th><th>例</th><th>グラフでは</th></tr></thead>
+  <tbody><tr><th>1組</th><td>x ＋ y ＝ 3 と x − y ＝ 1</td><td>2本の直線が1点で交わる</td></tr><tr><th>なし</th><td>x ＋ y ＝ 3 と x ＋ y ＝ 5</td><td>平行で、交わらない</td></tr><tr><th>無数</th><td>x ＋ y ＝ 3 と 2x ＋ 2y ＝ 6</td><td>同じ直線になる</td></tr></tbody>
+</table></div>
+
+<h2>文章題の式の立てかた</h2>
+<ul>
+  <li><strong>個数と代金</strong>：1個120円と150円の品物を合わせて10個買って1,320円なら、x ＋ y ＝ 10、120x ＋ 150y ＝ 1320。答えは x ＝ 6、y ＝ 4</li>
+  <li><strong>食塩水</strong>：5%と10%を混ぜて8%を300gなら、x ＋ y ＝ 300、0.05x ＋ 0.1y ＝ 24。答えは x ＝ 120、y ＝ 180</li>
+  <li><strong>速さ</strong>：分速60mで歩き、途中から分速150mで走って、15分で1,350m進んだなら、x ＋ y ＝ 15、60x ＋ 150y ＝ 1350。答えは x ＝ 10、y ＝ 5</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>「y ＝ 2x ＋ 1」の形はどう入れますか？</dt>
+  <dd>文字を左、数を右に集めて、−2x ＋ y ＝ 1 とします。x の数が −2、y の数が 1、右が 1 です。</dd>
+  <dt>代入法の途中の式は出ますか？</dt>
+  <dd>出ません。途中の式は加減法です。答えは、どちらの方法でも同じになります。</dd>
+  <dt>x² のある式も解けますか？</dt>
+  <dd>解けません。文字が1つの二次方程式なら、<a href="{{base}}niji/">二次方程式の計算</a>を使ってください。</dd>
+</dl>
+
+<script type="module">
+import { parse, solve, check, text, decimal } from '{{base}}assets/js/lib/renritsu.js';
+import { $, showError } from '{{base}}assets/js/ui.js';
+const root = $('#tool'), out = $('#out'), V = ['x', 'y', 'z'], INIT = [['2', '3', '', '12'], ['1', '-1', '', '1'], ['', '', '', '']];
+$('#eqs').innerHTML = INIT.map((r, i) => `<div class="eq" id="e${i}">${'①②③'[i]} ${V.map((c, j) => `<span class="c${j}">${j ? '＋ ' : ''}<input type="text" id="a${i}${j}" value="${r[j]}" inputmode="text" maxlength="14" aria-label="${i + 1}つ目の式の${c}の数"> ${c}</span>`).join(' ')} <span>＝ <input type="text" id="a${i}3" value="${r[3]}" inputmode="text" maxlength="14" aria-label="${i + 1}つ目の式の右辺"></span></div>`).join('');
+function run() {
+  const k = Number($('#k').value); $('#e2').hidden = k === 2; root.querySelectorAll('.c2').forEach((e) => { e.hidden = k === 2; });
+  try {
+    const rows = Array.from({ length: k }, (_, i) => [...Array.from({ length: k }, (_, j) => parse($(`#a${i}${j}`).value)), parse($(`#a${i}3`).value)]);
+    const r = solve(rows);
+    if (r.kind !== 'one') { out.innerHTML = r.kind === 'none' ? '<span class="big">答えはありません</span><br>すべての式を同時に満たす数がありません。' : '<span class="big">答えは無数にあります</span><br>式が足りないか、同じ意味の式が入っています。'; return; }
+    if (!check(rows, r.values)) throw new Error('計算を確かめられませんでした');
+    out.innerHTML = `${r.values.map((v, i) => { const d = decimal(v); return `<span style="white-space:nowrap">${V[i]} ＝ <span class="big">${text(v)}</span>${d ? `（${d}）` : ''}</span>`; }).join('　')}<ol style="padding-left:1.4em;margin:10px 0">${r.steps.map((s) => `<li>${s}</li>`).join('')}</ol><p class="small">答えをもとの式に入れて、すべて成り立つことを確かめました。</p>`;
+  } catch (e) { showError(out, e.message); }
+}
+root.addEventListener('input', run); run();
+</script>
