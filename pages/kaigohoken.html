@@ -1,0 +1,74 @@
+<section class="tool">
+  <div class="row"><label>住んでいる所 <select id="city"><option value="nakano">東京都中野区</option><option value="nishinomiya">兵庫県西宮市</option><option value="own">ほかの市区町村（目安）</option></select></label></div>
+  <div class="row" id="own" hidden><label>基準額（ひと月） <input type="number" id="base" inputmode="numeric" min="0" step="1" value="6225" style="width:6em"> 円</label></div>
+  <div class="row"><label>年金の年収 <input type="number" id="nen" inputmode="decimal" min="0" step="any" value="180" style="width:7em"> 万円</label></div>
+  <p class="small">2025年1〜12月の、税金や保険料が引かれる前の額です。遺族年金・障害年金は入れません。</p>
+  <div class="row"><label>給与の年収 <input type="number" id="pay" inputmode="decimal" min="0" step="any" placeholder="0" style="width:7em"> 万円</label></div>
+  <div class="row"><label>ほかの所得 <input type="number" id="oth" inputmode="decimal" min="0" step="any" placeholder="0" style="width:7em"> 万円</label></div>
+  <div class="row"><label>同じ世帯の家族 <select id="fam"><option value="0">いない・全員 住民税なし</option><option value="1">住民税を払う人がいる</option></select></label></div>
+  <details><summary>扶養・年齢・年の途中の加入など</summary>
+    <div class="row"><label>扶養している人（配偶者を含む） <input type="number" id="ppl" inputmode="numeric" min="0" max="20" value="0" style="width:4.5em"> 人</label></div>
+    <div class="row"><label><input type="checkbox" id="sp"> 障害者・ひとり親・寡婦にあたる</label></div>
+    <div class="row"><label><input type="checkbox" id="young"> 2025年12月31日に64歳以下だった</label></div>
+    <div class="row"><label><input type="checkbox" id="wel"> 生活保護を受けている</label></div>
+    <div class="row"><label>2026年度のうち加入する月数 <input type="number" id="mon" inputmode="numeric" min="1" max="12" value="12" style="width:4.5em"> か月</label></div>
+  </details>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>65歳以上の人が払う<strong>介護保険料（2026年度・令和8年度）</strong>を、年金や給与の額から計算します。保険料は、住民税がかかるかどうかと所得で段階に分かれ、段階ごとに年額が決まっています。</p>
+
+<h2>年金だけの1人暮らしの早見表</h2>
+<!--gen:kaigohoken-nenkin-->
+<p>年金が155万円を超えると住民税がかかり、段階が大きく上がります。</p>
+
+<h2>段階の決まり方</h2>
+<!--gen:kaigohoken-dan-->
+<p>第6段階から上は、本人に住民税がかかる人です。合計所得（収入から控除を引いた額）が多いほど段階が上がり、分け方は市区町村で違います。</p>
+
+<h2>中野区と西宮市の年額</h2>
+<!--gen:kaigohoken-city-->
+
+<h2>2026年度だけの注意（働いている人）</h2>
+<p>税金の計算では、2025年分から給与の控除が増えました。ところが2026年度の介護保険料は、<strong>増える前の控除で計算</strong>します。そのため、住民税がかからなくなった人でも、介護保険料では「かかる人」として段階が決まることがあります。給与の年収が55万1,000円以上190万円未満の人が対象で、このツールも同じ計算をしています。</p>
+
+<h2>払い方</h2>
+<ul>
+  <li><strong>年金から引かれる</strong>：年金が年18万円以上の人は、原則として年金から引かれます</li>
+  <li><strong>自分で払う</strong>：65歳になったばかりの人、引っ越してきた人、年金が年18万円未満の人は、口座振替か納付書で払います</li>
+</ul>
+<p>払った介護保険料は、全額が<a href="{{base}}nenkinzei/">税金の社会保険料控除</a>になります。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>いつから65歳以上の保険料になりますか？</dt>
+  <dd>65歳の誕生日の前日がある月からです。10月3日生まれなら10月分から、10月1日生まれなら9月分からです。それまでは、健康保険や国民健康保険の保険料に含まれています。</dd>
+  <dt>会社の健康保険に入って働いていたら？</dt>
+  <dd>65歳からは、給料から介護保険料が引かれなくなり、市区町村に別に払います。</dd>
+  <dt>夫婦の保険料はまとめて計算しますか？</dt>
+  <dd>1人ずつかかります。ただし、配偶者に住民税がかかると、本人にかからなくても第4・第5段階になります。</dd>
+  <dt>来年度はいくらになりますか？</dt>
+  <dd>3年に1度の見直しがあり、2027年4月から段階も額も変わります。新しい額は、市区町村の発表を待って更新します。</dd>
+  <dt>自分の市区町村の基準額はどこで見られますか？</dt>
+  <dd>市区町村のサイトで「介護保険料 基準額」を探すか、保険料の通知を見ます。全国の平均はひと月6,225円です。年額しかないときは12で割ってください。国の標準の13段階で計算するので、実際の額とは違うことがあります。</dd>
+  <dt>払えないときは？</dt>
+  <dd>災害や収入の急な減少などで、減額や猶予を受けられることがあります。滞納が続くとサービスを使うときの負担が増えるので、早めに市区町村の介護保険の窓口に相談してください。</dd>
+</dl>
+<p class="small">出典（2026年12月に確認）：中野区 <a href="https://www.city.tokyo-nakano.lg.jp/dept/313000/d002054.html" rel="noopener">介護保険料の決め方と納め方</a>、西宮市 <a href="https://www.nishi.or.jp/kurashi/kaigohoken/kaigohokenryo/hihokensha/1-hokenryo.html" rel="noopener">介護保険料の決まり方・納め方</a>（令和8年度の段階表）、<a href="https://www.nishi.or.jp/kurashi/kaigohoken/kaigohokenryo/zeiseikaisei.html" rel="noopener">税制改正の影響</a>、厚生労働省 <a href="https://www.mhlw.go.jp/content/12303500/001253798.pdf" rel="noopener">第9期の保険料</a>。住民税がかからない所得の基準は、中野区・西宮市などの額です。</p>
+
+<script type="module">
+import { kaigohoken, CITIES, standardCity } from '{{base}}assets/js/lib/kaigohoken.js';
+import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out'), v0 = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value)), man = (s) => Math.round(v0(s) * 10000);
+function run() {
+  const c = $('#city').value; $('#own').hidden = c !== 'own';
+  try {
+    const months = v0('#mon'), r = kaigohoken({ city: c === 'own' ? standardCity(v0('#base')) : CITIES[c], pension: man('#nen'), salary: man('#pay'), other: man('#oth'), familyTaxed: $('#fam').value === '1', people: v0('#ppl'), special: $('#sp').checked, senior: !$('#young').checked, welfare: $('#wel').checked, months });
+    const why = $('#wel').checked ? '生活保護を受けている' : r.taxed ? `本人に住民税がかかる<br>合計所得 ${yen(r.total)}` : `本人に住民税がかからない<br>年金と、ほかの所得の合計 ${yen(r.low)}`;
+    out.innerHTML = `1年で <span class="big">${c === 'own' ? '約' : ''}${yen(r.year)}</span><br>ひと月あたり <strong>約${yen(r.month)}</strong>${months < 12 ? `<br>${months}か月分なら <strong>約${yen(r.part)}</strong>` : ''}` +
+      `<div class="table-wrap text" style="margin-top:8px"><table><tbody><tr><th>段階</th><td><strong>第${r.stage}段階</strong>（全${r.stages}段階）</td></tr><tr><th>理由</th><td>${why}</td></tr>${r.next ? `<tr><th>次の段階</th><td>合計所得が ${yen(r.next)} 以上</td></tr>` : ''}</tbody></table></div>`;
+  } catch (e) { showError(out, e.message); }
+}
+document.querySelector('.tool').addEventListener('input', run);
+run();
+</script>
