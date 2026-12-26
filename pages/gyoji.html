@@ -1,0 +1,74 @@
+<section class="tool" id="tool">
+  <div class="row"><label>生まれた日 <input type="date" id="d" min="2000-01-01" max="2099-12-31"></label></div>
+  <p class="small">生まれる前なら、予定日で計算できます。</p>
+  <div class="row"><label>性別 <select id="sex"><option value="girl">女の子</option><option value="boy">男の子</option></select></label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>生まれた日から、<strong>お宮参り・お食い初め・初節句・七五三</strong>など、子どもの行事の日をまとめて計算します。曜日もわかるので、写真や食事の予約に使えます。</p>
+
+<h2>赤ちゃんの行事はいつ？</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th>行事</th><th>時期</th><th>内容</th></tr></thead>
+  <tbody>
+    <tr><th><span style="white-space:nowrap">お七夜</span></th><td>7日目</td><td>名前をつけて祝う</td></tr>
+    <tr><th><span style="white-space:nowrap">お宮参り</span></th><td>生後1か月ごろ</td><td>神社などにお参りする。男の子は31日目、女の子は32日目とする所が多い</td></tr>
+    <tr><th><span style="white-space:nowrap">お食い初め</span></th><td>100日目ごろ</td><td>食べ物に困らないように願い、食べるまねをする。120日目までの間に行う所もある</td></tr>
+    <tr><th><span style="white-space:nowrap">初節句</span></th><td>生まれて最初の節句</td><td>女の子は3月3日、男の子は5月5日</td></tr>
+    <tr><th><span style="white-space:nowrap">七五三</span></th><td>11月15日ごろ</td><td>3歳・5歳・7歳の成長を祝う</td></tr>
+  </tbody>
+</table></div>
+<p>どれも昔からの習慣で、<strong>決まりではありません</strong>。日にちや内容は地域や家で違います。赤ちゃんとお母さんの体調、天気、家族が集まれる日を優先して大丈夫です。</p>
+
+<h2>七五三の早見表（2027年・2028年）</h2>
+<!--gen:gyoji-753-->
+<p>女の子は3歳と7歳、男の子は3歳と5歳で祝うのが一般的です（男の子の3歳は、しない地域もあります）。もとは<strong>数え年</strong>で行う行事でしたが、今は<strong>満年齢</strong>で行う人も多く、どちらでもかまいません。きょうだいの年が近いときは、数えと満を使い分けると、同じ年に一緒に祝えます。</p>
+<p>満年齢の年は、11月15日にまだ誕生日が来ていなくても、その年のうちに満3歳などになる年を指しています。</p>
+
+<h2>数え方</h2>
+<ul>
+  <li><strong>○日目</strong>：生まれた日を1日目と数えます。100日目は、生まれた日の99日後です</li>
+  <li><strong>数え年</strong>：生まれた年を1歳とし、元日が来るたびに1歳足します</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>お宮参りは、真夏や真冬でも31日目に行くべきですか？</dt>
+  <dd>ずらして大丈夫です。暑さや寒さがやわらぐのを待って、お食い初めと同じころに行う家もあります。</dd>
+  <dt>節句のすぐ前に生まれたときは？</dt>
+  <dd>赤ちゃんが小さすぎるため、初節句を次の年にすることがあります。上の計算では、生まれたあと最初に来る節句の日を出しています。</dd>
+  <dt>早産で小さく生まれたときは？</dt>
+  <dd>予定日をもとに数える考え方もあります。外出してよい時期は、赤ちゃんをみてもらっている病院に相談してください。</dd>
+  <dt>大安の日に合わせたほうがよいですか？</dt>
+  <dd>気にする家族がいるなら合わせる、というくらいで十分です。日にちは<a href="{{base}}rokuyo/">六曜カレンダー</a>で調べられます。</dd>
+  <dt>生まれたあとの手続きの期限は？</dt>
+  <dd>出生届は、生まれた日を入れて14日以内です。児童手当は、生まれた日の翌日から15日以内に申請します。額は<a href="{{base}}jido/">児童手当の計算</a>でわかります。</dd>
+</dl>
+
+<h2>参考</h2>
+<ul><li><a href="https://www.maff.go.jp/j/keikaku/syokubunka/oishiiwashoku/article/94/">農林水産省の和食文化の記事</a>など（2026年12月、検索結果で確認）。行事の日は、一般によく使われる数え方です</li></ul>
+
+<script type="module">
+import { gyoji } from '{{base}}assets/js/lib/gyoji.js';
+import { parseISODate, weekday, daysBetween } from '{{base}}assets/js/lib/dates.js';
+import { rokuyo, YEAR_FROM, YEAR_TO } from '{{base}}assets/js/lib/tsuki.js';
+import { $, todayISO, showError } from '{{base}}assets/js/ui.js';
+const root = $('#tool'), out = $('#out'), today = parseISODate(todayISO());
+if (!$('#d').value) $('#d').value = todayISO();
+const year = (t) => new Date(t).getUTCFullYear();
+const ymd = (t) => { const d = new Date(t); return `${year(t)}年${d.getUTCMonth() + 1}月${d.getUTCDate()}日（${weekday(t)}）`; };
+const six = (t) => (year(t) >= YEAR_FROM && year(t) <= YEAR_TO ? `<br><span class="small">${rokuyo(t)}</span>` : '');
+function run() {
+  try {
+    const birth = parseISODate($('#d').value); if (birth === null) throw new Error('生まれた日を選んでください');
+    if (birth < Date.UTC(2000, 0, 1) || birth > Date.UTC(2099, 11, 31)) throw new Error('2000年から2099年までの日付を入れてください');
+    const r = gyoji(birth, $('#sex').value), next = r.days.find((x) => x.date >= today), near = r.days.find((x) => x.name === '初節句').date - birth < 60 * 864e5;
+    const s = r.shichigosan.map((x) => `<tr><th>${x.age}歳</th><td>${x.man}年</td><td>${x.kazoe}年</td></tr>`).join('');
+    const coming = r.shichigosan.find((x) => x.man >= year(today));
+    const head = next ? `次は${next.name} <span class="big">${ymd(next.date)}</span><br>${next.date === today ? '今日です' : `あと${daysBetween(today, next.date).toLocaleString()}日`}` : coming ? `次の七五三は${coming.age}歳 <span class="big">${coming.man}年</span><br>数え年で行うなら${coming.kazoe}年` : `小学校の入学 <span class="big">${r.school}年4月</span>`;
+    out.innerHTML = `${head}<h3>1歳まで</h3><div class="table-wrap"><table><tbody>${r.days.map((x) => `<tr${x.date < today ? ' style="opacity:.6"' : ''}><th>${x.name}${x.note ? `<br><span class="small">${x.note}</span>` : ''}</th><td>${ymd(x.date)}${six(x.date)}</td></tr>`).join('')}</tbody></table></div>${near ? '<p class="small">初節句まで日が短いので、次の年に祝うこともあります。</p>' : ''}<h3>七五三（11月15日ごろ）</h3><div class="table-wrap"><table><thead><tr><th>年齢</th><th>満年齢で</th><th>数え年で</th></tr></thead><tbody>${s}</tbody></table></div><p>小学校の入学：${r.school}年4月</p>`;
+  } catch (e) { showError(out, e.message); }
+}
+root.addEventListener('input', run);
+run();
+</script>

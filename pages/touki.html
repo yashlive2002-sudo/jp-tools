@@ -1,0 +1,99 @@
+<section class="tool" id="tool">
+  <div class="row"><label>登記の種類 <select id="kind"><option value="new">新築の家を建てた・買った</option><option value="used">中古の家を買った</option><option value="inherit">相続した</option><option value="gift">贈与でもらった</option><option value="refi">住宅ローンを借り換える</option></select></label></div>
+  <div class="row" data-for="new used inherit gift"><label>土地の評価額 <input type="number" id="land" inputmode="decimal" min="0" step="any" value="1500" style="width:7em"> 万円</label></div>
+  <div class="row" data-for="new used inherit gift"><label>建物の評価額 <input type="number" id="house" inputmode="decimal" min="0" step="any" value="1000" style="width:7em"> 万円</label></div>
+  <p class="small" data-for="new used inherit gift">買った値段ではなく、固定資産税の評価額です。ないものは0にします。</p>
+  <p class="small" data-for="inherit">土地が何か所かあって、1か所の評価額が100万円以下のものは、2027年3月31日まで免税なので入れないでください。</p>
+  <div class="row" data-for="new used refi"><label>住宅ローンで借りる額 <input type="number" id="loan" inputmode="decimal" min="0" step="any" value="3000" style="width:7em"> 万円</label></div>
+  <div class="row" data-for="new used"><label><input type="checkbox" id="own" checked> 自分が住む家で、床面積が50㎡以上</label></div>
+  <div class="row" data-for="new"><label><input type="checkbox" id="sp1"> 認定長期優良住宅・認定低炭素住宅</label></div>
+  <div class="row" data-for="used"><label><input type="checkbox" id="sp2"> 不動産会社が一定のリフォームをして売る家</label></div>
+  <div class="row" data-for="new used inherit"><label>登記する時期 <select id="later"><option value="0">2027年3月31日まで</option><option value="1">2027年4月〜2029年3月</option></select></label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>家や土地を買ったとき、相続したとき、住宅ローンを組んだときの登記にかかる税金（<strong>登録免許税</strong>）を計算します。司法書士に頼む場合の報酬は、これとは別にかかります。</p>
+
+<h2>税率の一覧</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th>登記</th><th>本来</th><th>軽減</th></tr></thead>
+  <tbody>
+    <tr><th>土地を買った</th><td>2%</td><td>1.5%<br><span class="small">2029年3月まで</span></td></tr>
+    <tr><th>新築の家（保存）</th><td>0.4%</td><td>0.15%<br><span class="small">長期優良・低炭素は0.1%</span></td></tr>
+    <tr><th>中古の家（移転）</th><td>2%</td><td>0.3%<br><span class="small">業者のリフォーム済みは0.1%</span></td></tr>
+    <tr><th>住宅ローンの抵当権</th><td>0.4%</td><td>0.1%</td></tr>
+    <tr><th>相続</th><td>0.4%</td><td>100万円以下の土地は免税</td></tr>
+    <tr><th>贈与</th><td>2%</td><td>なし</td></tr>
+  </tbody>
+</table></div>
+<p>土地を買ったとき以外の軽減と、相続の免税は、<strong>2027年3月31日まで</strong>に登記する場合です。延長されるかどうかは、このページでは確かめていません。抵当権は<strong>借りる額</strong>に、ほかは<strong>固定資産税の評価額</strong>に税率をかけます。</p>
+
+<h2>家を買ったときの税額の例</h2>
+<!--gen:touki-buy-->
+
+<h2>相続したときの税額</h2>
+<!--gen:touki-inherit-->
+<p>評価額が<strong>100万円以下の土地</strong>は、2027年3月31日までの登記なら、かかりません。土地が何か所かあるときは、合計ではなく1か所（1筆）ごとに100万円以下かを見ます。建物に免税はありません。</p>
+<p>相続した不動産は、知った日から3年以内に登記の申請をする義務があります。相続税がかかるかどうかは<a href="{{base}}sozoku/">相続税の計算</a>で確かめられます。</p>
+
+<h2>自分が住む家の軽減を受ける条件</h2>
+<ul>
+  <li>床面積が<strong>50㎡以上</strong>（マンションは登記簿の面積。広告の面積より小さいことが多いので注意）</li>
+  <li>新築または買ってから<strong>1年以内</strong>に登記する</li>
+  <li>中古は、売買か競売で手に入れた、<strong>1982年（昭和57年）1月1日以後</strong>に建てられた家。それより古い家は、耐震の基準に合う証明が必要</li>
+  <li>店などを兼ねる家は、住む部分が90%を超える</li>
+  <li>市区町村の「<strong>住宅用家屋証明書</strong>」を、登記の申請につける</li>
+</ul>
+<p>証明書を<strong>登記のあとで出しても、軽減は受けられません</strong>。手数料は、中野区と西宮市では1通1,300円です。</p>
+
+<h2>計算のしかた</h2>
+<ol>
+  <li>評価額や借りる額の、1,000円未満を切り捨てる</li>
+  <li>税率をかけて、100円未満を切り捨てる。1,000円に満たないときは1,000円</li>
+</ol>
+<p>例：評価額1,500万円の土地を買うと、1,500万円 × 1.5% ＝ 22万5,000円です。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>新築の家は、まだ評価額がありません。どうしますか？</dt>
+  <dd>法務局が、建物の構造と広さから決めた額を使います。建築費とは違うので、くわしくは法務局か司法書士に確かめてください。</dd>
+  <dt>マンションの土地は、どの額を入れますか？</dt>
+  <dd>敷地全体の評価額に、自分の持ち分をかけた額です。</dd>
+  <dt>借り換えのときも、抵当権は0.1%になりますか？</dt>
+  <dd>軽減の対象は、家を新築・取得するためのローンです。このツールでは、借り換えは0.4%で計算します。前のローンの抵当権を消す登記にも、土地と建物それぞれ1つにつき1,000円がかかります。総額の損得は<a href="{{base}}karikae/">借り換えの計算</a>へ。</dd>
+  <dt>いつ、どうやって払いますか？</dt>
+  <dd>登記の申請のときです。司法書士に頼むと、報酬とまとめて預けるのがふつうです。自分で申請するときは、現金の納付のほか、税額が3万円以下なら収入印紙でも払えます。</dd>
+  <dt>不動産取得税とは違いますか？</dt>
+  <dd>違います。不動産取得税は、買ったあとに都道府県から通知が来る別の税金です。毎年かかる<a href="{{base}}kotei/">固定資産税</a>も別です。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul>
+  <li><a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/inshi/7191.htm">国税庁 No.7191 登録免許税の税額表</a>、<a href="https://www.nta.go.jp/publication/pamph/sonota/0020003-124_01.pdf">軽減措置のお知らせ（2026年4月）</a></li>
+  <li><a href="https://www.nishi.or.jp/kurashi/shizei/shomei/kaokushomei.html">西宮市 住宅用家屋証明書</a>、<a href="https://www.city.tokyo-nakano.lg.jp/machizukuri/kenchiku/tetsuzuki/syoumei/jyutakuyokaokusyomei.html">中野区 住宅用家屋証明</a></li>
+</ul>
+<p class="small">2026年12月に確認。端数の扱い、抵当権を消す登記の額、土地1筆ごとの判定は、法務局などの資料を検索結果で確認しました。目安の計算です。</p>
+
+<script type="module">
+import { touki } from '{{base}}assets/js/lib/touki.js';
+import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+const root = $('#tool'), out = $('#out'), man = (s) => ($(s).value.trim() === '' ? 0 : Math.round(num($(s).value) * 10000));
+function run() {
+  const kind = $('#kind').value, on = (k) => k.split(' ').includes(kind);
+  root.querySelectorAll('[data-for]').forEach((el) => { el.hidden = !on(el.dataset.for); });
+  try {
+    const buy = on('new used'), later = kind !== 'gift' && kind !== 'refi' && $('#later').value === '1', own = buy && $('#own').checked;
+    const r = touki({ kind, land: kind === 'refi' ? 0 : man('#land'), house: kind === 'refi' ? 0 : man('#house'), loan: on('new used refi') ? man('#loan') : 0, own, special: kind === 'new' ? $('#sp1').checked : $('#sp2').checked, later });
+    if (r.total === 0 && !r.free) throw new Error('評価額か、借りる額を入れてください');
+    const pc = (x) => `${x / 100}%`, row = (k, v, rate) => (v ? `<tr><th>${k}</th><td>${pc(rate)}</td><td>${yen(v)}</td></tr>` : '');
+    let note = '';
+    if (own && !later) note = '市区町村の住宅用家屋証明書を、登記の申請につけた場合の額です。';
+    if (own && later) note = '家と抵当権の軽減が、2027年3月31日で終わった場合の額です。延長されると、これより安くなります。';
+    if (r.free) note = '土地は評価額が100万円以下なので、2027年3月31日までの登記なら、かかりません。';
+    if (kind === 'refi') note = '前のローンの抵当権を消す登記に、土地と建物それぞれ1つにつき1,000円が別にかかります。';
+    out.innerHTML = `登録免許税 <span class="big">${yen(r.total)}</span><div class="table-wrap" style="margin-top:8px"><table><thead><tr><th>登記</th><th>税率</th><th>税額</th></tr></thead><tbody>${r.free ? '<tr><th>土地</th><td>免税</td><td>0円</td></tr>' : row('土地', r.land, r.rate.land)}${row('建物', r.house, r.rate.house)}${row('抵当権', r.loan, r.rate.loan)}</tbody></table></div>${note ? `<p class="small">${note}</p>` : ''}`;
+  } catch (e) { showError(out, e.message); }
+}
+root.addEventListener('input', run);
+run();
+</script>
