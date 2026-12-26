@@ -53,7 +53,7 @@ function run() {
     const r = solve(rows);
     if (r.kind !== 'one') { out.innerHTML = r.kind === 'none' ? '<span class="big">答えはありません</span><br>すべての式を同時に満たす数がありません。' : '<span class="big">答えは無数にあります</span><br>式が足りないか、同じ意味の式が入っています。'; return; }
     if (!check(rows, r.values)) throw new Error('計算を確かめられませんでした');
-    out.innerHTML = `${r.values.map((v, i) => { const d = decimal(v); return `<span style="white-space:nowrap">${V[i]} ＝ <span class="big">${text(v)}</span>${d ? `（${d}）` : ''}</span>`; }).join('　')}<ol style="padding-left:1.4em;margin:10px 0">${r.steps.map((s) => `<li>${s}</li>`).join('')}</ol><p class="small">答えをもとの式に入れて、すべて成り立つことを確かめました。</p>`;
+    out.innerHTML = `${r.values.map((v, i) => { const d = decimal(v); return `<span style="display:inline-block;max-width:100%">${V[i]} ＝ <span class="big">${text(v)}</span>${d ? `（${d}）` : ''}</span>`; }).join('　')}<ol style="padding-left:1.4em;margin:10px 0">${r.steps.map((s) => `<li>${s}</li>`).join('')}</ol><p class="small">答えをもとの式に入れて、すべて成り立つことを確かめました。</p>`;
   } catch (e) { showError(out, e.message); }
 }
 root.addEventListener('input', run); run();

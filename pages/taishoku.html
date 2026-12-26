@@ -15,7 +15,8 @@
     <p><strong>2か所目</strong></p>
     <div class="row"><label>受け取る額（税引き前） <input type="number" id="s2man" inputmode="decimal" min="0" step="any" style="width:6.5em"> 万円</label></div>
     <div class="row"><label>開始日 <input type="date" id="s2from"></label> <label>終了日 <input type="date" id="s2to"></label></div>
-    <p class="small">会社は入社日と退職日、iDeCo・企業型DCは掛金を払っていた期間を入れます。どちらも5年を超える場合に計算できます。</p>
+    <div class="row"><label><input type="checkbox" id="s2officer"> 2か所目は、役員・公務員・議員としての退職金</label></div>
+    <p class="small">会社は入社日と退職日、iDeCo・企業型DCは掛金を払っていた期間を入れます。1か所目が役員などの場合は、上のチェックを入れます。</p>
   </div>
   <div id="past-box" hidden>
     <p><strong>今回受け取るもの</strong></p>
@@ -76,7 +77,14 @@
   <li>勤続年数は、いちばん長い期間に、<strong>それと重ならない期間だけを足して</strong>数えます（重なる期間は1回だけ）</li>
   <li>例：A社（2017年4月〜2026年3月）から400万円、B社（2019年4月〜2026年7月）から180万円。勤続は2017年4月〜2026年7月の9年4か月で10年、控除額は400万円。課税退職所得金額は（580万円−400万円）×1/2＝<strong>90万円</strong>で、所得税等は45,945円です（国税庁 No.2735 の例）</li>
   <li>後から支払う側は、先に引かれた所得税を差し引いて源泉徴収します。先に受け取った所の「退職所得の源泉徴収票」を添えて、「退職所得の受給に関する申告書」を出します</li>
-  <li>どちらかが勤続5年以下の場合や、役員等の退職金がある場合は、計算が変わります（国税庁 No.2741）</li>
+  <li>どちらかが勤続5年以下の場合は、下のように区分ごとに分けて計算します</li>
+</ul>
+<h3>勤続5年以下の退職金が混じる場合</h3>
+<p>従業員として勤続5年以下の「短期」、役員等として5年以下の「特定役員」、5年を超える「一般」のうち、違う区分の2つを同じ年に受け取ると、控除額を分けて、区分ごとの方法で計算してから合計します（国税庁 No.2741）。</p>
+<ul>
+  <li>控除額の合計は、2か所を通した勤続年数で出します。そのうち役員等の分（役員の分がなければ短期の分）は「40万円×（その勤続年数−重なる年数）＋20万円×重なる年数」、残りがもう一方の分です</li>
+  <li>片方の控除が受取額より多いときは、余った分をもう一方の残りから引きます</li>
+  <li>例：役員として1,500万円（2022年5月〜2026年5月）、従業員として別の会社から500万円（2022年8月〜2026年5月）。控除額の合計200万円のうち、役員の分は120万円、短期の分は80万円。（1,500万円−120万円）＋150万円＋（500万円−80万円−300万円）＝課税退職所得金額<strong>1,650万円</strong>です（国税庁 No.2741 の例）</li>
 </ul>
 
 <h2>前に退職金やiDeCoの一時金を受け取ったことがある場合</h2>
@@ -110,12 +118,12 @@
   <li><strong>従業員</strong>：控除を引いた残りのうち、300万円を超える部分は2分の1にしません。課税退職所得金額は「150万円＋（残り−300万円）」です。</li>
   <li><strong>役員・議員・公務員</strong>：役員等としての勤続が5年以下の退職金は、2分の1にしません。</li>
 </ul>
-<p>使用人と役員の両方の退職金がある場合などは計算が変わるため、このツールの対象外です。</p>
+<p>1つの会社の退職金に、使用人の分と5年以下の役員の分の両方が含まれる場合は、このツールの対象外です。</p>
 
 <h2>このツールで計算できない場合</h2>
 <ul>
   <li><strong>前に3回以上受け取っている、前の2つを同じ年に受け取った、前の勤続期間を今回の退職金の計算に通算している</strong>：控除の調整のしかたが複雑になるため、このツールの対象外です。</li>
-  <li><strong>同じ年に2か所以上から受け取る</strong>：合算して計算します（退職金と企業年金基金の一時金など）。</li>
+  <li><strong>同じ年に3か所以上から受け取る</strong>、または勤続5年以下の同じ区分の2つで期間を合わせると5年を超える：このツールの対象外です。</li>
   <li><strong>年金で分けて受け取る</strong>：退職所得ではなく雑所得になり、計算が違います。</li>
   <li><strong>亡くなった人の退職金を家族が受け取る</strong>：所得税ではなく相続税の対象になることがあります。</li>
 </ul>
@@ -142,6 +150,7 @@
   <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1420.htm" rel="noopener">No.1420 退職金を受け取ったとき</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/gensen/2732.htm" rel="noopener">No.2732 退職手当等に対する源泉徴収</a>（前の退職金との重複期間の調整）</li>
   <li>国税庁 質疑応答事例 <a href="https://www.nta.go.jp/law/shitsugi/gensen/04/05.htm" rel="noopener">支払額の計算の基礎とならない制度加入期間がある場合の勤続年数</a></li>
   <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/gensen/2737.htm" rel="noopener">No.2737 特定役員退職手当等</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/gensen/2740.htm" rel="noopener">No.2740 短期退職手当等</a></li>
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/gensen/2735.htm" rel="noopener">No.2735 同じ年に2か所以上から支払われるとき</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/gensen/2741.htm" rel="noopener">No.2741 短期・特定役員の退職手当等がある場合</a>、<a href="https://www.nta.go.jp/publication/pamph/gensen/aramashi2026/pdf/05.pdf" rel="noopener">令和8年版 源泉徴収のあらまし（退職所得）</a></li>
   <li>総務省 <a href="https://www.soumu.go.jp/main_sosiki/jichi_zeisei/czaisei/65871.html" rel="noopener">退職所得に対する住民税の特別徴収</a></li>
   <li>日本年金機構 <a href="https://www.nenkin.go.jp/service/kounen/hokenryo/hoshu/20121017.files/jireisyu.pdf" rel="noopener">標準報酬月額の事務取扱いに関する事例集</a>（報酬の範囲）</li>
 </ul>
@@ -168,13 +177,13 @@ function run() {
     } : undefined;
     const same = two ? {
       start: $('#s1from').value, end: $('#s1to').value,
-      other: { amount: Math.round(intOf('#s2man') * 10000), start: $('#s2from').value, end: $('#s2to').value },
+      other: { amount: Math.round(intOf('#s2man') * 10000), start: $('#s2from').value, end: $('#s2to').value, officer: $('#s2officer').checked },
     } : undefined;
     const r = taishokuPlan({
       amount: Math.round(num($('#man').value) * 10000), years: on || two ? 0 : v('#years'), months: on || two ? 0 : v('#months'),
       officer: $('#officer').checked, disability: $('#disability').checked, past, same,
     });
-    const half = r.type === 'officer' ? '勤続5年以下の役員等のため、2分の1にしません' : r.type === 'short' && r.amount - r.kojo > 3000000 ? '勤続5年以下のため、300万円を超える部分は2分の1にしません' : '控除を引いた残りの2分の1';
+    const half = r.type === 'mixed' ? '下の内訳のとおり区分ごとに計算して合計' : r.type === 'officer' ? '勤続5年以下の役員等のため、2分の1にしません' : r.type === 'short' && r.amount - r.kojo > 3000000 ? '勤続5年以下のため、300万円を超える部分は2分の1にしません' : '控除を引いた残りの2分の1';
     const row = (k, val, note = '') => `<tr><th>${k}${note ? `<br><span class="small">${note}</span>` : ''}</th><td>${val}</td></tr>`;
     out.innerHTML = `<span class="big">手取り ${yen(r.tedori)}</span><br>${two ? `2か所の合計 ${yen(r.amount)} に対する計算です。<br>` : ''}${r.tax ? `税金の合計 ${yen(r.tax)}` : '退職所得控除の範囲内なので、税金はかかりません'}` +
       `<div class="table-wrap" style="margin-top:8px"><table><tbody>` +
@@ -182,8 +191,14 @@ function run() {
       row('課税退職所得金額', yen(r.kazei), half) +
       row('所得税・復興特別所得税', yen(r.shotokuzei)) +
       row('住民税', yen(r.jumin.total), `市町村民税${yen(r.jumin.shi)}・道府県民税${yen(r.jumin.ken)}`) +
-      `</tbody></table></div>` + note(r.adjust) + (r.near ? '<p class="small">離れた期間の日数の数え方で、勤続年数が1年変わる可能性があります。支払う会社か税務署で確認してください。</p>' : '') + `<p class="small">「退職所得の受給に関する申告書」を出さないと、所得税等はいったん${yen(r.noForm)}（20.42％）引かれます。</p>`;
+      `</tbody></table></div>` + split(r.mixed) + note(r.adjust) + (r.near ? '<p class="small">離れた期間の日数の数え方で、勤続年数が1年変わる可能性があります。支払う会社か税務署で確認してください。</p>' : '') + `<p class="small">「退職所得の受給に関する申告書」を出さないと、所得税等はいったん${yen(r.noForm)}（20.42％）引かれます。</p>`;
   } catch (e) { showError(out, e.message); }
+}
+function split(m) {
+  if (!m) return '';
+  const name = { general: '勤続5年超', short: '勤続5年以下の従業員', officer: '勤続5年以下の役員等' };
+  const how = (p) => (p.type === 'officer' ? 'そのまま' : p.type === 'short' && p.rest > 3000000 ? '150万円＋300万円を超える分' : '2分の1');
+  return `<p class="small">2か所で区分が違うため、控除額を分けて計算します（国税庁 No.2741）。重なる期間は${m.dup}年です。<br>${m.parts.map((p, i) => `${i + 1}か所目（${name[p.type]}・${p.years}年）：控除 ${yen(p.kojo)}、引いた残り ${yen(p.rest)} → ${how(p)}`).join('<br>')}${m.parts.some((p) => p.amount < p.kojo) ? '<br>控除が余った分は、もう一方の残りから引いています。' : ''}</p>`;
 }
 function note(a) {
   if (!a) return '';

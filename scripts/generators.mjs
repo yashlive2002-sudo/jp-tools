@@ -1,6 +1,6 @@
 // ページ内の <!--gen:名前--> に差し込むHTMLを作る。ビルドした年を基準にするので、年が変わっても古くならない。
 import { erasOfYear } from '../assets/js/lib/wareki.js';
-import { eto, parseISODate, weekday } from '../assets/js/lib/dates.js';
+import { eto, etoYomi, parseISODate, weekday } from '../assets/js/lib/dates.js';
 import { fiscalYear, gradeTable } from '../assets/js/lib/gakunen.js';
 import { toWareki } from '../assets/js/lib/wareki.js';
 import { HOLIDAYS } from '../assets/js/lib/holidays.js';
@@ -236,6 +236,21 @@ const mainGenerators = {
       rows += `<tr><td>${y}年</td><td>${w}</td><td>${e.branch}（${e.animal}）</td><td>${a(cur - y - 1)}</td><td>${a(cur - y)}</td></tr>\n`;
     }
     return `<div class="table-wrap"><table><thead><tr><th>生まれ年<br>（西暦）</th><th>和暦</th><th>干支</th><th>${cur}年の<br>誕生日前</th><th>${cur}年の<br>誕生日後</th></tr></thead><tbody>\n${rows}</tbody></table></div>`;
+  },
+  'eto-now': () => {
+    const cur = buildYear();
+    const line = (y) => `<strong>${y}年（${erasOfYear(y)[0].label}）の干支は「${eto(y).kanshi}（${etoYomi(y)}）」</strong>、動物では${eto(y).animal}年`;
+    return `<p>${line(cur)}です。${line(cur + 1)}です。</p>`;
+  },
+  'eto-table': () => {
+    const last = buildYear() + 1;
+    const rows = Array.from({ length: 12 }, (_, i) => {
+      const e = eto(2020 + i);
+      const newest = last - ((((last - 2020 - i) % 12) + 12) % 12);
+      const years = Array.from({ length: 8 }, (_, k) => newest - (7 - k) * 12);
+      return `<tr><th>${e.branch}<br><span class="small">${e.animal}</span></th><td>${years.map((y) => `${y}年`).join('、')}</td></tr>`;
+    }).join('\n');
+    return `<div class="table-wrap text"><table><thead><tr><th>十二支</th><th>生まれ年（西暦）</th></tr></thead><tbody>\n${rows}\n</tbody></table></div>`;
   },
   'gakunen-table': () => {
     const fy = fiscalYear(jstNow());
