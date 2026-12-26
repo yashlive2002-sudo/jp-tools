@@ -22,7 +22,8 @@ const server = http.createServer((req, res) => {
   p = join(root, p.slice(basePath.length));
   if (existsSync(p) && statSync(p).isDirectory()) p = join(p, 'index.html');
   if (!existsSync(p)) { res.writeHead(404).end('404'); return; }
-  res.writeHead(200, { 'content-type': types[extname(p)] || 'application/octet-stream' }).end(readFileSync(p));
+  // 同じファイルを何百回も読み直さないように、ブラウザに覚えさせる（_site は検査中に変わらない）
+  res.writeHead(200, { 'cache-control': 'max-age=600', 'content-type': types[extname(p)] || 'application/octet-stream' }).end(readFileSync(p));
 }).listen(0);
 const origin = `http://127.0.0.1:${server.address().port}${basePath}`;
 
@@ -592,7 +593,8 @@ async function peekCheck(pg) {
   return errs;
 }
 
-const browser = await chromium.launch();
+// ページごとに新しいプロセスを立ち上げると遅いので、4つまでを使い回す
+const browser = await chromium.launch({ args: ['--renderer-process-limit=4'] });
 const ctx = await browser.newContext({ viewport: { width: 360, height: 844 }, deviceScaleFactor: 1 });
 let failed = 0;
 async function run(slug) {
