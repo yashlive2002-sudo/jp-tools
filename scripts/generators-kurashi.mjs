@@ -44,6 +44,10 @@ import { jifu, salaryLimit as jifuLine } from '../assets/js/lib/jifu.js';
 import { byUnit, byRate } from '../assets/js/lib/bunkiten.js';
 import { seconds as sendSec, usage as gigaUse, timeText } from '../assets/js/lib/tsushin.js';
 import { solve as solve2, simplify as simpleRoot, rootText } from '../assets/js/lib/niji.js';
+import { karikae } from '../assets/js/lib/karikae.js';
+import { CARS, BIKES, heavyYear } from '../assets/js/lib/kei.js';
+import { comb as nCr, fact as nFact, text as bigText } from '../assets/js/lib/junretsu.js';
+import { once as winOnce, tries as winTries } from '../assets/js/lib/kakuritsu.js';
 import { kotei } from '../assets/js/lib/kotei.js';
 import { jido, ym } from '../assets/js/lib/jido.js';
 import { limit as freeLimit, salaryLimit, AREAS } from '../assets/js/lib/hikazei.js';
@@ -337,4 +341,13 @@ export const kurashiGenerators = {
   'tsushin-giga': () => table(['1秒のデータ量', '1時間', '20GBなら'], [0.5, 1, 2.5, 5, 10, 25].map((m) => [`${m}Mbps`, `${Math.round(gigaUse(m, 1) * 100) / 100}GB`, `約${20 / gigaUse(m, 1) < 10 ? Math.round(200 / gigaUse(m, 1)) / 10 : n(20 / gigaUse(m, 1))}時間`])),
   'niji-rei': () => table(['式', '答え'], [[1, -5, 6], [1, 2, -8], [1, -6, 9], [2, 3, -2], [1, 3, 1], [1, -4, -1], [3, -5, 1], [1, 0, -12]].map(([a, b, c]) => [`${a === 1 ? '' : a}x²${b ? ` ${b < 0 ? '−' : '+'} ${Math.abs(b) === 1 ? '' : Math.abs(b)}x` : ''}${c ? ` ${c < 0 ? '−' : '+'} ${Math.abs(c)}` : ''} = 0`, `x = ${solve2(a, b, c).exact.join('、')}`])),
   'niji-root': () => table(['√', '簡単な形', '小数'], Array.from({ length: 30 }, (_, i) => i + 1).map((k) => [`√${k}`, rootText(simpleRoot(k)), Number.isInteger(Math.sqrt(k)) ? `${Math.sqrt(k)}` : Math.sqrt(k).toFixed(5)])),
+  'karikae-table': () => table(['残高・残り', '0.3%差', '0.5%差', '1%差'], [[1000, 10], [1000, 20], [2000, 20], [3000, 20], [3000, 30]].map(([b, y]) => [`${n(b)}万円<br>${y}年`, ...[0.3, 0.5, 1].map((d) => { const v = karikae({ balance: b * 10000, rate: 1.8, months: y * 12, newRate: Math.round((1.8 - d) * 10) / 10, cost: 500000 + b * 100 }).save; return v >= 0 ? `${n(Math.floor(v / 10000))}万円` : `−${n(Math.ceil(-v / 10000))}万円`; })])) + '<p class="small">今の金利を1.8%、諸費用を50万円＋残高の1%とした例。諸費用を引いたあとの額で、マイナスは損。得は1万円未満を切り捨て、損は切り上げ。</p>',
+  'kei-table': () => table(['種類', '2015年3月まで', '2015年4月から', '13年を過ぎた車'], ['joyo', 'kamotsu', 'san'].map((k) => [`<span style="white-space:nowrap">${{ joyo: '乗用', kamotsu: '貨物', san: '3輪' }[k]}</span>`, ...CARS[k].slice(0, 3).map((v) => n(v))])) + '<p class="small">単位は円。自家用。年月は初度検査の時期。</p>',
+  'kei-bike': () => table(['種類', '1年（円）'], Object.values(BIKES).map(([v, name]) => [name, n(v)])),
+  'kei-juka': () => table(['初度検査の時期', '高くなる年度'], [2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020].map((y) => [y === 2012 ? '2013年3月まで' : `${y}年4月〜${y + 1}年3月`, `${heavyYear(y, 4)}年度${y === 2012 ? 'までに' : 'から'}`])),
+  'junretsu-table': () => table(['n', 'nC2', 'nC3', 'nC4', 'nC5'], [3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20, 30].map((k) => [`${k}`, ...[2, 3, 4, 5].map((r) => (r > k ? '−' : bigText(nCr(k, r))))])),
+  'junretsu-fact': () => table(['n', 'n!'], Array.from({ length: 13 }, (_, k) => k).concat([15, 20]).map((k) => [`${k}`, bigText(nFact(k))])),
+  'kakuritsu-table': () => table(['1回の確率', '50%', '90%', '99%'], [0.1, 0.5, 1, 2, 3, 5, 10, 20].map((p) => [`${p}%`, ...[0.5, 0.9, 0.99].map((g) => `${n(winTries(p / 100, g))}回`)])) + '<p class="small">上の行は、少なくとも1回当たる確率。</p>',
+  'kakuritsu-saikoro': () => table(['回数', '6が1回以上出る'], [1, 2, 3, 4, 6, 10, 20].map((k) => [`${k}回`, `約${(winOnce(1 / 6, k) * 100).toFixed(1)}%`])),
+  'kakuritsu-kai': () => table(['確率と回数', '1回以上当たる'], [2, 6, 10, 100, 1000].map((k) => [`${n(k)}分の1を${n(k)}回`, `${k === 2 ? '' : '約'}${(winOnce(1 / k, k) * 100).toFixed(k === 2 ? 0 : 1)}%`])),
 };

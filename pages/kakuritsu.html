@@ -1,0 +1,58 @@
+<section class="tool" id="tool">
+  <div class="row"><label>1回の確率 <select id="kind"><option value="pct">%で入れる</option><option value="frac">○分の1で入れる</option></select></label> <input type="number" id="p" inputmode="decimal" min="0" step="any" value="1" style="width:6em" aria-label="1回の確率の数"> <span id="u">%</span></div>
+  <div class="row"><label>回数 <input type="number" id="n" inputmode="numeric" min="1" max="1000000" value="100" style="width:6.5em"> 回</label></div>
+  <div class="row"><label>当てたい回数 <input type="number" id="k" inputmode="numeric" min="1" max="1000" value="1" style="width:5em"> 回以上</label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>ガチャ、くじ、サイコロなど、<strong>同じ確率を何回もくり返したときに当たる確率</strong>を計算します。1%を100回引いても、当たる確率は100%ではなく<strong>約63.4%</strong>です。</p>
+
+<h2>1回の確率と、必要な回数</h2>
+<!--gen:kakuritsu-table-->
+<p>「50%」は、半分の人がそれまでに1回は当たる回数です。99%の回数を引いても、100人に1人はまだ当たっていません。</p>
+
+<h2>計算式</h2>
+<ul>
+  <li>1回も当たらない確率 ＝（1 − 1回の確率）を回数だけかける</li>
+  <li>少なくとも1回当たる確率 ＝ 1 − 1回も当たらない確率</li>
+</ul>
+<p>1%を100回なら、0.99 を100回かけると約0.366。1 − 0.366 ＝ 約0.634で、63.4%になります。</p>
+
+<h2>サイコロの確率</h2>
+<!--gen:kakuritsu-saikoro-->
+
+<h2>「○分の1」を○回引くと？</h2>
+<!--gen:kakuritsu-kai-->
+<p>数が大きくなると、どれも約63.2%に近づきます。「100分の1だから100回引けば当たる」とはならず、3人に1人以上は外れたままです。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>ずっと外れていたら、次は当たりやすくなりますか？</dt>
+  <dd>なりません。1回ごとの確率は、それまでの結果に関係なく同じです。50回続けて外れたあとも、次の1回は最初と同じ確率です。</dd>
+  <dt>「○回引けば必ず当たる」しくみは計算に入りますか？</dt>
+  <dd>入りません。確率が途中で変わるものや、天井のあるものは、この計算より当たりやすくなります。</dd>
+  <dt>引いたくじを戻さない場合も同じですか？</dt>
+  <dd>違います。本数が決まった箱から引いて戻さない場合は、引くごとに確率が変わります。たとえば100本中1本の当たりを100本全部引けば、必ず当たります。</dd>
+  <dt>何通りあるかを数えるには？</dt>
+  <dd><a href="{{base}}junretsu/">順列・組合せの計算</a>を使ってください。</dd>
+</dl>
+
+<script type="module">
+import { once, atLeast, exactly, tries } from '{{base}}assets/js/lib/kakuritsu.js';
+import { $, num, showError } from '{{base}}assets/js/ui.js';
+const root = $('#tool'), out = $('#out'), f = (x) => x.toLocaleString('ja-JP');
+const pct = (x) => { const v = x * 100; if (x >= 1) return '100%'; if (v > 99.99) return '99.99%より大きい'; if (v === 0 || v < 1e-6) return 'ほぼ0%'; return `約${v >= 1 ? v.toFixed(v > 99.9 ? 2 : 1) : Number(v.toPrecision(2)).toLocaleString('ja-JP', { maximumFractionDigits: 8 })}%`; };
+$('#kind').addEventListener('change', () => { const fr = $('#kind').value === 'frac'; $('#p').value = fr ? 100 : 1; });
+function run() {
+  try {
+    const fr = $('#kind').value === 'frac', v = num($('#p').value), p = fr ? 1 / v : v / 100, n = num($('#n').value), k = num($('#k').value);
+    $('#u').textContent = fr ? '分の1' : '%';
+    if (fr && !(v >= 1)) throw new Error('「○分の1」の数は、1以上で入れてください');
+    if (!Number.isInteger(k) || k < 1 || k > 1000) throw new Error('当てたい回数は1〜1,000の整数で入れてください');
+    const a = k === 1 ? once(p, n) : k > n ? 0 : atLeast(p, n, k), row = (x, y) => `<tr><th>${x}</th><td>${y}</td></tr>`;
+    out.innerHTML = `${f(n)}回で${f(k)}回以上当たる確率<br><span class="big">${k > n ? '0%' : pct(a)}</span><div class="table-wrap text" style="margin-top:8px"><table><tbody>${row('1回も当たらない', p === 1 ? '0%' : pct(1 - once(p, n)))}${row(`ちょうど${f(k)}回`, k > n ? '0%' : pct(exactly(p, n, k)))}${row('平均で当たる回数', `${(n * p).toLocaleString('ja-JP', { maximumFractionDigits: 2 })}回`)}${row('1回以上当たる確率が50%', `${f(tries(p, 0.5))}回`)}${row('同じく90%', `${f(tries(p, 0.9))}回`)}${row('同じく99%', `${f(tries(p, 0.99))}回`)}</tbody></table></div>`;
+  } catch (e) { showError(out, e.message); }
+}
+root.addEventListener('input', run); root.addEventListener('change', run);
+run();
+</script>

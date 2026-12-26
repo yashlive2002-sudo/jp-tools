@@ -1,0 +1,87 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="car">軽自動車</button>
+    <button type="button" role="tab" data-tab="bike">バイク・原付</button>
+  </div>
+  <div data-panel="car">
+    <div class="row"><label>種類 <select id="type"></select></label></div>
+    <div class="row"><label>初度検査年月 <select id="y"></select></label> <select id="m" aria-label="初度検査の月"></select></div>
+    <p class="small">車検証の「初度検査年月」です。中古車は、買った日ではなく最初に登録された年月を選びます。</p>
+    <div class="row"><label>燃料 <select id="fuel"><option value="gas">ガソリン・軽油</option><option value="hv">ガソリンハイブリッド</option><option value="ev">電気・プラグインハイブリッドなど</option></select></label></div>
+  </div>
+  <div data-panel="bike"><div class="row"><label>種類 <select id="bike" style="max-width:100%"></select></label></div></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p><strong>軽自動車税</strong>（2026年3月までの名前は「軽自動車税 種別割」）の1年分の額を、車の種類と初度検査の年月から計算します。登録から13年を過ぎて高くなる年度もわかります。</p>
+
+<h2>軽自動車の税額（1年分）</h2>
+<!--gen:kei-table-->
+<ul>
+  <li><strong>13年を過ぎた車</strong>の高い税額は、電気・天然ガス・メタノールの車と、ガソリンハイブリッドの車にはかかりません</li>
+  <li>黒ナンバーの営業用は、乗用が6,900円、貨物が3,800円です（2015年4月からの車）</li>
+</ul>
+
+<h2>バイク・原付の税額（1年分）</h2>
+<!--gen:kei-bike-->
+<p>バイクには、古くなると高くなるしくみはありません。</p>
+
+<h2>13年を過ぎて高くなるのはいつ？</h2>
+<!--gen:kei-juka-->
+<p>初度検査が4月から翌年3月までの車は、同じ年度に高くなります。乗用（自家用）なら、10,800円が12,900円になり、年2,100円の増加です。</p>
+
+<h2>いつ、だれが払う？</h2>
+<ul>
+  <li>毎年<strong>4月1日</strong>に持っている（登録されている）人に、1年分がかかります</li>
+  <li>4月2日以後に手放しても、<strong>月割りで戻ることはありません</strong>。逆に、4月2日以後に買えば、その年度はかかりません</li>
+  <li>納付書は、多くの市区町村で5月に届きます</li>
+</ul>
+
+<h2>電気自動車などの軽減</h2>
+<p>電気、燃料電池、プラグインハイブリッド、一定の天然ガスの軽自動車は、2028年3月までに新しく登録すると、<strong>次の年度の1回だけ</strong>約75%安くなります。乗用（自家用）なら10,800円が2,700円です。その次の年度からは、ふつうの額に戻ります。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>市区町村によって額は違いますか？</dt>
+  <dd>このページの額は、東京都中野区と兵庫県西宮市で同じ、標準の税額です。市区町村は条例で額を変えられるので、お住まいの市区町村のページでも確かめてください。</dd>
+  <dt>乗っていないバイクにもかかりますか？</dt>
+  <dd>廃車の手続きをするまでかかります。使わない車やバイクは、3月中に手続きを済ませると、次の年度の分がかかりません。</dd>
+  <dt>車検のとき、納税証明書は必要ですか？</dt>
+  <dd>納付の状況は電子的に確認できるので、軽自動車では原則いりません。納めたばかりのときなど、まだ記録に反映されていない場合は必要になることがあります。</dd>
+  <dt>障害のある人は免除されますか？</dt>
+  <dd>条件に合えば減額や免除（減免）の制度があります。申請の期限があるので、市区町村の窓口に早めに確かめてください。</dd>
+  <dt>普通車の自動車税も計算できますか？</dt>
+  <dd>このツールは軽自動車とバイクだけです。普通車は都道府県の税金で、排気量で額が決まります。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul>
+  <li><a href="https://www.nishi.or.jp/kurashi/shizei/keijidoshazei/zeiritsu.html">西宮市 軽自動車税の税率について</a>（2026年10月9日更新）</li>
+  <li><a href="https://www.city.tokyo-nakano.lg.jp/kurashi/zeikin/keijidosyazei/keijidosyazei.html">中野区 軽自動車税</a>（2026年9月30日更新）</li>
+</ul>
+
+<script type="module">
+import { kei, heavyYear, CARS, BIKES, fiscal } from '{{base}}assets/js/lib/kei.js';
+import { $, yen, showError, tabs } from '{{base}}assets/js/ui.js';
+const root = $('#tool'), out = $('#out'), now = new Date(), fy = fiscal(now.getFullYear(), now.getMonth() + 1);
+const era = (y) => (y >= 2019 ? `令和${y - 2018 === 1 ? '元' : y - 2018}` : y >= 1989 ? `平成${y - 1988 === 1 ? '元' : y - 1988}` : `昭和${y - 1925}`);
+$('#type').innerHTML = Object.entries(CARS).map(([k, c]) => `<option value="${k}">${c[4]}</option>`).join('');
+$('#bike').innerHTML = Object.entries(BIKES).map(([k, c]) => `<option value="${k}">${c[1]}</option>`).join('');
+$('#y').innerHTML = Array.from({ length: now.getFullYear() - 1989 + 1 }, (_, i) => now.getFullYear() - i).map((y) => `<option value="${y}"${y === 2018 ? ' selected' : ''}>${y}年（${era(y)}）</option>`).join('');
+$('#m').innerHTML = Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}"${i === 5 ? ' selected' : ''}>${i + 1}月</option>`).join('');
+const WHY = { none: 'まだかからない', green: '軽減あり', heavy: '13年を過ぎた車', old: '', normal: '' };
+let mode = 'car';
+tabs(root);
+function run() {
+  try {
+    if (mode === 'bike') { const b = BIKES[$('#bike').value]; out.innerHTML = `1年 <span class="big">${yen(b[0])}</span><br><span class="small">毎年4月1日に持っている人にかかります。</span>`; return; }
+    const o = { type: $('#type').value, y: Number($('#y').value), m: Number($('#m').value), fuel: $('#fuel').value };
+    const list = [fy, fy + 1, fy + 2].map((year) => ({ year, ...kei({ ...o, year }) })), h = heavyYear(o.y, o.m);
+    const head = list[0].kind === 'none' ? list[1] : list[0];
+    out.innerHTML = `${head.year}年度 <span class="big">${yen(head.tax)}</span><div class="table-wrap text" style="margin-top:8px"><table><thead><tr><th>年度</th><th>税額</th></tr></thead><tbody>${list.map((v) => `<tr><th>${v.year}年度</th><td>${yen(v.tax)}${WHY[v.kind] ? `（${WHY[v.kind]}）` : ''}</td></tr>`).join('')}</tbody></table></div>${o.fuel !== 'gas' ? '<p>この燃料の車は、13年を過ぎても高くなりません。</p>' : h > fy ? `<p><strong>${h}年度</strong>（${h}年4月）から、13年を過ぎた車として <strong>${yen(CARS[o.type][2])}</strong> になります。</p>` : `<p>${h}年度から、13年を過ぎた車の税額になっています。</p>`}`;
+  } catch (e) { showError(out, e.message); }
+}
+root.addEventListener('input', run);
+root.addEventListener('click', (e) => { if (e.target.dataset.tab) { mode = e.target.dataset.tab; run(); } });
+run();
+</script>

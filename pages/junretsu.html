@@ -1,0 +1,53 @@
+<section class="tool" id="tool">
+  <div class="row"><label>n（全部の数） <input type="number" id="n" inputmode="numeric" min="0" max="1000" value="5" style="width:5.5em"></label></div>
+  <div class="row"><label>r（選ぶ数） <input type="number" id="r" inputmode="numeric" min="0" max="1000" value="2" style="width:5.5em"></label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p><strong>順列（nPr）</strong>と<strong>組合せ（nCr）</strong>を一度に計算します。同じものを何回選んでもよい場合、階乗、円順列にも対応し、20桁までは1の位まで正確に表示します。</p>
+
+<h2>どれを使えばいい？</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th>場面</th><th>使うもの</th></tr></thead>
+  <tbody><tr><td>5人から委員長と副委員長を選ぶ（順番に意味がある）</td><td>順列 5P2 ＝ 20通り</td></tr><tr><td>5人から当番を2人選ぶ（順番は関係ない）</td><td>組合せ 5C2 ＝ 10通り</td></tr><tr><td>0〜9の数字で4桁の暗証番号を作る</td><td>重複順列 10の4乗 ＝ 10,000通り</td></tr><tr><td>3種類のケーキから5個選ぶ（同じものもよい）</td><td>重複組合せ 3H5 ＝ 21通り</td></tr><tr><td>5人が丸いテーブルに座る</td><td>円順列 4! ＝ 24通り</td></tr></tbody>
+</table></div>
+<p>迷ったら「選んだものを並べかえたら、別のものになるか」を考えます。別になるなら順列、同じなら組合せです。</p>
+
+<h2>公式</h2>
+<ul>
+  <li>順列：nPr ＝ n ×（n − 1）× … を r 個かける。5P2 ＝ 5 × 4 ＝ 20</li>
+  <li>組合せ：nCr ＝ nPr ÷ r!。5C2 ＝ 20 ÷（2 × 1）＝ 10</li>
+  <li>重複組合せ：nHr ＝（n + r − 1）C r</li>
+</ul>
+
+<h2>組合せ（nCr）の表</h2>
+<!--gen:junretsu-table-->
+
+<h2>階乗（n!）の表</h2>
+<!--gen:junretsu-fact-->
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>0! はいくつですか？</dt>
+  <dd>1です。何も並べない並べ方が1通りある、と考えます。</dd>
+  <dt>43個の数字から6個を選ぶくじは何通りですか？</dt>
+  <dd>43C6 ＝ 6,096,454通りです。1口で全部当たる確率は、約610万分の1になります。</dd>
+  <dt>総当たり戦の試合の数も出せますか？</dt>
+  <dd>n チームが1回ずつ当たる試合の数は nC2 です。6チームなら 6C2 ＝ 15試合になります。</dd>
+  <dt>確率の計算もできますか？</dt>
+  <dd>くじやガチャを何回も引くときに当たる確率は、<a href="{{base}}kakuritsu/">確率の計算</a>で出せます。</dd>
+</dl>
+
+<script type="module">
+import { perm, comb, permRep, combRep, fact, circle, text } from '{{base}}assets/js/lib/junretsu.js';
+import { $, num, showError } from '{{base}}assets/js/ui.js';
+const root = $('#tool'), out = $('#out');
+function run() {
+  try {
+    const n = num($('#n').value), r = num($('#r').value), row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`, p = perm(n, r), c = comb(n, r);
+    out.innerHTML = `組合せ ${n}C${r} ＝ <span class="big">${text(c)}通り</span><br>順列 ${n}P${r} ＝ <strong style="font-size:1.25rem">${text(p)}通り</strong>${r > n ? '<br><span class="small">選ぶ数が全部の数より多いので、選び方はありません（0通り）。</span>' : ''}<div class="table-wrap text" style="margin-top:8px"><table><tbody>${row('同じものを選べる順列', `${text(permRep(n, r))}通り`)}${row('同じものを選べる組合せ', `${text(combRep(n, r))}通り`)}${row(`階乗 ${n}!`, text(fact(n)))}${n >= 1 ? row(`${n}個の円順列`, `${text(circle(n))}通り`) : ''}</tbody></table></div>`;
+  } catch (e) { showError(out, e.message); }
+}
+root.addEventListener('input', run);
+run();
+</script>
