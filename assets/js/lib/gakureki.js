@@ -11,7 +11,7 @@ export function entryYear(y, m, d) {
 }
 const pt = (year, month) => { const w = toWareki(year, month, 1); return { year, month, wareki: `${w.era}${formatEraYear(w.year)}年` }; };
 
-/** wait は入学までに空いた年数（浪人など）、repeat は長くかかった年数（留年・休学）、grad は大学院の年数（0・2・5）。 */
+/** wait は入学までに空いた年数（浪人など）、repeat は長くかかった年数（留年・休学）、grad は大学院の年数（4年制の後は0・2・5。6年制の後は0以外なら博士の4年）。 */
 export function gakureki({ y, m, d, course = 'univ', wait = 0, repeat = 0, grad = 0 }) {
   if (!(course in COURSES)) throw new Error('進学先を選んでください');
   for (const [v, name] of [[wait, '入学までの年数'], [repeat, '長くかかった年数']]) if (!Number.isInteger(v) || v < 0 || v > 10) throw new Error(`${name}は0〜10の整数で入れてください`);
@@ -24,6 +24,8 @@ export function gakureki({ y, m, d, course = 'univ', wait = 0, repeat = 0, grad 
     next = add('高等学校', next, 3);
     if (course !== 'none') next = add(COURSES[course][0], next + wait, COURSES[course][1] + repeat);
   }
-  if (grad && course.startsWith('univ')) next = add(grad === 5 ? '大学院（修士・博士）' : '大学院（修士）', next, grad, '修了');
+  // 6年制（医・歯・薬・獣医）の卒業後は、修士課程を通らず4年の博士課程に進む。
+  if (grad && course === 'univ6') next = add('大学院（博士）', next, 4, '修了');
+  else if (grad && course === 'univ') next = add(grad === 5 ? '大学院（修士・博士）' : '大学院（修士）', next, grad, '修了');
   return { entry: e, rows, last: next };
 }
