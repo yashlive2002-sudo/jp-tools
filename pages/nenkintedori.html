@@ -1,0 +1,65 @@
+<section class="tool">
+  <div class="row"><label>年金の額（1年・額面） <input type="number" id="nen" inputmode="decimal" min="0" step="any" value="200" style="width:6em"> 万円</label></div>
+  <div class="row"><label>年齢 <select id="age"><option value="young">65〜74歳（国民健康保険）</option><option value="old">75歳以上（後期高齢者医療）</option></select></label></div>
+  <div class="row"><label>世帯 <select id="who"><option value="1">1人暮らし</option><option value="2">夫婦2人</option></select></label></div>
+  <div id="sp" hidden>
+    <div class="row"><label>配偶者の年金（1年） <input type="number" id="nen2" inputmode="decimal" min="0" step="any" value="80" style="width:6em"> 万円</label></div>
+    <div class="row" id="r70"><label><input type="checkbox" id="s70"> 夫婦とも70歳以上</label></div>
+    <p class="small">夫婦は、2人とも同じ年代（65〜74歳か75歳以上）の場合の計算です。</p>
+  </div>
+  <div class="row"><label>住んでいる所 <select id="city"><option value="nakano">東京都中野区</option><option value="nishinomiya">兵庫県西宮市</option></select></label></div>
+  <p class="small">ほかの市区町村の人は、近いほうを選ぶと大まかな目安になります。</p>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>65歳以上で<strong>年金だけで暮らす人の手取り</strong>を計算します。年金からは、介護保険料、健康保険の保険料、所得税、住民税が引かれます。2026年度の保険料と2026年分の税金で、毎年同じ額の年金を受け取る場合の目安です。</p>
+
+<h2>手取りの早見表（1人暮らし・中野区）</h2>
+<!--gen:nenkintedori-table-->
+
+<h2>夫婦2人の早見表（65〜74歳・中野区）</h2>
+<!--gen:nenkintedori-fufu-->
+
+<h2>年金から引かれるもの</h2>
+<ul>
+  <li><strong>介護保険料</strong>：65歳から1人ずつ。<a href="{{base}}kaigohoken/">段階ごとに年額が決まる</a></li>
+  <li><strong>健康保険の保険料</strong>：74歳までは<a href="{{base}}kokuho/">国民健康保険</a>（世帯主がまとめて払う）、75歳からは<a href="{{base}}kouki/">後期高齢者医療</a>（1人ずつ）</li>
+  <li><strong>所得税・住民税</strong>：65歳以上は、年金が年110万円までなら所得が0円。くわしくは<a href="{{base}}nenkinzei/">年金の税金の計算</a></li>
+</ul>
+
+<h2>年金が155万円を超えると、手取りが減ることがある</h2>
+<!--gen:nenkintedori-kabe-->
+<p>1人暮らしで年金が155万円を超えると、住民税がかかり、介護保険料の段階も上がります。境目の近くでは、年金が少し多い人のほうが、手取りが少なくなることがあります。年金を遅らせて増やす前に、<a href="{{base}}nenkin/">受け取り始める年齢の比較</a>とあわせて確かめてください。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>1回に振り込まれる額はいくらですか？</dt>
+  <dd>年金は偶数月の15日に、2か月分がまとめて振り込まれます。結果の「1回の振込」は、1年の手取りを6で割った平均です。保険料や税金は年度の途中で変わるので、実際の額は月によって違います。</dd>
+  <dt>給料もある人は計算できますか？</dt>
+  <dd>このツールは年金だけの人向けです。給料がある人は、<a href="{{base}}nenkinzei/">年金の税金の計算</a>に給料と社会保険料を入れてください。</dd>
+  <dt>夫婦で年代が違うときは？</dt>
+  <dd>74歳までの人は国民健康保険、75歳以上の人は後期高齢者医療の計算で、1人ずつ出してください。</dd>
+  <dt>子どもの健康保険の扶養に入っていたら？</dt>
+  <dd>75歳になるまでは、健康保険の保険料がかからないので、手取りは結果の「健康保険」の分だけ多くなります（税金は少し増えることがあります）。</dd>
+  <dt>遺族年金や障害年金は？</dt>
+  <dd>税金がかからず、保険料の計算にも入りません。このツールの年金の額には入れず、手取りにそのまま足してください。</dd>
+</dl>
+<p class="small">計算の根拠：中野区・西宮市の2026年度の介護保険料、国民健康保険料、後期高齢者医療の保険料、国税庁の2026年分の所得税、住民税の計算（それぞれの計算ツールのページに出典があります）。2026年12月確認。医療費控除や生命保険料控除などは入れていません。</p>
+
+<script type="module">
+import { nenkinTedori } from '{{base}}assets/js/lib/nenkintedori.js';
+import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out'), man = (s) => ($(s).value.trim() === '' ? 0 : Math.round(num($(s).value) * 10000));
+function run() {
+  const two = $('#who').value === '2', age = $('#age').value; $('#sp').hidden = !two; $('#r70').hidden = age === 'old';
+  try {
+    const r = nenkinTedori({ pension: man('#nen'), spouse: two ? man('#nen2') : null, age, spouse70: $('#s70').checked, me70: $('#s70').checked, city: $('#city').value });
+    if (!r.pension) { out.textContent = '年金の額を入れると、ここに手取りが出ます。'; return; }
+    const row = (k, key) => `<tr><th>${k}</th>${two ? r.people.map((p) => `<td>${yen(p[key])}</td>`).join('') : `<td>${yen(r[key])}</td>`}</tr>`;
+    out.innerHTML = `1か月の手取り <span class="big">約${yen(Math.round(r.net / 12))}</span><br>1年で <strong>約${yen(r.net)}</strong>（年金の${Math.round((r.net / r.pension) * 100)}%）<br>1回の振込（2か月分） 約${yen(Math.round(r.net / 6))}` +
+      `<div class="table-wrap" style="margin-top:8px"><table>${two ? '<thead><tr><th>1年分</th><th>本人</th><th>配偶者</th></tr></thead>' : ''}<tbody>${row('年金', 'pension')}${row('介護保険料', 'kaigo')}${row('健康保険', 'iryo')}${row('所得税', 'tax')}${row('住民税', 'jumin')}${row('手取り', 'net')}</tbody></table></div>${two && age === 'young' ? '<p class="small" style="margin:6px 0 0">国民健康保険は、2人分を世帯主（本人）が払う計算です。</p>' : ''}`;
+  } catch (e) { showError(out, e.message); }
+}
+document.querySelector('.tool').addEventListener('input', run);
+run();
+</script>

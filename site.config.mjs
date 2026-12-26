@@ -26,6 +26,8 @@ export const categories = [
 // 書いていないツールは、同じカテゴリから自動で選ばれる。
 // トップページの検索にだけ使う言葉（題名や説明にない言い方）。ツールを足したら必ず書く。
 export const keywords = {
+  nenkintedori: '年金 手取り 天引き 振込額 介護保険料 国民健康保険 後期高齢者 所得税 住民税 夫婦 一人暮らし 老後',
+  jifu: '児童扶養手当 ひとり親 母子家庭 父子家庭 シングルマザー 離婚 養育費 所得制限 全部支給 一部支給',
   kaigohoken: '介護保険料 65歳以上 第1号被保険者 段階 年金 天引き 所得段階 中野区 西宮市',
   kotei: '固定資産税 都市計画税 土地 家屋 評価額 新築 マンション 一戸建て 更地 空き家 路線価',
   jido: '児童手当 子ども手当 第3子 3万円 いくら いつまで 高校生 支給日 総額 子育て',
@@ -158,14 +160,16 @@ export const keywords = {
 };
 
 // 入力をリンクにするボタンを出さないツール。名前やパスワードなど、他人に渡すと困る入力や長い文章が入るもの。
-export const noShare = ['kaigohoken', 'jido', 'hikazei', 'ninshin', 'ryoshu', 'taisen', 'touban', 'bingo', 'sekigae', 'amida', 'password', 'qr', 'kuji', 'mojisu', 'romaji', 'seiri', 'sabun', 'speech', 'zenhan'];
+export const noShare = ['jifu', 'kaigohoken', 'jido', 'hikazei', 'ninshin', 'ryoshu', 'taisen', 'touban', 'bingo', 'sekigae', 'amida', 'password', 'qr', 'kuji', 'mojisu', 'romaji', 'seiri', 'sabun', 'speech', 'zenhan'];
 
 export const related = {
-  kaigohoken: ['kouki', 'nenkinzei', 'hikazei', 'kokuho', 'kaigo'],
+  nenkintedori: ['nenkinzei', 'kaigohoken', 'kouki', 'kokuho', 'nenkingaku'],
+  jifu: ['jido', 'hikazei', 'baito', 'juminzei'],
+  kaigohoken: ['kouki', 'nenkinzei', 'hikazei', 'kokuho', 'kaigo', 'nenkintedori'],
   kotei: ['loan', 'jutaku', 'fudosan', 'tsubo', 'kariire'],
-  jido: ['ikuji', 'tsumitate', 'gakureki', 'ninshin', 'kakei'],
-  hikazei: ['juminzei', 'kabe', 'kogaku', 'kokuho', 'nenkinzei', 'kaigohoken'],
-  kouki: ['kokuho', 'madoguchi', 'nenkinzei', 'kogaku', 'nenkingaku', 'kaigohoken'],
+  jido: ['ikuji', 'tsumitate', 'gakureki', 'ninshin', 'kakei', 'jifu'],
+  hikazei: ['juminzei', 'kabe', 'kogaku', 'kokuho', 'nenkinzei', 'kaigohoken', 'jifu'],
+  kouki: ['kokuho', 'madoguchi', 'nenkinzei', 'kogaku', 'nenkingaku', 'kaigohoken', 'nenkintedori'],
   kokuho: ['kokunen', 'jigyo', 'kabe', 'shitsugyo', 'nenshu', 'taishoku', 'kouki', 'hikazei', 'kaigohoken'],
   kariire: ['loan', 'jutaku', 'kuriage', 'nenshu', 'chintai', 'kotei'],
   ninshin: ['sankyu', 'ikuji', 'days', 'iryohi', 'age', 'jido'],
@@ -192,7 +196,7 @@ export const related = {
   kami: ['aspect', 'tani', 'hiritsu', 'menseki', 'calprint', 'yoshi'],
   drill: ['bunsu', 'timer', 'yakusu', 'kuji', 'calprint', 'jikanwari', 'yoshi'],
   kaigo: ['ikuji', 'shobyo', 'yukyu', 'kogaku', 'kaigohoken'],
-  baito: ['jikyu', 'jikan', 'zangyo', 'tedori', 'kabe'],
+  baito: ['jikyu', 'jikan', 'zangyo', 'tedori', 'kabe', 'jifu'],
   kabe: ['jikyu', 'baito', 'nenshu', 'juminzei', 'tedori', 'nencho', 'kokuho', 'hikazei'],
   koyokeizoku: ['zaishoku', 'nenkin', 'tedori', 'shitsugyo', 'saishushoku'],
   kyoiku: ['shitsugyo', 'taishoku', 'nenshu', 'kinzoku', 'saishushoku'],
@@ -222,7 +226,7 @@ export const related = {
   seiri: ['zenhan', 'mojisu', 'romaji', 'sabun', 'heikin', 'password'],
   iro: ['shinsu', 'qr', 'hiritsu', 'percent', 'aspect'],
   shotokuzei: ['nenshu', 'jigyo', 'nenkinzei', 'iryohi', 'nencho', 'tsukin'],
-  nenkinzei: ['nenkingaku', 'zaishoku', 'shotokuzei', 'izoku', 'madoguchi', 'kouki', 'hikazei', 'kaigohoken'],
+  nenkinzei: ['nenkingaku', 'zaishoku', 'shotokuzei', 'izoku', 'madoguchi', 'kouki', 'hikazei', 'kaigohoken', 'nenkintedori'],
   risoku: ['tsumitate', 'kabu', 'percent', 'loan', 'ribo'],
   menseki: ['tsubo', 'tani', 'hiritsu', 'shaku', 'kenpei', 'kami', 'naiso'],
   hiritsu: ['percent', 'menseki', 'yakusu', 'tani', 'bunsu', 'aspect', 'kami', 'anbun', 'kishaku'],
@@ -245,7 +249,7 @@ export const related = {
   gensen: ['genka', 'shohizei', 'iryohi', 'inshi', 'jigyo', 'ryoshu'],
   genka: ['gensen', 'shohizei', 'nenpi', 'inshi', 'jigyo'],
   fudosan: ['inshi', 'sozoku', 'loan', 'tsubo', 'kenpei', 'kotei'],
-  nenkingaku: ['nenkin', 'zaishoku', 'nenshu', 'kokunen', 'nenkinzei', 'koyokeizoku', 'kouki'],
+  nenkingaku: ['nenkin', 'zaishoku', 'nenshu', 'kokunen', 'nenkinzei', 'koyokeizoku', 'kouki', 'nenkintedori'],
   sozoku: ['zoyo', 'izoku', 'taishoku', 'fudosan', 'entai', 'hoyo'],
   zoyo: ['sozoku', 'tsumitate', 'loan', 'furusato', 'kabu'],
   inshi: ['shohizei', 'loan', 'fudosan', 'sozoku', 'percent', 'kanjisu', 'ryoshu'],
@@ -256,14 +260,14 @@ export const related = {
   hensachi: ['heikin', 'percent', 'wareki', 'mojisu', 'drill', 'seiseki'],
   shoyo: ['tedori', 'nenshu', 'furusato', 'tsumitate', 'jikyu'],
   tedori: ['shoyo', 'nenshu', 'juminzei', 'zangyo', 'jikyu', 'furusato', 'shobyo', 'kakei', 'jitan', 'kabe', 'tsukin'],
-  juminzei: ['nenshu', 'furusato', 'tedori', 'kabe', 'taishoku', 'hikazei'],
+  juminzei: ['nenshu', 'furusato', 'tedori', 'kabe', 'taishoku', 'hikazei', 'jifu'],
   nenshu: ['juminzei', 'furusato', 'tedori', 'shoyo', 'loan', 'jikyu', 'taishoku', 'kabe', 'tsukin', 'kariire'],
   zangyo: ['tedori', 'jikan', 'jikyu', 'yukyu', 'nenshu'],
   jikyu: ['tedori', 'nenshu', 'jikan', 'zangyo', 'yukyu', 'baito', 'kabe'],
   yukyu: ['zangyo', 'eigyobi', 'shitsugyo', 'taishoku', 'kinzoku', 'calendar', 'baito', 'kaigo'],
   taishoku: ['shitsugyo', 'nenkingaku', 'tsumitate', 'sozoku', 'kinzoku', 'kyoiku', 'saishushoku', 'kokuho'],
   furusato: ['nenshu', 'juminzei', 'iryohi', 'tedori', 'taishoku', 'nencho'],
-  nenkin: ['nenkingaku', 'zaishoku', 'taishoku', 'kokunen', 'kakyu', 'koyokeizoku'],
+  nenkin: ['nenkingaku', 'zaishoku', 'taishoku', 'kokunen', 'kakyu', 'koyokeizoku', 'nenkintedori'],
   shitsugyo: ['taishoku', 'shobyo', 'yukyu', 'nenkin', 'kokunen', 'kyoiku', 'saishushoku', 'kokuho'],
   ikuji: ['sankyu', 'tedori', 'shobyo', 'yukyu', 'jitan', 'kaigo', 'ninshin', 'jido'],
   shobyo: ['kogaku', 'shogai', 'shitsugyo', 'tedori', 'yukyu', 'kaigo'],
@@ -787,7 +791,7 @@ export const tools = [
     title: '年金の税金・手取り計算',
     h1: '年金にかかる税金と手取りの計算（いくらから税金がかかる？）',
     description: '年金から引かれる所得税・住民税と、1か月あたりの手取りの目安を計算します。働いた給料がある人、配偶者が70歳以上の人にも対応。65歳以上と65歳未満の違い、年金額別の税金の早見表、確定申告がいらない条件も説明します。',
-    updated: '2026-12-25',
+    updated: '2026-12-26',
   },
   {
     slug: 'risoku',
@@ -1323,6 +1327,22 @@ export const tools = [
     title: '介護保険料の計算（65歳以上）',
     h1: '65歳以上の介護保険料の計算（2026年度・段階と年額）',
     description: '65歳以上の人の介護保険料を、年金と給与の額から計算します。何段階になるか、年額とひと月の額、次の段階になる所得がわかります。中野区と西宮市の2026年度の表、ほかの市区町村の目安にも対応しています。',
+    updated: '2026-12-26',
+  },
+  {
+    slug: 'nenkintedori',
+    category: 'benefit',
+    title: '年金の手取り計算',
+    h1: '年金の手取り計算（介護保険料・健康保険・税金を引いた額）',
+    description: '65歳以上で年金だけの人の手取りを計算します。介護保険料、国民健康保険か後期高齢者医療の保険料、所得税、住民税を引いて、1か月と1年の額、1回の振込額がわかります。夫婦2人の計算と早見表つきです。',
+    updated: '2026-12-26',
+  },
+  {
+    slug: 'jifu',
+    category: 'benefit',
+    title: '児童扶養手当の計算',
+    h1: '児童扶養手当の計算（年収・子どもの人数・養育費から）',
+    description: 'ひとり親の家庭などが受け取る児童扶養手当の月額を、年収と子どもの人数から計算します。全部支給と一部支給の年収の境目、養育費があるとき、実家で同居するときの判定、2026年度の早見表も確認できます。',
     updated: '2026-12-26',
   },
 ];
