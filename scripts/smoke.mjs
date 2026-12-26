@@ -480,6 +480,8 @@ const scenarios = {
   nenpi: async (pg) => { await pg.fill('#people', '4'); await pg.fill('#extra', '3000'); return '1人あたり 1,284円'; },
   'nenpi#commute': async (pg) => { await pg.click('[data-tab="commute"]'); return '月 7,300円'; },
   'nenpi#economy': async (pg) => { await pg.click('[data-tab="economy"]'); return '燃費 15 km/L'; },
+  'hensachi#paste': async (pg) => { await pg.click('[data-tab="list"]'); await pg.fill('#scores', '85点\n72点\n64点'); return '平均 73.7点'; },
+  'hiritsu#paste': async (pg) => { await pg.click('[data-tab="simple"]'); await pg.fill('#list', '1,920：1,080'); return '16：9'; },
   hensachi: async (pg) => { await pg.fill('#n', '1000'); return '偏差値 58.0上から約21.2%の位置（目安）1,000人中 212番くらい'; },
   'hensachi#need': async (pg) => { await pg.click('[data-tab="need"]'); return '75.0点'; },
   'hensachi#list': async (pg) => { await pg.click('[data-tab="list"]'); return '平均 69.0点'; },
