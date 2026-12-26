@@ -8,6 +8,15 @@
   <div class="row"><label><input type="checkbox" id="officer"> 役員・公務員・議員としての退職金（勤続5年以下のとき計算が変わります）</label></div>
   <div class="row"><label><input type="checkbox" id="disability"> 障害者になったことが直接の原因の退職</label></div>
   <div class="row"><label><input type="checkbox" id="past"> 前の年までに、退職金やiDeCo・企業型DCの一時金を受け取ったことがある</label></div>
+  <div class="row"><label><input type="checkbox" id="same"> 同じ年に、もう1か所からも受け取る（企業年金・iDeCoの一時金など）</label></div>
+  <div id="same-box" hidden>
+    <p><strong>1か所目</strong>（上の退職金）の期間</p>
+    <div class="row"><label>開始日 <input type="date" id="s1from"></label> <label>終了日 <input type="date" id="s1to"></label></div>
+    <p><strong>2か所目</strong></p>
+    <div class="row"><label>受け取る額（税引き前） <input type="number" id="s2man" inputmode="decimal" min="0" step="any" style="width:6.5em"> 万円</label></div>
+    <div class="row"><label>開始日 <input type="date" id="s2from"></label> <label>終了日 <input type="date" id="s2to"></label></div>
+    <p class="small">会社は入社日と退職日、iDeCo・企業型DCは掛金を払っていた期間を入れます。どちらも5年を超える場合に計算できます。</p>
+  </div>
   <div id="past-box" hidden>
     <p><strong>今回受け取るもの</strong></p>
     <div class="row"><label>種類 <select id="kind"><option value="company">会社の退職金</option><option value="dc">iDeCo・企業型DCの一時金</option></select></label> <label>受け取る年（西暦） <input type="number" id="year" inputmode="numeric" min="1970" max="2100" style="width:5.5em"></label></div>
@@ -53,6 +62,15 @@
     <tr><td>4,000万円以上</td><td>45%</td><td>4,796,000円</td></tr>
   </tbody>
 </table></div>
+
+<h2>同じ年に2か所から受け取る場合</h2>
+<p>会社の退職金と企業年金の一時金のように、同じ年に2か所以上から受け取るときは、<strong>金額を合計して1回分として計算</strong>します。控除は2回分にはなりません。</p>
+<ul>
+  <li>勤続年数は、いちばん長い期間に、<strong>それと重ならない期間だけを足して</strong>数えます（重なる期間は1回だけ）</li>
+  <li>例：A社（2017年4月〜2026年3月）から400万円、B社（2019年4月〜2026年7月）から180万円。勤続は2017年4月〜2026年7月の9年4か月で10年、控除額は400万円。課税退職所得金額は（580万円−400万円）×1/2＝<strong>90万円</strong>で、所得税等は45,945円です（国税庁 No.2735 の例）</li>
+  <li>後から支払う側は、先に引かれた所得税を差し引いて源泉徴収します。先に受け取った所の「退職所得の源泉徴収票」を添えて、「退職所得の受給に関する申告書」を出します</li>
+  <li>どちらかが勤続5年以下の場合や、役員等の退職金がある場合は、計算が変わります（国税庁 No.2741）</li>
+</ul>
 
 <h2>前に退職金やiDeCoの一時金を受け取ったことがある場合</h2>
 <p>前に受け取ったときの勤続（加入）期間と、今回の期間が重なっていると、重なった年数の分だけ退職所得控除額が少なくなります。対象になるのは、次の期間内に前の退職金・一時金を受け取った場合です。</p>
@@ -125,25 +143,30 @@ const intOf = (s) => ($(s).value.trim() === '' ? NaN : num($(s).value));
 $('#year').value = new Date().getFullYear();
 function run() {
   const on = $('#past').checked;
-  $('#past-box').hidden = !on; $('#ym-row').hidden = on; $('#ym-note').hidden = on;
+  const two = $('#same').checked;
+  $('#past-box').hidden = !on; $('#same-box').hidden = !two; $('#ym-row').hidden = on || two; $('#ym-note').hidden = on || two;
   try {
     const past = on ? {
       kind: $('#kind').value, year: intOf('#year'), start: $('#from').value, end: $('#to').value,
       prev: { kind: $('#pkind').value, year: intOf('#pyear'), start: $('#pfrom').value, end: $('#pto').value, amount: Math.round(intOf('#pman') * 10000) },
     } : undefined;
+    const same = two ? {
+      start: $('#s1from').value, end: $('#s1to').value,
+      other: { amount: Math.round(intOf('#s2man') * 10000), start: $('#s2from').value, end: $('#s2to').value },
+    } : undefined;
     const r = taishokuPlan({
-      amount: Math.round(num($('#man').value) * 10000), years: on ? 0 : v('#years'), months: on ? 0 : v('#months'),
-      officer: $('#officer').checked, disability: $('#disability').checked, past,
+      amount: Math.round(num($('#man').value) * 10000), years: on || two ? 0 : v('#years'), months: on || two ? 0 : v('#months'),
+      officer: $('#officer').checked, disability: $('#disability').checked, past, same,
     });
     const half = r.type === 'officer' ? '勤続5年以下の役員等のため、2分の1にしません' : r.type === 'short' && r.amount - r.kojo > 3000000 ? '勤続5年以下のため、300万円を超える部分は2分の1にしません' : '控除を引いた残りの2分の1';
     const row = (k, val, note = '') => `<tr><th>${k}${note ? `<br><span class="small">${note}</span>` : ''}</th><td>${val}</td></tr>`;
-    out.innerHTML = `<span class="big">手取り ${yen(r.tedori)}</span><br>${r.tax ? `税金の合計 ${yen(r.tax)}` : '退職所得控除の範囲内なので、税金はかかりません'}` +
+    out.innerHTML = `<span class="big">手取り ${yen(r.tedori)}</span><br>${two ? `2か所の合計 ${yen(r.amount)} に対する計算です。<br>` : ''}${r.tax ? `税金の合計 ${yen(r.tax)}` : '退職所得控除の範囲内なので、税金はかかりません'}` +
       `<div class="table-wrap" style="margin-top:8px"><table><tbody>` +
       row('退職所得控除額', yen(r.kojo), `勤続${r.n}年で計算${r.adjust?.deduct ? `。重複する${r.adjust.years}年分（${yen(r.adjust.deduct)}）を引いた額` : ''}`) +
       row('課税退職所得金額', yen(r.kazei), half) +
       row('所得税・復興特別所得税', yen(r.shotokuzei)) +
       row('住民税', yen(r.jumin.total), `市町村民税${yen(r.jumin.shi)}・道府県民税${yen(r.jumin.ken)}`) +
-      `</tbody></table></div>` + note(r.adjust) + `<p class="small">「退職所得の受給に関する申告書」を出さないと、所得税等はいったん${yen(r.noForm)}（20.42％）引かれます。</p>`;
+      `</tbody></table></div>` + note(r.adjust) + (r.near ? '<p class="small">離れた期間の日数の数え方で、勤続年数が1年変わる可能性があります。支払う会社か税務署で確認してください。</p>' : '') + `<p class="small">「退職所得の受給に関する申告書」を出さないと、所得税等はいったん${yen(r.noForm)}（20.42％）引かれます。</p>`;
   } catch (e) { showError(out, e.message); }
 }
 function note(a) {

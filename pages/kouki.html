@@ -10,8 +10,9 @@
   <p class="small">遺族年金・障害年金は入れません。税金や保険料が引かれる前の額を入れます。</p>
   <div class="row"><label>本人の給与の年収 <input type="number" id="pay" inputmode="decimal" placeholder="0" min="0" step="any" style="width:7em"> 万円</label></div>
   <div class="row"><label>本人のほかの所得 <input type="number" id="oth" inputmode="decimal" placeholder="0" min="0" step="any" style="width:6em"> 万円</label></div>
-  <div class="row"><label>同じ世帯の家族 <select id="who"><option value="none">いない・住民票の世帯が別</option><option value="spouse">75歳以上の配偶者がいる</option><option value="head">世帯主は75歳未満の家族</option></select></label></div>
+  <div class="row"><label>同じ世帯の家族 <select id="who"><option value="none">いない・住民票の世帯が別</option><option value="spouse">75歳以上の配偶者がいる</option><option value="head">世帯主は後期高齢者医療に入っていない家族</option></select></label></div>
   <div id="fam" hidden>
+    <div class="row" id="head-row"><label>世帯主の年齢 <select id="hage"><option value="senior">65歳以上（75歳以上も含む）</option><option value="adult">64歳以下</option></select></label></div>
     <div class="row"><label>その人の年金の年収 <input type="number" id="nen2" inputmode="decimal" placeholder="0" min="0" step="any" style="width:7em"> 万円</label></div>
     <div class="row"><label>その人の給与の年収 <input type="number" id="pay2" inputmode="decimal" placeholder="0" min="0" step="any" style="width:7em"> 万円</label></div>
   </div>
@@ -52,7 +53,7 @@
   <li>65歳以上の年金は、110万円を引いた所得から、さらに15万円を引いて判定します。1人暮らしで年金だけなら、<strong>168万円までが7割軽減</strong>です</li>
   <li>給与や年金の収入がある人が2人以上いる世帯は、2人目から1人につき10万円を足した額で判定します</li>
   <li>7割軽減の人の医療分は、2026・2027年度だけ7.2割軽減です</li>
-  <li><strong>世帯主の所得も判定に入ります</strong>。子どもが世帯主で収入が多いと、本人の年金が少なくても軽減されないことがあります</li>
+  <li><strong>世帯主の所得も判定に入ります</strong>。子どもが世帯主で収入が多いと、本人の年金が少なくても軽減されないことがあります。世帯主が65歳以上なら、年金の所得の計算と15万円を引く扱いは本人と同じです</li>
 </ul>
 
 <h2>会社の健康保険の扶養だった人</h2>
@@ -78,12 +79,12 @@ import { kouki, PREFS } from '{{base}}assets/js/lib/kouki.js';
 import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
 const out = $('#out'), v0 = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value)), man = (s) => Math.round(v0(s) * 10000);
 function run() {
-  const pref = $('#pref').value, who = $('#who').value; $('#own').hidden = pref !== 'own'; $('#fam').hidden = who === 'none';
+  const pref = $('#pref').value, who = $('#who').value; $('#own').hidden = pref !== 'own'; $('#fam').hidden = who === 'none'; $('#head-row').hidden = who !== 'head';
   try {
     const rates = pref === 'own' ? { iryo: [v0('#r1'), v0('#k1')], kodomo: [v0('#r2'), v0('#k2')] } : PREFS[pref];
     if (pref === 'own' && !rates.iryo[1]) { out.textContent = '率と均等割を入れると、ここに保険料が出ます。'; return; }
     const other = { pension: man('#nen2'), salary: man('#pay2') }, year = Number($('#year').value);
-    const r = kouki({ me: { pension: man('#nen'), salary: man('#pay'), other: man('#oth') }, spouse: who === 'spouse' ? other : null, head: who === 'head' ? { ...other, age: 'adult' } : null, rates, dependent: $('#dep').checked, year });
+    const r = kouki({ me: { pension: man('#nen'), salary: man('#pay'), other: man('#oth') }, spouse: who === 'spouse' ? other : null, head: who === 'head' ? { ...other, age: $('#hage').value } : null, rates, dependent: $('#dep').checked, year });
     const name = { iryo: '医療分', kodomo: '子ども分' };
     out.innerHTML = `1年で <span class="big">約${yen(r.total)}</span><br>ひと月あたり <strong>約${yen(r.month)}</strong>（本人1人分）<br>` +
       `${r.off ? `均等割は<strong>${r.off}割軽減</strong>${r.off === 7 ? '（医療分は7.2割）' : ''}` : '均等割の軽減はなし'}${r.shotokuOff ? `、所得割は${r.shotokuOff}%軽減（東京都の制度）` : ''}` +
