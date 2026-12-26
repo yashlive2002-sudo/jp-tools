@@ -44,6 +44,7 @@ import { jifu, salaryLimit as jifuLine } from '../assets/js/lib/jifu.js';
 import { byUnit, byRate } from '../assets/js/lib/bunkiten.js';
 import { seconds as sendSec, usage as gigaUse, timeText } from '../assets/js/lib/tsushin.js';
 import { solve as solve2, simplify as simpleRoot, rootText } from '../assets/js/lib/niji.js';
+import { touki } from '../assets/js/lib/touki.js';
 import { karikae } from '../assets/js/lib/karikae.js';
 import { CARS, BIKES, heavyYear } from '../assets/js/lib/kei.js';
 import { comb as nCr, fact as nFact, text as bigText } from '../assets/js/lib/junretsu.js';
@@ -363,4 +364,7 @@ export const kurashiGenerators = {
   'rokuyo-taian': () => { const by = Array.from({ length: 12 }, () => []); for (let t = Date.UTC(2027, 0, 1); t <= Date.UTC(2027, 11, 31); t += 864e5) { const d = new Date(t), w = d.getUTCDay(), h = holidayName(t); if (rokuyo(t) === '大安' && (w === 0 || w === 6 || h)) by[d.getUTCMonth()].push(`${d.getUTCDate()}日（${'日月火水木金土'[w]}${h && w % 6 ? '・祝' : ''}）`); } return table(['月', '大安の土日・祝日'], by.map((v, m) => [`<span style="white-space:nowrap">${m + 1}月</span>`, v.join('、') || 'なし'])).replace('class="table-wrap"', 'class="table-wrap text"'); },
   'tsuki-2027': () => { const f = (p) => { if (!p) return ''; const d = new Date(Math.round(p.at / 6e4) * 6e4); return `${d.getUTCMonth() + 1}月${d.getUTCDate()}日（${'日月火水木金土'[d.getUTCDay()]}）<br>${d.getUTCHours()}:${String(d.getUTCMinutes()).padStart(2, '0')}`; }, l = moonPhases(2027), F = l.filter((p) => p.full), N = l.filter((p) => !p.full); return table(['満月', '新月'], Array.from({ length: Math.max(F.length, N.length) }, (_, i) => [f(F[i]), f(N[i])])); },
   'tsuki-meigetsu': () => { const f = (t) => { const d = new Date(t); return `${d.getUTCMonth() + 1}月${d.getUTCDate()}日（${'日月火水木金土'[d.getUTCDay()]}）`; }; return table(['年', '中秋の名月', '十三夜'], [2026, 2027, 2028, 2029, 2030, 2031, 2032].map((y) => [`${y}年`, f(fromKyureki(y, 8, 15)), f(fromKyureki(y, 9, 13))])); },
+  'touki-buy': () => table(['土地・建物<br>借入', '新築', '中古', '中古で<br>軽減なし'], [[1000, 500, 2000], [1500, 1000, 3000], [2000, 1500, 4000], [3000, 2000, 5000]].map(([l, h, b]) => { const man = (x) => String(x / 1e4), v = { land: l * 1e4, house: h * 1e4, loan: b * 1e4 }; return [`<span style="white-space:nowrap">${n(l)}・${n(h)}</span><br>${n(b)}`, man(touki({ kind: 'new', own: true, ...v }).total), man(touki({ kind: 'used', own: true, ...v }).total), man(touki({ kind: 'used', ...v }).total)]; }), '単位はすべて万円。左の列は、上が土地と建物の評価額、下が借りる額。右の3列は、土地・建物・抵当権の合計。2027年3月31日までに登記する場合。'),
+  'touki-inherit': () => table(['評価額', '土地', '建物'], [50, 100, 300, 500, 1000, 2000, 3000, 5000].map((m) => [`${n(m)}万円`, ...['land', 'house'].map((k) => { const r = touki({ kind: 'inherit', [k]: m * 1e4 }); return r.free ? '免税' : `${n(r.total)}円`; })]), '2027年3月31日までに登記する場合。'),
+  'gyoji-753': () => table(['年齢', '2027年に祝う子', '2028年に祝う子'], [3, 5, 7].map((a) => [`${a}歳`, ...[2027, 2028].map((y) => `満 ${y - a}年<br>数え ${y - a + 1}年`)]), '数字は生まれた年。「満」は満年齢、「数え」は数え年で行う場合。'),
 };
