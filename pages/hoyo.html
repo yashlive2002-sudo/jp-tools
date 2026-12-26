@@ -1,0 +1,74 @@
+<section class="tool">
+  <div class="row"><label>亡くなった日（命日） <input type="date" id="d"></label></div>
+  <div class="row"><label><input type="checkbox" id="eve"> 前日を1日目として数える（関西の一部など、地域のならわし）</label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>亡くなった日を入れると、<strong>初七日・四十九日・百か日</strong>の日付と、<strong>一周忌から五十回忌まで</strong>の日付をまとめて出します。平日に当たるときのために、その前のいちばん近い土日も表示します。</p>
+
+<h2>四十九日の数え方</h2>
+<p>四十九日は、<strong>亡くなった日を1日目</strong>として数えた49日目です。亡くなった日の「48日後」にあたり、<strong>曜日は亡くなった日の1つ前</strong>になります。日曜日に亡くなった場合は、土曜日です。</p>
+<!--gen:hoyo-example-->
+<p>地域によっては、亡くなる前の日を1日目として数えます。その場合は、すべて1日早くなります。</p>
+
+<h2>法要を土日にずらすとき</h2>
+<p>家族や親せきが集まりやすいように、平日を避けて土日に行うことがよくあります。このとき、<strong>もとの日より後にはせず、前にずらす</strong>のが一般的です。</p>
+<p>初七日の法要は、葬儀と同じ日に済ませることも多くなっています。お寺や会場の予定もあるので、四十九日は早めに相談を始めると安心です。</p>
+
+<h2>年忌法要の早見表（亡くなった年）</h2>
+<p>一周忌は亡くなった次の年、<strong>三回忌は2年後</strong>です。三回忌からは、亡くなったときを1回目と数えるので、「回忌の数−1」年後になります。</p>
+<!--gen:hoyo-year-->
+<p class="small">二十三回忌と二十七回忌の代わりに二十五回忌を行う、三十三回忌で終わりにするなど、宗派やお寺、家によって違います。</p>
+
+<h2>初盆（新盆）はいつ？</h2>
+<p>四十九日が過ぎてから、最初に迎えるお盆を初盆・新盆といいます。<strong>四十九日より前にお盆が来るときは、次の年</strong>が初盆です。</p>
+<p>お盆は8月13日〜16日の地域が多く、東京など一部では7月13日〜16日です。沖縄などの旧暦のお盆は年によって日付が変わるため、このツールでは出していません。</p>
+
+<h2>四十九日までに進めること</h2>
+<ul>
+  <li>本位牌を用意する（文字を入れるのに日数がかかります）</li>
+  <li>お墓に納骨する場合は、日取りと石材店への連絡</li>
+  <li>会場・食事・返礼品の手配と、案内を出す人の確認</li>
+</ul>
+<p>お金の手続きには、別の期限があります。相続税の申告は<strong>亡くなったことを知った日の翌日から10か月以内</strong>です。<a href="{{base}}sozoku/">相続税の計算</a>と<a href="{{base}}izoku/">遺族年金の計算</a>、流れは<a href="{{base}}guide/sozoku/">相続・贈与のお金</a>にまとめています。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>四十九日が3か月にまたがるのは良くないのですか？</dt>
+  <dd>「始終苦（四十九）が身につく（三月）」という語呂合わせから避ける地域がありますが、仏教の教えにもとづくものではないといわれます。月の後半に亡くなると、ほとんどが3か月にまたがります。気になる場合は、三十五日（五七日）で忌明けにする方法もあるので、お寺に相談してください。</dd>
+  <dt>三回忌が2年後なのはなぜですか？</dt>
+  <dd>亡くなったとき（葬儀）を1回目の忌と数えるためです。1年後の一周忌が2回目、2年後が3回目の三回忌になります。</dd>
+  <dt>2月29日に亡くなった場合の命日は？</dt>
+  <dd>うるう年でない年は、2月28日として計算しています。3月1日とする考え方もあります。</dd>
+  <dt>神道やキリスト教でも使えますか？</dt>
+  <dd>この日取りは仏教のものです。神道は五十日祭や一年祭、キリスト教は追悼ミサや記念式など、数え方が違います。浄土真宗のように、同じ仏教でも考え方が違う宗派があります。</dd>
+</dl>
+<p class="small">一般的なならわしをもとにした目安です。日取りは、お寺や家族と相談して決めてください。</p>
+
+<script type="module">
+import { hoyo, weekendBefore } from '{{base}}assets/js/lib/hoyo.js';
+import { parseISODate, weekday, daysBetween } from '{{base}}assets/js/lib/dates.js';
+import { toWareki } from '{{base}}assets/js/lib/wareki.js';
+import { $, todayISO, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out'), today = parseISODate(todayISO());
+$('#d').value = todayISO();
+const md = (t) => { const d = new Date(t); return `${d.getUTCMonth() + 1}月${d.getUTCDate()}日（${weekday(t)}）`; };
+const ymd = (t) => `${new Date(t).getUTCFullYear()}年${md(t)}`;
+const era = (t) => { const d = new Date(t); return toWareki(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate())?.label.replace(/年.*$/, '年') ?? ''; };
+function run() {
+  try {
+    const death = parseISODate($('#d').value); if (death === null) throw new Error('亡くなった日を選んでください');
+    if (death < Date.UTC(1868, 9, 23) || death > Date.UTC(2100, 11, 31)) throw new Error('1868年10月23日から2100年までの日付を入れてください');
+    const r = hoyo(death, { eve: $('#eve').checked }), d49 = r.days.find((x) => x.n === 49).date;
+    const row = (x, label) => { const w = weekendBefore(x.date), hide = w === x.date || x.name === '初七日'; return `<tr${x.date < today ? ' style="opacity:.6"' : ''}><th>${x.name}${label}</th><td>${ymd(x.date)}${hide ? '' : `<br><span class="small">前の土日なら ${md(w)}</span>`}</td></tr>`; };
+    const next = [...r.days, ...r.years].filter((x) => x.date >= today).sort((a, b) => a.date - b.date)[0];
+    out.innerHTML = `四十九日は <span class="big">${ymd(d49)}</span>` +
+      (next ? `<br>次の法要：<strong>${next.name}</strong> ${ymd(next.date)}${next.date === today ? '（今日）' : `（あと${daysBetween(today, next.date).toLocaleString()}日）`}` : '') +
+      `<br>初盆：${new Date(r.bon8).getUTCFullYear()}年8月13日から（7月にお盆を行う地域は${new Date(r.bon7).getUTCFullYear()}年7月13日から）` +
+      `<h3>四十九日・百か日まで</h3><div class="table-wrap"><table><tbody>${r.days.map((x) => row(x, `<br><span class="small">${x.n}日目</span>`)).join('')}</tbody></table></div>` +
+      `<h3>年忌法要</h3><div class="table-wrap"><table><tbody>${r.years.map((x) => row(x, `<br><span class="small">${era(x.date)}</span>`)).join('')}</tbody></table></div>`;
+  } catch (e) { showError(out, e.message); }
+}
+['#d', '#eve'].forEach((s) => $(s).addEventListener('input', run));
+run();
+</script>
