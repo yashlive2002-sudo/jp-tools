@@ -47,6 +47,7 @@ import { solve as solve2, simplify as simpleRoot, rootText } from '../assets/js/
 import { touki } from '../assets/js/lib/touki.js';
 import { exchange } from '../assets/js/lib/kawase.js';
 import { payday } from '../assets/js/lib/kyuryobi.js';
+import { nishinomiya } from '../assets/js/lib/suido.js';
 import { karikae } from '../assets/js/lib/karikae.js';
 import { CARS, BIKES, heavyYear } from '../assets/js/lib/kei.js';
 import { comb as nCr, fact as nFact, text as bigText } from '../assets/js/lib/junretsu.js';
@@ -373,4 +374,6 @@ export const kurashiGenerators = {
   'kawase-move': () => table(['外貨の額', '1円の円安', '10円の円安'], [100, 500, 1000, 3000, 10000].map((d) => [`${n(d)}ドル`, `＋${n(d)}円`, `＋${n(d * 10)}円`]), '同じドルの額を円に直したときの差。円高なら、同じ額だけ減ります。'),
   ...Object.fromEntries([['kyuryobi-2027', () => { const c = (m, d) => { const p = payday(2027, m, d), t = new Date(p.date), s = `${t.getUTCMonth() + 1}/${t.getUTCDate()} ${'日月火水木金土'[t.getUTCDay()]}`; return p.moved ? `<strong>${s}</strong>` : s; }; return table(['月', '15日払い', '25日払い', '月末払い'], Array.from({ length: 12 }, (_, i) => [`<span style="white-space:nowrap">${i + 1}月</span>`, c(i + 1, 15), c(i + 1, 25), c(i + 1, 31)])); }],
     ['kyuryobi-nenkin', () => table(['支給日', '何月分'], [2, 4, 6, 8, 10, 12].map((m) => { const t = new Date(payday(2027, m, 15).date); return [`${t.getUTCMonth() + 1}月${t.getUTCDate()}日（${'日月火水木金土'[t.getUTCDay()]}）`, m === 2 ? '12月・1月分' : `${m - 2}月・${m - 1}月分`]; }))]]),
+  'suido-shower': () => table(['シャワー', '1分12L', '1分8L'], [3, 5, 10, 15, 20].map((m) => [`${m}分`, `${m * 12}L`, `${m * 8}L`]), '8Lは、水の量を3分の1減らしたシャワーヘッドの例。湯船は200L前後が目安です。'),
+  'suido-table': () => table(['2か月の量', '水道＋下水道', '平均の単価'], [10, 20, 30, 40, 50, 60, 80].map((m) => { const r = nishinomiya(m); return [`${m}m³`, `${n(r.total)}円`, `${n(r.total / m)}円/m³`]; }), '市の料金表から計算。水道と下水道のそれぞれで1円未満を切り捨て。'),
 };
