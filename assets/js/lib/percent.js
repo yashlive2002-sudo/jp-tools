@@ -80,7 +80,8 @@ export function discountWithTax(price, pct, rate, basis = 'excl', mode = 'floor'
   checkPrice(price);
   const base = basis === 'excl' ? fromExcluded(price, rate, mode) : fromIncluded(price, rate, mode);
   const cut = discount(base.excl, pct, mode);
-  const beforeTax = fromExcluded(cut.after, rate, mode).incl;
+  // 値引きがないときは値札のまま（税込→税抜→税込の端数の往復で1円ずれないようにする）
+  const beforeTax = cut.after === base.excl ? base.incl : fromExcluded(cut.after, rate, mode).incl;
   const afterTax = discount(base.incl, pct, mode).after;
   return { excl: base.excl, incl: base.incl, cutExcl: cut.after, beforeTax, afterTax, gap: beforeTax - afterTax };
 }

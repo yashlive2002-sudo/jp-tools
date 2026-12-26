@@ -18,15 +18,23 @@
   <fieldset class="row">
     <legend>休みにする日</legend>
     <label><input type="checkbox" id="sat" checked> 土曜日</label>
+    <label><input type="checkbox" id="sun" checked> 日曜日</label>
     <label><input type="checkbox" id="hol" checked> 祝日・振替休日</label>
     <label><input type="checkbox" id="nen"> 年末年始（12/29〜1/3）</label>
   </fieldset>
+  <details>
+    <summary>毎週の定休日を足す（水曜定休など）</summary>
+    <fieldset class="row" id="weekly">
+      <legend>毎週休む曜日（いくつでも）</legend>
+      <label><input type="checkbox" id="w1" value="1"> 月</label> <label><input type="checkbox" id="w2" value="2"> 火</label> <label><input type="checkbox" id="w3" value="3"> 水</label> <label><input type="checkbox" id="w4" value="4"> 木</label> <label><input type="checkbox" id="w5" value="5"> 金</label>
+    </fieldset>
+    <p class="small">土曜・日曜を営業するお店は、上の「土曜日」「日曜日」のチェックを外してください。</p>
+  </details>
   <details>
     <summary>会社独自の休みを足す（お盆・創立記念日など）</summary>
     <div class="row"><label for="own">休みの日（1行に1件）</label><textarea id="own" rows="4" style="min-height:96px" placeholder="8/13〜8/16 お盆&#10;2027/6/1 創立記念日"></textarea></div>
     <p class="small">年を書かなければ毎年の休み、年を書けばその年だけの休みです。</p>
   </details>
-  <p class="small">日曜日は常に休みとして数えます。</p>
   <div class="result" id="out" aria-live="polite"></div>
 </section>
 
@@ -35,8 +43,21 @@
   <li><strong>期間の営業日数</strong>：開始日から終了日までに、土日・祝日を除いた日（営業日）が何日あるかを出します。休みになった日の一覧も確認できます。</li>
   <li><strong>○営業日後・前</strong>：基準日から数えて○営業日目の日付を出します。基準日そのものは数えず、翌営業日を「1営業日後」とします。</li>
   <li>土曜も営業する会社や、年末年始が休みの会社・役所に合わせて、休みにする日を選べます。</li>
+  <li><strong>毎週の定休日</strong>：水曜定休のお店や、木曜・日曜が休診の病院などは、「毎週の定休日を足す」で曜日を選びます。土曜・日曜に営業する場合は、そのチェックを外します。</li>
   <li><strong>会社独自の休み</strong>：「会社独自の休みを足す」を開いて、お盆・創立記念日などを入れると、その日も休みとして数えます。</li>
 </ul>
+
+<h2>定休日があるお店の営業日の数え方</h2>
+<p>定休日が平日にあるお店は、休みにする日を自分の営業日に合わせて選びます。2026年8月（31日間）の例です。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>営業のしかた</th><th>チェックの入れ方</th><th>営業日</th></tr></thead>
+  <tbody>
+    <tr><th>土日祝が休みの会社</th><td>はじめの状態のまま</td><td>20日</td></tr>
+    <tr><th>水曜定休のお店<br>（土日祝も営業）</th><td>土曜・日曜・祝日を外し、水曜を足す</td><td>27日</td></tr>
+    <tr><th>日曜・祝日と木曜が休み<br>（土曜は営業）</th><td>土曜を外し、木曜を足す</td><td>21日</td></tr>
+  </tbody>
+</table></div>
+<p>「第2水曜だけ休み」のように毎週ではない休みは、<a href="{{base}}daiyobi/">第○曜日の日付一覧</a>で日付を調べて、「会社独自の休み」に入れてください。午前だけ・午後だけの休みは数えられません（1日単位で数えます）。</p>
 
 <h2>会社独自の休みの書き方</h2>
 <div class="table-wrap"><table>
@@ -82,7 +103,7 @@
   <dt>年末年始の「12月29日〜1月3日」はどこから来ていますか？</dt>
   <dd>国の役所の休日を定めた「行政機関の休日に関する法律」第1条の範囲です。銀行や会社によって年末年始の休みは異なります（例えば多くの銀行は12月31日〜1月3日が休み）。</dd>
   <dt>日曜日を営業日にできますか？</dt>
-  <dd>このツールでは日曜日は常に休みとして数えます。</dd>
+  <dd>できます。休みにする日の「日曜日」のチェックを外してください。祝日も営業する場合は「祝日・振替休日」も外します。</dd>
   <dt>入力した日付はどこかに送られますか？</dt>
   <dd>いいえ。計算はすべてお使いのブラウザの中で行い、外部には送りません。</dd>
 </dl>
@@ -103,7 +124,8 @@ tabs($('#tool'));
 const out = $('#out');
 const fmtISO = (s) => `${Number(s.slice(0, 4))}年${Number(s.slice(5, 7))}月${Number(s.slice(8))}日（${weekday(parseISODate(s))}）`;
 const fmt = (t) => fmtISO(formatISO(t));
-const opts = () => ({ saturday: $('#sat').checked, holidays: $('#hol').checked, nenmatsu: $('#nen').checked, custom: parseClosedDays($('#own').value) });
+const weeklyDays = () => [...document.querySelectorAll('#weekly input:checked')].map((e) => Number(e.value));
+const opts = () => ({ saturday: $('#sat').checked, sunday: $('#sun').checked, weekly: weeklyDays(), holidays: $('#hol').checked, nenmatsu: $('#nen').checked, custom: parseClosedDays($('#own').value) });
 const rangeNote = `<br><span class="error">※祝日データは${HOLIDAY_YEARS.from}〜${HOLIDAY_YEARS.to}年分だけです。範囲外の年の祝日は休みとして数えていません。</span>`;
 let mode = 'between';
 $('#a').value = todayISO(); $('#c').value = todayISO();
@@ -112,12 +134,17 @@ function between() {
   if (a === null || b === null) { out.textContent = '開始日と終了日を選ぶと、ここに営業日数が出ます。'; return; }
   if (Math.abs(b - a) > 3650 * 86400000) return showError(out, '期間は10年以内にしてください。');
   const r = countBusinessDays(a, b, { ...opts(), includeStart: $('#inc').checked });
-  const isWeekend = (c) => ['土', '日'].includes(weekday(parseISODate(c.date)));
-  const weekend = r.closed.filter(isWeekend).length;
-  const list = r.closed.filter((c) => c.reason !== '土曜' && c.reason !== '日曜');
+  // 毎週の休み（土・日・定休日）は曜日で分けて数え、一覧にはそれ以外（祝日・会社の休みなど）だけを出す
+  const o = opts(), fixed = [...(o.saturday ? [6] : []), ...(o.sunday ? [0] : []), ...o.weekly];
+  const isWeekly = (c) => fixed.includes(new Date(parseISODate(c.date)).getUTCDay());
+  const weekly = r.closed.filter(isWeekly).length;
+  const usual = o.weekly.length === 0 && o.saturday && o.sunday;
+  const weeklyLabel = usual ? '土日' : `毎週の休み（${[1, 2, 3, 4, 5, 6, 0].filter((w) => fixed.includes(w)).map((w) => '日月火水木金土'[w]).join('・')}曜）`;
+  const list = r.closed.filter((c) => c.reason !== '土曜' && c.reason !== '日曜' && !c.reason.startsWith('定休日'));
   out.innerHTML = `<span class="big">${r.business.toLocaleString()}営業日</span><br>` +
     `${fmt(a <= b ? a : b)} 〜 ${fmt(a <= b ? b : a)}（暦の上では${r.calendar.toLocaleString()}日）<br>` +
-    `休み: ${r.closed.length.toLocaleString()}日（うち土日 ${weekend.toLocaleString()}日、平日の祝日・休業日など ${(r.closed.length - weekend).toLocaleString()}日）` +
+    `休み: ${r.closed.length.toLocaleString()}日` +
+    (fixed.length ? `（うち${weeklyLabel} ${weekly.toLocaleString()}日、${usual ? '平日の祝日・休業日など' : 'そのほかの祝日・休業日など'} ${(r.closed.length - weekly).toLocaleString()}日）` : '') +
     (list.length && list.length <= 40 ? `<br><span class="small">${list.map((c) => `${esc(fmtISO(c.date))} ${esc(c.reason)}`).join('<br>')}</span>` : '') +
     (r.outOfRange ? rangeNote : '');
 }
@@ -132,7 +159,7 @@ function add() {
     (r.outOfRange ? rangeNote : '');
 }
 const run = () => { try { if (mode === 'add') add(); else between(); } catch (e) { showError(out, e.message); } };
-['#a', '#b', '#inc', '#c', '#n', '#dir', '#sat', '#hol', '#nen', '#own'].forEach((s) => $(s).addEventListener('input', run));
+['#a', '#b', '#inc', '#c', '#n', '#dir', '#sat', '#sun', '#w1', '#w2', '#w3', '#w4', '#w5', '#hol', '#nen', '#own'].forEach((s) => $(s).addEventListener('input', run));
 document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.tab; run(); }));
 run();
 </script>

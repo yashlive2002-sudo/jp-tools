@@ -31,3 +31,11 @@ test('入力の誤りはエラー', () => {
   assert.throws(() => discountWithTax(100, 101, 10));
   assert.throws(() => discountWithTax(100, 10, 10, 'x'));
 });
+
+test('値引きがないときは、税込の値札がそのまま出る（端数の往復でずれない）', () => {
+  for (const rate of [10, 8, 1]) for (const mode of ['floor', 'round', 'ceil']) for (let p = 0; p <= 2000; p++) {
+    const w = discountWithTax(p, 0, rate, 'incl', mode);
+    assert.equal(w.beforeTax, p);
+    assert.equal(w.afterTax, p);
+  }
+});

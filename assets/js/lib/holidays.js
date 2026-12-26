@@ -174,15 +174,17 @@ function customName(t, list) {
 }
 
 /**
- * 休みの日かどうか。理由（'土曜' '日曜' 祝日名 '年末年始' 会社の休みの名前）を返し、営業日なら null。
- * opts: { saturday: 土曜を休みにする(既定 true), holidays: 祝日を休みにする(既定 true), nenmatsu: 年末年始を休みにする(既定 false), custom: parseClosedDays の結果 }
+ * 休みの日かどうか。理由（'土曜' '日曜' 祝日名 '定休日（水曜）' '年末年始' 会社の休みの名前）を返し、営業日なら null。
+ * opts: { saturday: 土曜を休みにする(既定 true), sunday: 日曜を休みにする(既定 true), weekly: ほかに毎週休む曜日（0=日〜6=土）の配列,
+ *   holidays: 祝日を休みにする(既定 true), nenmatsu: 年末年始を休みにする(既定 false), custom: parseClosedDays の結果 }
  */
 export function closedReason(t, opts = {}) {
-  const { saturday = true, holidays = true, nenmatsu = false, custom = [] } = opts;
+  const { saturday = true, sunday = true, weekly = [], holidays = true, nenmatsu = false, custom = [] } = opts;
   const w = dow(t);
   if (holidays) { const h = holidayName(t); if (h) return h; }
-  if (w === 0) return '日曜';
+  if (sunday && w === 0) return '日曜';
   if (saturday && w === 6) return '土曜';
+  if (weekly.includes(w)) return `定休日（${'日月火水木金土'[w]}曜）`;
   if (nenmatsu && isNenmatsuNenshi(t)) return '年末年始';
   return customName(t, custom);
 }

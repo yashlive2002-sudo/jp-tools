@@ -60,3 +60,16 @@ test('日付に空白なしで名前を続けて書ける', () => {
   // 期間や別の日らしい書き方は、黙って1日だけにせず止める
   for (const s of ['8/13〜お盆', '8/13から', '8/13と14日', '8/13・14', '8/13以降', '8/13より', '8月13日まで']) assert.throws(() => parseClosedDays(s), Error, s);
 });
+
+test('毎週の定休日と、日曜営業', () => {
+  const a = d('2026-08-01'), b = d('2026-08-31');
+  assert.equal(countBusinessDays(a, b, { saturday: false, sunday: false, holidays: false, weekly: [3] }).business, 27); // 水曜定休
+  assert.equal(countBusinessDays(a, b, { saturday: false, weekly: [4] }).business, 21); // 日曜・祝日・木曜が休み
+  assert.equal(countBusinessDays(a, b).business, 20);
+  assert.equal(closedReason(d('2026-08-05'), { weekly: [3] }), '定休日（水曜）');
+  assert.equal(closedReason(d('2026-08-09'), { sunday: false }), null);
+  // 水曜定休で金曜の次の営業日は土曜。火曜の次は木曜
+  const o = { saturday: false, sunday: false, holidays: false, weekly: [3] };
+  assert.equal(formatISO(addBusinessDays(d('2026-08-04'), 1, o).date), '2026-08-06');
+  assert.throws(() => addBusinessDays(a, 1, { weekly: [1, 2, 3, 4, 5] }), /営業日がほとんどありません/);
+});
