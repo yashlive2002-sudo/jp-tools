@@ -78,3 +78,4 @@ summary{cursor:pointer;color:var(--accent);font-weight:700;padding:8px 0}
 #peek span:first-child{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #peek span:last-child{flex:none;font-size:.85rem}
 @media print{#peek{display:none}}
+body.top:not(.searching) section:not(.open) .card:nth-child(n+9),.searching .more,.open .more{display:none}.searching main{display:flex;flex-direction:column}.searching .find{margin-top:0}

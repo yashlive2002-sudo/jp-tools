@@ -34,6 +34,8 @@ const scenarios = {
     if (!(await names()).startsWith('繰上返済')) throw new Error(`検索の結果が違う: ${await names()}`);
     await pg.fill('#find', '引越し');
     if (!(await names()).includes('持ち物リスト')) throw new Error('「引越し」で見つからない');
+    await pg.fill('#find', '年金');
+    if ((await pg.evaluate(() => [...document.querySelectorAll('main section .card')].filter((c) => c.offsetParent).sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)[0].textContent)).startsWith('年金はいくら') === false) throw new Error('題名に合うツールが先頭に出ない');
     await pg.fill('#find', 'zzz');
     if (await names() || !(await pg.isVisible('#none'))) throw new Error('見つからないときの案内が出ない');
     await pg.fill('#find', '');
