@@ -1,0 +1,89 @@
+<section class="tool">
+  <div class="row"><label>年収（額面） <input type="number" id="income" inputmode="decimal" value="500" min="0" step="any" style="width:7em"> 万円</label></div>
+  <div class="row"><label>合算する家族の年収（任意） <input type="number" id="partner" inputmode="decimal" placeholder="0" min="0" step="any" style="width:7em"> 万円</label></div>
+  <div class="row"><label>ほかの借入れの返済（毎月） <input type="number" id="other" inputmode="numeric" placeholder="0" min="0" style="width:7em"> 円</label></div>
+  <p class="small">車のローン、カードローン、奨学金、スマホ本体の分割払いなどの合計です。</p>
+  <div class="row"><label>金利（年） <input type="number" id="rate" inputmode="decimal" value="1.5" min="0" max="10" step="0.001" style="width:6em"> %</label> <label>返済期間 <input type="number" id="years" inputmode="numeric" value="35" min="1" max="50" style="width:4.5em"> 年</label></div>
+  <div class="row"><label>審査で使われる金利（任意） <input type="number" id="shinsa" inputmode="decimal" placeholder="例：3" min="0" max="10" step="0.001" style="width:6em"> %</label></div>
+  <p class="small">銀行の審査では、実際より高い金利で計算することがよくあります。入れると、その金利で上限を出します。</p>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>年収・金利・返済期間・ほかの借入れから、<strong>住宅ローンで借りられる額の目安</strong>と、<strong>無理なく返しやすい額</strong>を並べて出します。</p>
+
+<h2>年収別の借入可能額の早見表</h2>
+<!--gen:kariire-table-->
+<p>「上限の目安」は、審査で認められるかもしれない額です。<strong>借りられる額と、返していける額は違います</strong>。教育費や車の買い替え、マンションの管理費・修繕積立金、固定資産税も毎年かかるので、20〜25%の列を先に見てください。</p>
+
+<h2>返済負担率とは</h2>
+<p>年収（額面）に対する、<strong>1年間に返す額の割合</strong>です。住宅ローンだけでなく、車のローンやカードローンなど、すべての借入れの返済を足して計算します。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>年収</th><th>【フラット35】の基準</th></tr></thead>
+  <tbody>
+    <tr><th>400万円未満</th><td>30%以下</td></tr>
+    <tr><th>400万円以上</th><td>35%以下</td></tr>
+  </tbody>
+</table></div>
+<p>銀行の住宅ローンは、銀行ごとに基準が違い、公開していないことも多くあります。このツールは【フラット35】の基準を使って上限を出しています。</p>
+
+<h2>計算のしかた</h2>
+<ol>
+  <li>年収 × 返済負担率 ÷ 12 で、毎月の返済に使える上限を出す</li>
+  <li>そこから、ほかの借入れの毎月の返済額を引く</li>
+  <li>残りの額を、金利と返済期間を使って借入額に直す（元利均等返済・ボーナス払いなし）</li>
+</ol>
+<p>年収500万円なら、500万円 × 35% ÷ 12 ＝ 145,833円が、毎月の上限です。車のローンを毎月3万円返していると、住宅ローンに使えるのは115,833円に減ります。</p>
+
+<h2>審査の金利が上がると、上限はどれだけ下がる？</h2>
+<!--gen:kariire-rate-->
+<p class="small">年収500万円、35年、返済負担率35%、ほかの借入れなしの場合。</p>
+
+<h2>借りられる額が思ったより少ないとき</h2>
+<ul>
+  <li><strong>ほかの借入れを先に返す</strong>：毎月の返済が1万円減ると、金利1.5%・35年なら、借りられる額は約326万円増えます</li>
+  <li><strong>頭金を増やす</strong>：借りる額そのものを減らせます</li>
+  <li><strong>返済期間を延ばす</strong>：借りられる額は増えますが、利息の合計も増え、返し終わる年齢も上がります</li>
+  <li><strong>家族の年収を合算する</strong>：1人が仕事を休んだり辞めたりしても返せるか、先に確かめてください</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>年収の何倍まで借りられますか？</dt>
+  <dd>金利と期間で変わります。35年・返済負担率35%なら、金利1.5%で約9.5倍、3%で約7.5倍です。倍率だけで決めず、毎月の返済額で考えるのがおすすめです。</dd>
+  <dt>手取りで考えなくてよいのですか？</dt>
+  <dd>審査は額面の年収で行われますが、返すのは手取りからです。年収500万円の返済負担率35%は、手取りで見ると4割を超えます。<a href="{{base}}nenshu/">年収の手取り計算</a>で、毎月残る額を確かめてください。</dd>
+  <dt>この額なら審査に通りますか？</dt>
+  <dd>通るとは限りません。勤続年数、年齢、健康状態、物件の価格、過去の返済の記録なども見られます。商品ごとに借入額の上限もあります。</dd>
+  <dt>奨学金の返済も入れますか？</dt>
+  <dd>借入れなので、入れて計算してください。毎月の額は<a href="{{base}}kyoiku/">奨学金の計算</a>で確かめられます。</dd>
+  <dt>転職したばかりのときの年収は？</dt>
+  <dd>今の月給から1年分を見積もることがありますが、扱いは金融機関で違います。申し込む前に確認してください。</dd>
+</dl>
+<p>借りる額が決まったら、<a href="{{base}}loan/">住宅ローンの返済額</a>で毎月の返済と利息を、<a href="{{base}}jutaku/">住宅ローン控除</a>で戻る税金を計算できます。</p>
+<p class="small">出典：<a href="https://www.flat35.com/loan/lineup/flat35/conditions/index.html" rel="noopener">住宅金融支援機構【フラット35】ご利用条件</a>（総返済負担率の基準。2026年12月に確認）。結果は目安で、融資を約束するものではありません。</p>
+
+<script type="module">
+import { kariire, flatRatio } from '{{base}}assets/js/lib/kariire.js';
+import { loan } from '{{base}}assets/js/lib/loan.js';
+import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out'), v0 = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
+const man = (n) => `${Math.round(n / 10000).toLocaleString('ja-JP')}万円`;
+function run() {
+  try {
+    const income = Math.round((v0('#income') + v0('#partner')) * 10000), years = num($('#years').value), rate = num($('#rate').value), strict = $('#shinsa').value.trim() === '' ? rate : num($('#shinsa').value);
+    if (!Number.isInteger(years) || years < 1 || years > 50) throw new Error('返済期間は1〜50年の整数で入れてください');
+    const months = years * 12, base = { income, other: v0('#other'), months };
+    const top = kariire({ ...base, rate: strict }), limit = flatRatio(income);
+    if (!top.amount) { out.innerHTML = `ほかの借入れの返済だけで、上限（毎月 ${yen(top.all)}）に届いています。先に返す額を減らすと、借りられる額が増えます。`; return; }
+    const pay = (a) => (a >= 100000 ? yen(loan({ principal: a, rate, months }).monthly.first) : '—');
+    const row = (label, r) => `<tr><th>${label}</th><td>${r.amount ? man(r.amount) : '—'}</td><td>${r.amount ? pay(r.amount) : '—'}</td></tr>`;
+    out.innerHTML = `借りられる額の目安は <span class="big">約${man(top.amount)}</span>まで<br>` +
+      `年収の約${top.times.toFixed(1)}倍。${strict === rate ? '' : `審査の金利${strict}%で計算。`}返済負担率${limit}%（年収${income < 4000000 ? '400万円未満' : '400万円以上'}の【フラット35】の基準）${base.other ? `、ほかの返済 ${yen(base.other)} を引いたあと` : ''}` +
+      `<div class="table-wrap" style="margin-top:8px"><table><thead><tr><th>返済負担率</th><th>借入額</th><th>毎月の返済<br>（金利${rate}%）</th></tr></thead><tbody>` +
+      row('20%<br><span class="small">余裕がある</span>', kariire({ ...base, rate, ratio: 20 })) + row('25%<br><span class="small">無理が少ない</span>', kariire({ ...base, rate, ratio: 25 })) + row(`${limit}%<br><span class="small">上限の目安</span>`, top) +
+      `</tbody></table></div><span class="small">元利均等・ボーナス払いなし。1万円未満は切り捨て。</span>`;
+  } catch (e) { showError(out, e.message); }
+}
+['#income', '#partner', '#other', '#rate', '#years', '#shinsa'].forEach((s) => $(s).addEventListener('input', run));
+run();
+</script>
