@@ -1,3 +1,4 @@
+import { toWareki } from '../assets/js/lib/wareki.js';
 // generators.mjs の続き（積立・時間・ガソリン代・偏差値の早見表）。
 import { tsumitate, doubleYears } from '../assets/js/lib/tsumitate.js';
 import { toDecimal } from '../assets/js/lib/jikan.js';
@@ -298,6 +299,15 @@ export const kurashiGenerators = {
   'age-year-table': () => {
     const y = new Date(Date.now() + 9 * 3600000).getUTCFullYear(), c = (v) => `${v}年<br><span class="small">${erasY(v).map((e) => e.label).join('・')}</span>`;
     return `<p>${y}年に、その年齢の人が何年生まれかの表です。今年の誕生日が来たかどうかで、1年違います。</p>${table(['年齢', '誕生日が来た人', '誕生日がまだの人'], Array.from({ length: 101 }, (_, a) => [`${a}歳`, c(y - a), c(y - a - 1)]))}`;
+  },
+  // 二十歳の集い（成人式）。成人の日は1月の第2月曜日。対象は、前の年の4月に始まる年度に20歳になる学年。
+  'hatachi-table': () => {
+    const y = new Date(Date.now() + 9 * 3600000).getUTCFullYear();
+    const era = (v, m, d) => toWareki(v, m, d).label;
+    return table(['開く年', '成人の日', '対象の生まれた日（学年で区切る場合）'], [y, y + 1, y + 2].map((v) => {
+      const day = 8 + ((8 - new Date(Date.UTC(v, 0, 1)).getUTCDay()) % 7);
+      return [`${v}年`, `<span style="white-space:nowrap">1月${day}日（月）</span>`, `<span style="white-space:nowrap">${v - 21}年4月2日〜</span><span style="white-space:nowrap">${v - 20}年4月1日</span><br><span class="small">${era(v - 21, 4, 2)}〜${era(v - 20, 4, 1)}</span>`];
+    }));
   },
   'days-table': () => table(['日数', '週', '月（約）', '年（約）'], [7, 10, 14, 30, 50, 60, 90, 100, 120, 150, 180, 200, 300, 365, 500, 730, 1000, 3650, 10000].map((d) => [`${d.toLocaleString('ja-JP')}日`, d % 7 ? `${Math.floor(d / 7).toLocaleString('ja-JP')}週と${d % 7}日` : `${(d / 7).toLocaleString('ja-JP')}週`, d < 14 ? '—' : `${(d / 30.436875).toFixed(1)}か月`, d < 100 ? '—' : `${(d / 365.2425).toFixed(d < 1000 ? 2 : 1)}年`])),
   'days-month': () => { const f = (t) => { const d = new Date(t); return `${d.getUTCMonth() + 1}月${d.getUTCDate()}日`; }; return table(['もとの日（2027年）', '1か月後', '3か月後', '6か月後'], [[1, 15], [1, 31], [3, 31], [8, 31]].map(([m, d]) => { const t = Date.UTC(2027, m - 1, d); return [f(t), ...[1, 3, 6].map((n) => f(shiftM(t, n)))]; })); },
