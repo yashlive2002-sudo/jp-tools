@@ -2,7 +2,7 @@
 import { loan } from './loan.js';
 
 export function karikae({ balance, rate, months, newRate, newMonths = months, cost = 0 }) {
-  if (!Number.isInteger(cost) || cost < 0 || cost > 1e8) throw new Error('諸費用は0円以上で入れてください');
+  if (!Number.isInteger(cost) || cost < 0 || cost > 1e8) throw new Error('諸費用は0円〜1億円で入れてください');
   const now = loan({ principal: balance, rate, months }), next = loan({ principal: balance, rate: newRate, months: newMonths });
   const save = now.total - next.total - cost, monthly = now.monthly.first - next.monthly.first;
   // 毎月の差だけで諸費用を取り戻すまでの月数（期間が同じ場合だけ意味がある）

@@ -1,0 +1,71 @@
+<section class="tool" id="tool">
+  <div class="row"><label>やめたあとの生活費（月） <input type="number" id="cost" inputmode="decimal" min="0" step="any" value="20" style="width:5em"> 万円</label></div>
+  <div class="row"><label>やめたあとの収入（月） <input type="number" id="inc" inputmode="decimal" min="0" step="any" value="0" style="width:5em"> 万円</label></div>
+  <p class="small">パート代や家賃収入など。少し働きながら暮らす「サイドFIRE」のときに入れます。</p>
+  <div class="row"><label>今の資産 <input type="number" id="asset" inputmode="decimal" min="0" step="any" value="500" style="width:6em"> 万円</label></div>
+  <div class="row"><label>毎月の積立 <input type="number" id="save" inputmode="decimal" min="0" step="any" value="10" style="width:5em"> 万円</label></div>
+  <div class="row"><label>利回り（年） <input type="number" id="ret" inputmode="decimal" min="-20" max="30" step="any" value="5" style="width:4.5em"> %</label></div>
+  <div class="row"><label>物価の上がり方（年） <input type="number" id="inf" inputmode="decimal" min="-10" max="30" step="any" value="2" style="width:4.5em"> %</label></div>
+  <div class="row"><label>1年に取りくずす割合 <input type="number" id="rate" inputmode="decimal" min="0.5" max="20" step="any" value="4" style="width:4.5em"> %</label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>働くのを早くやめて、資産の運用と取りくずしで暮らす<strong>FIRE（早期リタイア）</strong>に、いくら必要で、あと何年かかるかを計算します。金額はすべて<strong>今のお金の価値</strong>で表します。</p>
+
+<h2>生活費ごとの必要な資産</h2>
+<!--gen:fire-table-->
+<p>「4%」は、1年に使う額が資産の4%という意味で、必要な資産は<strong>1年の生活費の25倍</strong>です。割合を下げるほど、必要な額は増えますが、長くもちやすくなります。</p>
+
+<h2>4%ルールとは？</h2>
+<p>アメリカの株と債券の過去の値動きをもとに、「最初の年に資産の4%を使い、次の年からは物価に合わせて額を増やしても、30年はもつことが多かった」とした研究から広まった目安です。次の点に注意してください。</p>
+<ul>
+  <li>過去のアメリカの記録がもとで、<strong>将来や日本での結果を約束するものではありません</strong></li>
+  <li>考えている期間は30年です。40歳でやめて90歳まで暮らすなら、50年になります</li>
+  <li>税金と手数料は入っていません。NISAの外で出た利益には、20.315%の税金がかかります</li>
+</ul>
+
+<h2>生活費に入れ忘れやすいもの</h2>
+<ul>
+  <li><strong>国民健康保険料</strong>と<strong>国民年金の保険料</strong>：会社をやめると自分で全額払います（<a href="{{base}}kokuho/">国民健康保険料の計算</a>、<a href="{{base}}kokunen/">国民年金の計算</a>）</li>
+  <li><strong>住民税</strong>：前の年の所得にかかるので、やめた次の年に大きな額が来ることがあります</li>
+  <li>家の修理、車の買いかえ、医療費など、毎月は出ないお金</li>
+  <li>厚生年金に入る期間が短くなるので、<strong>将来の年金は減ります</strong>（<a href="{{base}}nenkingaku/">年金額の計算</a>）</li>
+</ul>
+
+<h2>計算のしかた</h2>
+<ul>
+  <li>必要な資産 ＝（生活費 − 収入）× 12か月 ÷ 取りくずす割合</li>
+  <li>物価を引いた利回り ＝（1 + 利回り）÷（1 + 物価の上がり方）− 1</li>
+  <li>積立も生活費も、物価に合わせて増やしていくとして計算します</li>
+  <li>利回りは毎年同じとしています。実際は値動きがあり、<strong>やめた直後に大きく下がると、早くなくなります</strong></li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>年金をもらい始めたあとは？</dt>
+  <dd>年金の分だけ取りくずす額が減るので、この計算より長くもちます。年金までの期間だけもてばよいなら、必要な資産は少なくなります。</dd>
+  <dt>利回りは何%を入れますか？</dt>
+  <dd>将来の利回りはわかりません。5%だけでなく、3%や1%でも試して、結果がどれだけ変わるかを見てください。</dd>
+  <dt>物価の影響だけを知りたいときは？</dt>
+  <dd><a href="{{base}}bukka/">物価の上昇とお金の価値の計算</a>を使ってください。</dd>
+</dl>
+<p class="small">このページは計算の道具で、特定の商品や投資、退職をすすめるものではありません。</p>
+
+<script type="module">
+import { need, reach, last, real } from '{{base}}assets/js/lib/fire.js';
+import { $, num, showError } from '{{base}}assets/js/ui.js';
+const root = $('#tool'), out = $('#out'), v0 = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
+const must = (s, name) => { if ($(s).value.trim() === '') throw new Error(`${name}を入れてください`); return num($(s).value); };
+const man = (x) => `${Math.ceil(x / 1e4 - 1e-6).toLocaleString('ja-JP')}万円`, span = (m) => (m === 0 ? '0年' : `${m >= 12 ? `${Math.floor(m / 12)}年` : ''}${m % 12 ? `${m % 12}か月` : ''}`);
+function run() {
+  try {
+    const cost = v0('#cost') * 12e4, income = v0('#inc') * 12e4, rate = v0('#rate'), rr = real(must('#ret', '利回り'), must('#inf', '物価の上がり方')), asset = v0('#asset') * 1e4;
+    const goal = need({ cost, income, rate }), row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
+    if (goal === 0) { out.innerHTML = '<span class="big">資産なしでも足ります</span><br>やめたあとの収入だけで、生活費をまかなえます。'; return; }
+    const m = reach({ asset, save: v0('#save') * 1e4, goal, realRate: rr }), l = last({ asset: goal, take: (cost - income) / 12, realRate: rr });
+    out.innerHTML = `必要な資産 <span class="big">${man(goal)}</span><br>${m === null ? '<strong>この条件では、100年たっても届きません。</strong>' : m === 0 ? '<strong>今の資産で届いています。</strong>' : `あと <strong style="font-size:1.25rem">${span(m)}</strong> で届きます`}<div class="table-wrap text" style="margin-top:8px"><table><tbody>${row('1年に取りくずす額', man(cost - income))}${row('物価を引いた利回り', `年 約${rr.toFixed(2).replace('-', '−')}%`)}${row('その資産がもつ期間', l === Infinity ? '100年以上' : `約${span(l)}`)}${m !== 0 ? row('足りない額', man(goal - asset)) : ''}</tbody></table></div><p class="small">利回りが毎年同じだった場合の計算です。実際には値動きがあり、これより短くなることがあります。</p>`;
+  } catch (e) { showError(out, e.message); }
+}
+root.addEventListener('input', run);
+run();
+</script>

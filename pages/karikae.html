@@ -54,11 +54,14 @@
 import { karikae } from '{{base}}assets/js/lib/karikae.js';
 import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
 const root = $('#tool'), out = $('#out'), v0 = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
+const must = (s, name) => { if ($(s).value.trim() === '') throw new Error(`${name}を入れてください`); return num($(s).value); };
 const span = (m) => `${m >= 12 ? `${Math.floor(m / 12)}年` : ''}${m % 12 ? `${m % 12}か月` : ''}`;
 function run() {
   try {
-    const months = v0('#y') * 12 + v0('#m'), newMonths = $('#y2').value.trim() === '' ? months : v0('#y2') * 12, newRate = v0('#r2'), rate = v0('#r1');
-    const r = karikae({ balance: Math.round(v0('#bal') * 10000), rate, months, newRate, newMonths, cost: Math.round(v0('#cost') * 10000) });
+    const months = v0('#y') * 12 + v0('#m'), newMonths = $('#y2').value.trim() === '' ? months : v0('#y2') * 12, newRate = must('#r2', '借り換えたあとの金利'), rate = must('#r1', '今の金利'), bal = Math.round(must('#bal', '今の残高') * 10000);
+    if (!(v0('#m') >= 0 && v0('#m') <= 11)) throw new Error('残りの期間の「か月」は、0〜11で入れてください');
+    if (!(bal >= 100000 && bal <= 1e9)) throw new Error('残高は10万円〜10億円で入れてください');
+    const r = karikae({ balance: bal, rate, months, newRate, newMonths, cost: Math.round(v0('#cost') * 10000) });
     const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`, abs = (x) => yen(Math.abs(x));
     const tail = r.save > 0 ? 'の得' : r.save < 0 ? 'の損' : '（同じ）';
     out.innerHTML = `諸費用を引いて、総額で <span class="big">${abs(r.save)}</span> <strong>${tail}</strong><div class="table-wrap text" style="margin-top:8px"><table><tbody>${row('毎月の返済', `${yen(r.now.month)} → <strong>${yen(r.next.month)}</strong><br>${r.monthly === 0 ? '変わらない' : `${abs(r.monthly)} ${r.monthly > 0 ? '減る' : '増える'}`}`)}${row('返済の総額', `${yen(r.now.total)} → ${yen(r.next.total)}`)}${r.back !== null && r.save > 0 ? row('諸費用を取り戻すまで', r.back === 0 ? 'すぐ' : `約${span(r.back)}`) : ''}${row('損をしない金利', r.limit === null ? '0%でも諸費用のほうが大きい' : `${r.limit}% 以下`)}</tbody></table></div>${newMonths > months ? '<p class="small">期間を延ばしているので、毎月が軽くなっても利息を払う期間は長くなります。</p>' : ''}${newMonths < 120 && months >= 120 ? '<p class="small">新しい期間が10年未満なので、住宅ローン控除を受けている場合は受けられなくなります。</p>' : ''}`;
