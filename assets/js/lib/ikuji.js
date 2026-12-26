@@ -106,8 +106,10 @@ export function ikujiPlan({ monthly, birth, who, length, support = true, start: 
     periods.push({ from, to, days, high, full, paid, pay });
   }
   // 出生後休業支援給付金は出生直後の育休が対象（父親は出生後8週、母親は16週の範囲）。減額はないが、育児休業給付金が出ない期間には出ない。
-  const inWindow = start <= birth + (who === 'mother' ? 112 : 56) * DAY && before === 0;
-  let supportLeft = support && inWindow ? 28 : 0;
+  // 数えるのは対象期間の中の日だけで、通算14日に満たなければ出ない（手引きの12〜14ページ）。
+  const windowDays = before === 0 ? Math.round((Math.min(end, birth + (who === 'mother' ? 112 : 56) * DAY) - start) / DAY) + 1 : 0;
+  const inWindow = windowDays >= 14;
+  let supportLeft = support && inWindow ? Math.min(28, windowDays) : 0;
   let supportDays = 0;
   for (const p of periods) {
     const n = Math.min(supportLeft, p.days);
