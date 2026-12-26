@@ -26,6 +26,7 @@ export const categories = [
 // 書いていないツールは、同じカテゴリから自動で選ばれる。
 // トップページの検索にだけ使う言葉（題名や説明にない言い方）。ツールを足したら必ず書く。
 export const keywords = {
+  kotei: '固定資産税 都市計画税 土地 家屋 評価額 新築 マンション 一戸建て 更地 空き家 路線価',
   jido: '児童手当 子ども手当 第3子 3万円 いくら いつまで 高校生 支給日 総額 子育て',
   hikazei: '住民税非課税世帯 給付金 年収 年金 級地 均等割 世帯 低所得 無職 高齢者',
   kouki: '後期高齢者 75歳 保険料 年金 高齢者 医療保険 親 年金天引き 均等割',
@@ -159,11 +160,12 @@ export const keywords = {
 export const noShare = ['jido', 'hikazei', 'ninshin', 'ryoshu', 'taisen', 'touban', 'bingo', 'sekigae', 'amida', 'password', 'qr', 'kuji', 'mojisu', 'romaji', 'seiri', 'sabun', 'speech', 'zenhan'];
 
 export const related = {
+  kotei: ['loan', 'jutaku', 'fudosan', 'tsubo', 'kariire'],
   jido: ['ikuji', 'tsumitate', 'gakureki', 'ninshin', 'kakei'],
   hikazei: ['juminzei', 'kabe', 'kogaku', 'kokuho', 'nenkinzei'],
   kouki: ['kokuho', 'madoguchi', 'nenkinzei', 'kogaku', 'nenkingaku'],
   kokuho: ['kokunen', 'jigyo', 'kabe', 'shitsugyo', 'nenshu', 'taishoku', 'kouki', 'hikazei'],
-  kariire: ['loan', 'jutaku', 'kuriage', 'nenshu', 'chintai'],
+  kariire: ['loan', 'jutaku', 'kuriage', 'nenshu', 'chintai', 'kotei'],
   ninshin: ['sankyu', 'ikuji', 'days', 'iryohi', 'age', 'jido'],
   hoyo: ['sozoku', 'izoku', 'days', 'wareki', 'calendar'],
   ryoshu: ['inshi', 'shohizei', 'jigyo', 'gensen', 'kanjisu'],
@@ -225,7 +227,7 @@ export const related = {
   timer: ['jikan', 'days', 'hayasa', 'kuji', 'jisa', 'suimin', 'speech', 'drill', 'jikanwari', 'amida', 'taisen'],
   kuji: ['warikan', 'timer', 'qr', 'password', 'amida', 'sekigae', 'bingo', 'taisen'],
   qr: ['mojisu', 'kuji', 'shinsu', 'password', 'seiri', 'iro'],
-  jutaku: ['loan', 'kuriage', 'nenshu', 'furusato', 'nencho', 'kariire'],
+  jutaku: ['loan', 'kuriage', 'nenshu', 'furusato', 'nencho', 'kariire', 'kotei'],
   zaishoku: ['nenkingaku', 'nenkin', 'tedori', 'nenkinzei', 'kakyu', 'koyokeizoku'],
   izoku: ['shogai', 'nenkingaku', 'sozoku', 'kokunen', 'nenkinzei', 'kakyu', 'hoyo'],
   shogai: ['shobyo', 'izoku', 'kokunen', 'nenkingaku'],
@@ -240,7 +242,7 @@ export const related = {
   yakusu: ['shinsu', 'percent', 'heikin', 'warikan', 'hiritsu', 'bunsu', 'drill'],
   gensen: ['genka', 'shohizei', 'iryohi', 'inshi', 'jigyo', 'ryoshu'],
   genka: ['gensen', 'shohizei', 'nenpi', 'inshi', 'jigyo'],
-  fudosan: ['inshi', 'sozoku', 'loan', 'tsubo', 'kenpei'],
+  fudosan: ['inshi', 'sozoku', 'loan', 'tsubo', 'kenpei', 'kotei'],
   nenkingaku: ['nenkin', 'zaishoku', 'nenshu', 'kokunen', 'nenkinzei', 'koyokeizoku', 'kouki'],
   sozoku: ['zoyo', 'izoku', 'taishoku', 'fudosan', 'entai', 'hoyo'],
   zoyo: ['sozoku', 'tsumitate', 'loan', 'furusato', 'kabu'],
@@ -266,7 +268,7 @@ export const related = {
   kogaku: ['iryohi', 'shobyo', 'tedori', 'sankyu', 'madoguchi', 'kaigo', 'kouki', 'hikazei'],
   iryohi: ['kogaku', 'furusato', 'nenshu', 'sankyu', 'shotokuzei'],
   sankyu: ['ikuji', 'shobyo', 'tedori', 'days', 'jitan', 'ninshin'],
-  loan: ['kuriage', 'jutaku', 'nenshu', 'tsumitate', 'tsubo', 'ribo', 'chintai', 'kariire'],
+  loan: ['kuriage', 'jutaku', 'nenshu', 'tsumitate', 'tsubo', 'ribo', 'chintai', 'kariire', 'kotei'],
   kuriage: ['loan', 'jutaku', 'tsumitate', 'nenshu', 'taishoku', 'kariire'],
   shohizei: ['percent', 'inshi', 'gensen', 'warikan', 'rieki', 'tanka', 'ryoshu'],
   denki: ['shohizei', 'nenpi', 'percent', 'tsubo', 'warikan', 'kakei'],
@@ -279,7 +281,7 @@ export const related = {
   percent: ['shohizei', 'warikan', 'hensachi', 'hiritsu', 'rieki', 'tanka', 'point', 'anbun', 'kishaku'],
   mojisu: ['zenhan', 'romaji', 'seiri', 'sabun', 'qr', 'speech', 'kanjisu', 'yoshi'],
   romaji: ['zenhan', 'mojisu', 'wareki', 'seiri', 'sabun'],
-  tsubo: ['shaku', 'tani', 'loan', 'percent', 'menseki', 'kenpei', 'chintai', 'naiso'],
+  tsubo: ['shaku', 'tani', 'loan', 'percent', 'menseki', 'kenpei', 'chintai', 'naiso', 'kotei'],
   shaku: ['tsubo', 'tani', 'bmi', 'percent', 'menseki', 'naiso'],
   bmi: ['taisha', 'undo', 'age', 'shaku', 'pfc'],
   undo: ['taisha', 'hayasa', 'alcohol', 'bmi', 'jikan', 'pfc'],
@@ -1303,6 +1305,14 @@ export const tools = [
     title: '児童手当の計算',
     h1: '児童手当の計算（毎月いくら・いつまで・合計額）',
     description: '子どもの生年月日から、児童手当の毎月の額と18歳の年度末までの合計を計算します。3歳からの変更、第3子以降の3万円、上の子が22歳の年度末を過ぎたときの変化、振り込まれる月もわかります。',
+    updated: '2026-12-26',
+  },
+  {
+    slug: 'kotei',
+    category: 'work',
+    title: '固定資産税の計算',
+    h1: '固定資産税・都市計画税の計算（土地・家・新築の減額）',
+    description: '土地と建物の評価額から、固定資産税と都市計画税の1年分を計算します。住宅の土地の特例、新築の減額と終わったあとの額、更地にしたときの税額、4回に分けた額、早見表も確認できます。',
     updated: '2026-12-26',
   },
 ];
