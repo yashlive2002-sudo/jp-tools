@@ -48,6 +48,7 @@ import { touki } from '../assets/js/lib/touki.js';
 import { exchange } from '../assets/js/lib/kawase.js';
 import { payday } from '../assets/js/lib/kyuryobi.js';
 import { nishinomiya } from '../assets/js/lib/suido.js';
+import { sin as sinD, cos as cosD, tan as tanD } from '../assets/js/lib/sankaku.js';
 import { karikae } from '../assets/js/lib/karikae.js';
 import { CARS, BIKES, heavyYear } from '../assets/js/lib/kei.js';
 import { comb as nCr, fact as nFact, text as bigText } from '../assets/js/lib/junretsu.js';
@@ -349,6 +350,7 @@ export const kurashiGenerators = {
   'tsushin-table': () => table(['データ', '10Mbps', '100Mbps', '500Mbps'], [['5MB', 5, 'MB'], ['100MB', 100, 'MB'], ['1GB', 1, 'GB'], ['5GB', 5, 'GB'], ['50GB', 50, 'GB'], ['100GB', 100, 'GB']].map(([t, v, u]) => [t, ...[10, 100, 500].map((m) => timeText(sendSec(v, u, m)).replace('約', ''))])) + '<p class="small">5MBはスマホの写真1枚くらい。</p>',
   'tsushin-giga': () => table(['1秒のデータ量', '1時間', '20GBなら'], [0.5, 1, 2.5, 5, 10, 25].map((m) => [`${m}Mbps`, `${Math.round(gigaUse(m, 1) * 100) / 100}GB`, `約${20 / gigaUse(m, 1) < 10 ? Math.round(200 / gigaUse(m, 1)) / 10 : n(20 / gigaUse(m, 1))}時間`])),
   'niji-rei': () => table(['式', '答え'], [[1, -5, 6], [1, 2, -8], [1, -6, 9], [2, 3, -2], [1, 3, 1], [1, -4, -1], [3, -5, 1], [1, 0, -12]].map(([a, b, c]) => [`${a === 1 ? '' : a}x²${b ? ` ${b < 0 ? '−' : '+'} ${Math.abs(b) === 1 ? '' : Math.abs(b)}x` : ''}${c ? ` ${c < 0 ? '−' : '+'} ${Math.abs(c)}` : ''} = 0`, `x = ${solve2(a, b, c).exact.join('、')}`])),
+  'sankaku-trig': () => table(['角度', 'sin', 'cos', 'tan'], Array.from({ length: 19 }, (_, i) => i * 5).map((d) => [`${d}度`, sinD(d).toFixed(4), cosD(d).toFixed(4), tanD(d) === null ? 'なし' : tanD(d).toFixed(4)]), '小数第4位まで（四捨五入）。√で書くと、sin 45度 ＝ √2/2、sin 60度 ＝ √3/2、tan 30度 ＝ √3/3、tan 60度 ＝ √3 です。'),
   'niji-root': () => table(['√', '簡単な形', '小数'], Array.from({ length: 30 }, (_, i) => i + 1).map((k) => [`√${k}`, rootText(simpleRoot(k)), Number.isInteger(Math.sqrt(k)) ? `${Math.sqrt(k)}` : Math.sqrt(k).toFixed(5)])),
   'karikae-table': () => table(['残高・残り', '0.3%差', '0.5%差', '1%差'], [[1000, 10], [1000, 20], [2000, 20], [3000, 20], [3000, 30]].map(([b, y]) => [`${n(b)}万円<br>${y}年`, ...[0.3, 0.5, 1].map((d) => { const v = karikae({ balance: b * 10000, rate: 1.8, months: y * 12, newRate: Math.round((1.8 - d) * 10) / 10, cost: 500000 + b * 100 }).save; return v >= 0 ? `${n(Math.floor(v / 10000))}万円` : `−${n(Math.ceil(-v / 10000))}万円`; })])) + '<p class="small">今の金利を1.8%、諸費用を50万円＋残高の1%とした例。諸費用を引いたあとの額で、マイナスは損。得は1万円未満を切り捨て、損は切り上げ。</p>',
   'kei-table': () => table(['種類', '2015年3月まで', '2015年4月から', '13年を過ぎた車'], ['joyo', 'kamotsu', 'san'].map((k) => [`<span style="white-space:nowrap">${{ joyo: '乗用', kamotsu: '貨物', san: '3輪' }[k]}</span>`, ...CARS[k].slice(0, 3).map((v) => n(v))])) + '<p class="small">単位は円。自家用。年月は初度検査の時期。</p>',

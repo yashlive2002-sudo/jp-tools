@@ -1,0 +1,83 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="pct">濃度を求める</button>
+    <button type="button" role="tab" data-tab="mix">2つを混ぜる</button>
+    <button type="button" role="tab" data-tab="change">足す・蒸発</button>
+    <button type="button" role="tab" data-tab="target">目標の濃さに</button>
+    <button type="button" role="tab" data-tab="blend">混ぜて作る</button>
+  </div>
+  <div data-panel="pct"><div class="row"><label>食塩 <input type="number" id="s" inputmode="decimal" min="0" step="any" value="20"> g</label> <label>水 <input type="number" id="w" inputmode="decimal" min="0" step="any" value="180"> g</label></div></div>
+  <div data-panel="mix">
+    <div class="row">1つ目 <label><input type="number" id="p1" inputmode="decimal" min="0" max="100" step="any" value="5" aria-label="1つ目の濃度"> %</label> <label><input type="number" id="g1" inputmode="decimal" min="0" step="any" value="200" aria-label="1つ目の量"> g</label></div>
+    <div class="row">2つ目 <label><input type="number" id="p2" inputmode="decimal" min="0" max="100" step="any" value="10" aria-label="2つ目の濃度"> %</label> <label><input type="number" id="g2" inputmode="decimal" min="0" step="any" value="300" aria-label="2つ目の量"> g</label></div>
+  </div>
+  <div data-panel="change target"><div class="row">はじめ <label><input type="number" id="p" inputmode="decimal" min="0" max="100" step="any" value="8" aria-label="はじめの濃度"> %</label> <label><input type="number" id="g" inputmode="decimal" min="0" step="any" value="300" aria-label="はじめの量"> g</label></div></div>
+  <div data-panel="change"><div class="row"><select id="how" aria-label="すること"><option value="water">水を足す</option><option value="dry">水を蒸発させる</option><option value="salt">食塩を足す</option></select> <label><input type="number" id="x" inputmode="decimal" min="0" step="any" value="100" aria-label="足す・蒸発させる量"> g</label></div></div>
+  <div data-panel="target"><div class="row"><label>目標の濃度 <input type="number" id="to" inputmode="decimal" min="0" max="100" step="any" value="12"> %</label></div></div>
+  <div data-panel="blend">
+    <div class="row"><label>1つ目 <input type="number" id="b1" inputmode="decimal" min="0" max="100" step="any" value="5"> %</label> <label>2つ目 <input type="number" id="b2" inputmode="decimal" min="0" max="100" step="any" value="10"> %</label></div>
+    <div class="row"><label>作りたい濃度 <input type="number" id="b3" inputmode="decimal" min="0" max="100" step="any" value="8"> %</label> <label><input type="number" id="bg" inputmode="decimal" min="0" step="any" value="300" aria-label="作りたい量"> g</label></div>
+  </div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+<style>#tool .row input[type=number]{width:4.6em}</style>
+
+<p><strong>食塩水の濃度</strong>の問題を、途中の式つきで計算します。混ぜる、水を足す、蒸発させる、目標の濃さにする、の全部に対応。砂糖水など、ほかのものを溶かすときも同じ計算です。</p>
+
+<h2>3つの公式</h2>
+<ul>
+  <li>濃度（%） ＝ 食塩 ÷ <strong>食塩水</strong> × 100</li>
+  <li>食塩 ＝ 食塩水 × 濃度 ÷ 100</li>
+  <li>食塩水 ＝ 食塩 ＋ 水</li>
+</ul>
+<p>まちがえやすいのは、「水」で割ってしまうことです。水180g に食塩20g なら、20 ÷ 180 ではなく、20 ÷ 200 × 100 ＝ <strong>10%</strong> です。</p>
+
+<h2>解きかたのコツは「食塩の量」</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th>すること</th><th>食塩</th><th>食塩水の量</th></tr></thead>
+  <tbody><tr><th>水を足す</th><td>変わらない</td><td>増える</td></tr><tr><th>蒸発させる</th><td>変わらない</td><td>減る</td></tr><tr><th>食塩を足す</th><td>増える</td><td>食塩の分だけ増える</td></tr><tr><th>2つを混ぜる</th><td>それぞれの合計</td><td>それぞれの合計</td></tr></tbody>
+</table></div>
+<p>例：5%の200g と 10%の300g を混ぜると、食塩は 10 ＋ 30 ＝ 40g、食塩水は 500g なので、40 ÷ 500 × 100 ＝ <strong>8%</strong> です。5% と 10% の真ん中の 7.5% にはなりません（同じ量ずつ混ぜたときだけ、真ん中になります）。</p>
+
+<h2>てんびんの考えかた</h2>
+<p>5% と 10% を混ぜて 8% にするとき、濃度の差は 8 − 5 ＝ 3 と 10 − 8 ＝ 2。混ぜる量の比は、その逆の <strong>2：3</strong> です。300g 作るなら、5%を120g、10%を180g 混ぜます。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>食塩はいくらでも溶けますか？</dt>
+  <dd>溶けません。水100gに溶ける食塩は20℃で約36gで、濃度では約26%までです。このツールは計算だけをするので、それより濃い答えは実際には作れません。</dd>
+  <dt>水だけ、食塩だけを混ぜる計算もできますか？</dt>
+  <dd>水は濃度0%、食塩は濃度100%として入れてください。</dd>
+  <dt>方程式で解くには？</dt>
+  <dd>「混ぜて作る」の問題は、量の式と食塩の式の2つを立てます。<a href="{{base}}renritsu/">連立方程式の計算</a>に例があります。</dd>
+  <dt>洗剤や肥料をうすめる計算は？</dt>
+  <dd>「500倍にうすめる」のような計算は、<a href="{{base}}kishaku/">希釈の計算</a>が使えます。</dd>
+</dl>
+
+<script type="module">
+import { fromSalt, mix, change, toTarget, blend, fromPercent, fmt } from '{{base}}assets/js/lib/shokuensui.js';
+import { $, num, showError, tabs } from '{{base}}assets/js/ui.js';
+const root = $('#tool'), out = $('#out'); let mode = 'pct'; tabs(root);
+const v = (id) => { const e = $(`#${id}`), t = e.value.trim(); if (t === '') throw new Error('空いている欄に数を入れてください'); return num(t); };
+const ol = (l) => `<ol style="padding-left:1.4em;margin:10px 0">${l.map((t) => `<li>${t}</li>`).join('')}</ol>`, res = (r, l) => { out.innerHTML = `濃度 <span class="big">${fmt(r.percent)}%</span><br>食塩 ${fmt(r.salt)}g ＋ 水 ${fmt(r.water)}g ＝ 食塩水 ${fmt(r.total)}g${r.percent > 26.5 && r.percent < 100 ? '<br><span class="small">食塩なら、水に溶けきらない濃さです。</span>' : ''}${ol(l)}`; };
+const last = (r) => `濃度：${fmt(r.salt)} ÷ ${fmt(r.total)} × 100 ＝ ${fmt(r.percent)}%`;
+function run() {
+  try {
+    if (mode === 'pct') { const r = fromSalt(v('s'), v('w')); res(r, [`食塩水：${fmt(r.salt)} ＋ ${fmt(r.water)} ＝ ${fmt(r.total)}g`, last(r)]); return; }
+    if (mode === 'mix') { const a = [v('p1'), v('g1'), v('p2'), v('g2')], r = mix(...a); res(r, [`1つ目の食塩：${fmt(a[1])} × ${fmt(a[0])} ÷ 100 ＝ ${fmt((a[0] * a[1]) / 100)}g`, `2つ目の食塩：${fmt(a[3])} × ${fmt(a[2])} ÷ 100 ＝ ${fmt((a[2] * a[3]) / 100)}g`, `合計：食塩 ${fmt(r.salt)}g、食塩水 ${fmt(r.total)}g`, last(r)]); return; }
+    if (mode === 'blend') {
+      const [a, b, c, t] = [v('b1'), v('b2'), v('b3'), v('bg')], r = blend(a, b, c, t);
+      out.innerHTML = `${fmt(a)}%を <span class="big">${fmt(r.g1)}g</span>、${fmt(b)}%を <span class="big">${fmt(r.g2)}g</span>${ol([`濃度の差：${fmt(Math.abs(c - a))} と ${fmt(Math.abs(b - c))}`, `混ぜる量の比は、その逆：${fmt(Math.abs(b - c))}：${fmt(Math.abs(c - a))}`, `${fmt(t)}g をこの比で分ける`, `たしかめ：食塩は ${fmt((a * r.g1) / 100)} ＋ ${fmt((b * r.g2) / 100)} ＝ ${fmt((c * t) / 100)}g で、${fmt(t)}g の ${fmt(c)}%`])}`; return;
+    }
+    const p = v('p'), g = v('g'), s = fromPercent(p, g), first = `はじめの食塩：${fmt(g)} × ${fmt(p)} ÷ 100 ＝ ${fmt(s.salt)}g`;
+    if (mode === 'change') { const how = $('#how').value, x = v('x'), r = change(p, g, how, x); res(r, [first, how === 'salt' ? `食塩 ${fmt(s.salt)} ＋ ${fmt(x)} ＝ ${fmt(r.salt)}g、食塩水 ${fmt(g)} ＋ ${fmt(x)} ＝ ${fmt(r.total)}g` : `食塩は変わらない。食塩水は ${fmt(g)} ${how === 'dry' ? '−' : '＋'} ${fmt(x)} ＝ ${fmt(r.total)}g`, last(r)]); return; }
+    const to = v('to'), r = toTarget(p, g, to);
+    if (r.water !== undefined) { out.innerHTML = r.water === 0 ? '<span class="big">そのままで目標の濃度です</span>' : `水を <span class="big">${fmt(r.water)}g</span> 足す${ol([first, `その食塩で ${fmt(to)}% になる食塩水：${fmt(s.salt)} ÷ ${fmt(to)} × 100 ＝ ${fmt(g + r.water)}g`, `足す水：${fmt(g + r.water)} − ${fmt(g)} ＝ ${fmt(r.water)}g`])}`; return; }
+    const l = [first]; if (r.dry !== undefined) l.push(`蒸発：${fmt(s.salt)} ÷ ${fmt(to)} × 100 ＝ ${fmt(g - r.dry)}g まで減らすので、${fmt(g)} − ${fmt(g - r.dry)} ＝ ${fmt(r.dry)}g`); if (r.salt !== null) l.push(`食塩：水 ${fmt(s.water)}g は変わらず、全体の ${fmt(100 - to)}% になる。${fmt(s.water)} ÷ ${fmt(100 - to)} × 100 ＝ ${fmt(g + r.salt)}g にするので、${fmt(r.salt)}g 足す`);
+    out.innerHTML = `${[r.dry !== undefined ? `水を <span class="big">${fmt(r.dry)}g</span> 蒸発させる` : '', r.salt !== null ? `食塩を <span class="big">${fmt(r.salt)}g</span> 足す` : ''].filter(Boolean).join('<br>または、')}${ol(l)}`;
+  } catch (e) { showError(out, e.message); }
+}
+root.addEventListener('input', run);
+root.addEventListener('click', (e) => { if (e.target.dataset.tab) { mode = e.target.dataset.tab; run(); } });
+run();
+</script>
