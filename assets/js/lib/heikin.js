@@ -2,14 +2,28 @@
 const MAX = 5000;
 const toNum = (s) => { const v = Number(s); if (!Number.isFinite(v) || Math.abs(v) > 1e12) throw new Error(`「${s.slice(0, 20)}」を数字として読めません`); return v; };
 
-/** 改行・空白・読点・カンマで区切る。「1,200」のような桁区切りも、3桁ごとなら1つの数として読む。 */
+// 数字の後ろに付いていてもよい単位（長いものを先に書く）
+const UNIT = '(?:cm|mm|km|kg|mg|ml|mL|m|g|L|円|点|人|個|歳|才|回|本|枚|件|冊|台|分|秒|度|%)';
+
+/** 改行・空白・読点・カンマで区切る。「1,200」のような桁区切りも、3桁ごとなら1つの数として読む。
+ * 表から貼り付けた「65点」「¥1,200」は単位を外して読む。「1m 50cm」のように単位がまざるときは、取り違えないように止める。 */
 export function parseNumbers(text) {
   // 「1,200, 1,500」のように区切りのカンマが後ろに付いても、桁区切りはそのまま読めるように、前後のカンマは先に落とす
-  const parts = String(text).normalize('NFKC').split(/[\s、;]+/).map((p) => p.replace(/^,+|,+$/g, '')).filter(Boolean)
-    .flatMap((p) => (/^[-+]?\d{1,3}(,\d{3})+(\.\d+)?$/.test(p) ? [p.replaceAll(',', '')] : p.split(',').filter(Boolean)));
+  const parts = String(text).normalize('NFKC').replaceAll('−', '-').replace(new RegExp(`(\\d${UNIT})`, 'g'), '$1 ')
+    .split(/[\s、;]+/).map((p) => p.replace(/^,+|,+$/g, '')).filter(Boolean)
+    .flatMap((p) => (new RegExp(`^[-+]?¥?\\d{1,3}(,\\d{3})+(\\.\\d+)?${UNIT}?$`).test(p) ? [p.replaceAll(',', '')] : p.split(',').filter(Boolean)));
   if (!parts.length) throw new Error('数字を入れてください');
   if (parts.length > MAX) throw new Error(`一度に計算できるのは${MAX.toLocaleString('ja-JP')}個までです`);
-  return parts.map(toNum);
+  const units = new Set();
+  const xs = parts.map((p) => {
+    const m = p.match(new RegExp(`^([-+]?)(¥?)(\\d*\\.?\\d+)(${UNIT}?)$`));
+    if (!m) return toNum(p);
+    const unit = m[2] ? '円' : m[4];
+    if (unit) units.add(unit === '才' ? '歳' : unit);
+    return toNum(m[1] + m[3]);
+  });
+  if (units.size > 1) throw new Error(`単位がまざっています（${[...units].slice(0, 3).join('と')}）。1つの単位にそろえてください`);
+  return xs;
 }
 
 export function stats(xs) {

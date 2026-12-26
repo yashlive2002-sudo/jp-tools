@@ -18,7 +18,7 @@ export function classes(xs, width = null) {
   const min = Math.min(...xs), max = Math.max(...xs), w = width ?? niceStep(max - min, 6);
   if (!Number.isFinite(w) || w <= 0) throw new Error('階級の幅は、0より大きい数で入れてください');
   const start = Math.floor(min / w + 1e-9) * w, at = (x) => Math.floor((x - start) / w + 1e-9), k = at(max) + 1;
-  if (k > 40) throw new Error('階級が40個を超えます。階級の幅を大きくしてください');
+  if (!(k >= 1 && k <= 40)) throw new Error('階級が40個を超えます。階級の幅を大きくしてください');
   const rows = Array.from({ length: k }, (_, i) => ({ from: start + i * w, to: start + (i + 1) * w, count: 0 }));
   for (const x of xs) rows[at(x)].count += 1;
   let sum = 0; for (const r of rows) { sum += r.count; r.rel = r.count / xs.length; r.cum = sum / xs.length; }
