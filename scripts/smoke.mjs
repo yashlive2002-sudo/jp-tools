@@ -355,6 +355,8 @@ const scenarios = {
   shobyo: async (pg) => { await pg.fill('#start', '2027-01-04'); await pg.fill('#end', '2027-02-02'); return '総額の目安 180,009円'; },
   'shobyo#short': async (pg) => { await pg.fill('#man', '50'); await pg.check('#short'); return '1日あたり7,113円'; },
   'shobyo#wait': async (pg) => { await pg.fill('#start', '2027-01-04'); await pg.fill('#end', '2027-01-06'); return '待期'; },
+  'shobyo#pay': async (pg) => { await pg.fill('#start', '2027-01-04'); await pg.fill('#end', '2027-01-31'); await pg.fill('#pay', '2000'); return '総額の目安 116,675円'; },
+  'shobyo#over': async (pg) => { await pg.fill('#pay', '10000'); return '支給されません'; },
   'shobyo#err': async (pg) => { await pg.fill('#man', ''); return '月給を入れてください'; },
   iryohi: async () => '税金が約30,200円安くなります',
   'iryohi#slip': async (pg) => { await pg.click('[data-tab="slip"]'); await pg.fill('#after', '5200000'); await pg.fill('#kojo', '1710000'); return '税金が約59,800円安くなります'; },

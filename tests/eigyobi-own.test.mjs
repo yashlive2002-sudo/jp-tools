@@ -52,3 +52,11 @@ test('平均：区切りのカンマが後ろに付いても、桁区切りを�
   assert.deepEqual(parseNumbers('1,200, 1,500, 980'), [1200, 1500, 980]);
   assert.deepEqual(parseNumbers('1, 2, 3,'), [1, 2, 3]);
 });
+
+test('日付に空白なしで名前を続けて書ける', () => {
+  assert.equal(parseClosedDays('8/13〜8/16お盆')[0].name, 'お盆');
+  assert.equal(parseClosedDays('8月13日夏季休業')[0].name, '夏季休業');
+  assert.equal(parseClosedDays('8/13(木)お盆')[0].name, 'お盆');
+  // 期間や別の日らしい書き方は、黙って1日だけにせず止める
+  for (const s of ['8/13〜お盆', '8/13から', '8/13と14日', '8/13・14', '8/13以降', '8/13より', '8月13日まで']) assert.throws(() => parseClosedDays(s), Error, s);
+});
