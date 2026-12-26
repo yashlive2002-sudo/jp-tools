@@ -1,0 +1,68 @@
+<section class="tool" id="tool">
+  <div class="row"><label>支払日 <select id="day"></select></label></div>
+  <div class="row"><label>支払日が休みのとき <select id="shift"><option value="before">前の営業日に払う</option><option value="after">次の営業日に払う</option><option value="none">ずらさない</option></select></label></div>
+  <div class="row"><label>締め日（いつの分か） <select id="close"></select></label></div>
+  <div class="row" id="lagrow"><label>払う月 <select id="lag"><option value="0">締めた月と同じ月</option><option value="1" selected>締めた月の翌月</option><option value="2">締めた月の翌々月</option></select></label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>給料日や支払日が<strong>土日・祝日に当たるとき、実際に振り込まれる日</strong>を計算します。これから先の支払日の一覧も出ます。会社によって前にずらすか後ろにずらすかが違うので、就業規則や契約書に合わせて選んでください。</p>
+
+<h2>2027年の給料日（前の営業日に払う場合）</h2>
+<!--gen:kyuryobi-2027-->
+<p>太字は、土日・祝日・銀行の休みに当たるため、日にちが変わる月です。</p>
+
+<h2>2027年の年金の支給日</h2>
+<!--gen:kyuryobi-nenkin-->
+<p>公的年金は、偶数月の15日に前の2か月分が振り込まれます。15日が土日・祝日なら、その前の平日です。手取りの額は<a href="{{base}}nenkintedori/">年金の手取り計算</a>へ。</p>
+
+<h2>休みに当たるときの決まり</h2>
+<ul>
+  <li><strong>給料</strong>：前の営業日に払う会社が多くあります。どちらにするかは、会社の就業規則（賃金規程）で決まっています</li>
+  <li><strong>月末払いの給料</strong>：次の営業日にすると翌月になってしまいます。給料は毎月1回以上払う決まりなので、前にずらすのがふつうです</li>
+  <li><strong>会社どうしの支払い・カードの引き落とし</strong>：次の営業日になる契約が多くあります。契約書や利用規約で確かめてください</li>
+</ul>
+<p>このツールでは、土日、祝日、12月31日〜1月3日を銀行の休みとして計算します。</p>
+
+<h2>「月末締め・翌月25日払い」とは？</h2>
+<p>1日から月末まで働いた分（または納品した分）を、次の月の25日に払うという意味です。4月1日〜30日の分は、5月25日に振り込まれます。入社した月に給料が出ないことがあるのは、このためです。</p>
+<div class="table-wrap text"><table>
+  <thead><tr><th>決まり</th><th>4月に働いた分は</th></tr></thead>
+  <tbody><tr><th>月末締め・翌月25日払い</th><td>4月1日〜30日の分を、5月25日に</td></tr><tr><th>15日締め・当月25日払い</th><td>4月1日〜15日の分を4月25日に、16日からの分を5月25日に</td></tr><tr><th>月末締め・翌々月10日払い</th><td>4月1日〜30日の分を、6月10日に</td></tr></tbody>
+</table></div>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>給料は何時に振り込まれますか？</dt>
+  <dd>銀行と会社の手続きで違います。朝のうちに入ることが多いですが、入っていないときは、昼まで待ってから会社に確かめてください。</dd>
+  <dt>31日が支払日で、30日までの月はどうなりますか？</dt>
+  <dd>その月の最後の日を支払日として計算します。30日を選んだ場合の2月も同じです。</dd>
+  <dt>会社だけの休みは入れられますか？</dt>
+  <dd>このツールでは入れられません。<a href="{{base}}eigyobi/">営業日の計算</a>なら、会社の夏休みなども入れられます。</dd>
+  <dt>2028年の分は出ますか？</dt>
+  <dd>まだ出ません。祝日が正式に決まるのは前の年の2月ごろなので、そのあとに足します。</dd>
+</dl>
+<p class="small">祝日は内閣府の発表（2026年・2027年）、年金の支給日の決まりは日本年金機構「<a href="https://www.nenkin.go.jp/section/faq/jukyu/uketori/uketori/shiharaiduki/20140421-01.html" rel="noopener">年金はいつ支払われますか</a>」によります（2026年12月確認）。会社や銀行の都合で違う日になることがあります。</p>
+
+<script type="module">
+import { schedule } from '{{base}}assets/js/lib/kyuryobi.js';
+import { HOLIDAY_YEARS } from '{{base}}assets/js/lib/holidays.js';
+import { parseISODate, weekday, daysBetween } from '{{base}}assets/js/lib/dates.js';
+import { $, todayISO, showError } from '{{base}}assets/js/ui.js';
+const root = $('#tool'), out = $('#out'), today = parseISODate(todayISO());
+const opt = (sel) => Array.from({ length: 31 }, (_, i) => i + 1).map((d) => `<option value="${d}"${d === sel ? ' selected' : ''}>${d === 31 ? '月末' : `${d}日`}</option>`).join('');
+$('#day').innerHTML = opt(25); $('#close').innerHTML = `<option value="" selected>入れない</option>${opt(0)}`;
+const md = (t) => `${new Date(t).getUTCMonth() + 1}月${new Date(t).getUTCDate()}日`, mdw = (t) => `${md(t)}（${weekday(t)}）`;
+function run() {
+  $('#lagrow').hidden = $('#close').value === '';
+  try {
+    const list = schedule({ from: today, until: Date.UTC(HOLIDAY_YEARS.to, 11, 31), day: Number($('#day').value), shift: $('#shift').value, close: Number($('#close').value) || 31, lag: Number($('#lag').value) });
+    if (!list.length) throw new Error(`${HOLIDAY_YEARS.to}年より先は、祝日がまだ入っていないので計算できません`);
+    const [a] = list, gap = daysBetween(today, a.date), open = $('#close').value !== '';
+    const why = (x) => (x.moved ? `<br><span class="small">${md(x.base)}が${x.reason}のため</span>` : x.reason ? `<br><span class="small">${x.reason}</span>` : '');
+    out.innerHTML = `次の支払日 <span class="big">${mdw(a.date)}</span><br>${gap === 0 ? '今日です' : `あと${gap}日`}${a.moved ? `（${md(a.base)}が${a.reason}のため）` : ''}<div class="table-wrap" style="margin-top:8px"><table><thead><tr><th>月</th><th>支払日</th></tr></thead><tbody>${list.map((x) => `<tr><th><span style="white-space:nowrap">${x.month === 1 || x === a ? `${x.year}年<br>` : ''}${x.month}月</span></th><td>${x.moved ? `<strong>${mdw(x.date)}</strong>` : mdw(x.date)}${why(x)}${open ? `<br><span class="small">${md(x.from)}〜${md(x.to)}の分</span>` : ''}</td></tr>`).join('')}</tbody></table></div>`;
+  } catch (e) { showError(out, e.message); }
+}
+root.addEventListener('input', run);
+run();
+</script>

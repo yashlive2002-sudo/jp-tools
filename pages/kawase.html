@@ -1,0 +1,87 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="ex">両替</button>
+    <button type="button" role="tab" data-tab="card">カードと比べる</button>
+    <button type="button" role="tab" data-tab="move">円安・円高</button>
+  </div>
+  <div class="row"><label>通貨 <select id="cur"><option value="1,ドル">米ドル（1ドル）</option><option value="1,ユーロ">ユーロ（1ユーロ）</option><option value="100,ウォン">韓国ウォン（100ウォン）</option><option value="1,元">中国元（1元）</option><option value="1,台湾ドル">台湾ドル（1ドル）</option><option value="1,バーツ">タイバーツ（1バーツ）</option><option value="1,ポンド">英ポンド（1ポンド）</option><option value="1,豪ドル">豪ドル（1ドル）</option></select></label></div>
+  <div class="row" data-panel="ex card move"><label><span id="rl">レート</span> <input type="number" id="rate" inputmode="decimal" min="0" step="any" value="150" style="width:7em"> 円</label></div>
+  <p class="small">レートは入力の例です。使う日の数字に書き換えてください。</p>
+  <div class="row" data-panel="ex"><label>両替の向き <select id="to"><option value="foreign">円を外貨にする</option><option value="yen">外貨を円にする</option></select></label></div>
+  <div class="row" data-panel="ex"><label>両替する額 <input type="number" id="amount" inputmode="decimal" min="0" step="any" value="50000" style="width:8em"> <span id="au">円</span></label></div>
+  <div class="row" data-panel="card move"><label>外貨の額 <input type="number" id="foreign" inputmode="decimal" min="0" step="any" value="500" style="width:8em"> <span id="fu">ドル</span></label></div>
+  <div class="row" data-panel="ex card"><label>両替の手数料 <input type="number" id="fee" inputmode="decimal" min="0" step="any" value="3" style="width:5em"> 円（<span id="per">1ドル</span>につき）</label></div>
+  <div class="row" data-panel="ex"><label>1回ごとの手数料 <input type="number" id="flat" inputmode="numeric" min="0" step="any" value="0" style="width:6em"> 円</label></div>
+  <div class="row" data-panel="card"><label>カードの海外手数料 <input type="number" id="pct" inputmode="decimal" min="0" step="any" value="3" style="width:5em"> %</label></div>
+  <div class="row" data-panel="move"><label>変わったあとのレート <input type="number" id="after" inputmode="decimal" min="0" step="any" value="160" style="width:7em"> 円</label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>外貨の両替で、<strong>手数料を引いて実際にいくら受け取れるか</strong>を計算します。海外での支払いをカードと現金で比べたり、円安・円高でいくら変わるかを確かめたりもできます。このサイトは今日のレートを表示しません。</p>
+
+<h2>両替所の「買う」「売る」の見かた</h2>
+<p>ニュースで出るレートは、銀行どうしの取引のものです。両替所や銀行では、それに手数料を足したり引いたりした、別のレートが使われます。</p>
+<div class="table-wrap text"><table>
+  <thead><tr><th>両替</th><th>使うレート</th><th>1ドル150円・<br>手数料3円なら</th></tr></thead>
+  <tbody><tr><th>円 → 外貨</th><td>レート＋手数料<br><span class="small">銀行の表示では「売る」（TTSなど）</span></td><td>153円</td></tr><tr><th>外貨 → 円</th><td>レート−手数料<br><span class="small">銀行の表示では「買う」（TTBなど）</span></td><td>147円</td></tr></tbody>
+</table></div>
+<p>「売る」「買う」は、<strong>銀行や両替所の側から見た言葉</strong>です。手数料が別に書かれていない店では、表示のレートと、同じ日のニュースのレートの差が、実際の手数料にあたります。</p>
+
+<h2>手数料で、受け取る額はどれだけ変わる？</h2>
+<!--gen:kawase-fee-->
+
+<h2>1円の円安で、いくら変わる？</h2>
+<!--gen:kawase-move-->
+<p>1ドル150円が160円になるのは<strong>円安</strong>です。1ドルを買うのに必要な円が増えるので、海外旅行や輸入品は高くなります。持っている外貨を円に替えるときは、受け取る円が増えます。</p>
+
+<h2>カードと現金、どちらが得？</h2>
+<p>カードの海外手数料（%）を、レートにかけた額と、両替の手数料（円）を比べます。</p>
+<ul>
+  <li>1ドル150円でカードの手数料が3%なら、150 × 3% ＝ <strong>1ドルにつき4.5円</strong>の負担と同じです</li>
+  <li>両替の手数料が1ドルにつき4.5円より安ければ現金、高ければカードのほうが、円の負担は少なくなります</li>
+</ul>
+<p>カードの手数料の割合はカードごとに違うので、会員サイトや規約で確かめてください。お店で「円で払いますか」と聞かれて円を選ぶと、店側のレートで計算され、割高になることがあります。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>両替は、日本と現地のどちらでするのが得ですか？</dt>
+  <dd>通貨と場所で違います。それぞれの表示レートを、このツールに手数料0円で入れて、受け取る額を比べてください。</dd>
+  <dt>余った外貨を円に戻すと、どのくらい減りますか？</dt>
+  <dd>行きと帰りの両方で手数料がかかります。1ドル150円・手数料3円なら、153円で買ったドルが147円で戻るので、レートが動かなくても約4%減ります。</dd>
+  <dt>ウォンのレートはなぜ100ウォンなのですか？</dt>
+  <dd>1ウォンの値段が小さいため、100ウォンあたりで表すのがふつうです。このツールも、ウォンは100ウォンあたりの円を入れます。</dd>
+  <dt>外貨を円に替えて利益が出たら、税金はかかりますか？</dt>
+  <dd>為替の利益は、原則として税金の対象になります（雑所得など）。金額やほかの所得によって申告がいるかどうかが変わるので、税務署に確かめてください。</dd>
+</dl>
+<p class="small">レートと手数料は入力した数字で計算する、目安です。受け取る外貨は、実際には紙幣の単位までになることがあります。</p>
+
+<script type="module">
+import { exchange, compare, move } from '{{base}}assets/js/lib/kawase.js';
+import { $, num, yen, tabs, showError } from '{{base}}assets/js/ui.js';
+const root = $('#tool'), out = $('#out'); tabs(root);
+let mode = 'ex';
+const v = (s, name) => { const x = $(s).value.trim(); if (x === '') throw new Error(`${name}を入れてください`); return num(x); }, z = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
+const f = (x) => x.toLocaleString('ja-JP', { maximumFractionDigits: 2 });
+function run() {
+  const [u, name] = $('#cur').value.split(','), unit = Number(u), one = `${unit}${name}`, to = $('#to').value;
+  $('#rl').textContent = `${mode === 'move' ? '前のレート ' : ''}${one} ＝`; $('#per').textContent = one; $('#fu').textContent = name; $('#au').textContent = to === 'yen' ? name : '円';
+  try {
+    const rate = v('#rate', 'レート');
+    if (mode === 'ex') {
+      const r = exchange({ to, amount: v('#amount', '両替する額'), rate, unit, fee: z('#fee'), flat: z('#flat') });
+      out.innerHTML = `受け取れる額 <span class="big">${to === 'yen' ? yen(r.get) : `${f(r.get)}${name}`}</span><br>実際のレート：${one} ＝ ${f(r.real)}円<br>手数料の合計：約${yen(r.loss)}`;
+    } else if (mode === 'card') {
+      const r = compare({ foreign: v('#foreign', '外貨の額'), rate, unit, pct: z('#pct'), fee: z('#fee') }), d = Math.abs(r.card - r.cash);
+      out.innerHTML = `${d === 0 ? '<span class="big">同じ</span>' : `${r.card < r.cash ? 'カード' : '現金の両替'}が <span class="big">${yen(d)}</span> 安い`}<div class="table-wrap" style="margin-top:8px"><table><tbody><tr><th>カード</th><td>${yen(r.card)}</td></tr><tr><th>現金の両替</th><td>${yen(r.cash)}</td></tr><tr><th>手数料なし</th><td>${yen(r.base)}</td></tr></tbody></table></div><p class="small">カードの手数料は、${one}につき${f(r.even)}円の両替手数料と同じ負担です。</p>`;
+    } else {
+      const r = move({ foreign: v('#foreign', '外貨の額'), unit, before: rate, after: v('#after', '変わったあとのレート') });
+      out.innerHTML = `${r.diff === 0 ? '<span class="big">変わらない</span>' : `<span class="big">${yen(Math.abs(r.diff))}</span> ${r.weak ? '増える（円安）' : '減る（円高）'}`}<br>${yen(r.before)} → <strong>${yen(r.after)}</strong><br>${name}の値段の変化：${r.pct >= 0 ? '＋' : '−'}${f(Math.abs(r.pct))}%<p class="small">買い物なら払う円、外貨を円に替えるなら受け取る円の変化です。</p>`;
+    }
+  } catch (e) { showError(out, e.message); }
+}
+let last = $('#to').value;
+$('#to').addEventListener('change', () => { const t = $('#to').value; if (t !== last) { last = t; if (t === 'yen' && $('#amount').value === '50000') $('#amount').value = '300'; else if (t === 'foreign' && $('#amount').value === '300') $('#amount').value = '50000'; } run(); });
+root.addEventListener('input', run);
+root.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.tab; run(); }));
+run();
+</script>
