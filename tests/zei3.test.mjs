@@ -91,3 +91,13 @@ test('最大公約数・最小公倍数・素因数分解', () => {
   assert.deepEqual(divisors(36), [1, 2, 3, 4, 6, 9, 12, 18, 36]); assert.equal(divisors(720720).length, 240);
   assert.deepEqual(parseList('12、18 24'), [12, 18, 24]); assert.throws(() => parseList('12')); assert.throws(() => parseList('12, 0')); assert.throws(() => parseList('1.5, 3'));
 });
+
+test('最大公約数：桁区切りの「,」を、区切りと読み違えない', () => {
+  assert.deepEqual(parseList('1,000 2,500'), [1000, 2500]);
+  assert.deepEqual(parseList('1,234、5,678'), [1234, 5678]);
+  assert.deepEqual(parseList('1,000,000 300'), [1000000, 300]);
+  assert.deepEqual(parseList('12,18'), [12, 18]);
+  assert.deepEqual(parseList('12, 18, 24'), [12, 18, 24]);
+  assert.deepEqual(parseList('100,200,300'), [100, 200, 300]);
+  assert.deepEqual(parseList('12，18'), [12, 18]);
+});

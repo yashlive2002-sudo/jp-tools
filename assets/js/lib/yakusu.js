@@ -2,9 +2,13 @@
 export const MAX = 1e12;
 const check = (n) => { if (!Number.isInteger(n) || n < 1 || n > MAX) throw new Error('1〜1兆の整数を入れてください'); };
 
-/** 「12, 18 24」のような文字列を数の配列にする（2〜10個）。 */
+/**
+ * 「12, 18 24」のような文字列を数の配列にする（2〜10個）。
+ * 「1,000 2,500」のように空白や「、」でも区切ってある場合と、「,000」のように0で始まる組がある場合は、「,」を桁区切りとして読む。
+ */
 export function parseList(text) {
-  const list = String(text).replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0)).split(/[\s,，、・]+/).filter(Boolean).map(Number);
+  const tokens = String(text).replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0)).replace(/，/g, ',').split(/[\s、・]+/).filter(Boolean);
+  const list = tokens.flatMap((t) => (/^\d{1,3}(,\d{3})+$/.test(t) && (tokens.length > 1 || /,0/.test(t)) ? [t.replace(/,/g, '')] : t.split(',').filter(Boolean))).map(Number);
   if (list.length < 2 || list.length > 10) throw new Error('数を2〜10個、空白か「、」で区切って入れてください');
   list.forEach(check);
   return list;
