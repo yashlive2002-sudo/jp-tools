@@ -53,6 +53,7 @@ const scenarios = {
   taishoku: async (pg) => { await pg.fill('#man', '800'); await pg.fill('#years', '10'); await pg.fill('#months', '2'); return '手取り 7,728,110円'; },
   'taishoku#zero': async (pg) => { await pg.fill('#man', '2000'); await pg.fill('#years', '38'); return '税金はかかりません'; },
   'taishoku#short': async (pg) => { await pg.fill('#man', '800'); await pg.fill('#years', '4'); await pg.fill('#months', '2'); return '4,500,000円'; },
+  'taishoku#past': async (pg) => { await pg.fill('#man', '2000'); await pg.check('#past'); await pg.fill('#year', '2030'); await pg.fill('#from', '1995-04-01'); await pg.fill('#to', '2030-03-31'); await pg.selectOption('#pkind', 'dc'); await pg.fill('#pyear', '2027'); await pg.fill('#pman', '500'); await pg.fill('#pfrom', '2010-04-01'); await pg.fill('#pto', '2027-03-31'); return '手取り 19,462,933円'; },
   'taishoku#err': async (pg) => { await pg.fill('#years', '0'); await pg.fill('#months', ''); return '勤続期間を入れてください'; },
   shitsugyo: async () => '総額の目安 519,750円',
   'shitsugyo#kaiko': async (pg) => { await pg.selectOption('#reason', 'kaiko'); await pg.fill('#age', '50'); await pg.selectOption('#period', '4'); await pg.fill('#man', '40'); return '330日分'; },

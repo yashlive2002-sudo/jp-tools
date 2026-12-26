@@ -2,6 +2,7 @@
   <div class="row"><label>生年月日 <input type="date" id="birth" value="2003-05-01" min="1930-01-01" max="2030-12-31"></label></div>
   <div class="row"><label>高校（中学）のあとの進学先 <select id="course"><option value="univ">大学（4年制）</option><option value="univ6">大学（6年制：医・歯・薬など）</option><option value="junior">短期大学（2年制）</option><option value="senmon">専門学校（2年制）</option><option value="kosen">高等専門学校（5年制）</option><option value="none">進学していない</option></select></label></div>
   <div class="row" id="grad-row"><label>大学院 <select id="grad"><option value="0">行っていない</option><option value="2">修士（2年）</option><option value="5">修士＋博士（5年）</option></select></label></div>
+  <div class="row" id="grad6-row" hidden><label>大学院 <select id="grad6"><option value="0">行っていない</option><option value="4">博士（4年）</option></select></label></div>
   <div class="row" id="gap-row"><label>浪人など <input type="number" id="wait" inputmode="numeric" value="0" min="0" max="10" style="width:4em"> 年</label> <label>留年・休学 <input type="number" id="repeat" inputmode="numeric" value="0" min="0" max="10" style="width:4em"> 年</label></div>
   <div class="row"><label>表示 <select id="era"><option value="w">和暦（令和・平成）</option><option value="s">西暦</option></select></label> <button type="button" id="copy">コピー</button></div>
   <div class="result" id="out" aria-live="polite"></div>
@@ -20,6 +21,7 @@
   <li>学校名は略さず、「○○県立○○高等学校 普通科 入学」のように正式な名前で書きます</li>
   <li>和暦か西暦のどちらかに、<strong>履歴書全体でそろえます</strong></li>
   <li>在学中なら「卒業見込み」、大学院は「修了」と書きます</li>
+  <li>6年制の学部（医・歯・薬・獣医）を出た後の大学院は、4年の博士課程として計算します</li>
 </ul>
 
 <h2>年の区切りに注意</h2>
@@ -47,11 +49,11 @@ let text = '';
 function run() {
   try {
     const course = $('#course').value, univ = course.startsWith('univ');
-    $('#grad-row').hidden = !univ; $('#gap-row').hidden = course === 'none';
+    $('#grad-row').hidden = course !== 'univ'; $('#grad6-row').hidden = course !== 'univ6'; $('#gap-row').hidden = course === 'none';
     const [y, m, d] = ($('#birth').value || '0-0-0').split('-').map(Number);
     if (y && (y < 1930 || y > 2030)) throw new Error('生年月日は1930〜2030年で入れてください');
     const v = (s) => (course === 'none' || $(s).value.trim() === '' ? 0 : num($(s).value));
-    const r = gakureki({ y, m, d, course, wait: v('#wait'), repeat: v('#repeat'), grad: univ ? Number($('#grad').value) : 0 });
+    const r = gakureki({ y, m, d, course, wait: v('#wait'), repeat: v('#repeat'), grad: univ ? Number($(course === 'univ6' ? '#grad6' : '#grad').value) : 0 });
     const w = $('#era').value === 'w', date = (x) => `${w ? x.wareki : `${x.year}年`}${x.month}月`;
     text = r.rows.map((x) => `${date(x)}\t${x.name} ${x.what}`).join('\n');
     out.innerHTML = `<span class="big">${r.rows.at(-1).name} ${r.rows.at(-1).what}は ${date(r.rows.at(-1))}</span>
