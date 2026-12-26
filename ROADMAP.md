@@ -56,6 +56,7 @@
 - kokuho、kouki、kaigohoken、kotei、rosai、kariire、karikae（12/26。別の言語で計算し直して合計23,500通りを比較、問題なし）、kyuryobi（休日で翌月にずれ込んだ支払日を読み飛ばしていたのを修正）
 - jido、jifu、kei、touki、gyoji、hoyo、kawase、seikyusho、hikazei、ninshin の戌の日（12/26。同じやり方で合計21,000通りを比較、問題なし。jido は1日生まれの子の説明を法律の条文で確認して追加）
 - bunkiten、niji、renritsu、chokusen、sankaku、ougi、suretsu、hakohige、shokuensui、hissan、suido、shutcho、ketsuatsu、fire、bukka（12/26。同じやり方で合計25,001通りを比較、問題なし）。nenkintedori は内訳と手取りの合計が合うことを1,500通りで確認
+- hosu、tsushin、kakuritsu（12/26。同じやり方で6,000通りを比較、問題なし）、tsuki、rokuyo（12/26。天文計算ライブラリ ephem で作った2024〜2032年の旧暦・六曜3,288日と一致、新月・満月222回の時刻の差は最大0.8分）。比べるとき、中国の旧暦のライブラリは時差で日がずれるので使わない
 
 ## 案
 - 【2028年1月】`juminzei`：令和10年度の住民税（2027年の収入）に題名・説明・入力欄の年を切り替える。`nenshu.js` の控除の更新と一緒に
@@ -99,6 +100,7 @@
 - 日本語の文章の読みやすさチェック
 
 ## 済み
+- 2026-12-26 hosu、tsushin、kakuritsu、tsuki、rokuyo の検算と、`smoke.mjs` の高速化
 - 2026-12-26 15個（数学10個と suido、shutcho、ketsuatsu、fire、bukka）の検算
 - 2026-12-26 `jido` に1日生まれの子の説明と、10個（jido、jifu、kei、touki、gyoji、hoyo、kawase、seikyusho、hikazei、ninshin）の検算
 - 2026-12-26 `kyuryobi` の修正と、7個（kokuho、kouki、kaigohoken、kotei、rosai、kariire、karikae）の検算
