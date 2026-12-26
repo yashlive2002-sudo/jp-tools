@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readNumber } from '../assets/js/lib/suji.js';
+import { readdirSync, readFileSync } from 'node:fs';
+import { readNumber, readMonth } from '../assets/js/lib/suji.js';
 
 test('貼り付けた文字を数にする', () => {
   for (const [s, v] of [['1234', 1234], ['1,234', 1234], ['１２，３４５円', 12345], ['¥1,234', 1234], ['￥1,234-', 1234], ['¥30,000ー', 30000], ['5万', 50000], ['５万円', 50000], ['1.5万円', 15000], ['3万5千円', 35000],
@@ -11,4 +12,10 @@ test('1つの数として読めないものは null（違う数を入れない�
 });
 test('「万円」の欄では、単位を見て万円に直す', () => {
   for (const [s, v] of [['500万円', 500], ['500万', 500], ['5,000,000円', 500], ['500', 500], ['1億円', 10000], ['1億2000万', 12000], ['345万6,789円', 345.6789], ['500.5', 500.5]]) assert.equal(readNumber(s, { man: true }), v, s);
+});
+test('年月を読む', () => {
+  for (const [s, v] of [['2027年1月', '2027-01'], ['２０２７／１２', '2027-12'], ['2027-01', '2027-01'], ['2027.3', '2027-03'], ['2027-13', null], ['27-1', null], ['', null]]) assert.equal(readMonth(s), v, s);
+});
+test('古い iPhone（iOS 16.3 まで）で動かなくなる「後読み」を使わない', () => {
+  for (const dir of ['assets/js', 'assets/js/lib', 'pages']) for (const f of readdirSync(new URL(`../${dir}/`, import.meta.url)).filter((n) => /\.(js|html)$/.test(n))) assert.doesNotMatch(readFileSync(new URL(`../${dir}/${f}`, import.meta.url), 'utf8'), /\(\?<[=!]/, `${dir}/${f}`);
 });

@@ -10,9 +10,9 @@ export function reduce(n, d) {
 /** 「3/4」「1 2/3」（帯分数）「0.75」「-5」「3分の2」「1と2/3」「1,000」を読む。raw は約分する前の分数。 */
 export function parse(text) {
   const t = String(text).normalize('NFKC').trim().replace(/[−–ー]/g, '-').replace(/[⁄÷]/g, '/').replace(/\s*\/\s*/g, '/').replace(/\s+/g, ' ')
-    .replace(/(?<![\d.])(\d+) ?分の ?(\d+)(?![\d.])/, '$2/$1') // 「3分の2」
+    .replace(/(^|[^\d.])(\d+) ?分の ?(\d+)(?![\d.])/, '$1$3/$2') // 「3分の2」
     .replace(/(\d) ?と ?(?=\d+\/\d)/, '$1 ') // 「1と3分の2」
-    .replace(/(?<![\d.,])\d{1,3}(?:,\d{3})+(?!\d)/g, (s) => s.replaceAll(',', '')); // 桁区切り
+    .replace(/(^|[^\d.,])(\d{1,3}(?:,\d{3})+)(?!\d)/g, (_, a, s) => a + s.replaceAll(',', '')); // 桁区切り
   if (t.length > 32) throw new Error('数が長すぎます');
   let m = /^(-?)(?:(\d+) )?(\d+)\/(\d+)$/.exec(t);
   if (m) {
