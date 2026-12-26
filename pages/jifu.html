@@ -1,0 +1,67 @@
+<section class="tool">
+  <div class="row"><label>子どもの人数 <input type="number" id="kids" inputmode="numeric" min="1" max="10" value="1" style="width:4.5em"> 人</label></div>
+  <p class="small">18歳になった後の3月31日までの子（一定の障害がある子は20歳未満）を数えます。</p>
+  <div class="row"><label>給与の年収（2025年） <input type="number" id="pay" inputmode="decimal" min="0" step="any" value="200" style="width:4.6em"> 万円</label></div>
+  <div class="row"><label>受け取った養育費（1年） <input type="number" id="sup" inputmode="decimal" min="0" step="any" placeholder="0" style="width:4.6em"> 万円</label></div>
+  <details><summary>ほかの所得・扶養・同居の家族</summary>
+    <div class="row"><label>ほかの所得 <input type="number" id="oth" inputmode="decimal" min="0" step="any" placeholder="0" style="width:6em"> 万円</label></div>
+    <div class="row"><label>引ける控除の合計 <input type="number" id="cut" inputmode="decimal" min="0" step="any" placeholder="0" style="width:6em"> 万円</label></div>
+    <p class="small">障害者控除27万円（特別障害者は40万円）、医療費控除、iDeCoの掛金など。ひとり親控除・社会保険料は入れません。</p>
+    <div class="row"><label>税金の扶養の人数 <input type="number" id="ppl" inputmode="numeric" min="0" max="15" placeholder="子と同じ" style="width:6em"> 人</label></div>
+    <div class="row"><label>そのうち16〜22歳 <input type="number" id="stu" inputmode="numeric" min="0" max="15" value="0" style="width:4.5em"> 人</label></div>
+    <div class="row"><label>同居の親・兄弟姉妹の給与の年収 <input type="number" id="fam" inputmode="decimal" min="0" step="any" placeholder="いない" style="width:6em"> 万円</label></div>
+    <div class="row"><label>その人の扶養の人数 <input type="number" id="fp" inputmode="numeric" min="0" max="15" value="0" style="width:4.5em"> 人</label></div>
+    <p class="small">同居の家族は、いちばん収入が多い1人を入れます。</p>
+  </details>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>ひとり親などの家庭が受け取れる<strong>児童扶養手当</strong>の額を、年収と子どもの人数から計算します。2026年4月分からの額と、2025年の所得（2026年11月分〜2027年10月分の手当に使う）で計算します。児童手当とは別の制度で、<a href="{{base}}jido/">児童手当</a>も両方受け取れます。</p>
+
+<h2>年収の境目（給与だけの人）</h2>
+<!--gen:jifu-line-->
+
+<h2>年収ごとの月額</h2>
+<!--gen:jifu-table-->
+
+<h2>計算のしかた</h2>
+<ol>
+  <li><strong>所得を出す</strong>：給与所得 − 10万円 ＋ 養育費の8割 − 8万円 − そのほかの控除</li>
+  <li><strong>限度額と比べる</strong>：扶養1人なら、107万円未満で全部支給、246万円未満で一部支給。扶養が1人増えるごとに38万円上がります</li>
+  <li><strong>一部支給の額</strong>：子ども1人の月額は、48,040円 −（所得 − 全部支給の限度額）× 0.0264029。2人目からは1人につき、11,340円 −（同じ差）× 0.0040719 を足します</li>
+</ol>
+<p>同居している親や兄弟姉妹の所得が多いと、本人の所得が少なくても支給されません。扶養がいない人なら、所得236万円以上（給与だけなら年収約372万円から）が目安です。</p>
+
+<h2>いつ振り込まれる？</h2>
+<p>1月・3月・5月・7月・9月・11月の年6回、前の2か月分が振り込まれます。申請した月の<strong>次の月の分から</strong>なので、離婚などで対象になったら早めに申請してください。さかのぼっては受け取れません。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>養育費は、なぜ所得に入るのですか？</dt>
+  <dd>受け取った養育費の8割を所得に足す決まりです。慰謝料や財産分与は入りません。</dd>
+  <dt>何年も受け取り続けられますか？</dt>
+  <dd>受け取り始めて5年（または対象になって7年）を過ぎると、減らされることがあります。働いている、仕事を探している、病気や介護で働けないなどの届けを出せば、減りません。市区町村から届く案内を確かめてください。</dd>
+  <dt>実家に住んでいると受け取れませんか？</dt>
+  <dd>同居の親などの所得が限度額より少なければ受け取れます。住民票を分けていても、同じ家に住んでいれば同居として扱われるのが原則です。</dd>
+  <dt>新しい相手と暮らし始めたら？</dt>
+  <dd>籍を入れていなくても、事実上の夫婦と同じ状態なら対象から外れます。届け出が遅れると、受け取った分を返すことになります。</dd>
+  <dt>年金を受け取っていても申請できますか？</dt>
+  <dd>年金の額が手当より少なければ、差額を受け取れる場合があります。このツールでは計算していないので、市区町村に確かめてください。</dd>
+</dl>
+<p class="small">出典（2026年12月に確認）：西宮市 <a href="https://www.nishi.or.jp/kosodate/teate/jidofuyoteate/jidofuyo.html" rel="noopener">児童扶養手当</a>、中野区 <a href="https://www.city.tokyo-nakano.lg.jp/kosodate/kosodatesite_ohirune/mokuteki/hitorioya/teate_jyosei/jidofuyoteate/jidofuyoteate.html" rel="noopener">児童扶養手当（所得限度額表）</a>。額と所得の限度は全国共通です。目安の計算なので、受け取れるかどうかは市区町村が決めます。</p>
+
+<script type="module">
+import { jifu } from '{{base}}assets/js/lib/jifu.js';
+import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out'), v0 = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value)), man = (s) => Math.round(v0(s) * 10000);
+function run() {
+  try {
+    const kids = v0('#kids'), r = jifu({ kids, people: $('#ppl').value.trim() === '' ? kids : v0('#ppl'), student: v0('#stu'), salary: man('#pay'), other: man('#oth'), support: man('#sup'), cut: man('#cut'), family: $('#fam').value.trim() === '' ? null : { salary: man('#fam'), people: v0('#fp') } });
+    const name = { full: '全部支給', part: '一部支給', none: '支給なし' }[r.kind];
+    out.innerHTML = (r.month ? `ひと月 <span class="big">${yen(r.month)}</span>（${name}）<br>1回の振込（2か月分） ${yen(r.pay)}<br>1年で ${yen(r.year)}` : `<span class="big">支給なし</span><br>${r.stopped ? '同居の家族の所得が、限度額以上です。' : '所得が、限度額以上です。'}`) +
+      `<div class="table-wrap text" style="margin-top:8px"><table><tbody><tr><th>計算上の所得</th><td>${yen(r.shotoku)}</td></tr><tr><th>全部支給</th><td>${yen(r.full)} 未満</td></tr><tr><th>一部支給</th><td>${yen(r.part)} 未満</td></tr></tbody></table></div>`;
+  } catch (e) { showError(out, e.message); }
+}
+document.querySelector('.tool').addEventListener('input', run);
+run();
+</script>

@@ -2,6 +2,7 @@
 //
 // 出典（2026年12月に確認）: 国税庁 No.2260（税率）、No.1199（基礎控除。令和8・9年分）、No.1600（公的年金等。ほかの所得が1,000万円以下の表）、No.1191（配偶者控除）、No.1411（所得金額調整控除）
 // 住民税の老人配偶者控除（38・26・13万円）と人的控除の差（10・6・3万円）は、西宮市「住民税と所得税の人的控除額の差」（令和8年度以降）で確認
+import { haigushaTokubetsu } from './kojo.js';
 import { juminzei, haigushaKojo, rojinHaigusha, kyuyoShotoku } from './nenshu.js';
 export { rojinHaigusha };
 
@@ -42,14 +43,14 @@ export function nenkinShotoku(income, senior) {
 /** 給料と年金の両方がある人の所得金額調整控除（No.1411）。 */
 export const choseiBoth = (kyuyo, nenkin) => (kyuyo > 0 && nenkin > 0 ? Math.max(0, Math.min(kyuyo, 100000) + Math.min(nenkin, 100000) - 100000) : 0);
 
-/** 年金を受け取る人の税金の目安。salary は給料の年収、shakai は社会保険料の合計。spouse は false / true（70歳未満）/ 'old'（70歳以上）。 */
+/** 年金を受け取る人の税金の目安。salary は給料の年収、shakai は社会保険料の合計。spouse は false / true（70歳未満）/ 'old'（70歳以上）/ { tokubetsu: 配偶者の所得 }（配偶者特別控除）。 */
 export function nenkinTax({ income, salary = 0, senior = true, shakai = 0, spouse = false, other = 0 }) {
   yen(shakai, '保険料'); yen(other, 'そのほかの控除'); yen(salary, '給料');
   const nenkin = nenkinShotoku(income, senior), chosei = choseiBoth(kyuyoShotoku(salary), nenkin), kyuyo = kyuyoShotoku(salary) - chosei;
   // 年金以外の所得が1,000万円を超えると、公的年金等控除の表が変わる
   if (kyuyo > 10000000) throw new Error('給料が多い人（年金以外の所得が1,000万円を超える人）の計算には対応していません');
-  const shotoku = nenkin + kyuyo, [hs, hj, hd] = spouse === 'old' ? rojinHaigusha(shotoku) : spouse ? haigushaKojo(shotoku) : [0, 0, 0];
+  const shotoku = nenkin + kyuyo, [hs, hj, hd] = Number.isFinite(spouse?.tokubetsu) ? [...haigushaTokubetsu(shotoku, spouse.tokubetsu), 0] : spouse === 'old' ? rojinHaigusha(shotoku) : spouse ? haigushaKojo(shotoku) : [0, 0, 0];
   const t = fromShotoku(shotoku, shakai + hs + other);
-  const jumin = juminzei({ shotoku, kojo: shakai + 430000 + hj + other, diff: 50000 + hd, people: spouse ? 1 : 0 }).total;
+  const jumin = juminzei({ shotoku, kojo: shakai + 430000 + hj + other, diff: 50000 + hd, people: spouse && !spouse.tokubetsu ? 1 : 0 }).total;
   return { shotoku, nenkin, kyuyo, chosei, kojoNenkin: Math.floor(income) - nenkin, kiso: t.kiso, haigusha: hs, kazei: t.kazei, tax: t.total, jumin, net: income + salary - shakai - t.total - jumin };
 }
