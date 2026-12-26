@@ -29,3 +29,6 @@ test('節目と合計が合う', () => {
   assert.ok(r.steps.some((x) => x.from === ym(2039, 4) && x.amounts[2] === 10000));
 });
 test('入力の確認', () => { assert.throws(() => jido({ kids: [{ birth: NaN }], from: ym(2027, 1) })); assert.throws(() => jido({ kids: [{ birth: t('2026-01-01') }], from: ym(2024, 9) })); });
+test('1日生まれも、3歳の誕生月まで15,000円（児童手当法：月の初日に生まれた子は、出生の日から3年を経過したかで見る）', () => {
+  assert.deepEqual([at(['2024-05-01'], 2027, 5), at(['2024-05-01'], 2027, 6)], [[15000], [10000]]);
+});
