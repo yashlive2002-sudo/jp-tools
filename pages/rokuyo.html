@@ -1,0 +1,82 @@
+<section class="tool" id="tool">
+  <div class="row"><label>日付 <input type="date" id="d" min="2024-01-01" max="2032-12-31"></label></div>
+  <div class="row"><button type="button" class="secondary" id="prev">前の月</button><button type="button" class="secondary" id="next">次の月</button></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>日付を選ぶと、<strong>大安・友引・先勝・先負・赤口・仏滅</strong>のどれに当たるかと、その月の六曜カレンダーを表示します。旧暦の日付もわかります。2024年から2032年まで対応しています。</p>
+
+<h2>2027年の大安で、土日・祝日の日</h2>
+<!--gen:rokuyo-taian-->
+<p>結婚式や引っ越しの日を選ぶときに使えます。大安の土日は混みやすく、料金が高くなることもあります。</p>
+
+<h2>六曜の意味</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th>六曜</th><th>言い伝え</th></tr></thead>
+  <tbody>
+    <tr><th style="white-space:nowrap">大安<br><span class="small">たいあん</span></th><td>一日中よい日。結婚式や引っ越しに選ばれやすい</td></tr>
+    <tr><th style="white-space:nowrap">友引<br><span class="small">ともびき</span></th><td>朝と夕はよく、昼は悪い。お祝いごとはよいが、葬式は避ける人が多い</td></tr>
+    <tr><th style="white-space:nowrap">先勝<br><span class="small">せんしょう</span></th><td>午前はよく、午後は悪い。急ぐとよい</td></tr>
+    <tr><th style="white-space:nowrap">先負<br><span class="small">せんぷ</span></th><td>午前は悪く、午後はよい。急がないほうがよい</td></tr>
+    <tr><th style="white-space:nowrap">赤口<br><span class="small">しゃっこう</span></th><td>正午ごろだけよく、ほかは悪い。火や刃物に気をつける</td></tr>
+    <tr><th style="white-space:nowrap">仏滅<br><span class="small">ぶつめつ</span></th><td>一日中悪い日。お祝いごとを避ける人がいる</td></tr>
+  </tbody>
+</table></div>
+<p>六曜は昔から伝わる占いのようなもので、<strong>科学的な根拠はありません</strong>。国が決めた公式の暦でもないので、気にする人がいるかどうかで決めれば十分です。読み方や意味には、いくつかの説があります。</p>
+
+<h2>六曜の決まり方</h2>
+<p>六曜は、旧暦の<strong>月と日を足して6で割った余り</strong>で決まります。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>余り</th><th>0</th><th>1</th><th>2</th></tr></thead>
+  <tbody><tr><th>六曜</th><td>大安</td><td>赤口</td><td>先勝</td></tr></tbody>
+</table></div>
+<div class="table-wrap"><table>
+  <thead><tr><th>余り</th><th>3</th><th>4</th><th>5</th></tr></thead>
+  <tbody><tr><th>六曜</th><td>友引</td><td>先負</td><td>仏滅</td></tr></tbody>
+</table></div>
+<p>例：旧暦の8月15日（中秋の名月）は、8 ＋ 15 ＝ 23。23 ÷ 6 の余りは5なので、毎年<strong>仏滅</strong>です。旧暦の月が変わるところで並びがとぶのは、このためです。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>お葬式は友引を避けるべきですか？</dt>
+  <dd>「友を引く」と読めることから、避ける習慣があります。友引を休みにしている火葬場も多いので、日程は葬儀会社や火葬場に確かめてください。</dd>
+  <dt>お見舞いやお祝いを渡す日も気にしますか？</dt>
+  <dd>気にする人と気にしない人がいます。相手や家族が大切にしているなら合わせる、というくらいの考え方で十分です。</dd>
+  <dt>ほかのカレンダーと1日ずれることはありますか？</dt>
+  <dd>このツールの新月と二十四節気の日付は、国立天文台が発表した2004〜2027年の値とすべて一致しています。2028年以降は計算した値です。</dd>
+  <dt>2033年からはなぜ出ないのですか？</dt>
+  <dd>2033年の秋から2034年の春にかけて、旧暦の月の決め方の規則どおりに月の名前が決まらない「2033年問題」があるためです。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>国立天文台 <a href="https://eco.mtk.nao.ac.jp/koyomi/yoko/" rel="noopener">暦要項</a>（新月・二十四節気の日時の確認）</li>
+  <li>国立天文台 <a href="https://eco.mtk.nao.ac.jp/koyomi/wiki/C3E6BDA9A4CECCBEB7EEA4C8A4CF.html" rel="noopener">中秋の名月とは</a>（2011〜2032年の旧暦の確認）</li>
+</ul>
+
+<script type="module">
+import { rokuyo, kyureki, YEAR_FROM, YEAR_TO } from '{{base}}assets/js/lib/tsuki.js';
+import { holidayName, hasHolidayData } from '{{base}}assets/js/lib/holidays.js';
+import { $, showError, todayISO } from '{{base}}assets/js/ui.js';
+const root = $('#tool'), out = $('#out'), DAY = 864e5, W = '日月火水木金土';
+const iso = (t) => new Date(t).toISOString().slice(0, 10);
+if (!$('#d').value) $('#d').value = todayISO();
+function run() {
+  try {
+    const t = Date.parse($('#d').value); if (!Number.isFinite(t)) throw new Error('日付を入れてください');
+    const D = new Date(t), y = D.getUTCFullYear(), m = D.getUTCMonth();
+    if (y < YEAR_FROM || y > YEAR_TO) throw new Error(`${YEAR_FROM}〜${YEAR_TO}年の日付を入れてください`);
+    const k = kyureki(t), start = Date.UTC(y, m, 1), days = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(), first = new Date(start).getUTCDay();
+    const cells = [...Array(first).fill(null), ...Array.from({ length: days }, (_, i) => start + i * DAY)]; while (cells.length % 7) cells.push(null);
+    const td = (c, i) => { if (c === null) return '<td></td>'; const r = rokuyo(c), h = hasHolidayData(c) ? holidayName(c) : null; return `<td class="${i % 7 === 0 || h ? 'sun' : i % 7 === 6 ? 'sat' : ''}${c === t ? ' now' : ''}"${h ? ` title="${h}"` : ''}>${new Date(c).getUTCDate()}<br><span class="small" style="${r === '大安' ? 'font-weight:700;color:var(--accent)' : 'color:inherit'}">${r}</span></td>`; };
+    const rows = []; for (let i = 0; i < cells.length; i += 7) rows.push(`<tr>${cells.slice(i, i + 7).map((c, j) => td(c, i + j)).join('')}</tr>`);
+    const next = []; for (let c = t + DAY; next.length < 3 && c <= Date.UTC(YEAR_TO, 11, 31); c += DAY) if (rokuyo(c) === '大安') next.push(`${new Date(c).getUTCMonth() + 1}月${new Date(c).getUTCDate()}日（${W[new Date(c).getUTCDay()]}）`);
+    const name = hasHolidayData(t) ? holidayName(t) : null;
+    out.innerHTML = `${y}年${m + 1}月${D.getUTCDate()}日（${W[D.getUTCDay()]}${name ? '・' + name : ''}）は <span class="big">${rokuyo(t)}</span><br>旧暦 ${k.leap ? 'うるう' : ''}${k.month}月${k.day}日<br>${next.length ? `次の大安 ${next.join('、')}` : ''}<h3 style="margin:12px 0 0">${y}年${m + 1}月</h3><table class="cal"><thead><tr>${[...W].map((w, i) => `<th class="${i === 0 ? 'sun' : i === 6 ? 'sat' : ''}">${w}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>${hasHolidayData(start) ? '' : '<p class="small">祝日は2026年と2027年だけ赤で表示します。</p>'}`;
+  } catch (e) { showError(out, e.message); }
+}
+function move(n) { const D = new Date(Date.parse($('#d').value) || Date.parse(todayISO())), t = Date.UTC(D.getUTCFullYear(), D.getUTCMonth() + n, 1), y = new Date(t).getUTCFullYear(); if (y >= YEAR_FROM && y <= YEAR_TO) { $('#d').value = iso(t); $('#d').dispatchEvent(new Event('input', { bubbles: true })); } }
+$('#prev').addEventListener('click', () => move(-1)); $('#next').addEventListener('click', () => move(1));
+root.addEventListener('input', run);
+run();
+</script>

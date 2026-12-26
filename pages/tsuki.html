@@ -1,0 +1,67 @@
+<section class="tool" id="tool">
+  <div class="row"><label>日付 <input type="date" id="d" min="2024-01-01" max="2032-12-31"></label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>日付を選ぶと、その日の<strong>月齢</strong>と月の形、<strong>次の満月と新月</strong>の日時、その年の満月・新月の一覧を表示します。2024年から2032年まで対応しています。</p>
+
+<h2>2027年の満月と新月</h2>
+<!--gen:tsuki-2027-->
+
+<h2>中秋の名月（十五夜）はいつ？</h2>
+<!--gen:tsuki-meigetsu-->
+<p>中秋の名月は、<strong>旧暦の8月15日</strong>の夜の月です。月の通り道が円ではないため、満月の日と1〜2日ずれることがあります。2026年は9月25日が名月で、満月は27日でした。十三夜は旧暦の9月13日で、「後の月」とも呼ばれます。</p>
+
+<h2>月齢と月の形</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>月齢</th><th>形</th><th>見えるころ</th></tr></thead>
+  <tbody>
+    <tr><th>0</th><td>🌑 新月</td><td>見えない</td></tr>
+    <tr><th>3前後</th><td>🌒 三日月</td><td>夕方の西の空</td></tr>
+    <tr><th>7前後</th><td>🌓 上弦</td><td>夕方〜真夜中</td></tr>
+    <tr><th>15前後</th><td>🌕 満月</td><td>一晩中</td></tr>
+    <tr><th>22前後</th><td>🌗 下弦</td><td>真夜中〜朝</td></tr>
+    <tr><th>26前後</th><td>🌘 細い月</td><td>明け方の東の空</td></tr>
+  </tbody>
+</table></div>
+<p>月齢は、新月の瞬間から何日たったかを表す数です。このツールは、その日の<strong>正午</strong>の月齢を出します。新月から次の新月までは、平均で約29.5日です。</p>
+
+<h2>潮の満ち引きとの関係</h2>
+<p>満月と新月のころは、満潮と干潮の差が大きい<strong>大潮</strong>になります。上弦と下弦のころは差が小さい小潮です。潮干狩りや釣りの日を選ぶ目安になりますが、時刻は場所で違うので、気象庁などの潮の表を確かめてください。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>満月の時刻が昼のときは、いつ見ればよいですか？</dt>
+  <dd>その前の夜か、その日の夜です。満月の時刻に近い夜のほうが、丸に近い月が見えます。見た目では、ほとんど区別がつきません。</dd>
+  <dt>満月の月齢が15ちょうどでないのはなぜですか？</dt>
+  <dd>月が地球を回る速さが一定ではないためです。満月の日の月齢は、およそ13〜16の間で変わります。</dd>
+  <dt>時刻はどのくらい正確ですか？</dt>
+  <dd>国立天文台が発表した2004〜2027年の594回の満月・新月と比べて、日付はすべて一致し、時刻の差は1分以内でした。</dd>
+  <dt>1か月に満月が2回あることはありますか？</dt>
+  <dd>あります。満月から満月までは約29.5日なので、月の初めに満月があると、同じ月の終わりにもう1回来ることがあります。「ブルームーン」と呼ばれることがありますが、青く見えるわけではありません。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>国立天文台 <a href="https://eco.mtk.nao.ac.jp/koyomi/yoko/" rel="noopener">暦要項</a>、<a href="https://eco.mtk.nao.ac.jp/koyomi/wiki/C3E6BDA9A4CECCBEB7EEA4C8A4CF.html" rel="noopener">中秋の名月とは</a>（計算結果の確認に使用）</li>
+</ul>
+
+<script type="module">
+import { phases, moonAge, YEAR_FROM, YEAR_TO } from '{{base}}assets/js/lib/tsuki.js';
+import { $, showError, todayISO } from '{{base}}assets/js/ui.js';
+const root = $('#tool'), out = $('#out'), W = '日月火水木金土', p2 = (n) => String(n).padStart(2, '0');
+const at = (t, short) => { const d = new Date(Math.round(t / 6e4) * 6e4); return `${short ? '' : `${d.getUTCFullYear()}年`}${d.getUTCMonth() + 1}月${d.getUTCDate()}日（${W[d.getUTCDay()]}）${short ? '<br>' : ' '}${d.getUTCHours()}:${p2(d.getUTCMinutes())}`; };
+const SHAPE = [['🌑', '新月のころ'], ['🌒', '三日月のころ'], ['🌓', '上弦（右半分）のころ'], ['🌔', '満月に近づく月'], ['🌕', '満月のころ'], ['🌖', '満月を過ぎた月'], ['🌗', '下弦（左半分）のころ'], ['🌘', '新月に近づく細い月']];
+if (!$('#d').value) $('#d').value = todayISO();
+function run() {
+  try {
+    const t = Date.parse($('#d').value); if (!Number.isFinite(t)) throw new Error('日付を入れてください');
+    const D = new Date(t), y = D.getUTCFullYear(); if (y < YEAR_FROM || y > YEAR_TO) throw new Error(`${YEAR_FROM}〜${YEAR_TO}年の日付を入れてください`);
+    const age = moonAge(t), s = SHAPE[Math.round((age / 29.530589) * 8) % 8], list = phases(y), all = [...list, ...phases(y + 1)], f = all.find((p) => p.full && p.at >= t), n = all.find((p) => !p.full && p.at >= t);
+    const F = list.filter((p) => p.full), N = list.filter((p) => !p.full), rows = Array.from({ length: Math.max(F.length, N.length) }, (_, i) => `<tr><td>${F[i] ? at(F[i].at, true) : ''}</td><td>${N[i] ? at(N[i].at, true) : ''}</td></tr>`);
+    out.innerHTML = `${y}年${D.getUTCMonth() + 1}月${D.getUTCDate()}日の月齢 <span class="big">${(Math.round(age * 10) / 10).toFixed(1)}</span><br><span style="font-size:1.6rem" aria-hidden="true">${s[0]}</span> ${s[1]}<br>次の満月 <strong>${at(f.at)}</strong><br>次の新月 <strong>${at(n.at)}</strong><details style="margin-top:8px"><summary>${y}年の満月と新月</summary><div class="table-wrap"><table><thead><tr><th>満月</th><th>新月</th></tr></thead><tbody>${rows.join('')}</tbody></table></div></details>`;
+  } catch (e) { showError(out, e.message); }
+}
+root.addEventListener('input', run);
+run();
+</script>
