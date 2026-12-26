@@ -31,8 +31,8 @@ function tidy(line) {
     .replace(/[！-］ａ-ｚ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0)).replace(/[\u3380-\u33ff]/g, (c) => c.normalize('NFKC'))
     .replaceAll('⁄', '/').replaceAll('°C', '℃')
     .replace(/\d{1,3}(?:,\d{3})+(?!\d)/g, (m) => m.replaceAll(',', ''))
-    .replace(/(?<![\d/.])(\d+)(?:\s+|\s*[・+&]\s*)(?=\d+\/\d)/g, '$1と')
-    .replace(/(?<![\d/.])(\d+)(カップ|個|本|缶|枚|袋|玉|束|合|杯|片|丁|株|房)半(?!分)/g, '$1と1/2$2');
+    .replace(/(^|[^\d/.])(\d+)(?:\s+|\s*[・+&]\s*)(?=\d+\/\d)/g, '$1$2と')
+    .replace(/(^|[^\d/.])(\d+)(カップ|個|本|缶|枚|袋|玉|束|合|杯|片|丁|株|房)半(?!分)/g, '$1$2と1/2$3');
 }
 /**
  * 1行の分量を k 倍にする。「2〜3個」は両方。かっこの中（1個200g など）と、量ではない数は変えない。
@@ -40,8 +40,9 @@ function tidy(line) {
  */
 export function scaleLine(line, k) {
   let changed = false;
-  const re = new RegExp(`(?<![A-Za-z]\\d*)(?<!\\d[./]?)(${NUM})(\\s*(?:[~〜∼～-]\\s*(?:${NUM}))?)(\\s*)(kg|mg|g|ml|mL|cc|L|l|グラム|リットル)?`, 'g');
+  const re = new RegExp(`(${NUM})(\\s*(?:[~〜∼～-]\\s*(?:${NUM}))?)(\\s*)(kg|mg|g|ml|mL|cc|L|l|グラム|リットル)?`, 'g');
   const text = tidy(line).split(/(\([^)]*\))/).map((part, i) => (i % 2 ? part : part.replace(re, (m, a, rest, sp, unit = '', at) => {
+    if (/(?:[A-Za-z]\d*|\d[./]?)$/.test(part.slice(0, at))) return m; // 「B1」や「1.2.3」の途中
     if (NOT_AMOUNT.test(part.slice(at + m.length - sp.length - unit.length)) || /\/0+(?!\d)/.test(m)) return m;
     changed = true;
     const f = (x) => { const v = value(x) * k; return !unit ? toFraction(v) : /^(kg|L|l|リットル)$/.test(unit) ? (Math.round(v * 100) / 100).toLocaleString('ja-JP') : Number(toFine(v)).toLocaleString('ja-JP'); };

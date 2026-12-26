@@ -26,3 +26,9 @@ export function readNumber(text, { man = false } = {}) {
   if (man && (m[1] || /^円/.test(m[3]))) v /= 1e4;
   return sign * Number(v.toFixed(8));
 }
+
+/** 「2027年1月」「2027/1」「2027.01」などを '2027-01' にする。読めなければ null。 */
+export function readMonth(text) {
+  const m = /^(\d{4})(?:年|[-/.])(\d{1,2})月?$/.exec(String(text).normalize('NFKC').replace(/\s/g, ''));
+  return m && Number(m[2]) >= 1 && Number(m[2]) <= 12 ? `${m[1]}-${m[2].padStart(2, '0')}` : null;
+}
