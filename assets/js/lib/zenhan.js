@@ -28,6 +28,8 @@ const isHalfKana = (c) => c >= '\uff66' && c <= '\uff9f';
 /** ASCII の文字の種類 */
 const kindOf = (code) => ((code >= 0x30 && code <= 0x39) ? 'digit' : /[A-Za-z]/.test(String.fromCharCode(code)) ? 'alpha' : 'symbol');
 
+const isDigit = (c) => /^[0-9０-９]$/.test(c ?? '');
+
 /** カタカナ1文字（濁点・半濁点つきを含む）を半角にする。半角にない字（ヰ・ヱ・ヮ など）は null。 */
 function kanaToHalf(c) {
   if (c === '\u3099') return 'ﾞ';
@@ -68,6 +70,9 @@ export function convert(text, o = {}) {
       if (o[kindOf(code)] === 'zen') r = String.fromCharCode(code + 0xfee0);
     } else if (code >= 0xff01 && code <= 0xff5e) {
       if (o[kindOf(code - 0xfee0)] === 'han') r = String.fromCharCode(code - 0xfee0);
+    } else if ('\u2212\u2010\u2011'.includes(c)) {
+      // 電話番号や番地の数字の間に入る「−」「‐」は、半角にするときだけ「-」にする
+      if (o.symbol === 'han' && isDigit(chars[i - 1]) && isDigit(chars[i + 1])) r = '-';
     } else if (c === '¥') { if (o.symbol === 'zen') r = '￥'; }
     else if (c === '￥') { if (o.symbol === 'han') r = '¥'; }
     else if (c === ' ') { if (o.space === 'zen') r = '\u3000'; }

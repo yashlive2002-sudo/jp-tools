@@ -25,6 +25,13 @@
     <div class="row"><label>種類 <select id="pkind"><option value="company">会社の退職金</option><option value="dc">iDeCo・企業型DCの一時金</option></select></label> <label>受け取った年（西暦） <input type="number" id="pyear" inputmode="numeric" min="1970" max="2100" style="width:5.5em"></label></div>
     <div class="row"><label>受け取った額（税引き前） <input type="number" id="pman" inputmode="decimal" min="0" step="any" style="width:6.5em"> 万円</label></div>
     <div class="row"><label>勤続（加入）の開始日 <input type="date" id="pfrom"></label> <label>終了日 <input type="date" id="pto"></label></div>
+    <div class="row"><label><input type="checkbox" id="past2"> 前に受け取ったものが、もう1つある（会社の退職金とiDeCoの両方など）</label></div>
+    <div id="past2-box" hidden>
+      <p><strong>前に受け取ったもの（2つ目）</strong></p>
+      <div class="row"><label>種類 <select id="qkind"><option value="company">会社の退職金</option><option value="dc">iDeCo・企業型DCの一時金</option></select></label> <label>受け取った年（西暦） <input type="number" id="qyear" inputmode="numeric" min="1970" max="2100" style="width:5.5em"></label></div>
+      <div class="row"><label>受け取った額（税引き前） <input type="number" id="qman" inputmode="decimal" min="0" step="any" style="width:6.5em"> 万円</label></div>
+      <div class="row"><label>勤続（加入）の開始日 <input type="date" id="qfrom"></label> <label>終了日 <input type="date" id="qto"></label></div>
+    </div>
     <p class="small">会社の退職金は入社日と退職日、iDeCo・企業型DCは一時金の計算のもとになった期間（掛金を払っていた期間）を入れます。勤続年数は、今回の開始日と終了日から計算します。</p>
   </div>
   <div class="result" id="out" aria-live="polite"></div>
@@ -88,6 +95,13 @@
   <li>重なった期間の<strong>1年未満は切り捨て</strong>ます。その年数分の控除額（20年以下は1年40万円）を、今回の控除額から引きます。引いた結果が80万円より少ないときは80万円です。</li>
   <li>前に受け取った額が、そのときの控除額より少なかった場合は、<strong>前の期間を短くして数えます</strong>。800万円以下なら「額÷40万円」、800万円を超えるなら「（額−800万円）÷70万円＋20」の年数（1未満は切り捨て）を、前の期間の初日から数えた分だけです。</li>
 </ul>
+<h3>前に2回受け取っている場合</h3>
+<ul>
+  <li>2つのうち、対象の期間内に受け取ったものについて、今回の期間との重なりを調べます。<strong>2つの期間が同じ時期を含んでいても、二重には引きません</strong>。</li>
+  <li>2026年以後に受け取ったiDeCo等の一時金が前年以前9年内にあると、<strong>2026年以後に受け取った会社の退職金も9年内が対象</strong>になります（2025年までに受け取ったものは4年内のまま）。</li>
+  <li>例：2022年にA社から600万円（2010年4月〜2022年3月）、2027年にiDeCoを200万円（2015年4月〜2027年3月）、2030年にB社から1,000万円（2012年4月〜2030年3月）。A社は前年以前4年内より前なので対象外です。iDeCoは200万円÷40万円＝5年（2015年4月〜2020年3月）とみなすので、重なる5年分の200万円を引き、勤続18年の控除額720万円−200万円＝<strong>520万円</strong>です。</li>
+</ul>
+
 <h3>例：2027年にiDeCoを500万円、2030年に会社の退職金2,000万円</h3>
 <p>iDeCoの加入は2010年4月〜2027年3月（17年）、会社の勤続は1995年4月〜2030年3月（35年）とします。iDeCoの500万円は17年分の控除額680万円より少ないので、500万円÷40万円＝12年（2010年4月〜2022年3月）とみなします。重なる12年分の480万円を引くと、控除額は1,850万円−480万円＝<strong>1,370万円</strong>。手取りは<strong>19,462,933円</strong>で、調整がない場合より423,780円少なくなります。iDeCoの受け取りから10年後の2037年以後に退職金を受け取る形なら、この調整はありません。</p>
 
@@ -100,7 +114,7 @@
 
 <h2>このツールで計算できない場合</h2>
 <ul>
-  <li><strong>前に2回以上受け取っている、前の勤続期間を今回の退職金の計算に通算している</strong>：控除の調整のしかたが複雑になるため、このツールの対象外です。</li>
+  <li><strong>前に3回以上受け取っている、前の2つを同じ年に受け取った、前の勤続期間を今回の退職金の計算に通算している</strong>：控除の調整のしかたが複雑になるため、このツールの対象外です。</li>
   <li><strong>同じ年に2か所以上から受け取る</strong>：合算して計算します（退職金と企業年金基金の一時金など）。</li>
   <li><strong>年金で分けて受け取る</strong>：退職所得ではなく雑所得になり、計算が違います。</li>
   <li><strong>亡くなった人の退職金を家族が受け取る</strong>：所得税ではなく相続税の対象になることがあります。</li>
@@ -144,11 +158,13 @@ $('#year').value = new Date().getFullYear();
 function run() {
   const on = $('#past').checked;
   const two = $('#same').checked;
-  $('#past-box').hidden = !on; $('#same-box').hidden = !two; $('#ym-row').hidden = on || two; $('#ym-note').hidden = on || two;
+  const three = $('#past2').checked;
+  $('#past2-box').hidden = !three; $('#past-box').hidden = !on; $('#same-box').hidden = !two; $('#ym-row').hidden = on || two; $('#ym-note').hidden = on || two;
   try {
     const past = on ? {
       kind: $('#kind').value, year: intOf('#year'), start: $('#from').value, end: $('#to').value,
       prev: { kind: $('#pkind').value, year: intOf('#pyear'), start: $('#pfrom').value, end: $('#pto').value, amount: Math.round(intOf('#pman') * 10000) },
+      prev2: three ? { kind: $('#qkind').value, year: intOf('#qyear'), start: $('#qfrom').value, end: $('#qto').value, amount: Math.round(intOf('#qman') * 10000) } : undefined,
     } : undefined;
     const same = two ? {
       start: $('#s1from').value, end: $('#s1to').value,
@@ -171,6 +187,10 @@ function run() {
 }
 function note(a) {
   if (!a) return '';
+  if (a.items) {
+    const lines = a.items.map((t, i) => `${i + 1}つ目：${t.applies ? `前年以前${t.within}年内の受け取りのため対象${t.deemed === null ? '' : `（額が控除額より少ないので、前の期間は初めの${t.deemed}年分とみなす）`}` : `前年以前${t.within}年内より前なので対象外`}`);
+    return `<p class="small">${lines.join('<br>')}${a.applies && !a.years ? '<br>重なる期間が1年未満なので、控除額は変わりません。' : ''}${a.near ? '<br>離れた期間の日数の数え方で、重なる年数が1年変わる可能性があります。支払う会社か税務署で確認してください。' : ''}</p>`;
+  }
   const text = !a.applies ? `前の受け取りは前年以前${a.within}年内より前なので、控除の調整はありません。`
     : `前年以前${a.within}年内の受け取りのため、重複期間を調べました。${a.deemed === null ? '' : `前に受け取った額がそのときの控除額より少ないので、前の期間は初めの${a.deemed}年分とみなしています。`}${a.years ? '' : '重なる期間が1年未満なので、控除額は変わりません。'}`;
   return `<p class="small">${text}</p>`;
