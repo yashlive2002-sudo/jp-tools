@@ -161,7 +161,8 @@ ${body}
         { '@type': 'ListItem', position: 2, name: t.title, item: abs(`${t.slug}/`) } ] },
     ],
     scripts: `${scripts}\n<script type="module" src="${rel('assets/js/share.js')}"></script>
-<script type="module" src="${rel('assets/js/peek.js')}"></script>`,
+<script type="module" src="${rel('assets/js/peek.js')}"></script>
+<script type="module" src="${rel('assets/js/paste.js')}"></script>`,
     ogp: t.slug,
     tool: t.slug,
   }));

@@ -119,6 +119,7 @@ const scenarios = {
   'kuriage#gankin': async (pg) => { await pg.selectOption('#method', 'gankin'); return '1年早く'; },
   'kuriage#err': async (pg) => { await pg.fill('#amount', '2500'); return '残高より少なく'; },
   shohizei: async (pg) => { await pg.fill('#excl', '980'); await pg.selectOption('#rate', '8'); return '税込 1,058円'; },
+  'shohizei#paste': async (pg) => { await pg.evaluate(() => { const d = new DataTransfer(); d.setData('text/plain', '１万5,000円'); document.querySelector('#excl').dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true })); }); await pg.selectOption('#rate', '10'); return '税込 16,500円'; },
   'shohizei#incl': async (pg) => { await pg.click('[data-tab="incl"]'); await pg.fill('#incl', '1000'); await pg.selectOption('#rate', '10'); return '税抜 910円'; },
   'shohizei#mix': async (pg) => { await pg.click('[data-tab="mix"]'); return '合計 1,961円'; },
   'shohizei#food': async (pg) => { await pg.click('[data-tab="food"]'); await pg.fill('#food', '54000'); return '3,500円安くなる計算'; },

@@ -25,6 +25,7 @@
 - jisa、rieki（12/26。rieki は、原価が数千万円以上になると切り上げ・切り捨てで1円ずれることがあったのを修正。jisa は問題なし）
 - sankyu、gakureki、taishoku（12/26。gakureki は6年制の学部の後の大学院が「修士」になっていたのを直した。sankyu は問題なし）
 - hayasa、tanka（12/26。問題なし）
+- kaigo、koyokeizoku、kyoiku、jitan、saishushoku（12/26、計算のプログラムを読み直した。問題なし）。kogaku の70歳以上、taishoku の控除の調整、sozoku の小規模宅地は、公的資料の原文と照合して一致
 
 ## 案
 - `kogaku`：75歳の誕生月の限度額半額
@@ -71,6 +72,7 @@
 - 日本語の文章の読みやすさチェック
 
 ## 済み
+- 2026-12-26 数字の欄への貼り付け（`suji.js`・`paste.js`。全ツールの525欄で確認。欄のすぐ後ろの単位が「万円」なら万円に直す）。`ikuji` の出生後休業支援給付金を、対象期間の中の日だけ・14日以上に修正
 - 2026-12-26 育児休業給付金のパパ・ママ育休プラス（`ikuji.js` の `plusPeriod`）と給料による減額（`ikujiPlan` の `wage`）。配偶者の条件は入力させず、満たすものとして計算。テストは `tests/ikuji-plus.test.mjs`
 - 2026-12-26 退職金の控除の調整（前に受け取った退職金・iDeCo等の一時金が1回分。`taishoku.js` の `choufuku`・`lookbackYears`。4年・9年・19年内の区別と、前の額が控除より少ない場合のみなし期間。国税庁 No.2732 の本文で確認。テストは `tests/taishoku-choufuku.test.mjs`）
 - 2026-12-26 高額療養費の70歳以上（`kogaku.js` の `kogaku70`・`CLASSES70`。ページは「70歳以上」のタブ。外来を個人ごと→世帯の順。厚労省の合算の例でテスト）。2027年8月の見直しでは `CLASSES70` の外来の限度額も直す

@@ -21,3 +21,14 @@ test('育休の延長：181日目からは50%のまま増える', () => {
   assert.equal(c.periods.at(-1).high, 0);
   assert.equal(b.total - a.total, a.month50 * 6);
 });
+
+test('出生後休業支援給付金：対象期間の中の日だけ数え、14日に満たなければ出ない', () => {
+  const birth = Date.UTC(2026, 9, 5), day = 86400000; // 手引きの例1・3：10/5出生 → 父は11/30まで、母は翌年1/25まで
+  const f = (who, start) => ikujiPlan({ monthly: 300000, birth, who, length: 'plus', start });
+  assert.equal(f('father', Date.UTC(2026, 10, 30) - 27 * day).supportDays, 28);
+  assert.equal(f('father', Date.UTC(2026, 10, 30) - 26 * day).supportDays, 27);
+  assert.equal(f('father', Date.UTC(2026, 10, 30) - 13 * day).supportDays, 14);
+  assert.equal(f('father', Date.UTC(2026, 10, 30) - 12 * day).supportDays, 0);
+  assert.equal(f('father', Date.UTC(2026, 10, 30) - 12 * day).supportOutside, true);
+  assert.equal(f('mother', Date.UTC(2027, 0, 25) - 19 * day).supportDays, 20);
+});
