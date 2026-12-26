@@ -26,7 +26,7 @@
     <tr><th>贈与</th><td>2%</td><td>なし</td></tr>
   </tbody>
 </table></div>
-<p>土地を買ったとき以外の軽減と、相続の免税は、<strong>2027年3月31日まで</strong>に登記する場合です。延長されるかどうかは、このページでは確かめていません。抵当権は<strong>借りる額</strong>に、ほかは<strong>固定資産税の評価額</strong>に税率をかけます。</p>
+<p>土地を買ったとき以外の軽減と、相続の免税は、<strong>2027年3月31日まで</strong>に登記する場合です。<a href="https://storage2.jimin.jp/pdf/news/policy/214884_1.pdf" rel="noopener">与党の税制改正大綱</a>（2026年12月18日）に、家と抵当権の軽減を3年、相続の土地の免税を条件を見直して2年延ばす案が入りましたが、まだ法律になっていません（検索結果に出た原文の引用で確認）。抵当権は<strong>借りる額</strong>に、ほかは<strong>固定資産税の評価額</strong>に税率をかけます。</p>
 
 <h2>家を買ったときの税額の例</h2>
 <!--gen:touki-buy-->
@@ -88,7 +88,7 @@ function run() {
     const pc = (x) => `${x / 100}%`, row = (k, v, rate) => (v ? `<tr><th>${k}</th><td>${pc(rate)}</td><td>${yen(v)}</td></tr>` : '');
     let note = '';
     if (own && !later) note = '市区町村の住宅用家屋証明書を、登記の申請につけた場合の額です。';
-    if (own && later) note = '家と抵当権の軽減が、2027年3月31日で終わった場合の額です。延長されると、これより安くなります。';
+    if (own && later) note = '家と抵当権の軽減が、2027年3月31日で終わった場合の額です。延長の案が出ていて、決まるとこれより安くなります。';
     if (r.free) note = '土地は評価額が100万円以下なので、2027年3月31日までの登記なら、かかりません。';
     if (kind === 'refi') note = '前のローンの抵当権を消す登記に、土地と建物それぞれ1つにつき1,000円が別にかかります。';
     out.innerHTML = `登録免許税 <span class="big">${yen(r.total)}</span><div class="table-wrap" style="margin-top:8px"><table><thead><tr><th>登記</th><th>税率</th><th>税額</th></tr></thead><tbody>${r.free ? '<tr><th>土地</th><td>免税</td><td>0円</td></tr>' : row('土地', r.land, r.rate.land)}${row('建物', r.house, r.rate.house)}${row('抵当権', r.loan, r.rate.loan)}</tbody></table></div>${note ? `<p class="small">${note}</p>` : ''}`;
