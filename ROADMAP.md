@@ -53,6 +53,8 @@
 - bukka、bunkiten、chokusen、gyoji、hissan、ketsuatsu、niji、ougi、renritsu、rokuyo、sankaku、seikyusho、shokuensui、suretsu、tsuki（12/26、極端な入力で確認。renritsu は長い分数が画面からはみ出すのを修正、ほかは問題なし）
 
 - hosu、shinkoku、hakohige（12/26、極端な入力で確認。hakohige は単位付きの数字が読めず、階級の幅が極端に小さいと英語のエラーになるのを修正。hosu・shinkoku は問題なし）
+- kokuho、kouki、kaigohoken、kotei、rosai、kariire、karikae（12/26。別の言語で計算し直して合計23,500通りを比較、問題なし）、kyuryobi（休日で翌月にずれ込んだ支払日を読み飛ばしていたのを修正）
+- jido、jifu、kei、touki、gyoji、hoyo、kawase、seikyusho、hikazei、ninshin の戌の日（12/26。同じやり方で合計21,000通りを比較、問題なし。jido は1日生まれの子の説明を法律の条文で確認して追加）
 
 ## 案
 - 【2028年1月】`juminzei`：令和10年度の住民税（2027年の収入）に題名・説明・入力欄の年を切り替える。`nenshu.js` の控除の更新と一緒に
@@ -96,6 +98,7 @@
 - 日本語の文章の読みやすさチェック
 
 ## 済み
+- 2026-12-26 `jido` に1日生まれの子の説明と、10個（jido、jifu、kei、touki、gyoji、hoyo、kawase、seikyusho、hikazei、ninshin）の検算
 - 2026-12-26 `kyuryobi` の修正と、7個（kokuho、kouki、kaigohoken、kotei、rosai、kariire、karikae）の検算
 - 2026-12-26 `gold`・`manki` の説明の裏付けと、shinkoku・sozoku・zoyo からの案内
 - 2026-12-26 `manki` 保険の満期金・解約金・死亡保険金の税金（一時所得・贈与税・相続税の判定）
