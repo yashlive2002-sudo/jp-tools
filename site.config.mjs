@@ -26,6 +26,8 @@ export const categories = [
 // 書いていないツールは、同じカテゴリから自動で選ばれる。
 // トップページの検索にだけ使う言葉（題名や説明にない言い方）。ツールを足したら必ず書く。
 export const keywords = {
+  kariire: '住宅ローン いくら借りられる 借入可能額 年収 返済負担率 フラット35 審査 マイホーム 家',
+  ninshin: '出産予定日 妊娠週数 妊婦 最終月経 戌の日 安定期 何週 マタニティ 臨月 体外受精 胚移植 産休',
   hoyo: '49日 初七日 法事 一周忌 三回忌 七回忌 年忌 回忌 命日 百か日 初盆 新盆 お盆 葬儀 忌明け',
   tsukin: '交通費 通勤費 マイカー通勤 車通勤 自転車通勤 ガソリン代 定期代 駐車場 距離 課税 いくらまで 改正 2026',
   ryoshu: '領収証 レシート テンプレート 無料 控え 但し書き 書き方 フリーランス 個人事業 登録番号 収入印紙 お品代',
@@ -150,9 +152,11 @@ export const keywords = {
 };
 
 // 入力をリンクにするボタンを出さないツール。名前やパスワードなど、他人に渡すと困る入力や長い文章が入るもの。
-export const noShare = ['ryoshu', 'taisen', 'touban', 'bingo', 'sekigae', 'amida', 'password', 'qr', 'kuji', 'mojisu', 'romaji', 'seiri', 'sabun', 'speech', 'zenhan'];
+export const noShare = ['ninshin', 'ryoshu', 'taisen', 'touban', 'bingo', 'sekigae', 'amida', 'password', 'qr', 'kuji', 'mojisu', 'romaji', 'seiri', 'sabun', 'speech', 'zenhan'];
 
 export const related = {
+  kariire: ['loan', 'jutaku', 'kuriage', 'nenshu', 'chintai'],
+  ninshin: ['sankyu', 'ikuji', 'days', 'iryohi', 'age'],
   hoyo: ['sozoku', 'izoku', 'days', 'wareki', 'calendar'],
   ryoshu: ['inshi', 'shohizei', 'jigyo', 'gensen', 'kanjisu'],
   taisen: ['amida', 'kuji', 'timer', 'bingo', 'touban'],
@@ -213,7 +217,7 @@ export const related = {
   timer: ['jikan', 'days', 'hayasa', 'kuji', 'jisa', 'suimin', 'speech', 'drill', 'jikanwari', 'amida', 'taisen'],
   kuji: ['warikan', 'timer', 'qr', 'password', 'amida', 'sekigae', 'bingo', 'taisen'],
   qr: ['mojisu', 'kuji', 'shinsu', 'password', 'seiri', 'iro'],
-  jutaku: ['loan', 'kuriage', 'nenshu', 'furusato', 'nencho'],
+  jutaku: ['loan', 'kuriage', 'nenshu', 'furusato', 'nencho', 'kariire'],
   zaishoku: ['nenkingaku', 'nenkin', 'tedori', 'nenkinzei', 'kakyu', 'koyokeizoku'],
   izoku: ['shogai', 'nenkingaku', 'sozoku', 'kokunen', 'nenkinzei', 'kakyu', 'hoyo'],
   shogai: ['shobyo', 'izoku', 'kokunen', 'nenkingaku'],
@@ -241,7 +245,7 @@ export const related = {
   shoyo: ['tedori', 'nenshu', 'furusato', 'tsumitate', 'jikyu'],
   tedori: ['shoyo', 'nenshu', 'juminzei', 'zangyo', 'jikyu', 'furusato', 'shobyo', 'kakei', 'jitan', 'kabe', 'tsukin'],
   juminzei: ['nenshu', 'furusato', 'tedori', 'kabe', 'taishoku'],
-  nenshu: ['juminzei', 'furusato', 'tedori', 'shoyo', 'loan', 'jikyu', 'taishoku', 'kabe', 'tsukin'],
+  nenshu: ['juminzei', 'furusato', 'tedori', 'shoyo', 'loan', 'jikyu', 'taishoku', 'kabe', 'tsukin', 'kariire'],
   zangyo: ['tedori', 'jikan', 'jikyu', 'yukyu', 'nenshu'],
   jikyu: ['tedori', 'nenshu', 'jikan', 'zangyo', 'yukyu', 'baito', 'kabe'],
   yukyu: ['zangyo', 'eigyobi', 'shitsugyo', 'taishoku', 'kinzoku', 'calendar', 'baito', 'kaigo'],
@@ -249,20 +253,20 @@ export const related = {
   furusato: ['nenshu', 'juminzei', 'iryohi', 'tedori', 'taishoku', 'nencho'],
   nenkin: ['nenkingaku', 'zaishoku', 'taishoku', 'kokunen', 'kakyu', 'koyokeizoku'],
   shitsugyo: ['taishoku', 'shobyo', 'yukyu', 'nenkin', 'kokunen', 'kyoiku', 'saishushoku'],
-  ikuji: ['sankyu', 'tedori', 'shobyo', 'yukyu', 'jitan', 'kaigo'],
+  ikuji: ['sankyu', 'tedori', 'shobyo', 'yukyu', 'jitan', 'kaigo', 'ninshin'],
   shobyo: ['kogaku', 'shogai', 'shitsugyo', 'tedori', 'yukyu', 'kaigo'],
   kogaku: ['iryohi', 'shobyo', 'tedori', 'sankyu', 'madoguchi', 'kaigo'],
   iryohi: ['kogaku', 'furusato', 'nenshu', 'sankyu', 'shotokuzei'],
-  sankyu: ['ikuji', 'shobyo', 'tedori', 'days', 'jitan'],
-  loan: ['kuriage', 'jutaku', 'nenshu', 'tsumitate', 'tsubo', 'ribo', 'chintai'],
-  kuriage: ['loan', 'jutaku', 'tsumitate', 'nenshu', 'taishoku'],
+  sankyu: ['ikuji', 'shobyo', 'tedori', 'days', 'jitan', 'ninshin'],
+  loan: ['kuriage', 'jutaku', 'nenshu', 'tsumitate', 'tsubo', 'ribo', 'chintai', 'kariire'],
+  kuriage: ['loan', 'jutaku', 'tsumitate', 'nenshu', 'taishoku', 'kariire'],
   shohizei: ['percent', 'inshi', 'gensen', 'warikan', 'rieki', 'tanka', 'ryoshu'],
   denki: ['shohizei', 'nenpi', 'percent', 'tsubo', 'warikan', 'kakei'],
   warikan: ['nenpi', 'percent', 'shohizei', 'days', 'kuji', 'tanka', 'anbun', 'amida', 'sekigae', 'bingo'],
   wareki: ['age', 'gakureki', 'yakudoshi', 'days', 'roman', 'nenreisa', 'calprint', 'hoyo'],
-  days: ['eigyobi', 'jikan', 'wareki', 'age', 'timer', 'calendar', 'daiyobi', 'mochimono', 'hoyo'],
+  days: ['eigyobi', 'jikan', 'wareki', 'age', 'timer', 'calendar', 'daiyobi', 'mochimono', 'hoyo', 'ninshin'],
   eigyobi: ['days', 'yukyu', 'zangyo', 'wareki', 'calendar', 'daiyobi'],
-  age: ['wareki', 'gakureki', 'yakudoshi', 'nenkin', 'days', 'nenreisa'],
+  age: ['wareki', 'gakureki', 'yakudoshi', 'nenkin', 'days', 'nenreisa', 'ninshin'],
   yakudoshi: ['age', 'wareki', 'days', 'nenreisa', 'hoyo'],
   percent: ['shohizei', 'warikan', 'hensachi', 'hiritsu', 'rieki', 'tanka', 'point', 'anbun', 'kishaku'],
   mojisu: ['zenhan', 'romaji', 'seiri', 'sabun', 'qr', 'speech', 'kanjisu', 'yoshi'],
@@ -539,7 +543,7 @@ export const tools = [
     title: '住宅ローン計算',
     h1: '住宅ローン計算ツール（毎月の返済額・総返済額・借入額の逆算）',
     description: '住宅ローンの毎月の返済額・総返済額・利息を、借入額と金利・返済期間から計算します。元利均等と元金均等、ボーナス払いに対応。金利が上がった場合の返済額、1年ごとの残高、毎月返せる額からの借入額の逆算も。',
-    updated: '2026-12-23',
+    updated: '2026-12-26',
   },
   {
     slug: 'kuriage',
@@ -1243,6 +1247,22 @@ export const tools = [
     title: '四十九日・法要の日程計算',
     h1: '四十九日・法要の日程計算（初七日から三回忌・五十回忌まで）',
     description: '亡くなった日を入れると、初七日・四十九日・百か日の日付と、一周忌・三回忌・七回忌から五十回忌までの日付がわかります。前の土日、初盆の年も表示。今年と来年の年忌の早見表つき。',
+    updated: '2026-12-26',
+  },
+  {
+    slug: 'kariire',
+    category: 'money',
+    title: '住宅ローンの借入可能額',
+    h1: '住宅ローンはいくら借りられる？年収からの借入可能額の計算',
+    description: '年収から、住宅ローンで借りられる額の目安と、無理なく返しやすい額を計算します。車のローンなどほかの借入れや、審査で使われる高めの金利にも対応。年収250万〜1,200万円の早見表つき。',
+    updated: '2026-12-26',
+  },
+  {
+    slug: 'ninshin',
+    category: 'benefit',
+    title: '出産予定日・妊娠週数の計算',
+    h1: '出産予定日と妊娠週数の計算（今日で何週何日・戌の日・産休）',
+    description: '最後の月経が始まった日から、出産予定日と今日の妊娠週数を計算します。病院で言われた予定日や胚移植の日からも計算でき、戌の日、妊婦健診の間隔、産休に入れる日、正期産の日付がわかります。',
     updated: '2026-12-26',
   },
 ];

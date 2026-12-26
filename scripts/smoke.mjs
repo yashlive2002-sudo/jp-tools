@@ -242,6 +242,10 @@ const scenarios = {
   saishushoku: async () => '再就職手当 242,550円',
   'saishushoku#next': async (pg) => { await pg.fill('#left', '30'); await pg.fill('#next', '20'); return '34,650円（上限）'; },
   'saishushoku#none': async (pg) => { await pg.fill('#left', '29'); return '再就職手当は出ません'; },
+  kariire: async (pg) => { await pg.fill('#other', '30000'); return '毎月の返済'; },
+  'kariire#full': async (pg) => { await pg.fill('#other', '200000'); return '先に返す額を減らす'; },
+  ninshin: async (pg) => { await pg.fill('#d', '2027-01-01'); return '2027年10月8日（金）'; },
+  'ninshin#transfer': async (pg) => { await pg.selectOption('#method', 'transfer'); await pg.fill('#d', '2027-01-15'); return '2027年10月3日（日）'; },
   hoyo: async (pg) => { await pg.fill('#d', '2027-01-10'); return '四十九日は 2027年2月27日（土）'; },
   'days#month': async (pg) => { await pg.click('[data-tab="add"]'); await pg.fill('#c', '2027-01-31'); await pg.fill('#n', '1'); await pg.selectOption('#unit', 'm'); return '2027年2月28日'; },
   'days#first': async (pg) => { await pg.click('[data-tab="add"]'); await pg.fill('#c', '2027-01-01'); await pg.fill('#n', '100'); await pg.check('#first'); return '2027年4月10日'; },
@@ -439,7 +443,9 @@ async function shareCheck(pg, slug) {
   await pg.click('#share');
   const p2 = await ctx.newPage(), errs = [];
   p2.on('pageerror', (e) => errs.push(`共有リンク: ${e.message}`));
-  await p2.goto(pg.url(), { waitUntil: 'networkidle' });
+  p2.on('console', (m) => m.type() === 'error' && errs.push(`共有リンク: ${m.text()}`));
+  p2.on('requestfailed', (r) => errs.push(`共有リンク: 読み込めない ${r.url().replace(origin, '')} ${r.failure()?.errorText}`));
+  await p2.goto(pg.url(), { waitUntil: 'load' });
   const [a, b] = [await read(pg), await read(p2)];
   if (!LIVE.includes(slug) && a !== b) errs.push(`共有リンクで結果が変わる: ${a.slice(0, 60).replace(/\n/g, '/')} → ${b.slice(0, 60).replace(/\n/g, '/')}`);
   await p2.close();
@@ -466,11 +472,12 @@ const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 360, height: 844 }, deviceScaleFactor: 1 });
 let failed = 0;
 async function run(slug) {
+  const began = Date.now();
   const pg = await ctx.newPage();
   const errs = [];
   pg.on('pageerror', (e) => errs.push(e.message));
   pg.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
-  await pg.goto(origin + (slug ? `${slug.split('#')[0]}/` : ''), { waitUntil: 'networkidle' });
+  await pg.goto(origin + (slug ? `${slug.split('#')[0]}/` : ''), { waitUntil: 'load' });
   const expect = scenarios[slug] ? await scenarios[slug](pg).catch((e) => { errs.push(e.message); }) : null;
   if (slug === 'mojisu' && (await pg.textContent('#nosp')) !== '5') errs.push('文字数が5にならない');
   if (expect) {
@@ -486,13 +493,14 @@ async function run(slug) {
   if (overflow) errs.push('横にはみ出している（スマホ幅）');
   if (shots) await pg.screenshot({ path: join(shots, `${(slug || 'top').replace(/[#/]/g, '-')}.png`), fullPage: false });
   if (!slug.includes('#')) errs.push(...(await pg.evaluate(fuzz)).slice(0, 5));
-  console.log(`${errs.length ? '✗' : '✓'} /${slug}${errs.length ? '  ' + errs.join(' | ') : ''}`);
+  console.log(`${errs.length ? '✗' : '✓'} /${slug}${errs.length ? '  ' + errs.join(' | ') : ''}${process.env.SMOKE_TIME ? ` ${Date.now() - began}ms` : ''}`);
   failed += errs.length ? 1 : 0;
   await pg.close();
 }
-// 1ページずつ独立しているので、4つ同時に調べる。
+// 1ページずつ独立しているので、同時に調べる（数は SMOKE_WORKERS で変えられる。ふだんは4つ）。
+const workers = Math.min(16, Math.max(1, Number(process.env.SMOKE_WORKERS) || 4));
 const queue = Object.keys(scenarios).concat(tools.map((t) => t.slug).filter((s) => !(s in scenarios)), guides.map((g) => `guide/${g.slug}`));
-await Promise.all(Array.from({ length: 4 }, async () => { while (queue.length) await run(queue.shift()); }));
+await Promise.all(Array.from({ length: workers }, async () => { while (queue.length) await run(queue.shift()); }));
 await browser.close();
 server.close();
 process.exit(failed ? 1 : 0);

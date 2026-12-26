@@ -37,6 +37,10 @@ import { zaishoku, izoku, shogai } from '../assets/js/lib/nenkin3.js';
 import { gakureki } from '../assets/js/lib/gakureki.js';
 import { DRINKS, grams } from '../assets/js/lib/alcohol.js';
 import { hms } from '../assets/js/lib/hayasa.js';
+import { kariire, flatRatio } from '../assets/js/lib/kariire.js';
+import { loan as loanPlan } from '../assets/js/lib/loan.js';
+import { calcTedori } from '../assets/js/lib/tedori.js';
+import { calcNenshu as nenshuPlan } from '../assets/js/lib/nenshu.js';
 import { hoyo as hoyoPlan, YEARS as HOYO_YEARS } from '../assets/js/lib/hoyo.js';
 import { splitRoundUp } from '../assets/js/lib/warikan.js';
 import { shiftMonths as shiftM } from '../assets/js/lib/dates.js';
@@ -269,4 +273,15 @@ export const kurashiGenerators = {
   'warikan-table': () => table(['合計', '3人', '4人', '5人', '6人', '8人', '10人'], [5000, 10000, 15000, 20000, 25000, 30000, 40000, 50000].map((t) => [`${t.toLocaleString('ja-JP')}円`, ...[3, 4, 5, 6, 8, 10].map((n) => `${splitRoundUp(t, n, 100).each.toLocaleString('ja-JP')}円`)])) + '<p class="small">1人あたりの額。100円単位で切り上げています。</p>',
   'hoyo-year': () => { const y = new Date(Date.now() + 9 * 3600000).getUTCFullYear(), c = (v) => `${v}年<br><span class="small">${erasY(v).map((e) => e.label).join('・')}</span>`; return table(['法要', `${y}年に迎える人`, `${y + 1}年に迎える人`, `${y + 2}年に迎える人`], HOYO_YEARS.map(([, name, after]) => [`<span style="white-space:nowrap">${name}</span>`, c(y - after), c(y + 1 - after), c(y + 2 - after)])); },
   'hoyo-example': () => { const f = (t) => { const d = new Date(t); return `${d.getUTCMonth() + 1}月${d.getUTCDate()}日（${'日月火水木金土'[d.getUTCDay()]}）`; }; return table(['法要', '何日目', '2027年1月10日に亡くなった場合'], hoyoPlan(Date.UTC(2027, 0, 10)).days.map((x) => [`${x.name}<br><span class="small">${x.yomi}</span>`, `${x.n}日目`, f(x.date)])); },
+  'loan-amount-table': () => table(['借入額<br>（万円）', '1%', '1.5%', '2%', '3%'], [1000, 1500, 2000, 2500, 3000, 3500, 4000, 4500, 5000, 6000, 7000, 8000].map((m) => [m.toLocaleString('ja-JP'), ...[1, 1.5, 2, 3].map((rate) => loanPlan({ principal: m * 10000, rate, months: 420 }).monthly.first.toLocaleString('ja-JP'))])) + '<p class="small">毎月の返済額（円）。元利均等・ボーナス払いなし・35年・全期間同じ金利の場合。</p>',
+  'tedori-table': () => {
+    const y = (n) => n.toLocaleString('ja-JP');
+    return table(['月給', '手取り<br>（住民税<br>なし）', '住民税<br>の目安', '手取り<br>（住民税<br>あり）'], [150000, 180000, 200000, 210000, 220000, 230000, 250000, 280000, 300000, 330000, 350000, 400000, 450000, 500000, 600000, 700000, 800000].map((pay) => {
+      const t = calcTedori({ pay, pref: '東京都', age: 'under40', year: 2026 }), j = Math.floor(nenshuPlan({ income: pay * 12, pref: '東京都', age: 'under40' }).jumin.total / 1200) * 100;
+      return [`<span style="white-space:nowrap">${pay / 10000}万円</span>`, y(t.tedori), y(j), y(t.tedori - j)];
+    })) + '<p class="small">単位は円。東京都の会社・39歳以下・扶養なし・通勤手当なし・協会けんぽ・2026年分の場合。住民税は前の年も同じ月給（賞与なし）だった場合の目安です。働き始めて1年目は、ふつう「住民税なし」の額になります。</p>';
+  },
+  'kariire-table': () => table(['年収', '20%<br>余裕あり', '25%<br>無理が少ない', '30〜35%<br>上限の目安'], [250, 300, 350, 400, 450, 500, 550, 600, 700, 800, 900, 1000, 1200].map((m) => [m.toLocaleString('ja-JP'), ...[20, 25, flatRatio(m * 10000)].map((ratio, i) => `${(kariire({ income: m * 10000, rate: 1.5, months: 420, ratio }).amount / 10000).toLocaleString('ja-JP')}${i === 2 ? `<span class="small" style="white-space:nowrap">（${ratio}%）</span>` : ''}`)])) + '<p class="small">単位は万円。金利1.5%・35年・元利均等・ほかの借入れなしの場合。かっこと上の%は返済負担率です。</p>',
+  'kariire-rate': () => table(['審査の金利', '借りられる額の目安', '年収の何倍'], [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4].map((rate) => { const r = kariire({ income: 5000000, rate, months: 420 }); return [`${rate}%`, `${(r.amount / 10000).toLocaleString('ja-JP')}万円`, `約${r.times.toFixed(1)}倍`]; })),
+  'ninshin-months': () => table(['月数', '週数', '時期', '予定日まで'], Array.from({ length: 10 }, (_, i) => [`<span style="white-space:nowrap">${i + 1}か月</span>`, `<span style="white-space:nowrap">${i * 4}〜${i * 4 + 3}週</span>`, i * 4 < 14 && i * 4 + 3 >= 14 ? '初期（13週まで）<br>→中期' : i * 4 < 14 ? '初期' : i * 4 < 28 ? '中期' : '後期', `<span style="white-space:nowrap">${280 - i * 28}〜${280 - i * 28 - 27}日</span>`])),
 };

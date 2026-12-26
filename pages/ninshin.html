@@ -1,0 +1,80 @@
+<section class="tool">
+  <div class="row"><label>何から計算する？
+    <select id="method"><option value="lmp">最後の月経が始まった日</option><option value="due">病院で言われた予定日</option><option value="transfer">胚移植の日（体外受精）</option></select></label></div>
+  <div class="row"><label><span id="label">最後の月経が始まった日</span> <input type="date" id="d"></label></div>
+  <div class="row" id="cycleRow"><label>月経の周期 <input type="number" id="cycle" inputmode="numeric" value="28" min="20" max="45" style="width:5em"> 日</label></div>
+  <div class="row" id="cultureRow" hidden><label>移植した胚 <select id="culture"><option value="5">5日目の胚（胚盤胞）</option><option value="6">6日目の胚</option><option value="3">3日目の胚</option><option value="2">2日目の胚</option></select></label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>最後の月経が始まった日などから、<strong>出産予定日</strong>と<strong>今日の妊娠週数</strong>を計算します。戌の日、妊婦健診の間隔が変わる日、産休に入れる日、正期産に入る日も、日付で出ます。入れた日付は送信も保存もしません。</p>
+
+<h2>妊娠週数の数え方</h2>
+<ul>
+  <li><strong>最後の月経が始まった日が0週0日</strong>です。まだ妊娠していない時期も含めて数えます</li>
+  <li>そこから<strong>280日後の40週0日</strong>が、出産予定日です</li>
+  <li>月経の周期が28日より長い人は、その日数だけ予定日を後ろに、短い人は前にずらします</li>
+  <li>4週ごとに1か月と数えるので、「妊娠10か月」は36週0日〜39週6日です</li>
+</ul>
+<p>周期が不規則な人は、この計算では大きくずれることがあります。<strong>病院では、超音波検査で赤ちゃんの大きさを見て予定日を決め直します</strong>。病院で予定日を言われたら、そちらを使ってください。</p>
+
+<h2>妊娠の週数と月数の早見表</h2>
+<!--gen:ninshin-months-->
+
+<h2>妊婦健診の回数の目安</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>時期</th><th>間隔</th><th>回数の例</th></tr></thead>
+  <tbody>
+    <tr><th>23週まで</th><td>4週間に1回</td><td>4回</td></tr>
+    <tr><th>24〜35週</th><td>2週間に1回</td><td>6回</td></tr>
+    <tr><th>36週〜出産</th><td>1週間に1回</td><td>4回</td></tr>
+  </tbody>
+</table></div>
+<p>国が示している標準の間隔で、合わせて14回ほどです。体の状態によって増えることがあります。多くの市区町村で健診の費用の補助があるので、妊娠がわかったら、母子健康手帳と一緒に窓口で受け取ってください。</p>
+
+<h2>戌の日とは</h2>
+<p>犬のお産が軽いことにあやかって、妊娠5か月の「戌の日」に安産を祈る習わしがあります。戌の日は12日ごとに来るので、5か月の間に2回か3回あります。体調のよい日を選び、別の日や別の月にしても差し支えありません。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>予定日ちょうどに生まれますか？</dt>
+  <dd>ちょうどの日に生まれる人は多くありません。37週0日〜41週6日の出産を「正期産」といい、この5週間のどこかで生まれることがほとんどです。</dd>
+  <dt>最後の月経の日がわからないときは？</dt>
+  <dd>病院で超音波検査を受けると、赤ちゃんの大きさから週数がわかります。予定日が決まったら、「病院で言われた予定日」を選んで使ってください。</dd>
+  <dt>産休はいつから取れますか？</dt>
+  <dd>予定日の6週間前（双子以上は14週間前）から取れます。日付と、もらえるお金は<a href="{{base}}sankyu/">産休の期間と出産手当金の計算</a>で出せます。</dd>
+  <dt>予定日を過ぎたらどうなりますか？</dt>
+  <dd>41週に入ると、健診の回数を増やしたり、出産を促したりすることがあります。病院の指示に従ってください。</dd>
+</dl>
+<p>お金と休みの準備は、<a href="{{base}}guide/shussan/">出産・育児でもらえるお金と休み</a>に時期の順でまとめています。</p>
+<p class="small">健診の間隔は、国の「妊婦に対する健康診査についての望ましい基準」によります。結果は一般的な計算による目安で、診断ではありません。出血や強い腹痛など気になる症状があるときは、日付にかかわらず、すぐに病院へ連絡してください。</p>
+
+<script type="module">
+import { dueDate, weekOf, dayAt, inuDays, EVENTS } from '{{base}}assets/js/lib/ninshin.js';
+import { sankyuPlan } from '{{base}}assets/js/lib/sankyu.js';
+import { parseISODate, weekday } from '{{base}}assets/js/lib/dates.js';
+import { $, num, todayISO, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out'), today = parseISODate(todayISO());
+const ymd = (t) => { const d = new Date(t); return `${d.getUTCFullYear()}年${d.getUTCMonth() + 1}月${d.getUTCDate()}日（${weekday(t)}）`; };
+const md = (t) => ymd(t).replace(/^.*年/, '');
+function run() {
+  const method = $('#method').value;
+  $('#label').textContent = $('#method').selectedOptions[0].textContent.replace(/（.*$/, '');
+  $('#cycleRow').hidden = method !== 'lmp'; $('#cultureRow').hidden = method !== 'transfer';
+  try {
+    const date = parseISODate($('#d').value);
+    if (date === null) { out.textContent = '日付を入れると、ここに出産予定日と今日の週数が出ます。'; return; }
+    const due = dueDate({ method, date, cycle: num($('#cycle').value), culture: Number($('#culture').value) }), w = weekOf(due, today);
+    const now = w.total < 0 ? 'まだ妊娠0週より前の日付です。' : w.total > 300 ? '予定日を過ぎています。' :
+      `今日は <strong>妊娠${w.weeks}週${w.days}日（${w.month}か月）</strong>。${w.total < 280 ? `予定日まで あと${280 - w.total}日` : w.total === 280 ? '今日が予定日です' : `予定日から${w.total - 280}日`}`;
+    const rows = EVENTS.map(([k, d, name, note]) => [dayAt(due, k, d), `${k}週${d}日`, name, note]);
+    const inu = inuDays(due); rows.push([inu[0], `${weekOf(due, inu[0]).weeks}週${weekOf(due, inu[0]).days}日`, '5か月の最初の戌の日', `次は ${inu.slice(1).map(md).join('、')}`]);
+    try { const s = sankyuPlan({ due }); rows.push([s.preStart, `${weekOf(due, s.preStart).weeks}週${weekOf(due, s.preStart).days}日`, '産休に入れる', '双子以上は14週間前から']); } catch { /* 産休の計算の対象外の年 */ }
+    rows.sort((a, b) => a[0] - b[0]);
+    out.innerHTML = `出産予定日は <span class="big">${ymd(due)}</span><br>${now}` +
+      `<div class="table-wrap text" style="margin-top:8px"><table><tbody>${rows.map(([t, k, name, note]) => `<tr${t < today ? ' style="opacity:.6"' : ''}><th style="white-space:nowrap"><span class="small">${new Date(t).getUTCFullYear()}年</span><br>${md(t)}<br><span class="small">${k}</span></th><td>${name}<br><span class="small">${note}</span></td></tr>`).join('')}</tbody></table></div>`;
+  } catch (e) { showError(out, e.message); }
+}
+['#method', '#d', '#cycle', '#culture'].forEach((s) => $(s).addEventListener('input', run));
+run();
+</script>
