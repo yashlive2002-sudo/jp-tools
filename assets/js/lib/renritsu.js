@@ -1,8 +1,8 @@
 // 連立一次方程式（2元・3元）。分数のまま BigInt で計算するので誤差が出ない。DOM に触らない純粋関数。
 import { gcd } from './bunsu.js';
 const abs = (n) => (n < 0n ? -n : n), lcm = (a, b) => abs(a / gcd(a, b) * b);
-const F = (n, d = 1n) => { if (d < 0n) { n = -n; d = -d; } const g = gcd(n, d) || 1n; return { n: n / g, d: d / g }; };
-const subF = (a, b) => F(a.n * b.d - b.n * a.d, a.d * b.d), mulF = (a, b) => F(a.n * b.n, a.d * b.d), divF = (a, b) => F(a.n * b.d, a.d * b.n);
+export const F = (n, d = 1n) => { if (d < 0n) { n = -n; d = -d; } const g = gcd(n, d) || 1n; return { n: n / g, d: d / g }; };
+export const subF = (a, b) => F(a.n * b.d - b.n * a.d, a.d * b.d), mulF = (a, b) => F(a.n * b.n, a.d * b.d), divF = (a, b) => F(a.n * b.d, a.d * b.n);
 /** 「-3」「0.5」「1/2」を分数に。空は0。 */
 export function parse(text) {
   const s = String(text).normalize('NFKC').replace(/[−ー–]/g, '-').replace(/[\s,]/g, ''); if (s === '') return F(0n);

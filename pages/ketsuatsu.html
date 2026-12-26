@@ -1,0 +1,97 @@
+<style>
+.bp{width:100%;border-collapse:collapse;table-layout:fixed;margin:4px 0}.bp th,.bp td{padding:2px;border:0;background:none;text-align:center;font-size:.8rem}.bp th:first-child{width:3.4em}.bp input{width:100%;padding:8px 2px;text-align:center;box-sizing:border-box}
+#sheet{display:none;color:#000}
+@media print{
+  body>:not(main),main>:not(#tool),#tool>:not(#sheet){display:none!important}
+  body,main,#tool{margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;max-width:none!important}
+  #sheet{display:block}#sheet h3{font-size:15pt;margin:0 0 2mm;display:flex;justify-content:space-between}#sheet h3 span{font-size:11pt;font-weight:400}#sheet p{font-size:9pt;margin:2mm 0 0}
+  #sheet table{width:100%;border-collapse:collapse;table-layout:fixed;margin:0}#sheet th,#sheet td{border:.3mm solid #666;padding:0 1mm;height:7.3mm;font-size:10pt;text-align:center;background:none;color:#000}#sheet thead th{height:6mm}#sheet .m{width:26%}#sheet .d{width:15%}
+}
+</style>
+<section class="tool" id="tool">
+  <div class="row"><label>測った場所 <select id="place"><option value="home">家（家庭血圧）</option><option value="clinic">病院・健診（診察室血圧）</option></select></label></div>
+  <table class="bp" id="grid"></table>
+  <p class="small">測った分だけ入れてください。1回に2度測ったときは、その平均を入れます。</p>
+  <div class="row"><button type="button" id="clear">消す</button></div>
+  <div class="result" id="out" aria-live="polite"></div>
+  <div class="row" style="margin-top:12px"><label>記録表の月 <input type="month" id="month"></label> <button type="button" id="print">記録表を印刷（A4）</button></div>
+  <div id="sheet"></div>
+</section>
+
+<p>朝と夜に測った<strong>血圧の平均</strong>を出し、高血圧の基準と比べます。1か月分を書きこめる<strong>記録表（A4）</strong>も印刷できます。入れた数字は、送信も保存もしません。</p>
+<p class="small">診断をするものではありません。高めの日が続くときや、治療中の人は、記録を持って医師に相談してください。</p>
+
+<h2>高血圧の基準（家と病院で違います）</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>測る場所</th><th>高血圧</th><th>正常血圧</th></tr></thead>
+  <tbody><tr><th>家</th><td>135／85 以上</td><td>115／75 未満</td></tr><tr><th>病院・健診</th><td>140／90 以上</td><td>120／80 未満</td></tr></tbody>
+</table></div>
+<p>単位は mmHg です。「以上」は、<strong>上か下のどちらか一方でも</strong>あてはまれば高血圧とみます。家で測るとふつう病院より低くなるので、基準も低くなっています。病院と家で差があるときは、家の血圧のほうが重視されます。</p>
+
+<h2>家での測りかた</h2>
+<ul>
+  <li><strong>朝</strong>：起きて1時間以内。トイレのあと、朝食と薬の前に測る</li>
+  <li><strong>夜</strong>：寝る前。座って1〜2分休んでから測る</li>
+  <li>背もたれのあるいすに、足を組まずに座る</li>
+  <li>腕に巻く帯は、心臓の高さにする</li>
+  <li>朝と夜の2回を、<strong>週に5日以上</strong>続ける</li>
+</ul>
+
+<h2>健診で「血圧が高い」と言われたら</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th>健診の血圧</th><th>厚生労働省の資料の対応</th></tr></thead>
+  <tbody><tr><th>160以上 または 100以上</th><td>すぐに医療機関を受診する</td></tr><tr><th>140〜159 または 90〜99</th><td>生活習慣を改善し、それでも下がらなければ受診する（心臓病や糖尿病などがある人は、早めに受診）</td></tr><tr><th>130〜139 または 85〜89</th><td>生活習慣を改善する</td></tr></tbody>
+</table></div>
+<p>受診するときは、家で1週間ほど朝と夜に測った記録を持っていくと、診察に役立ちます。</p>
+
+<h2>すぐに受診・救急車を考えるとき</h2>
+<p>急に「意識がぼんやりする」「目が見えにくい」「片方の手足が動きにくい」「うまく話せない」「息が苦しい」「胸や背中が痛い」といった症状が出たら、血圧の数字にかかわらず、救急車を呼ぶことも含めて<strong>すぐに医療機関へ</strong>。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>1回だけ高い数字が出ました。</dt>
+  <dd>血圧は、時間や気分、寒さなどで変わります。1回の数字ではなく、何日か測った平均で見てください。上の「すぐに受診」の症状があるときは、待たずに受診してください。</dd>
+  <dt>平均が基準より低ければ、薬をやめてもよいですか？</dt>
+  <dd>自分の判断でやめないでください。薬が効いて下がっていることがあります。記録を見せて医師に相談してください。</dd>
+  <dt>目標の血圧は何ですか？</dt>
+  <dd>治療の目標は、年齢や持病で変わります。このページの基準は「高血圧かどうか」の目安で、目標の数字ではありません。</dd>
+  <dt>入れた血圧は保存されますか？</dt>
+  <dd>されません。ページを閉じると消えます。続けて残すなら、記録表を印刷して書いてください。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>厚生労働省 <a href="https://www.mhlw.go.jp/content/10904750/000586583.pdf" rel="noopener">日本人の食事摂取基準（2020年版）高血圧の章（PDF）</a>（高血圧と正常血圧の基準）</li>
+  <li>厚生労働省 <a href="https://www.mhlw.go.jp/content/10900000/001231390.pdf" rel="noopener">標準的な健診・保健指導プログラム（令和6年度版）（PDF）</a>（健診の血圧ごとの対応）</li>
+  <li>厚生労働省 <a href="https://www.mhlw.go.jp/topics/2006/11/dl/tp1122-1k05_r05.pdf" rel="noopener">重篤副作用疾患別対応マニュアル 重症高血圧（PDF）</a>（すぐに受診する症状）</li>
+  <li>協会けんぽ 山口支部 <a href="https://www.kyoukaikenpo.or.jp/shibu/yamaguchi/health_promotion/014/index.html" rel="noopener">高血圧</a>（測りかた）。2026年12月確認</li>
+</ul>
+
+<script type="module">
+import { pair, average, level, HIGH, NORMAL } from '{{base}}assets/js/lib/ketsuatsu.js';
+import { $, num, showError, todayISO } from '{{base}}assets/js/ui.js';
+const root = $('#tool'), out = $('#out'), page = document.createElement('style'), DAYS = 7, W = '日月火水木金土'; page.textContent = '@page{size:A4 portrait;margin:12mm}'; document.head.append(page);
+const KEYS = [['mu', '朝の上', 128], ['md', '朝の下', 82], ['eu', '夜の上', 124], ['ed', '夜の下', 78]];
+$('#grid').innerHTML = `<thead><tr><th></th><th colspan="2">朝</th><th colspan="2">夜</th></tr><tr><th></th><th>上</th><th>下</th><th>上</th><th>下</th></tr></thead><tbody>${Array.from({ length: DAYS }, (_, i) => `<tr><th>${i + 1}日目</th>${KEYS.map(([k, n, ex]) => `<td><input type="number" id="${k}${i}" inputmode="numeric" min="0" max="300" aria-label="${i + 1}日目の${n}"${i ? '' : ` placeholder="${ex}"`}></td>`).join('')}</tr>`).join('')}</tbody>`;
+$('#month').value = todayISO().slice(0, 7);
+const v = (id) => { const t = $(`#${id}`).value.trim(); return t === '' ? null : num(t); };
+const f = (a) => `${a.up}／${a.down}`;
+function run() {
+  try {
+    const m = [], e = [], place = $('#place').value;
+    for (let i = 0; i < DAYS; i++) { m.push(pair(v(`mu${i}`), v(`md${i}`), `${i + 1}日目の朝`)); e.push(pair(v(`eu${i}`), v(`ed${i}`), `${i + 1}日目の夜`)); }
+    const all = average([...m, ...e]), am = average(m), ev = average(e), h = HIGH[place], n = NORMAL[place];
+    if (!all) { out.innerHTML = '血圧を入れると、ここに平均が出ます。'; return; }
+    const word = { high: `高血圧の基準（${h.up}／${h.down} 以上）にあてはまります。記録を持って、医師に相談してください。`, mid: `高血圧の基準（${h.up}／${h.down}）より低く、正常血圧（${n.up}／${n.down} 未満）より高めです。`, normal: `正常血圧（${n.up}／${n.down} 未満）の範囲です。` }[level(all, place)];
+    const only = level(all, place) !== 'high' && [['朝', am], ['夜', ev]].filter(([, a]) => a && level(a, place) === 'high').map(([k]) => k).join('と');
+    out.innerHTML = `平均 <span class="big">${f(all)}</span> mmHg（${all.n}回）<br>${word}${only ? `<br><strong>${only}だけの平均は、高血圧の基準以上です。</strong>医師に相談してください。` : ''}${am && ev ? `<div class="table-wrap" style="margin-top:8px"><table><tbody><tr><th>朝の平均</th><td>${f(am)}</td><td>${am.n}回</td></tr><tr><th>夜の平均</th><td>${f(ev)}</td><td>${ev.n}回</td></tr></tbody></table></div>` : ''}${all.n < 5 ? '<p class="small">回数が少ないので、何日か続けて測ってから見てください。</p>' : ''}`;
+  } catch (x) { showError(out, x.message); }
+}
+function sheet() {
+  const t = /^(\d{4})-(\d{2})$/.exec($('#month').value), y = t ? Number(t[1]) : 0, mo = t ? Number(t[2]) : 0, days = t ? new Date(Date.UTC(y, mo, 0)).getUTCDate() : 31;
+  $('#sheet').innerHTML = `<h3>血圧の記録${t ? `　${y}年${mo}月` : ''}<span>名前：　　　　　　　　　　　　</span></h3><table><thead><tr><th class="d" rowspan="2">日</th><th colspan="3">朝</th><th colspan="3">夜</th><th class="m" rowspan="2">メモ（薬・体調など）</th></tr><tr><th>上</th><th>下</th><th>脈拍</th><th>上</th><th>下</th><th>脈拍</th></tr></thead><tbody>${Array.from({ length: days }, (_, i) => `<tr><th>${i + 1}${t ? `（${W[new Date(Date.UTC(y, mo - 1, i + 1)).getUTCDay()]}）` : ''}</th>${'<td></td>'.repeat(7)}</tr>`).join('')}</tbody></table><p>朝：起きて1時間以内、トイレのあと、朝食と薬の前　夜：寝る前　どちらも座って休んでから測る</p>`;
+}
+$('#clear').addEventListener('click', () => { root.querySelectorAll('#grid input').forEach((e) => { e.value = ''; }); run(); });
+$('#print').addEventListener('click', () => { sheet(); window.print(); });
+root.addEventListener('input', () => { run(); sheet(); }); run(); sheet();
+</script>
