@@ -26,7 +26,8 @@ export function readKojo() {
   return {
     kidsElsewhere: $('#kidsElsewhere').checked,
     child: v('#child'), teen: v('#teen'), student: v('#student'), general: v('#general'), elder: v('#elder'), elderHome: v('#elderHome'),
-    spouseOld: $('#spouseOld').checked,
+    // 「配偶者は70歳以上」だけを選んだ場合も、配偶者を扶養しているものとして扱う（呼ぶ側の spouse より後に展開する）
+    ...($('#spouseOld').checked ? { spouse: true, spouseOld: true } : {}),
     spousePay: $('#spousePay').value.trim() === '' ? undefined : Math.round(v('#spousePay') * 10000),
     life: { general: v('#lifeGeneral'), care: v('#lifeCare'), pension: v('#lifePension'), oldGeneral: v('#lifeOldGeneral'), oldPension: v('#lifeOldPension') },
   };
