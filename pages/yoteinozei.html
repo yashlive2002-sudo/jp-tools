@@ -1,0 +1,86 @@
+<section class="tool" id="tool">
+  <h2 style="margin-top:0">所得税（予定納税）</h2>
+  <div class="row"><label>2026年分の申告納税額 <input type="number" id="base" inputmode="numeric" min="0" value="300000" style="width:6.4em"> 円</label></div>
+  <div class="row"><label>2027年分の税額の見込み <input type="number" id="now" inputmode="numeric" min="0" placeholder="空欄でもよい" style="width:8em"> 円</label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+  <h2 style="margin-top:22px">消費税（中間申告）</h2>
+  <div class="row"><label>2026年分の消費税の国の分 <input type="number" id="tax" inputmode="numeric" min="0" value="600000" style="width:8em"> 円</label></div>
+  <p class="small" style="margin:4px 0 0">地方消費税を入れない額です。合計しかわからないときは、合計の78%を入れてください。</p>
+  <div class="result" id="out2" aria-live="polite"></div>
+</section>
+
+<p>前の年に納めた税金が多いと、次の年は税金の一部を<strong>先に納めます</strong>。所得税は<strong>予定納税</strong>、消費税は<strong>中間申告</strong>といいます。個人事業主やフリーランスが、2027年にいつ・いくら納めるかを計算します。先に納めた分は、確定申告で引かれます。</p>
+
+<h2>予定納税の早見表</h2>
+<!--gen:yoteinozei-table-->
+
+<h2>予定納税になる人</h2>
+<ul>
+  <li>前の年の申告納税額（源泉徴収された分を引いた、確定申告で納める額）が<strong>15万円以上</strong>の人です。会社員でも、副業や家賃の収入が多ければ対象になります</li>
+  <li>対象の人には、6月15日までに税務署から通知が届きます。自分で計算して申告する必要はありません</li>
+  <li>前の年に、家や株を売った利益、一時所得、雑所得などがあった人は、その分を除いて計算し直します。この計算より少なくなることがあります</li>
+</ul>
+
+<h2>2027年の日程</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th>期限</th><th>すること</th></tr></thead>
+  <tbody>
+    <tr><th>6月15日</th><td>予定納税の通知が届く</td></tr>
+    <tr><th>7月15日（木）</th><td>減額申請（1回目と2回目の分）</td></tr>
+    <tr><th>8月2日（月）</th><td>所得税の1回目。7月31日が土曜日のため</td></tr>
+    <tr><th>8月31日（火）</th><td>消費税の中間申告（年1回の人）</td></tr>
+    <tr><th>11月15日（月）</th><td>減額申請（2回目の分だけ）</td></tr>
+    <tr><th>11月30日（火）</th><td>所得税の2回目</td></tr>
+  </tbody>
+</table></div>
+
+<h2>今年の収入が減りそうなとき</h2>
+<p>廃業や休業、売上の減少、大きな医療費などで、今年の税金が前の年より少なくなりそうなら、<strong>減額申請</strong>ができます。7月は6月30日、11月は10月31日の時点で今年の税額を見積もり、税務署に出します。認められると、7月の申請なら1回分が見積額の3分の1になります。</p>
+<p>申請しなくても、納めすぎた分は確定申告で戻ります。手元のお金に余裕があれば、そのままでも損はしません。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>予定納税を払わないとどうなりますか？</dt>
+  <dd>期限の次の日から延滞税がかかります。額は<a href="{{base}}entai/">延滞税の計算</a>で確かめられます。</dd>
+  <dt>確定申告では何をすればいいですか？</dt>
+  <dd>申告書の「予定納税額」の欄に、通知の合計額を書きます。書き忘れると、税金を二重に納めることになります。</dd>
+  <dt>消費税の中間申告は何回ですか？</dt>
+  <dd>前の年の国の分が48万円以下ならありません。400万円以下は年1回、4,800万円以下は年3回、それより多ければ年11回です。</dd>
+  <dt>消費税の中間申告を出し忘れたら？</dt>
+  <dd>前の年の額で計算した申告があったものとして扱われます。納めるのが遅れると延滞税がかかります。</dd>
+  <dt>食べ物を売る人の消費税は、計算が変わりますか？</dt>
+  <dd>2027年4月から2年間、飲食料品の税率が下がるため、中間申告の計算に特例ができます。このツールには入っていません。</dd>
+  <dt>今年の税額は、どうやって見積もりますか？</dt>
+  <dd><a href="{{base}}jigyo/">個人事業の税金の計算</a>に、今年の売上と経費の見込みを入れてください。消費税は<a href="{{base}}shohinouzei/">消費税の計算</a>で見積もれます。</dd>
+</dl>
+<p class="small">出典（2026年12月に確認）：国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2040.htm" rel="noopener">No.2040 予定納税</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/pdf/2040_01.pdf" rel="noopener">令和8年分 予定納税について</a>、<a href="https://www.nta.go.jp/taxes/tetsuzuki/shinsei/annai/shinkoku/annai/02.htm" rel="noopener">予定納税額の減額申請手続</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shohi/6609.htm" rel="noopener">No.6609 中間申告の方法</a>。1回分は100円未満を切り捨てています。農業の所得が中心の人の特例は入れていません。</p>
+
+<script type="module">
+import { yotei, chukan, dates } from '{{base}}assets/js/lib/yoteinozei.js';
+import { WEEKDAYS } from '{{base}}assets/js/lib/dates.js';
+import { $, showError } from '{{base}}assets/js/ui.js';
+const yen = (n) => `${n.toLocaleString('ja-JP')}円`, d = (t) => { const x = new Date(t); return `${x.getUTCMonth() + 1}月${x.getUTCDate()}日（${WEEKDAYS[x.getUTCDay()]}）`; };
+const num = (id, name) => { const v = $(id).value.trim(); if (v === '' || !Number.isFinite(Number(v))) throw new Error(`${name}を入れてください`); return Number(v); };
+const D = dates(2027), rest = (n) => n >= 0 ? `確定申告で納める残りは ${yen(n)}` : `確定申告で ${yen(-n)} 戻る`;
+function shotoku() {
+  const out = $('#out');
+  try {
+    const r = yotei(num('#base', '2026年分の申告納税額'), $('#now').value.trim() === '' ? null : num('#now', '見込みの税額'));
+    out.innerHTML = r.due ? `2027年に先に納める額は <span class="big" style="display:inline-block">${yen(r.total)}</span>
+      <ul style="margin:8px 0 0;padding-left:1.2em"><li>1回目：<strong>${yen(r.one)}</strong>（${d(D.first)}まで）</li><li>2回目：<strong>${yen(r.one)}</strong>（${d(D.second)}まで）</li>${r.rest === null ? '' : `<li>${rest(r.rest)}</li>`}</ul>
+      ${r.july ? `<p style="margin:10px 0 0"><strong>減額申請をすると</strong></p><ul style="margin:4px 0 0;padding-left:1.2em"><li>7月に申請：1回 ${yen(r.july.one)} を2回。${rest(r.july.rest)}</li><li>11月に申請：2回目が ${yen(r.nov.second)} に。${rest(r.nov.rest)}</li></ul>` : ''}`
+      : `予定納税は <span class="big">ありません</span><p class="small" style="margin:8px 0 0">申告納税額が15万円より少ないためです。${r.rest === null ? '' : `2027年分の ${yen(r.rest)} は、2028年の確定申告でまとめて納めます。`}</p>`;
+  } catch (e) { showError(out, e.message); }
+}
+function shohi() {
+  const out = $('#out2');
+  try {
+    const r = chukan(num('#tax', '消費税の国の分'), 2027);
+    out.innerHTML = r.times ? `中間申告は年${r.times}回、1回 <span class="big" style="display:inline-block">${yen(r.one)}</span>
+      <ul style="margin:8px 0 0;padding-left:1.2em"><li>内訳：国の分 ${yen(r.national)}、地方の分 ${yen(r.local)}</li><li>期限：${r.times === 11 ? '5月31日（月）に3回分、そのあとは毎月末' : `${r.dues.map(d).join('、')}`}</li>${r.times > 1 ? `<li>1年の合計：${yen(r.total)}</li>` : ''}</ul>`
+      : '中間申告は <span class="big">ありません</span><p class="small" style="margin:8px 0 0">国の分が48万円以下のためです。</p>';
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', () => { shotoku(); shohi(); });
+shotoku(); shohi();
+</script>
