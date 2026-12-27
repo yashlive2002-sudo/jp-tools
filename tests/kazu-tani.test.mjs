@@ -14,7 +14,7 @@ test('単位や￥を付けて貼り付けた数字を読む', () => {
 test('単位がまざる書き方や読めない語は、勝手に読まない', () => {
   assert.throws(() => parseNumbers('1m 50cm'), /単位がまざっています/);
   assert.throws(() => parseNumbers('1分30秒'), /単位がまざっています/);
-  assert.throws(() => parseNumbers('3万 4万'), /3万/);
+  assert.deepEqual(parseNumbers('3万 4万'), [30000, 40000]); // 2026-12-27 から万・千も読む
   assert.throws(() => parseNumbers('1時間 2時間'), /1時間/);
 });
 

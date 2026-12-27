@@ -16,7 +16,7 @@ const UNIT = '(?:km|cm|mm|m2|m|kg|mL|ml|g|L|px|円|人|個|本|枚|点)';
  * 「:」や空白で区切ってあるときの「1,920」は桁区切り。それがない「100,200」はカンマで区切る。
  * 単位は外して読む。単位がまざるとき（1m：50cm）は、取り違えないように止める。 */
 export function parseRatio(text) {
-  const tokens = String(text).normalize('NFKC').split(/[\s:、]+/).map((t) => t.replace(/^,+|,+$/g, '')).filter(Boolean);
+  const tokens = String(text).normalize('NFKC').replace(/([\d%\w])\s*[対×xX]\s*(?=\d)/g, '$1:').split(/[\s:、]+/).map((t) => t.replace(/^,+|,+$/g, '')).filter(Boolean);
   const thousands = new RegExp(`^\\d{1,3}(,\\d{3})+(\\.\\d+)?${UNIT}?$`);
   const parts = tokens.flatMap((t) => (tokens.length > 1 && thousands.test(t) ? [t.replaceAll(',', '')] : t.split(',').filter(Boolean)));
   const units = new Set();
