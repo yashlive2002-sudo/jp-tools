@@ -64,6 +64,7 @@ export const keywords = {
   ideco: 'イデコ 個人型確定拠出年金 確定拠出年金 節税 掛金 上限 6.2万円 62000円 7.5万円 2.3万円 企業型DC マッチング 小規模企業共済等掛金控除 老後資金 主婦 公務員 手数料',
   heikinchingin: '解雇予告手当 休業手当 平均賃金 解雇 クビ 即日解雇 予告 30日前 会社都合 休み 6割 60% シフト 減らされた 労働基準法 12条 20条 26条 計算方法 アルバイト パート',
   okuyami: '死亡 亡くなった 後 手続き 期限 いつまで 死亡届 7日 14日 相続放棄 3か月 準確定申告 4か月 相続税 10か月 葬祭費 埋葬料 未支給年金 死亡一時金 相続登記 お悔やみ 葬儀 チェックリスト 親 世帯主変更',
+  kaigoservice: '介護サービス 自己負担 1割 2割 3割 負担割合証 高額介護サービス費 上限 限度額 単位 要介護 要支援 デイサービス 訪問介護 ヘルパー 区分支給限度基準額 240万円 2027年8月 親の介護 ケアプラン',
   kekkin: '欠勤控除 日割り 日割 遅刻 早退 途中入社 途中退職 中途 給料 月給 所定労働日数 控除 減給 休んだ 1日分 日給換算 初任給',
   taishokubi: '退職日 月末 月末の前日 30日 31日 損 得 社会保険料 二重 2か月分 資格喪失日 最終日 末日 転職 国民年金 国保 任意継続',
   shakaihoken: '標準報酬月額 会社負担 事業主負担 折半 等級 健康保険 厚生年金 雇用保険 法定福利費 人件費 定時決定 算定基礎 随時改定 月額変更 残業 4月 5月 6月 拠出金',
@@ -206,7 +207,7 @@ export const keywords = {
 };
 
 // 入力をリンクにするボタンを出さないツール。名前やパスワードなど、他人に渡すと困る入力や長い文章が入るもの。
-export const noShare = ['okuyami', 'heikinchingin', 'ketsuatsu', 'seikyusho', 'shutcho', 'gyoji', 'rosai', 'jifu', 'kaigohoken', 'jido', 'hikazei', 'ninshin', 'ryoshu', 'taisen', 'touban', 'bingo', 'sekigae', 'amida', 'password', 'qr', 'kuji', 'mojisu', 'romaji', 'seiri', 'sabun', 'speech', 'zenhan'];
+export const noShare = ['kaigoservice', 'okuyami', 'heikinchingin', 'ketsuatsu', 'seikyusho', 'shutcho', 'gyoji', 'rosai', 'jifu', 'kaigohoken', 'jido', 'hikazei', 'ninshin', 'ryoshu', 'taisen', 'touban', 'bingo', 'sekigae', 'amida', 'password', 'qr', 'kuji', 'mojisu', 'romaji', 'seiri', 'sabun', 'speech', 'zenhan'];
 
 /** トップページで、分類ごとに先に見せるツール（8個まで表示し、残りは「ほか○個を表示」で開く）。 */
 export const picks = ['tedori', 'nenshu', 'zangyo', 'kabe', 'taishoku', 'jikyu', 'yukyu', 'shoyo', 'shohizei', 'furusato', 'juminzei', 'iryohi', 'shinkoku', 'shotokuzei', 'nencho', 'hokenryokojo', 'sozoku', 'kotei', 'nenkingaku', 'nenkintedori', 'nenkin', 'kaigohoken', 'jido', 'shitsugyo', 'ikuji', 'shobyo', 'kogaku', 'kokuho', 'sankyu', 'jifu', 'loan', 'kariire', 'tsubo', 'chintai', 'jutaku', 'kuriage', 'karikae', 'tsumitate', 'warikan', 'nenpi', 'denki', 'fire', 'kakei', 'tanka', 'risoku', 'age', 'wareki', 'days', 'jikan', 'eigyobi', 'yakudoshi', 'calendar', 'gakureki', 'rokuyo', 'percent', 'hayasa', 'tani', 'menseki', 'heikin', 'hiritsu', 'bunsu', 'ryori', 'kuji', 'sekigae', 'hensachi', 'drill', 'amida', 'taisen', 'calprint', 'bingo'];
@@ -238,15 +239,16 @@ export const related = {
   niji: ['menseki', 'bunsu', 'yakusu', 'heikin', 'junretsu', 'renritsu', 'chokusen', 'sankaku', 'suretsu'],
   nenkintedori: ['nenkinzei', 'kaigohoken', 'kouki', 'kokuho', 'nenkingaku', 'kyuryobi'],
   jifu: ['jido', 'hikazei', 'baito', 'juminzei'],
-  kaigohoken: ['kouki', 'nenkinzei', 'hikazei', 'kokuho', 'kaigo', 'nenkintedori'],
+  kaigohoken: ['kaigoservice', 'kouki', 'nenkinzei', 'hikazei', 'kokuho', 'kaigo', 'nenkintedori'],
   kotei: ['loan', 'jutaku', 'fudosan', 'tsubo', 'kariire', 'kei', 'touki'],
   jido: ['ikuji', 'tsumitate', 'gakureki', 'ninshin', 'kakei', 'jifu', 'gyoji'],
   hikazei: ['juminzei', 'kabe', 'kogaku', 'kokuho', 'nenkinzei', 'kaigohoken', 'jifu'],
-  kouki: ['kokuho', 'madoguchi', 'nenkinzei', 'kogaku', 'nenkingaku', 'kaigohoken', 'nenkintedori'],
+  kouki: ['kaigoservice', 'kokuho', 'madoguchi', 'nenkinzei', 'kogaku', 'nenkingaku', 'kaigohoken', 'nenkintedori'],
   shohinouzei: ['jigyo', 'shohizei', 'seikyusho', 'gensen', 'shinkoku', 'entai'],
   ideco: ['tsumitate', 'nenshu', 'taishoku', 'nenkingaku', 'nencho', 'furusato'],
   heikinchingin: ['shitsugyo', 'rosai', 'kekkin', 'taishoku', 'shobyo', 'zangyo'],
   okuyami: ['hoyo', 'izoku', 'sozoku', 'manki', 'touki', 'days'],
+  kaigoservice: ['kaigohoken', 'kaigo', 'kogaku', 'madoguchi', 'kouki', 'nenkintedori'],
   kekkin: ['heikinchingin', 'yukyu', 'tedori', 'zangyo', 'shobyo', 'jikyu', 'taishokubi'],
   taishokubi: ['kekkin', 'ninikeizoku', 'shitsugyo', 'taishoku', 'kokuho', 'yukyu', 'shakaihoken'],
   shakaihoken: ['tedori', 'shoyo', 'ninikeizoku', 'kabe', 'zangyo'],
@@ -279,7 +281,7 @@ export const related = {
   kami: ['aspect', 'tani', 'hiritsu', 'menseki', 'calprint', 'yoshi'],
   hissan: ['drill', 'bunsu', 'yakusu', 'shinsu', 'renritsu'],
   drill: ['bunsu', 'timer', 'yakusu', 'kuji', 'calprint', 'jikanwari', 'yoshi', 'hissan'],
-  kaigo: ['ikuji', 'shobyo', 'yukyu', 'kogaku', 'kaigohoken'],
+  kaigo: ['kaigoservice', 'ikuji', 'shobyo', 'yukyu', 'kogaku', 'kaigohoken'],
   baito: ['heikinchingin', 'jikyu', 'jikan', 'zangyo', 'tedori', 'kabe', 'jifu', 'kyuryobi'],
   kabe: ['jikyu', 'baito', 'nenshu', 'juminzei', 'tedori', 'nencho', 'kokuho', 'hikazei'],
   koyokeizoku: ['zaishoku', 'nenkin', 'tedori', 'shitsugyo', 'saishushoku'],
@@ -303,7 +305,7 @@ export const related = {
   zenhan: ['seiri', 'mojisu', 'romaji', 'sabun', 'kanjisu'],
   kinzoku: ['taishokubi', 'taishoku', 'yukyu', 'gakureki', 'days', 'kyoiku'],
   kakyu: ['nenkingaku', 'nenkin', 'zaishoku', 'izoku'],
-  madoguchi: ['kogaku', 'iryohi', 'nenkinzei', 'shobyo', 'kouki'],
+  madoguchi: ['kaigoservice', 'kogaku', 'iryohi', 'nenkinzei', 'shobyo', 'kouki'],
   manki: ['okuyami', 'shinkoku', 'gold', 'zoyo', 'sozoku', 'shotokuzei'],
   gold: ['manki', 'shinkoku', 'kabu', 'fudosan', 'shotokuzei', 'nenshu'],
   hokenryokojo: ['nencho', 'shinkoku', 'shotokuzei', 'juminzei', 'iryohi', 'nenshu'],
@@ -359,7 +361,7 @@ export const related = {
   shitsugyo: ['heikinchingin', 'taishokubi', 'taishoku', 'ninikeizoku', 'shobyo', 'yukyu', 'nenkin', 'kokunen', 'kyoiku', 'saishushoku', 'kokuho', 'rosai'],
   ikuji: ['sankyu', 'tedori', 'shobyo', 'yukyu', 'jitan', 'kaigo', 'ninshin', 'jido'],
   shobyo: ['kekkin', 'kogaku', 'shogai', 'shitsugyo', 'tedori', 'yukyu', 'kaigo', 'rosai'],
-  kogaku: ['iryohi', 'shobyo', 'tedori', 'sankyu', 'madoguchi', 'kaigo', 'kouki', 'hikazei', 'rosai'],
+  kogaku: ['kaigoservice', 'iryohi', 'shobyo', 'tedori', 'sankyu', 'madoguchi', 'kaigo', 'kouki', 'hikazei', 'rosai'],
   iryohi: ['hokenryokojo', 'shinkoku', 'kogaku', 'furusato', 'nenshu', 'sankyu', 'shotokuzei'],
   sankyu: ['ikuji', 'shobyo', 'tedori', 'days', 'jitan', 'ninshin'],
   loan: ['kuriage', 'jutaku', 'nenshu', 'tsumitate', 'tsubo', 'ribo', 'chintai', 'kariire', 'kotei', 'karikae', 'touki'],
@@ -1500,6 +1502,14 @@ export const tools = [
     h1: '固定資産税・都市計画税の計算（土地・家・新築の減額）',
     description: '土地と建物の評価額から、固定資産税と都市計画税の1年分を計算します。住宅の土地の特例、新築の減額と終わったあとの額、更地にしたときの税額、4回に分けた額、早見表も確認できます。',
     updated: '2026-12-26',
+  },
+  {
+    slug: 'kaigoservice',
+    category: 'benefit',
+    title: '介護サービスの自己負担と月の上限の計算',
+    h1: '介護サービスの自己負担の計算（1〜3割と月の上限）',
+    description: '要介護度と使う単位数から、介護サービスの1か月の自己負担を計算します。年金の額から1割・2割・3割の目安を出し、高額介護サービス費で戻る分と、2027年8月から予定されている2割負担の拡大の影響もわかります。',
+    updated: '2026-12-27',
   },
   {
     slug: 'kaigohoken',

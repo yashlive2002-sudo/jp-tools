@@ -1,0 +1,102 @@
+<section class="tool" id="tool">
+  <div class="row"><label>要介護度 <select id="level"><option value="s1">要支援1</option><option value="s2">要支援2</option><option value="k1" selected>要介護1</option><option value="k2">要介護2</option><option value="k3">要介護3</option><option value="k4">要介護4</option><option value="k5">要介護5</option></select></label></div>
+  <div class="row"><label>使う単位数 <input type="number" id="units" inputmode="numeric" min="0" max="200000" placeholder="空欄＝上限まで" style="width:9.5em"> 単位/月</label></div>
+  <div class="row"><label>自己負担の割合 <select id="rate"><option value="auto">わからない</option><option value="1">1割</option><option value="2">2割</option><option value="3">3割</option></select></label></div>
+  <div id="inc">
+    <div class="row"><label>介護を受ける人 <select id="age"><option value="65">65歳以上</option><option value="40">40〜64歳</option></select></label></div>
+    <div id="inc2">
+      <div class="row"><label>本人の年金 <input type="number" id="pension" inputmode="decimal" min="0" value="200" style="width:6em"> 万円/年</label></div>
+      <div class="row"><label>年金以外の所得 <input type="number" id="other" inputmode="decimal" min="0" value="0" style="width:6em"> 万円/年</label></div>
+      <div class="row"><label><input type="checkbox" id="two"> 同じ世帯に、ほかに65歳以上の人がいる</label></div>
+      <div class="row" id="frow" hidden><label>その人の年金と所得 <input type="number" id="family" inputmode="decimal" min="0" value="80" style="width:6em"> 万円/年</label></div>
+    </div>
+  </div>
+  <div class="row"><label>世帯の住民税 <select id="cap" style="max-width:100%"><option value="kazei">かかる人がいる</option><option value="hikazei">全員が非課税</option><option value="low">全員が非課税で、本人の年金など82.65万円以下</option><option value="c380">課税所得380万円以上の65歳以上がいる</option><option value="c690">課税所得690万円以上の65歳以上がいる</option></select></label></div>
+  <details style="margin-top:10px"><summary>地域の単価・家族の分</summary>
+    <div class="row"><label>1単位の値段 <input type="number" id="price" inputmode="decimal" min="10" max="11.4" step="0.01" value="10" style="width:6em"> 円</label></div>
+    <div class="row"><label>同じ世帯の人の自己負担 <input type="number" id="others" inputmode="numeric" min="0" value="0" style="width:7em"> 円/月</label></div>
+  </details>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>訪問介護やデイサービスなど、家で使う<strong>介護サービスの自己負担</strong>を計算します。割合（1〜3割）の目安と、払いすぎた分が戻る<strong>月の上限</strong>（高額介護サービス費）、2027年8月から予定されている<strong>2割負担の拡大</strong>の影響もわかります。</p>
+
+<h2>要介護度ごとの1か月の上限と自己負担</h2>
+<!--gen:kaigoservice-table-->
+
+<h2>割合の決まり方（65歳以上）</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th>割合</th><th>65歳以上が1人の世帯</th><th>2人以上の世帯</th></tr></thead>
+  <tbody>
+    <tr><th>3割</th><td>年金など340万円以上</td><td>合わせて463万円以上</td></tr>
+    <tr><th>2割</th><td>年金など280万円以上</td><td>合わせて346万円以上</td></tr>
+    <tr><th>1割</th><td>それ以外</td><td>それ以外</td></tr>
+  </tbody>
+</table></div>
+<p>「年金など」は、年金の収入と、年金以外の所得を足した額です。遺族年金と障害年金は入れません。本人の合計所得が、3割は220万円以上、2割は160万円以上であることも条件です。そのため、年金だけの1人暮らしでは、3割は年金が約344万円からです。40〜64歳の人は、所得に関係なく1割です。毎年7月ごろに届く<strong>負担割合証</strong>で確かめられます。</p>
+
+<h2>2027年8月から、2割の人が増える予定</h2>
+<p>厚生労働省の部会が2026年12月24日に出した意見では、2割になる線を次のように下げます。これから法令の手続きがあり、変わることもあります。</p>
+<ul>
+  <li>65歳以上が1人の世帯：年金など<strong>240万円以上</strong>（今は280万円以上）</li>
+  <li>夫婦の世帯：合わせて<strong>320万円以上</strong>（今は346万円以上）</li>
+  <li>新しく2割になる人は、当分の間、増える分が<strong>月7,000円まで</strong>になります</li>
+</ul>
+
+<h2>払いすぎた分が戻る月の上限</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th>世帯</th><th>月の上限</th></tr></thead>
+  <tbody>
+    <tr><th>課税所得690万円以上の65歳以上がいる</th><td>140,100円</td></tr>
+    <tr><th>課税所得380万円以上の65歳以上がいる</th><td>93,000円</td></tr>
+    <tr><th>住民税がかかる人がいる</th><td>44,400円</td></tr>
+    <tr><th>全員が非課税</th><td>24,600円</td></tr>
+    <tr><th>全員が非課税で、本人の年金など82.65万円以下</th><td>本人15,000円（世帯24,600円）</td></tr>
+  </tbody>
+</table></div>
+<p>最初の1回だけ、市区町村に申請します。対象になりそうな人には申請書が届くのがふつうです。2年を過ぎると受け取れません。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>上限の単位数をこえて使うと？</dt>
+  <dd>こえた分は、全額が自己負担です。月の上限で戻るお金にも入りません。</dd>
+  <dt>1単位は何円ですか？</dt>
+  <dd>10円が基準で、地域とサービスで11.40円まで変わります。東京23区の訪問介護は11.40円、デイサービスは10.90円です。西宮市は11.05円と10.68円です。</dd>
+  <dt>この計算に入っていないものは？</dt>
+  <dd>食事代、日用品代、施設の部屋代、福祉用具の購入、家の改修は入っていません。福祉用具の購入は年10万円まで、家の改修は20万円まで、別の枠があります。</dd>
+  <dt>ケアプランを作ってもらうお金は？</dt>
+  <dd>要介護の人のケアプランの作成には、自己負担がありません。</dd>
+  <dt>医療費も多いときは？</dt>
+  <dd><a href="{{base}}kogaku/">高額療養費の計算</a>で、医療費の月の上限を確かめます。医療と介護の1年分を合わせて戻る制度（高額医療・高額介護合算）もあります。</dd>
+  <dt>介護で仕事を休むときは？</dt>
+  <dd><a href="{{base}}kaigo/">介護休業給付金の計算</a>で、受け取れる額がわかります。</dd>
+</dl>
+<p class="small">出典（2026年12月に確認）：<a href="https://www.mhlw.go.jp/web/t_doc?dataId=82aa0267&amp;dataType=0&amp;pageNo=1" rel="noopener">厚生省告示第33号（区分支給限度基準額）</a>、<a href="https://www.mhlw.go.jp/web/t_doc?dataId=82ab4582&amp;dataType=0&amp;pageNo=1" rel="noopener">厚生労働省告示第93号（1単位の単価）</a>、<a href="https://www.mhlw.go.jp/content/001774418.pdf" rel="noopener">厚生労働省 介護保険最新情報 Vol.1532</a>、<a href="https://www.mhlw.go.jp/content/12300000/001786035.pdf" rel="noopener">介護保険部会「介護保険制度の見直しに関する意見」</a>、西宮市 <a href="https://www.nishi.or.jp/kurashi/kaigohoken/kaigo/hoken-wariai.html" rel="noopener">負担割合証</a>・<a href="https://www.nishi.or.jp/kurashi/kaigohoken/kaigo/servicehiyo/kogakukaigo.html" rel="noopener">高額介護サービス費</a>・<a href="https://www.nishi.or.jp/kurashi/kaigohoken/kaigo/service/kyotakujogen.html" rel="noopener">利用限度額</a>。災害や生活保護などの特別な扱いは入れていません。</p>
+
+<script type="module">
+import { wariai, kaigoService } from '{{base}}assets/js/lib/kaigoservice.js';
+import { $, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out'), yen = (n) => `${n.toLocaleString('ja-JP')}円`, num = (id, name) => { const v = $(id).value.trim(); if (v === '' || !Number.isFinite(Number(v))) throw new Error(`${name}を入れてください`); return Number(v); };
+const man = (id, name) => Math.round(num(id, name) * 10000);
+function run() {
+  const auto = $('#rate').value === 'auto', senior = $('#age').value === '65', two = $('#two').checked;
+  $('#inc').hidden = !auto; $('#inc2').hidden = !senior; $('#frow').hidden = !two;
+  try {
+    const w = !auto ? null : senior ? wariai({ pension: man('#pension', '本人の年金'), other: man('#other', '年金以外の所得'), family: two ? man('#family', 'その人の年金と所得') : null }) : wariai({ senior: false });
+    const rate = w ? w.rate : Number($('#rate').value), others = num('#others', '同じ世帯の人の自己負担');
+    const r = kaigoService({ level: $('#level').value, units: $('#units').value.trim() === '' ? null : Number($('#units').value), price: num('#price', '1単位の値段'), rate, cap: $('#cap').value, others });
+    const who = others ? '世帯の自己負担は 月 ' : '自己負担は 月 ', sum = r.after + r.over;
+    out.innerHTML = `${who}<span class="big">${yen(sum)}</span>（${w ? '目安は' : ''}${rate}割）
+      <ul style="margin:8px 0 0;padding-left:1.2em">
+        <li>使うサービス：${r.units.toLocaleString('ja-JP')}単位（上限は${r.limit.toLocaleString('ja-JP')}単位）</li>
+        <li>${rate}割の分：${yen(r.pay)}${others ? ` ＋ 家族の分 ${yen(others)}` : ''}</li>
+        ${r.back ? `<li>月の上限をこえて、あとで戻る分：<strong>${yen(r.back)}</strong></li>` : `<li>月の上限（${yen(r.capOne && !others ? r.capOne : r.cap)}）は、こえていません</li>`}
+        ${r.over ? `<li>上限の単位数をこえた${r.overUnits.toLocaleString('ja-JP')}単位は、全額で${yen(r.over)}</li>` : ''}
+      </ul>
+      ${w && w.plan ? `<p style="margin:10px 0 0"><strong>2027年8月から2割になる可能性があります。</strong>予定どおりなら、月${yen(r.planPay.after + r.over)}（${r.planPay.after - r.after ? `${yen(r.planPay.after - r.after)}増える` : '月の上限があるので変わらない'}）です。${two ? '本人の所得が少ないときは、1割のままのこともあります。' : ''}</p>` : ''}
+      <p class="small" style="margin:8px 0 0">食事代や部屋代は入っていません。割合は負担割合証で確かめてください。</p>`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+run();
+</script>
