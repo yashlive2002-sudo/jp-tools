@@ -31,6 +31,8 @@
 <ul>
   <li>第2・第3段階は、<strong>世帯の全員と配偶者</strong>に住民税がかからないことが条件です。配偶者は、別の世帯でも数えます</li>
   <li>夫婦は、預貯金の上限に1,000万円を足します。65歳未満の人は、年金などの額に関係なく1,000万円（夫婦は2,000万円）以下です</li>
+  <li>預貯金が上限をこえて食費や部屋代が安くならなくても、<strong>介護サービスの分の割合と月の上限は変わりません</strong>（住民税で決まります）</li>
+  <li>月の上限が15,000円になるかは、<strong>課税される年金</strong>とほかの所得で見ます。遺族年金・障害年金は数えないので、この計算より上限が低くなることがあります</li>
   <li>預貯金には、株・国債・投資信託・金・現金も入ります。生命保険と自動車は入りません。借金は引けます</li>
 </ul>
 
@@ -63,7 +65,7 @@
   <dd>世帯を分けても、配偶者の住民税と預貯金を見るので変わりません。</dd>
 </dl>
 
-<p class="small">出典（2026年12月に確認）：厚生労働省 <a href="https://www.mhlw.go.jp/content/001706483.pdf" rel="noopener">介護保険最新情報 Vol.1506（食費・居住費の額と段階）</a>、<a href="https://www.mhlw.go.jp/content/12300000/001195509.pdf" rel="noopener">介護報酬の算定構造</a>、<a href="https://www.mhlw.go.jp/content/12404000/001675936.pdf" rel="noopener">令和8年度介護報酬改定の概要</a>、<a href="https://www.mhlw.go.jp/content/12300000/001786035.pdf" rel="noopener">介護保険制度の見直しに関する意見</a>（2027年8月の予定）、<a href="https://www.nishi.or.jp/kurashi/kaigohoken/kaigo/tetsuzuki/futangendo.html" rel="noopener">西宮市 介護保険負担限度額の認定</a>、<a href="https://www.city.tokyo-nakano.lg.jp/kurashi/denshishinsei/kenko-fukushi/kaigohoken/futangendogaku.html" rel="noopener">中野区 介護保険負担限度額認定申請について</a>。特養のサービスの分は、1単位10円、加算なしの目安です。</p>
+<p class="small">出典（2026年12月に確認）：厚生労働省 <a href="https://www.mhlw.go.jp/content/001706483.pdf" rel="noopener">介護保険最新情報 Vol.1506（食費・居住費の額と段階）</a>、<a href="https://www.mhlw.go.jp/content/12300000/001195509.pdf" rel="noopener">介護報酬の算定構造</a>、<a href="https://www.mhlw.go.jp/content/12404000/001675936.pdf" rel="noopener">令和8年度介護報酬改定の概要</a>、<a href="https://www.mhlw.go.jp/content/12300000/001786035.pdf" rel="noopener">介護保険制度の見直しに関する意見</a>（2027年8月の予定）、<a href="https://www.nishi.or.jp/kurashi/kaigohoken/kaigo/tetsuzuki/futangendo.html" rel="noopener">西宮市 介護保険負担限度額の認定</a>、<a href="https://www.nishi.or.jp/kurashi/kaigohoken/kaigo/servicehiyo/kogakukaigo.html" rel="noopener">西宮市 高額介護サービス費</a>（月の上限）、<a href="https://www.city.tokyo-nakano.lg.jp/kurashi/denshishinsei/kenko-fukushi/kaigohoken/futangendogaku.html" rel="noopener">中野区 介護保険負担限度額認定申請について</a>。特養のサービスの分は、1単位10円、加算なしの目安です。</p>
 
 <script type="module">
 import { shisetsu, ROOM, ROOM_NAMES, STAGES } from '{{base}}assets/js/lib/shisetsu.js';
@@ -81,13 +83,13 @@ function run() {
     const o = { use, kind, room: $('#room').value, days: num($('#days').value), level: Number($('#level').value), rate: Number($('#rate').value), home };
     if (home === 'hikazei') Object.assign(o, { income: Math.round(num($('#income').value) * 10000), savings: Math.round(num($('#savings').value) * 10000), couple: $('#couple').checked, senior: !$('#young').checked });
     const r = shisetsu(o), s = r.service;
-    $('#rrow').hidden = !(r.stage === 0 && s);
+    $('#rrow').hidden = !(r.by === 'tax' && s);
     out.innerHTML = `食費と部屋代は ${stay ? '月 ' : `${o.days}日で `}<span class="big">${yen(r.sum)}</span>${r.stage ? '' : '（標準の額）'}
       <div>${STAGES[r.stage]}：食費 1日${yen(r.day.food)}、部屋代 1日${yen(r.day.room)}</div>
       ${r.saved ? `<p style="margin:8px 0 0">標準の額（${yen(r.full)}）より<strong>${yen(r.saved)}</strong>安くなります。<strong>申請が必要です。</strong></p>` : ''}
       ${r.by === 'savings' ? `<p style="margin:8px 0 0">預貯金などが上限の${man(r.limit)}をこえているので、安くなりません。上限以下になると${STAGES[r.would]}です。</p>` : ''}
       ${s ? `<p style="margin:8px 0 0">介護サービスの分（要介護${o.level}）は約${yen(s.pay)}${s.raw > s.pay ? `（月の上限。こえた分はあとで戻る）` : `（加算は別。月の上限は${yen(s.cap)}）`}。<br>合わせて<strong>約${yen(r.total)}</strong>が目安です。</p>` : '<p class="small" style="margin:8px 0 0">このほかに、介護サービスの1〜3割がかかります。</p>'}
-      ${r.stage === 0 && s ? '<p class="small" style="margin:8px 0 0">月の上限は、課税所得380万円未満の世帯の額です。</p>' : ''}
+      ${r.by === 'tax' && s ? '<p class="small" style="margin:8px 0 0">月の上限は、課税所得380万円未満の世帯の額です。</p>' : ''}
       ${r.plan ? `<p style="margin:8px 0 0">2027年8月から、${r.plan.what}が月${man(r.plan.up)}上がる予定です（毎日使う場合）。</p>` : ''}`;
   } catch (e) { showError(out, e.message); }
 }

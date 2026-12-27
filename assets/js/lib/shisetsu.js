@@ -42,11 +42,12 @@ export function shisetsu({ use = 'stay', kind, room, days = 30, level = 3, rate 
   const food = day.food * days, rent = day.room * days, sum = food + rent, full = (f[0] + r[0]) * days;
   let service = null;
   if (use === 'stay' && kind === 'tokuyo') {
-    const cost = TOKUYO[room === 'unit' || room === 'semi' ? 'unit' : 'old'][level - 1] * days * 10, wari = st ? 1 : rate, raw = (cost * wari) / 10;
-    service = { raw, pay: Math.min(raw, CAP[st]), cap: CAP[st] };
+    // 介護サービスの割合と月の上限は、住民税で決まる。預貯金が多くて食費が安くならない人も、非課税の世帯なら1割で、上限も低いまま
+    const tax = s.by === 'savings' ? s.would : st, cost = TOKUYO[room === 'unit' || room === 'semi' ? 'unit' : 'old'][level - 1] * days * 10, wari = tax ? 1 : rate, raw = (cost * wari) / 10;
+    service = { raw, pay: Math.min(raw, CAP[tax]), cap: CAP[tax] };
   }
   // 2027年8月からの案（月の額）。100万円超120万円以下は食費、140万円超は部屋代。標準の額が安い多床室（437円）は額が示されていないので出さない
   const inc = who.income ?? 0;
   const plan = st === 3 && inc > 1000000 ? { what: '食費', up: use === 'stay' ? 12000 : 5000 } : st === 4 && inc > 1400000 && !(kind === 'roken' && room === 'tasho') ? { what: '部屋代', up: kind === 'roken' && room === 'tashoPay' ? 5000 : 7000 } : null;
-  return { ...s, day, food, rent, sum, full, saved: full - sum, service, cap: CAP[st], total: sum + (service?.pay ?? 0), plan };
+  return { ...s, day, food, rent, sum, full, saved: full - sum, service, total: sum + (service?.pay ?? 0), plan };
 }
