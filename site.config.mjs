@@ -63,6 +63,7 @@ export const keywords = {
   shohinouzei: '2割特例 3割特例 二割特例 三割特例 簡易課税 一般課税 本則課税 インボイス みなし仕入率 フリーランス 個人事業主 課税事業者 確定申告 納付 免税事業者 売上1000万',
   ideco: 'イデコ 個人型確定拠出年金 確定拠出年金 節税 掛金 上限 6.2万円 62000円 7.5万円 2.3万円 企業型DC マッチング 小規模企業共済等掛金控除 老後資金 主婦 公務員 手数料',
   heikinchingin: '解雇予告手当 休業手当 平均賃金 解雇 クビ 即日解雇 予告 30日前 会社都合 休み 6割 60% シフト 減らされた 労働基準法 12条 20条 26条 計算方法 アルバイト パート',
+  okuyami: '死亡 亡くなった 後 手続き 期限 いつまで 死亡届 7日 14日 相続放棄 3か月 準確定申告 4か月 相続税 10か月 葬祭費 埋葬料 未支給年金 死亡一時金 相続登記 お悔やみ 葬儀 チェックリスト 親 世帯主変更',
   kekkin: '欠勤控除 日割り 日割 遅刻 早退 途中入社 途中退職 中途 給料 月給 所定労働日数 控除 減給 休んだ 1日分 日給換算 初任給',
   taishokubi: '退職日 月末 月末の前日 30日 31日 損 得 社会保険料 二重 2か月分 資格喪失日 最終日 末日 転職 国民年金 国保 任意継続',
   shakaihoken: '標準報酬月額 会社負担 事業主負担 折半 等級 健康保険 厚生年金 雇用保険 法定福利費 人件費 定時決定 算定基礎 随時改定 月額変更 残業 4月 5月 6月 拠出金',
@@ -205,13 +206,13 @@ export const keywords = {
 };
 
 // 入力をリンクにするボタンを出さないツール。名前やパスワードなど、他人に渡すと困る入力や長い文章が入るもの。
-export const noShare = ['heikinchingin', 'ketsuatsu', 'seikyusho', 'shutcho', 'gyoji', 'rosai', 'jifu', 'kaigohoken', 'jido', 'hikazei', 'ninshin', 'ryoshu', 'taisen', 'touban', 'bingo', 'sekigae', 'amida', 'password', 'qr', 'kuji', 'mojisu', 'romaji', 'seiri', 'sabun', 'speech', 'zenhan'];
+export const noShare = ['okuyami', 'heikinchingin', 'ketsuatsu', 'seikyusho', 'shutcho', 'gyoji', 'rosai', 'jifu', 'kaigohoken', 'jido', 'hikazei', 'ninshin', 'ryoshu', 'taisen', 'touban', 'bingo', 'sekigae', 'amida', 'password', 'qr', 'kuji', 'mojisu', 'romaji', 'seiri', 'sabun', 'speech', 'zenhan'];
 
 /** トップページで、分類ごとに先に見せるツール（8個まで表示し、残りは「ほか○個を表示」で開く）。 */
 export const picks = ['tedori', 'nenshu', 'zangyo', 'kabe', 'taishoku', 'jikyu', 'yukyu', 'shoyo', 'shohizei', 'furusato', 'juminzei', 'iryohi', 'shinkoku', 'shotokuzei', 'nencho', 'hokenryokojo', 'sozoku', 'kotei', 'nenkingaku', 'nenkintedori', 'nenkin', 'kaigohoken', 'jido', 'shitsugyo', 'ikuji', 'shobyo', 'kogaku', 'kokuho', 'sankyu', 'jifu', 'loan', 'kariire', 'tsubo', 'chintai', 'jutaku', 'kuriage', 'karikae', 'tsumitate', 'warikan', 'nenpi', 'denki', 'fire', 'kakei', 'tanka', 'risoku', 'age', 'wareki', 'days', 'jikan', 'eigyobi', 'yakudoshi', 'calendar', 'gakureki', 'rokuyo', 'percent', 'hayasa', 'tani', 'menseki', 'heikin', 'hiritsu', 'bunsu', 'ryori', 'kuji', 'sekigae', 'hensachi', 'drill', 'amida', 'taisen', 'calprint', 'bingo'];
 
 export const related = {
-  touki: ['kotei', 'karikae', 'sozoku', 'inshi', 'fudosan'],
+  touki: ['okuyami', 'kotei', 'karikae', 'sozoku', 'inshi', 'fudosan'],
   gyoji: ['ninshin', 'jido', 'rokuyo', 'age', 'gakureki', 'setsubun'],
   kawase: ['tani', 'jisa', 'percent', 'mochimono'],
   kyuryobi: ['eigyobi', 'tedori', 'calendar', 'nenkintedori'],
@@ -245,6 +246,7 @@ export const related = {
   shohinouzei: ['jigyo', 'shohizei', 'seikyusho', 'gensen', 'shinkoku', 'entai'],
   ideco: ['tsumitate', 'nenshu', 'taishoku', 'nenkingaku', 'nencho', 'furusato'],
   heikinchingin: ['shitsugyo', 'rosai', 'kekkin', 'taishoku', 'shobyo', 'zangyo'],
+  okuyami: ['hoyo', 'izoku', 'sozoku', 'manki', 'touki', 'days'],
   kekkin: ['heikinchingin', 'yukyu', 'tedori', 'zangyo', 'shobyo', 'jikyu', 'taishokubi'],
   taishokubi: ['kekkin', 'ninikeizoku', 'shitsugyo', 'taishoku', 'kokuho', 'yukyu', 'shakaihoken'],
   shakaihoken: ['tedori', 'shoyo', 'ninikeizoku', 'kabe', 'zangyo'],
@@ -252,7 +254,7 @@ export const related = {
   kokuho: ['ninikeizoku', 'kokunen', 'jigyo', 'kabe', 'shitsugyo', 'nenshu', 'taishoku', 'kouki', 'hikazei', 'kaigohoken', 'fire'],
   kariire: ['loan', 'jutaku', 'kuriage', 'nenshu', 'chintai', 'kotei', 'karikae'],
   ninshin: ['sankyu', 'ikuji', 'days', 'iryohi', 'age', 'jido', 'gyoji'],
-  hoyo: ['sozoku', 'izoku', 'days', 'wareki', 'calendar', 'rokuyo', 'higan'],
+  hoyo: ['okuyami', 'sozoku', 'izoku', 'days', 'wareki', 'calendar', 'rokuyo', 'higan'],
   seikyusho: ['shohinouzei', 'ryoshu', 'gensen', 'shohizei', 'jigyo'],
   renritsu: ['niji', 'bunsu', 'hissan', 'yakusu', 'chokusen', 'shokuensui'],
   ryoshu: ['inshi', 'shohizei', 'jigyo', 'gensen', 'kanjisu', 'shutcho', 'seikyusho'],
@@ -302,7 +304,7 @@ export const related = {
   kinzoku: ['taishokubi', 'taishoku', 'yukyu', 'gakureki', 'days', 'kyoiku'],
   kakyu: ['nenkingaku', 'nenkin', 'zaishoku', 'izoku'],
   madoguchi: ['kogaku', 'iryohi', 'nenkinzei', 'shobyo', 'kouki'],
-  manki: ['shinkoku', 'gold', 'zoyo', 'sozoku', 'shotokuzei'],
+  manki: ['okuyami', 'shinkoku', 'gold', 'zoyo', 'sozoku', 'shotokuzei'],
   gold: ['manki', 'shinkoku', 'kabu', 'fudosan', 'shotokuzei', 'nenshu'],
   hokenryokojo: ['nencho', 'shinkoku', 'shotokuzei', 'juminzei', 'iryohi', 'nenshu'],
   shinkoku: ['hokenryokojo', 'gold', 'iryohi', 'nencho', 'furusato', 'shotokuzei', 'jigyo', 'nenkinzei', 'entai'],
@@ -321,7 +323,7 @@ export const related = {
   qr: ['mojisu', 'kuji', 'shinsu', 'password', 'seiri', 'iro', 'tsushin'],
   jutaku: ['loan', 'kuriage', 'nenshu', 'furusato', 'nencho', 'kariire', 'kotei', 'karikae'],
   zaishoku: ['nenkingaku', 'nenkin', 'tedori', 'nenkinzei', 'kakyu', 'koyokeizoku'],
-  izoku: ['shogai', 'nenkingaku', 'sozoku', 'kokunen', 'nenkinzei', 'kakyu', 'hoyo'],
+  izoku: ['okuyami', 'shogai', 'nenkingaku', 'sozoku', 'kokunen', 'nenkinzei', 'kakyu', 'hoyo'],
   shogai: ['shobyo', 'izoku', 'kokunen', 'nenkingaku'],
   gakureki: ['age', 'wareki', 'jikyu', 'kinzoku', 'hensachi', 'seiseki', 'jido', 'gyoji'],
   alcohol: ['undo', 'taisha', 'bmi', 'percent', 'suimin', 'ketsuatsu'],
@@ -336,7 +338,7 @@ export const related = {
   genka: ['gensen', 'shohizei', 'nenpi', 'inshi', 'jigyo'],
   fudosan: ['gold', 'inshi', 'sozoku', 'loan', 'tsubo', 'kenpei', 'kotei', 'touki'],
   nenkingaku: ['ideco', 'nenkin', 'zaishoku', 'nenshu', 'kokunen', 'nenkinzei', 'koyokeizoku', 'kouki', 'nenkintedori', 'bukka', 'fire'],
-  sozoku: ['manki', 'gold', 'zoyo', 'izoku', 'taishoku', 'fudosan', 'entai', 'hoyo', 'touki'],
+  sozoku: ['okuyami', 'manki', 'gold', 'zoyo', 'izoku', 'taishoku', 'fudosan', 'entai', 'hoyo', 'touki'],
   zoyo: ['sozoku', 'manki', 'tsumitate', 'loan', 'furusato', 'kabu'],
   inshi: ['shohizei', 'loan', 'fudosan', 'sozoku', 'percent', 'kanjisu', 'ryoshu', 'kei', 'touki'],
   tsumitate: ['ideco', 'kuriage', 'nenkingaku', 'zoyo', 'kabu', 'risoku', 'kakei', 'jido', 'bukka', 'fire'],
@@ -890,6 +892,14 @@ export const tools = [
     h1: '在職老齢年金の計算（働きながらもらう年金はいくら止まる？）',
     description: '厚生年金を受け取りながら働くと、年金がいくら止まるかを計算します。2026年度の基準額65万円に対応。月給とボーナスから止まる額と受け取れる額、止まらずに働ける月給の目安がわかります。給料別の早見表つき。',
     updated: '2026-12-26',
+  },
+  {
+    slug: 'okuyami',
+    category: 'benefit',
+    title: '亡くなった後の手続きの期限と受け取れるお金',
+    h1: '家族が亡くなった後の手続きの期限と受け取れるお金の一覧',
+    description: '家族が亡くなった日を入れると、死亡届・相続放棄・準確定申告・相続税・相続登記などの期限を日付の早い順に並べます。葬祭費・埋葬料・未支給年金・死亡一時金など、申し込むと受け取れるお金と窓口もわかります。',
+    updated: '2026-12-27',
   },
   {
     slug: 'izoku',
