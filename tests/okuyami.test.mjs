@@ -31,3 +31,8 @@ test('条件で出し分ける・早い順', () => {
   const d = okuyami({ ...o, pension: true, work: true, blue: true, house: true }).map((x) => x.date); assert.deepEqual(d, [...d].sort((a, b) => a - b));
   for (const x of [{ died: NaN }, { hoken: 'x' }, { died: D('1999-01-01') }]) assert.throws(() => okuyami({ ...o, ...x }));
 });
+
+test('青色申告の申請が年末年始に当たるときは、次の平日も出す', () => {
+  const x = okuyami({ died: D('2027-10-20'), work: true, blue: true }).find((y) => y.key === 'ao');
+  assert.deepEqual([iso(x.date), iso(x.moved)], ['2027-12-31', '2028-01-04']);
+});
