@@ -1,0 +1,67 @@
+<section class="tool" id="tool">
+  <div class="row"><label>年齢 <select id="age"><option value="over">70歳以上</option><option value="under">70歳未満</option></select></label></div>
+  <div class="row"><label>所得の区分 <select id="cls" style="max-width:100%"></select></label></div>
+  <div class="row" id="urow" hidden><label>介護を使う人 <select id="users"><option value="1">1人</option><option value="2">2人以上</option></select></label></div>
+  <div class="row"><label>1年の医療費の自己負担 <input type="number" id="iryo" inputmode="decimal" min="0" value="40" style="width:5.5em"> 万円</label></div>
+  <div class="row"><label>1年の介護の自己負担 <input type="number" id="kaigo" inputmode="decimal" min="0" value="30" style="width:5.5em"> 万円</label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>医療費と介護サービスの自己負担を、<strong>8月から翌年7月までの1年分</strong>で合わせます。上限をこえた分は、申請すると戻ります。<strong>高額医療・高額介護合算</strong>という制度です。月ごとの上限で戻ったあとに残った負担を、さらに軽くします。</p>
+
+<h2>1年の上限</h2>
+<!--gen:gassan-table-->
+
+<h2>入れる金額の数え方</h2>
+<ul>
+  <li><strong>月の上限で戻る分を引いた額</strong>を入れます。<a href="{{base}}kogaku/">高額療養費</a>と<a href="{{base}}kaigoservice/">高額介護サービス費</a>で戻る分です</li>
+  <li>同じ健康保険に入っている家族の分を合わせます。75歳以上の親と、会社の健康保険の子の分は、同居していても合わせられません</li>
+  <li>70歳未満の医療費は、1人・1か月・1つの病院で<strong>21,000円以上</strong>の分だけです。同じ病院でも、入院と通院、医科と歯科は分けて数えます</li>
+  <li>食事代、差額ベッド代、施設の部屋代、上限の単位数をこえた介護の分は入りません</li>
+</ul>
+
+<h2>申請のしかた</h2>
+<ol>
+  <li>市区町村の介護保険の窓口で、介護の自己負担額の証明書をもらう</li>
+  <li>7月31日に入っていた健康保険に、証明書をつけて申請する</li>
+  <li>医療の分は健康保険から、介護の分は市区町村から、負担の割合に分けて振り込まれる</li>
+</ol>
+<p>国民健康保険や後期高齢者医療の人は、どちらも市区町村の窓口で相談できます。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>医療費だけが高いときも使えますか？</dt>
+  <dd>いいえ。医療と介護の両方に自己負担があるときだけです。医療費だけなら、<a href="{{base}}kogaku/">高額療養費</a>を確かめてください。2026年8月からは、高額療養費にも1年の上限ができました。</dd>
+  <dt>いくらから戻りますか？</dt>
+  <dd>上限をこえた分が501円以上のときです。500円以下なら戻りません。</dd>
+  <dt>70歳未満と70〜74歳の家族がいるときは？</dt>
+  <dd>先に70〜74歳の人の分だけで計算し、残った負担に70歳未満の人の分を足して、もう一度計算します。このツールではまとめて計算できないので、健康保険に確かめてください。</dd>
+  <dt>途中で健康保険が変わったときは？</dt>
+  <dd>前の健康保険で払った分も合わせられます。前の健康保険から、自己負担額の証明書をもらってください。</dd>
+  <dt>医療費控除にも関係しますか？</dt>
+  <dd>戻った医療費の分は、<a href="{{base}}iryohi/">医療費控除</a>の計算で引きます。</dd>
+</dl>
+<p class="small">出典（2026年12月に確認）：<a href="https://www.kyoukaikenpo.or.jp/benefit/high_cost_medical_expenses/003/index.html" rel="noopener">協会けんぽ「高額介護合算」</a>、厚生労働省 <a href="https://www.mhlw.go.jp/topics/2009/07/dl/tp0724-1b.pdf" rel="noopener">高額医療・高額介護合算療養費制度について（計算例）</a>・<a href="https://www.mhlw.go.jp/file/05-Shingikai-12601000-Seisakutoukatsukan-Sanjikanshitsu_Shakaihoshoutantou/0000143276.pdf" rel="noopener">高額介護合算療養費制度について（2016年）</a>。医療の分と介護の分の内訳は目安です。健康保険組合によっては、これより多く戻ることがあります。</p>
+
+<script type="module">
+import { gassan, OVER70, UNDER70 } from '{{base}}assets/js/lib/gassan.js';
+import { $, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out'), yen = (n) => `${n.toLocaleString('ja-JP')}円`, man = (id, name) => { const v = $(id).value.trim(); if (v === '' || !Number.isFinite(Number(v))) throw new Error(`${name}を入れてください`); return Math.round(Number(v) * 10000); };
+let shown = '';
+function fill() {
+  const age = $('#age').value; if (age === shown) return; shown = age;
+  $('#cls').innerHTML = (age === 'over' ? OVER70 : UNDER70).map(([k, name, memo]) => `<option value="${k}">${name}（${memo}）</option>`).join(''); $('#cls').value = age === 'over' ? 'ippan' : 'u';
+}
+const WHY = { zero: '医療と介護の両方に自己負担があるときだけ、対象になります。', small: 'こえた分が500円以下のときは、戻りません。' };
+function run() {
+  fill(); $('#urow').hidden = $('#cls').value !== 'low1';
+  try {
+    const r = gassan({ cls: $('#cls').value, iryo: man('#iryo', '医療費の自己負担'), kaigo: man('#kaigo', '介護の自己負担'), users: Number($('#users').value) });
+    out.innerHTML = r.back ? `戻る額は <span class="big">${yen(r.back)}</span>
+      <ul style="margin:8px 0 0;padding-left:1.2em"><li>1年の自己負担：${yen(r.sum)} → <strong>${yen(r.pay)}</strong></li><li>健康保険から 約${yen(r.fromIryo)}、介護保険から 約${yen(r.fromKaigo)}</li></ul>`
+      : `戻る額は <span class="big">ありません</span><p class="small" style="margin:8px 0 0">${WHY[r.reason] ?? `1年の自己負担 ${yen(r.sum)} は、上限の ${yen(r.cap)} をこえていません。${r.cap > r.sum ? `あと ${yen(r.cap - r.sum)} です。` : ''}`}</p>`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+run();
+</script>

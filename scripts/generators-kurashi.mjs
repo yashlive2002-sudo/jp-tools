@@ -1,5 +1,6 @@
 import { toWareki } from '../assets/js/lib/wareki.js';
 // generators.mjs の続き（積立・時間・ガソリン代・偏差値の早見表）。
+import { OVER70, UNDER70 } from '../assets/js/lib/gassan.js';
 import { yotei } from '../assets/js/lib/yoteinozei.js';
 import { LIMITS, kaigoService } from '../assets/js/lib/kaigoservice.js';
 import { tsumitate, doubleYears } from '../assets/js/lib/tsumitate.js';
@@ -341,6 +342,7 @@ export const kurashiGenerators = {
     return table(['年収', '月1万円', '月2万円', '月6.2万円'], [300, 400, 500, 600, 700, 800, 1000].map((v) => [`<span style="white-space:nowrap">${y(v)}万円</span>`, ...[10000, 20000, 62000].map((m) => y(taxCut({ kind: 'kaisha', income: v * 10000, paid: m * 12 }).total))])) + '<p class="small">円。1年で減る所得税と住民税の合計です。東京都・39歳以下で、扶養する家族がいない場合。</p>'; },
   'kaigoservice-table': () => table(['区分と上限', '1割', '2割', '3割'], LIMITS.map(([k, name, u]) => [`<span style="white-space:nowrap">${name}</span><br><span class="small" style="white-space:nowrap">${n(u)}単位</span>`, ...[1, 2, 3].map((rate) => n(kaigoService({ level: k, rate, cap: 'c690' }).pay))])) + '<p class="small">上限まで使ったときの1か月の自己負担（円）。1単位10円で計算し、払いすぎた分が戻る前の額です。</p>',
   'yoteinozei-table': () => table(['前の年の税額', '1回分（円）', '2回の合計（円）'], [10, 15, 20, 30, 50, 80, 100, 200].map((m) => { const r = yotei(m * 10000); return [`${m}万円`, r.due ? n(r.one) : 'なし', r.due ? n(r.total) : 'なし']; })) + '<p class="small">1回分は、前の年の申告納税額の3分の1（100円未満切り捨て）です。残りは確定申告で精算します。</p>',
+  'gassan-table': () => { const f = (list) => list.map(([, name, memo, cap]) => [`${name}<br><span class="small">${memo}</span>`, `${n(cap / 10000)}万円`]); return '<h3>70歳以上（75歳以上も同じ）</h3>' + table(['所得の区分', '1年の上限'], f(OVER70)) + '<p class="small">低所得Ⅰは、収入が年金だけなら1人あたり年80万円くらいまでが目安です。低所得Ⅰで介護を使う人が2人以上いるときは、31万円です。</p><h3>70歳未満</h3>' + table(['所得の区分', '1年の上限'], f(UNDER70)) + '<p class="small">国民健康保険の人は、標準報酬月額ではなく、前の年の所得で区分が決まります。</p>'; },
   'heikinchingin-table': () => { const y = (n) => n.toLocaleString('ja-JP'), t = Date.UTC(2027, 0, 10);
     return table(['月給', '平均賃金<br>1日', '解雇予告手当<br>30日分', '休業手当<br>1日'], [180000, 200000, 220000, 250000, 280000, 300000, 350000, 400000, 500000].map((p) => { const o = { pays: [p, p, p] }, r = yokoku({ notice: t, leave: t, ...o }); return [`<span style="white-space:nowrap">${p / 10000}万円</span>`, y(Math.floor(r.avg)), y(r.pay), y(kyugyo({ start: t, off: 1, ...o }).pay)]; })) + '<p class="small">円。残業代や通勤手当も入れた月給が3か月とも同じで、10〜12月の92日で割った場合です。</p>'; },
   'kekkin-table': () => { const y = (n) => n.toLocaleString('ja-JP');
