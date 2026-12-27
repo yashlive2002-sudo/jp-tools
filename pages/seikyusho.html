@@ -80,6 +80,7 @@
 
 <script type="module">
 import { bill } from '{{base}}assets/js/lib/seikyusho.js';
+import { readNumber } from '{{base}}assets/js/lib/suji.js';
 import { regNo } from '{{base}}assets/js/lib/ryoshu.js';
 import { $, num, yen, showError, esc, todayISO } from '{{base}}assets/js/ui.js';
 const root = $('#tool'), out = $('#out'), page = document.createElement('style'); page.textContent = '@page{size:A4 portrait;margin:15mm}'; document.head.append(page);
@@ -103,7 +104,9 @@ function run() {
       if (!p) throw new Error(`「${name.slice(0, 15)}」の単価を入れてください`);
       const q = $(`#q${i}`).value.trim(); if (!q) throw new Error(`品名${i}の数量を入れてください`);
       const food = mode !== 'none' && $(`#f${i}`).checked; anyFood ||= food;
-      lines.push({ name: name || '（品名なし）', qty: num(q), price: num(p.normalize('NFKC').replace(/[−ー–]/g, '-')), food });
+      // 「50,000円」「¥5万」のような書き方も読む
+      const price = readNumber(p); if (price === null) throw new Error(`「${p}」を単価として読めません。「50,000」のように入れてください`);
+      lines.push({ name: name || '（品名なし）', qty: num(q), price, food });
     }
     $('#foodrow').hidden = !anyFood;
     const r = bill({ lines, mode, foodRate: Number($('#food').value), withhold: $('#gensen').checked }), reg = regNo($('#reg').value);
