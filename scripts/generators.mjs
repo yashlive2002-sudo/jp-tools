@@ -6,6 +6,7 @@ import { toWareki } from '../assets/js/lib/wareki.js';
 import { HOLIDAYS } from '../assets/js/lib/holidays.js';
 import { fromExcluded, fromIncluded, compareFood, RATES } from '../assets/js/lib/shohizei.js';
 import { seimeiKubun } from '../assets/js/lib/kojo.js';
+import { zassonKojo } from '../assets/js/lib/zasson.js';
 import { KENPO_RATES_R8, KAIGO_RATE, SHIENKIN_RATE } from '../assets/js/lib/tedori.js';
 import { discount, toBuai } from '../assets/js/lib/percent.js';
 import { JO_TYPES, joM2, convertArea } from '../assets/js/lib/menseki.js';
@@ -428,6 +429,7 @@ const mainGenerators = {
     const a = seimeiKubun({ general: v }).general, b = seimeiKubun({ oldGeneral: v }).general;
     return `<tr><th>${v / 10000}万円</th>${[...a, ...b].map((x) => `<td>${x.toLocaleString('ja-JP')}</td>`).join('')}</tr>`;
   }).join('\n')}\n</tbody></table></div>`,
+  'zasson-table': () => `<div class="table-wrap"><table><thead><tr><th>損害</th>${[200, 350, 500, 700].map((i) => `<th>所得<br>${i}万円</th>`).join('')}</tr></thead><tbody>\n${[500000, 1000000, 2000000, 3000000, 5000000].map((l) => `<tr><th>${l / 10000}万円</th>${[2000000, 3500000, 5000000, 7000000].map((income) => `<td>${zassonKojo({ loss: l, income }).kojo / 10000}万円</td>`).join('')}</tr>`).join('\n')}\n</tbody></table></div>`,
   'build-year': () => String(buildYear()),
   'build-fy': () => String(fiscalYear(jstNow())),
 };

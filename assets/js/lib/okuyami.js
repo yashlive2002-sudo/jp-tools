@@ -30,7 +30,7 @@ export function okuyami({ died, hoken = 'kokuho', pension = false, work = false,
     { key: 'izoku', kind: 'get', date: monthsEnd(died, 60) },
   ];
   if (work) list.push({ key: 'jun', kind: 'must', date: monthsEnd(died, 4), open: true });
-  if (work && blue) list.push({ key: 'ao', kind: 'choose', date: m <= 8 ? monthsEnd(died, 4) : m <= 10 ? Date.UTC(y, 11, 31) : Date.UTC(y + 1, 1, 15) });
+  if (work && blue) list.push({ key: 'ao', kind: 'choose', open: true, date: m <= 8 ? monthsEnd(died, 4) : m <= 10 ? Date.UTC(y, 11, 31) : Date.UTC(y + 1, 1, 15) });
   if (house) list.push({ key: 'touki', kind: 'must', date: monthsEnd(died, 36) });
   if (pension) { list.push({ key: 'mishikyu', kind: 'get', date: monthsEnd(died, 60) }); list.splice(list.findIndex((x) => x.key === 'ichijikin'), 1); } // 老齢・障害基礎年金を受けていた人には死亡一時金がない
   return list.map((x) => ({ ...x, moved: x.open && nextOpen(x.date) !== x.date ? nextOpen(x.date) : null })).sort((a, b) => a.date - b.date);

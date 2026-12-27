@@ -1,0 +1,80 @@
+<section class="tool" id="tool">
+  <div class="row"><label>損害の原因 <select id="cause" style="max-width:100%"><option value="saigai">災害（地震・台風・水害・雪・火事・害虫など）</option><option value="tonan">盗難・横領</option></select></label></div>
+  <div class="row"><label>壊れた・なくなった物の損害額 <input type="number" id="loss" inputmode="numeric" min="0" step="any" value="2000000" style="width:8em"> 円</label></div>
+  <p class="small">損害を受ける直前の時価で計算した額です。</p>
+  <div class="row"><label><span id="elabel">取り壊し・片付けの費用</span> <input type="number" id="expense" inputmode="numeric" min="0" step="any" value="300000" style="width:8em"> 円</label></div>
+  <div class="row"><label>受け取った保険金・賠償金 <input type="number" id="insurance" inputmode="numeric" min="0" step="any" value="500000" style="width:8em"> 円</label></div>
+  <div class="row"><label>あなたの所得金額 <input type="number" id="income" inputmode="numeric" min="0" step="any" value="3560000" style="width:8em"> 円</label></div>
+  <p class="small">会社員は、源泉徴収票の「給与所得控除後の金額」です（年収ではありません）。</p>
+  <div class="row"><label>ほかの所得控除の合計 <input type="number" id="other" inputmode="numeric" min="0" step="any" value="1500000" style="width:8em"> 円</label></div>
+  <p class="small">源泉徴収票の「所得控除の額の合計額」です。</p>
+  <div class="row" id="hrow"><label><input type="checkbox" id="half"> 住宅や家財の損害が、その価額の半分以上（保険金の分は除く）</label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>地震、台風、火事、盗難などで家や持ち物に損害を受けた年は、<strong>雑損控除</strong>で所得税と住民税が安くなります。年末調整ではできないので、<strong>確定申告</strong>が必要です。2026年分（令和8年分）の計算です。</p>
+
+<h2>雑損控除の計算式</h2>
+<p>次の2つのうち、<strong>多いほう</strong>が控除額です。</p>
+<p class="formula">① 損害額 ＋ 災害などに関連する支出 − 保険金など − 所得金額×10%</p>
+<p class="formula">② 災害に関連する支出（取り壊し・片付けなど） − 保険金など − 5万円</p>
+<p>保険金などは、先に損害額から引き、引ききれない分を支出から引きます。②は盗難・横領にはありません。</p>
+
+<h2>控除額の早見表</h2>
+<p>片付けの費用がない場合の控除額です。損害額は、保険金を引いたあとの額です。</p>
+<!--gen:zasson-table-->
+
+<h2>対象になるもの・ならないもの</h2>
+<ul>
+  <li><strong>対象</strong>：住んでいる家、家具・家電・衣類などの生活に必要な物。自分のもののほか、生計が同じで所得が少ない家族（2026年分は総所得金額等が62万円以下）のものも入ります</li>
+  <li><strong>対象外</strong>：別荘、1個または1組が30万円を超える貴金属や書画・骨とう、事業で使う資産や商品</li>
+  <li><strong>詐欺や恐喝は対象外</strong>です。振り込め詐欺の被害には使えません</li>
+</ul>
+
+<h2>引ききれないときは3年間繰り越せる</h2>
+<p>損失が大きくて、その年の所得から引ききれない分は、翌年から<strong>3年間</strong>繰り越して引けます。特定非常災害（国が指定する大きな災害）による損失は<strong>5年間</strong>です。</p>
+
+<h2>災害減免法とは、どちらか一方を選ぶ</h2>
+<p>災害で住宅や家財の損害（保険金の分は除く）が価額の<strong>半分以上</strong>になり、その年の所得金額が1,000万円以下の人は、雑損控除の代わりに<strong>災害減免法</strong>を選べます。</p>
+<div class="table-wrap text"><table>
+  <thead><tr><th>所得金額</th><th>減る所得税</th></tr></thead>
+  <tbody>
+    <tr><th>500万円以下</th><td>全額</td></tr>
+    <tr><th>500万円超〜750万円以下</th><td>2分の1</td></tr>
+    <tr><th>750万円超〜1,000万円以下</th><td>4分の1</td></tr>
+  </tbody>
+</table></div>
+<p>災害減免法は、その年だけです。損失が大きくて翌年以後も引ける場合は、雑損控除のほうが合計で得になることがあります。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>損害額はどうやって出しますか？</dt>
+  <dd>直前の時価で計算します。住宅・家財・車は、国税庁が「合理的な計算方法」を用意しています。税務署で相談できます。</dd>
+  <dt>必要な書類は？</dt>
+  <dd>災害などに関連して支出した金額の領収書を、確定申告書に付けるか提示します。被害の状況がわかる写真や、保険金の通知、市区町村の罹災証明書（りさいしょうめいしょ）も手元に置いておくと説明しやすくなります。</dd>
+  <dt>いつから申告できますか？</dt>
+  <dd>税金が戻るだけの申告（還付申告）は、翌年の1月1日から5年間出せます。申告が必要かは<a href="{{base}}shinkoku/">確定申告は必要？</a>で確かめられます。</dd>
+  <dt>盗まれた場合は？</dt>
+  <dd>警察に届けて、受理の番号などを控えておきます。現金の盗難も対象になります。</dd>
+</dl>
+<p class="small">出典（2026年12月に確認）：国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1110.htm" rel="noopener">No.1110 雑損控除</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1902.htm" rel="noopener">No.1902 災害減免法</a>。減る税金は、総合課税の所得だけの人の目安です。住民税は所得割10%で概算しています。市区町村には、別に住民税などの減免があることがあります。</p>
+
+<script type="module">
+import { zasson } from '{{base}}assets/js/lib/zasson.js';
+import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out'), z = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
+function run() {
+  const cause = $('#cause').value; $('#hrow').hidden = cause !== 'saigai';
+  $('#elabel').textContent = cause === 'saigai' ? '取り壊し・片付けの費用' : '取り戻す・元に戻すための費用';
+  try {
+    const r = zasson({ cause, loss: z('#loss'), expense: z('#expense'), insurance: z('#insurance'), income: num($('#income').value), kojoOther: z('#other'), half: $('#half').checked });
+    const why = r.by === 'a' ? `損失${yen(r.net)} − 所得の10%` : r.by === 'b' ? `片付けなどの費用${yen(r.rest)} − 5万円` : '損害が所得の10%などを超えないので、引ける額はありません';
+    out.innerHTML = `雑損控除の額は <span class="big">${yen(r.kojo)}</span><div>${why}</div>
+      <p style="margin:8px 0 0">今年分の所得税は ${yen(r.before)} → <strong>${yen(r.after)}</strong>（約${yen(r.saved)}減る）<br>住民税は約${yen(r.jumin)}減る目安</p>
+      ${r.carry ? `<p style="margin:8px 0 0">今年の所得から引ききれない<strong>${yen(r.carry)}</strong>は、翌年以後に繰り越せます。</p>` : ''}
+      ${r.genmen ? `<p style="margin:8px 0 0">災害減免法なら、今年分の所得税は<strong>${yen(r.genmen.tax)}</strong>（約${yen(r.genmen.saved)}減る）。今年だけで比べると、<strong>${r.genmen.saved > r.saved ? '災害減免法' : r.genmen.saved < r.saved ? '雑損控除' : 'どちらも同じ'}</strong>${r.genmen.saved === r.saved ? 'です' : 'のほうが多く減ります'}。${r.carry ? '雑損控除は繰り越しがあるので、翌年以後の分も考えて選んでください。' : ''}</p>` : ''}`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+run();
+</script>
