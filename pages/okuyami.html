@@ -1,0 +1,92 @@
+<section class="tool" id="tool">
+  <div class="row"><label>亡くなった日 <input type="date" id="d"></label></div>
+  <div class="row"><label>健康保険 <select id="hoken" style="max-width:100%"><option value="kouki">後期高齢者医療（75歳以上など）</option><option value="kokuho">国民健康保険</option><option value="kaisha">会社の健康保険（本人か家族）</option></select></label></div>
+  <p style="margin:12px 0 0">当てはまるもの</p>
+  <div class="row"><label><input type="checkbox" id="pension" checked> 年金を受け取っていた</label></div>
+  <div class="row"><label><input type="checkbox" id="house"> 家や土地を持っていた</label></div>
+  <div class="row"><label><input type="checkbox" id="work"> 事業や家賃の収入などで、確定申告をしていた</label></div>
+  <div class="row" id="brow" hidden><label><input type="checkbox" id="blue"> 青色申告の事業を引き継ぐ</label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>家族が亡くなったあとの<strong>手続きの期限</strong>を、日付の早い順に並べます。申し込まないと受け取れない<strong>お金</strong>も一緒に確かめられます。入れた日付は、どこにも送られません。</p>
+
+<h2>急ぐものと、あとでよいもの</h2>
+<ul>
+  <li><strong>7日以内の死亡届</strong>は、葬儀社が代わりに出してくれることが多いです。頼んだかどうかを確かめます</li>
+  <li><strong>3か月以内の相続放棄</strong>は、借金がありそうなときに大切です。先に財産を使ったり分けたりすると、放棄できなくなることがあります</li>
+  <li>受け取るお金の期限は2年や5年と長めです。落ち着いてからで間に合います</li>
+</ul>
+
+<h2>申し込むと受け取れるお金</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th>お金と額</th><th>受け取れる人・窓口</th></tr></thead>
+  <tbody>
+    <tr><th style="width:48%">葬祭費<br><span class="small">市区町村で違う（中野区は国保7万円・後期高齢者5万円、西宮市は国保5万円）</span></th><td>葬儀をした人。市区町村の窓口</td></tr>
+    <tr><th style="width:48%">埋葬料<br><span class="small">5万円</span></th><td>会社の健康保険の人が亡くなったとき、その人に養われていた家族。協会けんぽなど</td></tr>
+    <tr><th style="width:48%">家族埋葬料<br><span class="small">5万円</span></th><td>扶養の家族が亡くなったとき、会社の健康保険に入っている本人</td></tr>
+    <tr><th style="width:48%">未支給年金<br><span class="small">亡くなった月の分までの、まだ受け取っていない年金</span></th><td>一緒に暮らすなど、生計が同じだった家族。年金事務所</td></tr>
+    <tr><th style="width:48%">遺族年金<br><span class="small"><a href="{{base}}izoku/">遺族年金の計算</a>で確かめる</span></th><td>養われていた配偶者や子など。年金事務所</td></tr>
+    <tr><th style="width:48%">死亡一時金<br><span class="small">12万〜32万円</span></th><td>国民年金を自営業などで3年以上納めた人が、年金を受けずに亡くなったとき。生計が同じだった家族</td></tr>
+  </tbody>
+</table></div>
+<p>年金は、2か月分があとから振り込まれます。そのため、年金を受けていた人が亡くなると、ほとんどの場合に<strong>未支給年金</strong>があります。</p>
+
+<h2>ほかに忘れやすいこと</h2>
+<ul>
+  <li>保険証や資格確認書、介護保険証、マイナンバーカードなどは、市区町村の窓口で返し方を聞きます。「おくやみ窓口」がある市区町村では、まとめて案内してもらえます</li>
+  <li>生命保険は、自分から保険会社に連絡しないと受け取れません。税金は<a href="{{base}}manki/">保険金の税金の計算</a>で確かめられます</li>
+  <li>電気・ガス・携帯電話・クレジットカード・サブスクは、名義の変更か解約をします</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>期限は、亡くなった日から数えますか？</dt>
+  <dd>死亡届、相続放棄、相続税などは、亡くなったことを<strong>知った日</strong>から数えます。あとから知った人は、知った日を入れてください。お金を受け取る期限は、亡くなった日や葬儀の日から数えます。</dd>
+  <dt>相続税の申告は、みんな必要ですか？</dt>
+  <dd>いいえ。遺産が「3,000万円＋600万円×相続人の数」以下なら、ふつうはいりません。<a href="{{base}}sozoku/">相続税の計算</a>で確かめられます。</dd>
+  <dt>年金を止める届けは必要ですか？</dt>
+  <dd>日本年金機構にマイナンバーが登録されている人は、原則としていりません。ただし、未支給年金を受け取るには請求が必要です。止まる前に振り込まれすぎた年金は、返すことがあります。</dd>
+  <dt>相続放棄の3か月に間に合わないときは？</dt>
+  <dd>財産を調べても決められないときは、3か月のうちに家庭裁判所へ申し立てると、延ばしてもらえることがあります。</dd>
+  <dt>四十九日や一周忌の日は？</dt>
+  <dd><a href="{{base}}hoyo/">法要の日程</a>で、日付をまとめて出せます。</dd>
+</dl>
+<p class="small">出典（2026年12月に確認）：中野区 <a href="https://www.city.tokyo-nakano.lg.jp/kurashi/koseki/koseki/shibotodoke.html" rel="noopener">死亡届</a>・<a href="https://www.city.tokyo-nakano.lg.jp/kurashi/koseki/jyuminhyo/setaihenko.html" rel="noopener">世帯変更届</a>・<a href="https://www.city.tokyo-nakano.lg.jp/kurashi/hoken/kyufu/sosaihi.html" rel="noopener">葬祭費</a>、西宮市 <a href="https://www.nishi.or.jp/kurashi/kokuminkenkohoken/kyufu/kokuho-kyufu.html" rel="noopener">国民健康保険の給付</a>、協会けんぽ <a href="https://www.kyoukaikenpo.or.jp/g2/cat230/r129/" rel="noopener">埋葬料</a>、日本年金機構 <a href="https://www.nenkin.go.jp/service/jukyu/tetsuduki/kyotsu/jukyu/20140731-01.html" rel="noopener">年金を受けている方が亡くなったとき</a>・<a href="https://www.nenkin.go.jp/service/jukyu/seido/kyotsu/shikyu/20140421-01.html" rel="noopener">年金の時効</a>・<a href="https://www.nenkin.go.jp/service/jukyu/seido/sonota-kyufu/1go-dokuji/20140422-01.html" rel="noopener">死亡一時金</a>、国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2022.htm" rel="noopener">No.2022</a>・<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2070.htm" rel="noopener">No.2070</a>・<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/sozoku/4205.htm" rel="noopener">No.4205</a>。相続放棄は<a href="https://www.courts.go.jp/saiban/syurui/syurui_kazi/kazi_06_13/index.html" rel="noopener">裁判所</a>、相続登記は<a href="https://www.moj.go.jp/MINJI/minji05_00599.html" rel="noopener">法務省</a>の案内を検索結果で確認しました。市区町村や健康保険組合で違うことがあります。</p>
+
+<script type="module">
+import { okuyami } from '{{base}}assets/js/lib/okuyami.js';
+import { WEEKDAYS, parseISODate } from '{{base}}assets/js/lib/dates.js';
+import { $, todayISO, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+if (!$('#d').value) $('#d').value = todayISO();
+const TAG = { must: '必要', choose: '選ぶ', get: '受け取る' };
+const T = {
+  todoke: ['死亡届', '死亡診断書と一緒に、市区町村へ。火葬の許可も受けます'],
+  setai: ['世帯主の変更', '亡くなった人が世帯主で、残る家族に15歳以上の人が2人以上いるとき'],
+  hoki: ['相続放棄・限定承認', '借金などを引き継ぎたくないとき。家庭裁判所へ'],
+  jun: ['準確定申告', '亡くなった年の1月1日からの所得を、相続する人が申告して納めます'],
+  ao: ['青色申告の申請', '引き継ぐ人が、自分の名前で税務署に出します'],
+  zei: ['相続税の申告と納税', `遺産が基礎控除を超えるときだけ。<a href="{{base}}sozoku/">相続税の計算</a>`],
+  maiso: ['埋葬料・家族埋葬料（5万円）', '協会けんぽか、勤め先の健康保険組合へ'],
+  sosai: ['葬祭費', '葬儀をした人が、市区町村へ。期限は葬儀の日から数えます'],
+  ichijikin: ['死亡一時金（12万〜32万円）', '国民年金を自営業などで3年以上納めていたとき'],
+  touki: ['相続した家や土地の登記', `法務局へ。<a href="{{base}}touki/">登記の税金の計算</a>`],
+  mishikyu: ['未支給年金', '亡くなった月の分まで。年金事務所へ。早めが安心です'],
+  izoku: ['遺族年金', `養われていた家族がいるとき。<a href="{{base}}izoku/">遺族年金の計算</a>`],
+};
+const f = (t) => { const d = new Date(t); return `<span class="small">${d.getUTCFullYear()}年</span><br>${d.getUTCMonth() + 1}月${d.getUTCDate()}日<br><span class="small">（${WEEKDAYS[d.getUTCDay()]}）</span>`; };
+const s = (t) => { const d = new Date(t); return `${d.getUTCMonth() + 1}月${d.getUTCDate()}日（${WEEKDAYS[d.getUTCDay()]}）`; };
+function run() {
+  $('#brow').hidden = !$('#work').checked;
+  try {
+    const died = parseISODate($('#d').value); if (died === null) throw new Error('亡くなった日を入れてください');
+    const r = okuyami({ died, hoken: $('#hoken').value, pension: $('#pension').checked, house: $('#house').checked, work: $('#work').checked, blue: $('#blue').checked }), x = r.find((v) => v.key === 'hoki');
+    out.innerHTML = `相続放棄を決める期限は <span class="big" style="display:inline-block">${s(x.date)}</span>
+      <div class="table-wrap text" style="margin-top:8px"><table><thead><tr><th>期限</th><th>すること</th></tr></thead><tbody>${r.map((v) => `<tr><th style="white-space:nowrap">${f(v.date)}</th><td><strong>${T[v.key][0]}</strong> <span class="small">［${TAG[v.kind]}］</span><br><span class="small">${T[v.key][1]}${v.moved ? `。窓口が休みの日なので、${s(v.moved)}までになります` : ''}</span></td></tr>`).join('')}</tbody></table></div>
+      <p class="small" style="margin:8px 0 0">2028年からの祝日は計算に入れていません。世帯主の変更は、数え方の違いを考えて1日早い日を出しています。</p>`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+run();
+</script>
