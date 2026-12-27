@@ -62,6 +62,7 @@ export const keywords = {
   kouki: '後期高齢者 75歳 保険料 年金 高齢者 医療保険 親 年金天引き 均等割',
   shohinouzei: '2割特例 3割特例 二割特例 三割特例 簡易課税 一般課税 本則課税 インボイス みなし仕入率 フリーランス 個人事業主 課税事業者 確定申告 納付 免税事業者 売上1000万',
   ideco: 'イデコ 個人型確定拠出年金 確定拠出年金 節税 掛金 上限 6.2万円 62000円 7.5万円 2.3万円 企業型DC マッチング 小規模企業共済等掛金控除 老後資金 主婦 公務員 手数料',
+  heikinchingin: '解雇予告手当 休業手当 平均賃金 解雇 クビ 即日解雇 予告 30日前 会社都合 休み 6割 60% シフト 減らされた 労働基準法 12条 20条 26条 計算方法 アルバイト パート',
   kekkin: '欠勤控除 日割り 日割 遅刻 早退 途中入社 途中退職 中途 給料 月給 所定労働日数 控除 減給 休んだ 1日分 日給換算 初任給',
   taishokubi: '退職日 月末 月末の前日 30日 31日 損 得 社会保険料 二重 2か月分 資格喪失日 最終日 末日 転職 国民年金 国保 任意継続',
   shakaihoken: '標準報酬月額 会社負担 事業主負担 折半 等級 健康保険 厚生年金 雇用保険 法定福利費 人件費 定時決定 算定基礎 随時改定 月額変更 残業 4月 5月 6月 拠出金',
@@ -204,7 +205,7 @@ export const keywords = {
 };
 
 // 入力をリンクにするボタンを出さないツール。名前やパスワードなど、他人に渡すと困る入力や長い文章が入るもの。
-export const noShare = ['ketsuatsu', 'seikyusho', 'shutcho', 'gyoji', 'rosai', 'jifu', 'kaigohoken', 'jido', 'hikazei', 'ninshin', 'ryoshu', 'taisen', 'touban', 'bingo', 'sekigae', 'amida', 'password', 'qr', 'kuji', 'mojisu', 'romaji', 'seiri', 'sabun', 'speech', 'zenhan'];
+export const noShare = ['heikinchingin', 'ketsuatsu', 'seikyusho', 'shutcho', 'gyoji', 'rosai', 'jifu', 'kaigohoken', 'jido', 'hikazei', 'ninshin', 'ryoshu', 'taisen', 'touban', 'bingo', 'sekigae', 'amida', 'password', 'qr', 'kuji', 'mojisu', 'romaji', 'seiri', 'sabun', 'speech', 'zenhan'];
 
 /** トップページで、分類ごとに先に見せるツール（8個まで表示し、残りは「ほか○個を表示」で開く）。 */
 export const picks = ['tedori', 'nenshu', 'zangyo', 'kabe', 'taishoku', 'jikyu', 'yukyu', 'shoyo', 'shohizei', 'furusato', 'juminzei', 'iryohi', 'shinkoku', 'shotokuzei', 'nencho', 'hokenryokojo', 'sozoku', 'kotei', 'nenkingaku', 'nenkintedori', 'nenkin', 'kaigohoken', 'jido', 'shitsugyo', 'ikuji', 'shobyo', 'kogaku', 'kokuho', 'sankyu', 'jifu', 'loan', 'kariire', 'tsubo', 'chintai', 'jutaku', 'kuriage', 'karikae', 'tsumitate', 'warikan', 'nenpi', 'denki', 'fire', 'kakei', 'tanka', 'risoku', 'age', 'wareki', 'days', 'jikan', 'eigyobi', 'yakudoshi', 'calendar', 'gakureki', 'rokuyo', 'percent', 'hayasa', 'tani', 'menseki', 'heikin', 'hiritsu', 'bunsu', 'ryori', 'kuji', 'sekigae', 'hensachi', 'drill', 'amida', 'taisen', 'calprint', 'bingo'];
@@ -217,7 +218,7 @@ export const related = {
   rokuyo: ['calendar', 'daiyobi', 'tsuki', 'hoyo', 'gyoji', 'higan'],
   higan: ['hoyo', 'rokuyo', 'setsubun', 'calendar', 'tsuki'],
   tsuki: ['rokuyo', 'calendar', 'days', 'jisa'],
-  rosai: ['shobyo', 'tedori', 'shitsugyo', 'kogaku'],
+  rosai: ['heikinchingin', 'shobyo', 'tedori', 'shitsugyo', 'kogaku'],
   bukka: ['fire', 'tsumitate', 'percent', 'nenkingaku'],
   fire: ['tsumitate', 'bukka', 'nenkingaku', 'kokuho'],
   karikae: ['loan', 'kuriage', 'kariire', 'jutaku', 'touki'],
@@ -243,7 +244,8 @@ export const related = {
   kouki: ['kokuho', 'madoguchi', 'nenkinzei', 'kogaku', 'nenkingaku', 'kaigohoken', 'nenkintedori'],
   shohinouzei: ['jigyo', 'shohizei', 'seikyusho', 'gensen', 'shinkoku', 'entai'],
   ideco: ['tsumitate', 'nenshu', 'taishoku', 'nenkingaku', 'nencho', 'furusato'],
-  kekkin: ['yukyu', 'tedori', 'zangyo', 'shobyo', 'jikyu', 'taishokubi'],
+  heikinchingin: ['shitsugyo', 'rosai', 'kekkin', 'taishoku', 'shobyo', 'zangyo'],
+  kekkin: ['heikinchingin', 'yukyu', 'tedori', 'zangyo', 'shobyo', 'jikyu', 'taishokubi'],
   taishokubi: ['kekkin', 'ninikeizoku', 'shitsugyo', 'taishoku', 'kokuho', 'yukyu', 'shakaihoken'],
   shakaihoken: ['tedori', 'shoyo', 'ninikeizoku', 'kabe', 'zangyo'],
   ninikeizoku: ['taishokubi', 'shakaihoken', 'kokuho', 'shitsugyo', 'kabe', 'taishoku', 'kokunen'],
@@ -276,7 +278,7 @@ export const related = {
   hissan: ['drill', 'bunsu', 'yakusu', 'shinsu', 'renritsu'],
   drill: ['bunsu', 'timer', 'yakusu', 'kuji', 'calprint', 'jikanwari', 'yoshi', 'hissan'],
   kaigo: ['ikuji', 'shobyo', 'yukyu', 'kogaku', 'kaigohoken'],
-  baito: ['jikyu', 'jikan', 'zangyo', 'tedori', 'kabe', 'jifu', 'kyuryobi'],
+  baito: ['heikinchingin', 'jikyu', 'jikan', 'zangyo', 'tedori', 'kabe', 'jifu', 'kyuryobi'],
   kabe: ['jikyu', 'baito', 'nenshu', 'juminzei', 'tedori', 'nencho', 'kokuho', 'hikazei'],
   koyokeizoku: ['zaishoku', 'nenkin', 'tedori', 'shitsugyo', 'saishushoku'],
   kyoiku: ['shitsugyo', 'taishoku', 'nenshu', 'kinzoku', 'saishushoku'],
@@ -349,10 +351,10 @@ export const related = {
   zangyo: ['kekkin', 'shakaihoken', 'tedori', 'jikan', 'jikyu', 'yukyu', 'nenshu'],
   jikyu: ['kekkin', 'tedori', 'nenshu', 'jikan', 'zangyo', 'yukyu', 'baito', 'kabe'],
   yukyu: ['kekkin', 'taishokubi', 'zangyo', 'eigyobi', 'shitsugyo', 'taishoku', 'kinzoku', 'calendar', 'baito', 'kaigo'],
-  taishoku: ['ideco', 'taishokubi', 'shitsugyo', 'ninikeizoku', 'nenkingaku', 'tsumitate', 'sozoku', 'kinzoku', 'kyoiku', 'saishushoku', 'kokuho'],
+  taishoku: ['heikinchingin', 'ideco', 'taishokubi', 'shitsugyo', 'ninikeizoku', 'nenkingaku', 'tsumitate', 'sozoku', 'kinzoku', 'kyoiku', 'saishushoku', 'kokuho'],
   furusato: ['nenshu', 'shinkoku', 'juminzei', 'iryohi', 'tedori', 'taishoku', 'nencho'],
   nenkin: ['nenkingaku', 'zaishoku', 'taishoku', 'kokunen', 'kakyu', 'koyokeizoku', 'nenkintedori'],
-  shitsugyo: ['taishokubi', 'taishoku', 'ninikeizoku', 'shobyo', 'yukyu', 'nenkin', 'kokunen', 'kyoiku', 'saishushoku', 'kokuho', 'rosai'],
+  shitsugyo: ['heikinchingin', 'taishokubi', 'taishoku', 'ninikeizoku', 'shobyo', 'yukyu', 'nenkin', 'kokunen', 'kyoiku', 'saishushoku', 'kokuho', 'rosai'],
   ikuji: ['sankyu', 'tedori', 'shobyo', 'yukyu', 'jitan', 'kaigo', 'ninshin', 'jido'],
   shobyo: ['kekkin', 'kogaku', 'shogai', 'shitsugyo', 'tedori', 'yukyu', 'kaigo', 'rosai'],
   kogaku: ['iryohi', 'shobyo', 'tedori', 'sankyu', 'madoguchi', 'kaigo', 'kouki', 'hikazei', 'rosai'],
@@ -632,6 +634,14 @@ export const tools = [
     h1: '残業代の計算（月給別の早見表・割増率25%と50%・深夜・休日）',
     description: '月給や時給と残業時間から、残業代（割増賃金）を計算します。月60時間超・深夜・法定休日に対応。1時間あたりの賃金の出し方、月給に入れない手当、月給別の早見表つき。',
     updated: '2026-12-26',
+  },
+  {
+    slug: 'heikinchingin',
+    category: 'work',
+    title: '解雇予告手当・休業手当の計算（平均賃金）',
+    h1: '解雇予告手当・休業手当の計算（平均賃金の出し方つき）',
+    description: '急に解雇されたときの解雇予告手当と、会社の都合で休みになったときの休業手当を計算します。直前3か月の賃金から平均賃金を出し、締め日や予告の日数、時給・日給の人の最低保障にも対応。月給別の早見表つき。',
+    updated: '2026-12-27',
   },
   {
     slug: 'kekkin',
