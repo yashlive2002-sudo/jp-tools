@@ -32,7 +32,7 @@ function rows({ kenpo, nenkin, wage, pref, age, koyo }) {
 }
 /** 月給（通勤手当・残業代こみ）の1か月分。standardPay を渡すと、等級はその額（4〜6月の平均など）で決める。 */
 export function monthly({ pay, standardPay = pay, pref, age, koyo = 'general' }) {
-  check(pay, '月給'); check(standardPay, '月給'); if (!(pay > 0 && standardPay > 0)) throw new Error('月給を入れてください');
+  check(pay, '月給'); check(standardPay, '月給'); if (!(pay >= 1 && standardPay >= 1)) throw new Error('月給を入れてください');
   pay = Math.floor(pay); const k = kenpoGrade(standardPay), n = nenkinGrade(standardPay);
   const down = STEPS[k.grade - 1][0], up = STEPS[k.grade]?.[0] ?? null;
   return { pay, kenpo: k, nenkin: n, from: down, to: up, ...rows({ kenpo: k.standard, nenkin: n.standard, wage: pay, pref, age, koyo }) };

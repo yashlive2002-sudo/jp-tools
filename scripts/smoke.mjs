@@ -193,6 +193,8 @@ const scenarios = {
   'madoguchi#3': async (pg) => { await pg.fill('#kazei', '150'); return '窓口負担は 3割'; },
   'madoguchi#child': async (pg) => { await pg.selectOption('#age', 'child'); return '窓口で 2,000円'; },
   nencho: async () => '約19,700円 戻る',
+  hokenryokojo: async () => '70,000円',
+  'hokenryokojo#old': async (pg) => { await pg.fill('#oldGeneral', '120000'); await pg.fill('#jishin', '30000'); return '30,000円'; },
   'nencho#life': async (pg) => { await pg.click('summary'); await pg.fill('#life', '100000'); await pg.fill('#withheld', '50000'); return '足りない'; },
   rieki: async (pg) => { await pg.fill('#off', '10'); return '1.5倍 の数'; },
   'rieki#price': async (pg) => { await pg.click('[data-tab="price"]'); return '売値 1,000円'; },

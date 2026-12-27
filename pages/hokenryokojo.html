@@ -1,0 +1,83 @@
+<section class="tool" id="tool">
+  <p class="small">控除証明書の「1年分（申告額）」を入れます。ない所は0のままで大丈夫です。</p>
+  <div class="row"><label>一般の生命保険料（新制度） <input type="number" id="general" inputmode="numeric" value="80000" min="0" style="width:7em"> 円</label></div>
+  <div class="row"><label>介護医療保険料 <input type="number" id="care" inputmode="numeric" value="40000" min="0" style="width:7em"> 円</label></div>
+  <div class="row"><label>個人年金保険料（新制度） <input type="number" id="pension" inputmode="numeric" value="0" min="0" style="width:7em"> 円</label></div>
+  <div class="row"><label>一般の生命保険料（旧制度） <input type="number" id="oldGeneral" inputmode="numeric" value="0" min="0" style="width:7em"> 円</label></div>
+  <div class="row"><label>個人年金保険料（旧制度） <input type="number" id="oldPension" inputmode="numeric" value="0" min="0" style="width:7em"> 円</label></div>
+  <div class="row"><label><input type="checkbox" id="under23"> 23歳未満の扶養親族がいる（15歳以下の子も含む）</label></div>
+  <div class="row"><label>地震保険料 <input type="number" id="jishin" inputmode="numeric" value="0" min="0" style="width:7em"> 円</label></div>
+  <div class="row"><label>旧長期損害保険料 <input type="number" id="choki" inputmode="numeric" value="0" min="0" style="width:7em"> 円</label></div>
+  <div class="row"><label>あなたの所得税の率 <select id="rate"></select></label></div>
+  <p class="small">かっこの中は「課税される所得金額」（収入ではありません）。会社員で年収300万〜500万円くらいなら、5〜10%のことが多いです。</p>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p><strong>生命保険料控除</strong>と<strong>地震保険料控除</strong>の額を、所得税と住民税に分けて計算します。年末調整の申告書を書くときや、確定申告の前の確認に使えます。2026年分（令和8年分）の計算です。2027年分の所得税も同じ計算です。</p>
+
+<h2>支払った保険料ごとの控除額 早見表</h2>
+<!--gen:hokenryokojo-table-->
+<p class="small">一般の生命保険料の場合の控除額（円）です。「新」は新制度、「旧」は旧制度です。23歳未満の扶養親族がいる場合は、上の計算で確かめてください。個人年金保険料も同じ、介護医療保険料は新制度の列と同じです。3区分を合わせた上限は、所得税12万円、住民税7万円です。</p>
+
+<h2>新制度と旧制度の見分け方</h2>
+<p><strong>2012年（平成24年）1月1日以後</strong>に契約した保険が新制度、それより前が旧制度です。控除証明書に「新制度」「旧制度」と書いてあります。介護医療保険料の区分は新制度だけです。</p>
+<p>同じ区分に新旧の両方があるときは、次の3つから<strong>いちばん大きい額</strong>を選べます（このツールは自動で選びます）。</p>
+<ul>
+  <li>新制度の分だけ（所得税は最高4万円）</li>
+  <li>旧制度の分だけ（所得税は最高5万円）</li>
+  <li>新旧の合計（所得税は最高4万円）</li>
+</ul>
+<p>旧制度の保険料が<strong>年6万円を超える</strong>なら、旧制度だけで書くのが得です。</p>
+
+<h2>23歳未満の扶養親族がいる場合（2026年分・2027年分）</h2>
+<p>所得税の<strong>新制度の一般の生命保険料だけ</strong>、上限が4万円から<strong>6万円</strong>に上がります。3区分の合計の上限（12万円）と、住民税の額は変わりません。</p>
+
+<h2>地震保険料控除</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th></th><th>所得税</th><th>住民税</th></tr></thead>
+  <tbody>
+    <tr><th>地震保険料</th><td>払った額（最高5万円）</td><td>払った額の半分（最高2万5千円）</td></tr>
+    <tr><th>旧長期損害保険料</th><td>最高1万5千円</td><td>最高1万円</td></tr>
+    <tr><th>両方ある</th><td>合計で最高5万円</td><td>合計で最高2万5千円</td></tr>
+  </tbody>
+</table></div>
+<p>火災保険のうち、地震保険の部分だけが対象です。旧長期損害保険料は、2006年末までに契約した、満期返戻金のある10年以上の保険などです。1つの契約で両方に当てはまるときは、どちらか片方を選びます。2年分以上をまとめて払ったときは、控除証明書に書かれた「その年の分」を入れてください。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>控除額の分だけ、税金が戻るのですか？</dt>
+  <dd>いいえ。控除額は「税金をかける所得から引く額」です。実際に減る税金は、控除額に税率をかけた分です。所得税率10%で控除額4万円なら、所得税は約4,000円、住民税は別に約2,800円下がります。</dd>
+  <dt>年末調整で出し忘れました。</dt>
+  <dd>翌年1月1日から5年間、還付申告ができます。くわしくは<a href="{{base}}nencho/">年末調整の還付額の計算</a>をご覧ください。</dd>
+  <dt>住民税の手続きも必要ですか？</dt>
+  <dd>年末調整や確定申告をすれば、住民税にも反映されます。別の手続きはいりません。住民税は翌年度分が下がります。</dd>
+  <dt>配偶者や子が契約者の保険は使えますか？</dt>
+  <dd>受取人が自分や配偶者などの親族で、<strong>自分が実際に保険料を払っている</strong>なら対象になる場合があります。払ったことを説明できるようにしておきましょう。</dd>
+  <dt>1年分と証明書の金額が違います。</dt>
+  <dd>10月ごろに届く証明書には、「証明額（9月までなど）」と「申告額（12月までの見込み）」があります。12月まで払う場合は申告額を使います。配当金や割戻金を受け取った場合は、引いた後の額です。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1140.htm" rel="noopener">No.1140 生命保険料控除</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1141.htm" rel="noopener">No.1141 対象となる保険契約等</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1145.htm" rel="noopener">No.1145 地震保険料控除</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2260.htm" rel="noopener">No.2260 所得税の税率</a></li>
+  <li><a href="https://www.nishi.or.jp/kurashi/shizei/kojinshiminzei/kisotishiki/kojoshurui.html" rel="noopener">西宮市 所得控除の種類</a>（住民税）</li>
+</ul>
+<p class="small">2026年（令和8年）12月確認。減る税金は目安です。住民税は所得割10%で計算し、税率の境目をまたぐ場合などは実際と少し違います。</p>
+
+<script type="module">
+import { hokenryoKojo, RATES } from '{{base}}assets/js/lib/hokenryokojo.js';
+import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out'), v = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
+$('#rate').innerHTML = RATES.map(([r, t]) => `<option value="${r}"${r === 10 ? ' selected' : ''}>${r}%（${t}）</option>`).join('');
+const row = (k, x) => `<tr><th>${k}</th><td>${yen(x[0])}</td><td>${yen(x[1])}</td></tr>`;
+function run() {
+  try {
+    const r = hokenryoKojo({ life: Object.fromEntries(['general', 'care', 'pension', 'oldGeneral', 'oldPension'].map((k) => [k, v(`#${k}`)])), under23: $('#under23').checked, jishin: v('#jishin'), choki: v('#choki'), rate: Number($('#rate').value) });
+    out.innerHTML = `控除額（所得税） <span class="big">${yen(r.total[0])}</span><div>住民税の控除額は <strong>${yen(r.total[1])}</strong></div>
+      <div class="table-wrap" style="margin-top:8px"><table><thead><tr><th></th><th>所得税</th><th>住民税</th></tr></thead><tbody>${row('一般の生命', r.kubun.general)}${row('介護医療', r.kubun.care)}${row('個人年金', r.kubun.pension)}${row('生命保険料控除', r.seimei)}${row('地震保険料控除', r.jishin)}</tbody></table></div>
+      <p style="margin:8px 0 0">この控除で減る税金：約<strong>${yen(r.saved)}</strong>（所得税 約${yen(r.shotokuzei)}、住民税 約${yen(r.juminzei)}）</p>`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+run();
+</script>

@@ -54,20 +54,31 @@ const RESIDENT = {
 };
 
 /**
- * 生命保険料控除。支払った保険料の年額（剰余金などを引いた額）から求める。
- * general・care・pension は新契約（2012年以後）、oldGeneral・oldPension は旧契約。
- * under23 は23歳未満の扶養親族がいるか（所得税の一般の生命保険料だけ限度が上がる）。[所得税, 住民税]
+ * 生命保険料控除の区分ごとの額（全体の限度をかける前）。引数は seimeiKojo と同じ。
+ * @returns {{general:[number,number], care:[number,number], pension:[number,number]}} 各 [所得税, 住民税]
  */
-export function seimeiKojo({ general = 0, oldGeneral = 0, care = 0, pension = 0, oldPension = 0 } = {}, under23 = false) {
+export function seimeiKubun({ general = 0, oldGeneral = 0, care = 0, pension = 0, oldPension = 0 } = {}, under23 = false) {
   for (const v of [general, oldGeneral, care, pension, oldPension]) {
     if (!Number.isFinite(v) || v < 0) throw new Error('生命保険料は0円以上で入れてください');
   }
   // 新旧の両方があるときは、新だけ・旧だけ・合計（新の限度まで）のうち、いちばん大きい額
   const both = (n, o, nf, of, cap) => Math.max(nf(n), of(o), Math.min(nf(n) + of(o), cap));
-  const incomeNew = under23 ? INCOME.child : INCOME.new;
-  const income = both(general, oldGeneral, incomeNew, INCOME.old, under23 ? 60000 : 40000)
-    + INCOME.new(care) + both(pension, oldPension, INCOME.new, INCOME.old, 40000);
-  const resident = both(general, oldGeneral, RESIDENT.new, RESIDENT.old, 28000)
-    + RESIDENT.new(care) + both(pension, oldPension, RESIDENT.new, RESIDENT.old, 28000);
-  return [Math.min(income, 120000), Math.min(resident, 70000)];
+  return {
+    general: [
+      both(general, oldGeneral, under23 ? INCOME.child : INCOME.new, INCOME.old, under23 ? 60000 : 40000),
+      both(general, oldGeneral, RESIDENT.new, RESIDENT.old, 28000),
+    ],
+    care: [INCOME.new(care), RESIDENT.new(care)],
+    pension: [both(pension, oldPension, INCOME.new, INCOME.old, 40000), both(pension, oldPension, RESIDENT.new, RESIDENT.old, 28000)],
+  };
+}
+
+/**
+ * 生命保険料控除。支払った保険料の年額（剰余金などを引いた額）から求める。
+ * general・care・pension は新契約（2012年以後）、oldGeneral・oldPension は旧契約。
+ * under23 は23歳未満の扶養親族がいるか（所得税の一般の生命保険料だけ限度が上がる）。[所得税, 住民税]
+ */
+export function seimeiKojo(paid = {}, under23 = false) {
+  const k = seimeiKubun(paid, under23), sum = (i) => k.general[i] + k.care[i] + k.pension[i];
+  return [Math.min(sum(0), 120000), Math.min(sum(1), 70000)];
 }

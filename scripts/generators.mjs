@@ -5,6 +5,7 @@ import { fiscalYear, gradeTable, entryGraduation } from '../assets/js/lib/gakune
 import { toWareki } from '../assets/js/lib/wareki.js';
 import { HOLIDAYS } from '../assets/js/lib/holidays.js';
 import { fromExcluded, fromIncluded, compareFood, RATES } from '../assets/js/lib/shohizei.js';
+import { seimeiKubun } from '../assets/js/lib/kojo.js';
 import { KENPO_RATES_R8, KAIGO_RATE, SHIENKIN_RATE } from '../assets/js/lib/tedori.js';
 import { discount, toBuai } from '../assets/js/lib/percent.js';
 import { JO_TYPES, joM2, convertArea } from '../assets/js/lib/menseki.js';
@@ -422,6 +423,10 @@ const mainGenerators = {
   'taisha-bmr-table': () => `<div class="table-wrap"><table><thead><tr><th>年齢</th><th>男性<br>基準値<br><span class="small">kcal/kg/日</span></th><th>男性の<br>基礎代謝量<br><span class="small">参照体重</span></th><th>女性<br>基準値<br><span class="small">kcal/kg/日</span></th><th>女性の<br>基礎代謝量<br><span class="small">参照体重</span></th></tr></thead><tbody>\n${AGE_GROUPS.map((g) => {
     const cell = ({ ref: [a, w] }) => `<td>${a.toFixed(1)}</td><td>${(Math.round((a * w) / 10) * 10).toLocaleString('ja-JP')}<br><span class="small">${w.toFixed(1)}kg</span></td>`;
     return `<tr><th>${g.label.replace('歳', '歳<wbr>')}</th>${cell(g.male)}${cell(g.female)}</tr>`;
+  }).join('\n')}\n</tbody></table></div>`,
+  'hokenryokojo-table': () => `<div class="table-wrap"><table><thead><tr><th>払った額</th><th>新<br>所得税</th><th>新<br>住民税</th><th>旧<br>所得税</th><th>旧<br>住民税</th></tr></thead><tbody>\n${[12000, 20000, 30000, 40000, 50000, 60000, 70000, 80000, 100000, 120000].map((v) => {
+    const a = seimeiKubun({ general: v }).general, b = seimeiKubun({ oldGeneral: v }).general;
+    return `<tr><th>${v / 10000}万円</th>${[...a, ...b].map((x) => `<td>${x.toLocaleString('ja-JP')}</td>`).join('')}</tr>`;
   }).join('\n')}\n</tbody></table></div>`,
   'build-year': () => String(buildYear()),
   'build-fy': () => String(fiscalYear(jstNow())),
