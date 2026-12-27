@@ -6,7 +6,7 @@ export const convert = (v, from) => {
   if (!(from in ML)) throw new Error('単位を選んでください');
   return Object.fromEntries(Object.entries(ML).map(([k, m]) => [k, v * ML[from] / m]));
 };
-const FRAC = { '½': '1/2', '⅓': '1/3', '⅔': '2/3', '¼': '1/4', '¾': '3/4' };
+const FRAC = { '½': '1/2', '⅓': '1/3', '⅔': '2/3', '¼': '1/4', '¾': '3/4', '⅛': '1/8' };
 const DEN = [[1, 4], [1, 3], [1, 2], [2, 3], [3, 4]];
 /** 大さじ・個などに使う、1/4・1/3・1/2・2/3・3/4 を使った書き方。差が 0.04 をこえるときは小数1けた。 */
 export function toFraction(x) {
@@ -27,12 +27,14 @@ const value = (s) => { const [a, b] = s.includes('と') ? s.split('と') : ['0',
 const NOT_AMOUNT = /^\s*(?:cm|mm|℃|度|分間|分(?!の)|秒|時間|W|%|種|人分|人前|人用|等分|つ割|つに|倍|号|番|回|日|年|層|段|[^\s\d(、,]{0,3}(?:入り|切り(?!身|落|干)))/;
 /** 全角の英数字・記号、分数の文字、桁区切り、「1 1/2」「1・1/2」「1カップ半」を、読み取れる形にそろえる。①などの番号は変えない。 */
 function tidy(line) {
-  return line.replace(/[½⅓⅔¼¾]/g, (c, i) => (/[0-9０-９]/.test(line[i - 1] ?? '') ? 'と' : '') + FRAC[c])
+  return line.replace(/[½⅓⅔¼¾⅛]/g, (c, i) => (/[0-9０-９]/.test(line[i - 1] ?? '') ? 'と' : '') + FRAC[c])
     .replace(/[！-］ａ-ｚ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0)).replace(/[\u3380-\u33ff]/g, (c) => c.normalize('NFKC'))
     .replaceAll('⁄', '/').replaceAll('°C', '℃')
     .replace(/\d{1,3}(?:,\d{3})+(?!\d)/g, (m) => m.replaceAll(',', ''))
     .replace(/(^|[^\d/.])(\d+)(?:\s+|\s*[・+&]\s*)(?=\d+\/\d)/g, '$1$2と')
-    .replace(/(^|[^\d/.])(\d+)(カップ|個|本|缶|枚|袋|玉|束|合|杯|片|丁|株|房)半(?!分)/g, '$1$2と1/2$3');
+    .replace(/(^|[^\d/.])(\d+)(カップ|個|本|缶|枚|袋|玉|束|合|杯|片|丁|株|房)半(?!分)/g, '$1$2と1/2$3')
+    .replace(/([大小]さじ\s*)(\d+)半(?!分)/g, '$1$2と1/2')
+    .replace(/(^|[\s　)）])半(個|本|丁|枚|束|玉|株|袋|缶|房|片|カップ|合)/g, '$11/2$2');
 }
 /**
  * 1行の分量を k 倍にする。「2〜3個」は両方。かっこの中（1個200g など）と、量ではない数は変えない。

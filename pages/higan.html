@@ -75,6 +75,7 @@ import { higan, doyo, zassetsu, check, FIXED_TO } from '{{base}}assets/js/lib/hi
 import { $, showError } from '{{base}}assets/js/ui.js';
 const root = $('#tool'), out = $('#out');
 const j = (t) => { const d = new Date(t); return `<span style="white-space:nowrap">${d.getUTCMonth() + 1}月${d.getUTCDate()}日（${'日月火水木金土'[d.getUTCDay()]}）</span>`; };
+const short = (t) => `<span style="white-space:nowrap">${new Date(t).getUTCMonth() + 1}/${new Date(t).getUTCDate()}（${'日月火水木金土'[new Date(t).getUTCDay()]}）</span>`;
 const md = (t) => `${new Date(t).getUTCMonth() + 1}月${new Date(t).getUTCDate()}日`;
 function run() {
   try {
@@ -86,7 +87,7 @@ function run() {
       head = `${y}年${j(t)}は <span class="big">${what}</span><div class="small">日の十二支は「${r.eto}」です。${r.doyo ? (r.mabi ? '間日なので、土いじりをしても差し支えないとされます。' : '土いじりを避ける習わしがある日です。') : ''}</div>`;
     }
     const D = doyo(y);
-    out.innerHTML = `${head}<div class="table-wrap text" style="margin-top:8px"><table><thead><tr><th>${y}年</th><th>期間</th><th>丑の日</th></tr></thead><tbody>${[s, a].map((h) => `<tr><th>${h.name}の彼岸</th><td>${j(h.from)}〜<br>${j(h.to)}</td><td></td></tr>`).join('')}${D.map((d) => `<tr><th>${d.name}の土用</th><td>${j(d.from)}〜<br>${j(d.to)}</td><td>${d.ushi.map(j).join('<br>')}</td></tr>`).join('')}</tbody></table></div><details><summary>間日と、八十八夜などの日付</summary><ul class="small">${D.map((d) => `<li>${d.name}の間日：${d.mabi.map(j).join('、')}</li>`).join('')}<li>${zassetsu(y).map((z) => `${z.name} ${j(z.at)}`).join('、')}</li></ul></details>${y > FIXED_TO ? '<p class="small">計算による見込みです。正式な日付は、前の年の2月に国立天文台が発表します。</p>' : ''}`;
+    out.innerHTML = `${head}<div class="table-wrap text" style="margin-top:8px"><table><thead><tr><th>${y}年</th><th>期間</th><th>丑の日</th></tr></thead><tbody>${[s, a].map((h) => `<tr><th>${h.name}の彼岸</th><td>${short(h.from)}〜 ${short(h.to)}</td><td></td></tr>`).join('')}${D.map((d) => `<tr><th>${d.name}の土用</th><td>${short(d.from)}〜 ${short(d.to)}</td><td>${d.ushi.map(short).join('<br>')}</td></tr>`).join('')}</tbody></table></div><details><summary>間日と、八十八夜などの日付</summary><ul class="small">${D.map((d) => `<li>${d.name}の間日：${d.mabi.map(j).join('、')}</li>`).join('')}<li>${zassetsu(y).map((z) => `${z.name} ${j(z.at)}`).join('、')}</li></ul></details>${y > FIXED_TO ? '<p class="small">計算による見込みです。正式な日付は、前の年の2月に国立天文台が発表します。</p>' : ''}`;
   } catch (e) { showError(out, e.message); }
 }
 $('#year').addEventListener('input', () => { $('#d').value = ''; });

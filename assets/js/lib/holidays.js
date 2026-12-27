@@ -143,11 +143,11 @@ export function parseClosedDays(text) {
   return items.map((item) => {
     const bad = () => new Error(`会社の休み「${item.slice(0, 30)}」が読み取れません。1行に「8/13」や「8/13〜8/16」のように入れてください`);
     // 「2027-06-01」「2027.6.1」は、先に「2027/6/1」にそろえる（範囲の「-」と区別するため）
-    const m = CLOSED.exec(item.replace(/(\d{4})[-.](\d{1,2})[-.](\d{1,2})/g, '$1/$2/$3'));
+    const m = CLOSED.exec(item.replace(/(\d{4})[-.](\d{1,2})[-.](\d{1,2})/g, '$1/$2/$3').replace(/([~〜\-–—−]|から)\s*翌年?\s*(?=\d)/, '$1'));
     if (!m) throw bad();
     const name = (m[8] ?? m[9] ?? m[10] ?? '').trim();
     // 名前の部分に日付が残っていたら、2つの日を続けて書いたものとみなして止める（黙って無視しない）
-    if (/\d\s*[/月]\s*\d/.test(name)) throw bad();
+    if (/\d\s*[/月]\s*\d/.test(name) || /^\d+日?(?:\s|$)/.test(name)) throw bad();
     const y1 = m[1] ? Number(m[1]) : null, m1 = Number(m[2]), d1 = Number(m[3]);
     const hasEnd = m[5] !== undefined || m[7] !== undefined;
     let y2 = m[4] ? Number(m[4]) : null;
