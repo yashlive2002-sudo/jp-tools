@@ -1,0 +1,112 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="month">月給</button>
+    <button type="button" role="tab" data-tab="avg">4〜6月の平均</button>
+    <button type="button" role="tab" data-tab="bonus">賞与</button>
+  </div>
+  <div class="row" data-panel="month"><label>月給（額面・残業代や通勤費こみ） <input type="number" id="pay" inputmode="decimal" min="0" step="any" value="300000" style="width:8em"> 円</label></div>
+  <div data-panel="avg">
+    <div class="row"><label>4月に払われた給料 <input type="number" id="m4" inputmode="decimal" min="0" step="any" value="300000" style="width:8em"> 円</label></div>
+    <div class="row"><label>5月 <input type="number" id="m5" inputmode="decimal" min="0" step="any" value="320000" style="width:8em"> 円</label></div>
+    <div class="row"><label>6月 <input type="number" id="m6" inputmode="decimal" min="0" step="any" value="340000" style="width:8em"> 円</label></div>
+    <p class="small">働いた日（支払基礎日数）が17日に足りない月は、0にすると平均から除きます。</p>
+  </div>
+  <div data-panel="bonus">
+    <div class="row"><label>賞与の額面（1回分） <input type="number" id="bonus" inputmode="decimal" min="0" step="any" value="500000" style="width:8em"> 円</label></div>
+    <div class="row"><label>この4月からすでに受け取った賞与の合計 <input type="number" id="prior" inputmode="decimal" min="0" step="any" value="0" style="width:8em"> 円</label></div>
+  </div>
+  <div class="row"><label>会社のある都道府県 <select id="pref"></select></label></div>
+  <div class="row"><label>年齢 <select id="age"></select></label></div>
+  <div class="row"><label>雇用保険の種類 <select id="koyo"><option value="general">一般の会社</option><option value="agri">農林水産・清酒製造</option><option value="construction">建設</option></select></label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>月給や賞与から、<strong>社会保険料の本人の負担と会社の負担</strong>を分けて計算します。協会けんぽの2026年度（令和8年度）の料率です。人を雇うときの費用の見積もりや、給与明細の確認に使えます。</p>
+
+<h2>月給別の早見表（東京都・39歳以下）</h2>
+<!--gen:shakaihoken-table-->
+
+<h2>会社と本人の負担の割合</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>種類</th><th>本人</th><th>会社</th></tr></thead>
+  <tbody>
+    <tr><th>健康保険（東京都）</th><td>4.925%</td><td>4.925%</td></tr>
+    <tr><th>介護保険（40〜64歳）</th><td>0.81%</td><td>0.81%</td></tr>
+    <tr><th>子ども・子育て支援金</th><td>0.115%</td><td>0.115%</td></tr>
+    <tr><th>厚生年金（69歳まで）</th><td>9.15%</td><td>9.15%</td></tr>
+    <tr><th>子ども・子育て拠出金</th><td>なし</td><td>0.36%</td></tr>
+    <tr><th>雇用保険（一般）</th><td>0.5%</td><td>0.85%</td></tr>
+  </tbody>
+</table></div>
+<p>会社の負担は、本人から引く額とだいたい同じで、少し多くなります。月給30万円なら、会社が払うのは<strong>給料と合わせて約34万6千円</strong>です（東京都・39歳以下）。このほかに、全額を会社が払う労災保険料がかかります。率は仕事の種類ごとに違うので、この計算には入れていません。</p>
+
+<h2>標準報酬月額とは？いつ決まる？</h2>
+<p>月給を区切りのよい額に当てはめたものです。例えば月給29万円以上31万円未満なら30万円になります。健康保険は50段階、厚生年金は32段階（8万8千円〜65万円）です。次のときに決まります。</p>
+<div class="table-wrap text"><table>
+  <thead><tr><th>いつ</th><th>決め方</th></tr></thead>
+  <tbody>
+    <tr><th>入社したとき</th><td>これから受ける給料の見込み（残業代の見込みもふくむ）</td></tr>
+    <tr><th>毎年9月（定時決定）</th><td><strong>4月・5月・6月に払われた給料の平均</strong>。9月分から次の年の8月分まで使う</td></tr>
+    <tr><th>給料が大きく変わったとき（随時改定）</th><td>基本給や手当が変わり、その月から3か月の平均で<strong>2等級以上</strong>の差が出たとき。4か月目から変わる</td></tr>
+  </tbody>
+</table></div>
+
+<h3>4〜6月に残業すると保険料が上がる？</h3>
+<p>4〜6月に払われた給料には残業代も入るので、平均が次の区切りを超えると、9月から保険料が上がります。月給30万円の人が31万円以上になると、本人の負担は1か月あたり約2,900円増えます（東京都・39歳以下）。ただし、払った厚生年金の分だけ将来の年金が増え、病気で休んだときの<a href="{{base}}shobyo/">傷病手当金</a>なども増えるので、損とは限りません。毎年この時期だけ忙しい仕事なら、本人の同意のもとで1年間の平均で決めてもらえる場合があります。</p>
+
+<h2>賞与の社会保険料</h2>
+<ul>
+  <li>健康保険と厚生年金は、賞与の1,000円未満を切り捨てた額に、月給と同じ率を掛けます</li>
+  <li><strong>上限</strong>：健康保険は1年（4月〜翌年3月）の合計で573万円、厚生年金は1か月150万円までです</li>
+  <li>雇用保険に上限はなく、額面そのままに率を掛けます</li>
+  <li>所得税を引いたあとの額は、<a href="{{base}}shoyo/">ボーナスの手取り計算</a>で確かめられます</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>通勤手当も社会保険料の計算に入りますか？</dt>
+  <dd>入ります。所得税がかからない通勤手当も、社会保険では給料に含めます。6か月分の定期代は、6で割って1か月分にします。</dd>
+  <dt>会社の負担がない人はいますか？</dt>
+  <dd>会社の社会保険に入らないパートの人などには、健康保険と厚生年金の会社の負担がありません。何時間働くと入ることになるかは<a href="{{base}}kabe/">年収の壁の判定</a>で確かめられます。</dd>
+  <dt>健康保険組合の会社でも使えますか？</dt>
+  <dd>厚生年金と雇用保険は同じです。健康保険と介護保険の率は組合ごとに違い、会社が多めに負担する組合もあります。本人の分だけなら、<a href="{{base}}tedori/">給料の手取り計算</a>で組合の率を入れて計算できます。</dd>
+  <dt>厚生年金の上限はこれから上がりますか？</dt>
+  <dd>標準報酬月額の上限は、今の65万円から、2027年9月に68万円、2028年9月に71万円、2029年9月に75万円へ上がります。月給が66万5千円以上の人が対象で、それより少ない人は変わりません。</dd>
+  <dt>1円の差が出るのはなぜですか？</dt>
+  <dd>本人の分は、50銭以下を切り捨て、50銭を超えたら切り上げます。会社は全員分をまとめて納めるので、1人ずつ計算した額の合計とは少しずれます。このツールの会社の額は、1人だけの場合の額です。</dd>
+</dl>
+<p class="small">出典（2026年12月に確認）：協会けんぽ <a href="https://www.kyoukaikenpo.or.jp/about/business/insurance_rate/premium_prefectures/r08" rel="noopener">令和8年度の保険料額表</a> ・ 日本年金機構 <a href="https://www.nenkin.go.jp/service/kounen/hokenryo/hoshu/20121017.html" rel="noopener">定時決定（算定基礎届）</a>、<a href="https://www.nenkin.go.jp/service/kounen/hokenryo/hoshu/20150515-02.html" rel="noopener">随時改定（月額変更届）</a> ・ 厚生労働省 <a href="https://www.mhlw.go.jp/content/001692566.pdf" rel="noopener">令和8年度の雇用保険料率</a>、<a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000147284_00024.html" rel="noopener">標準報酬月額の上限の引上げ</a>。目安の計算です。</p>
+
+<script type="module">
+import { monthly, bonus, average, AGES } from '{{base}}assets/js/lib/shakaihoken.js';
+import { KENPO_RATES_R8 } from '{{base}}assets/js/lib/tedori.js';
+import { $, num, yen, tabs, showError } from '{{base}}assets/js/ui.js';
+const root = $('#tool'), out = $('#out'), v = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
+$('#pref').innerHTML = Object.keys(KENPO_RATES_R8).map((p) => `<option${p === '東京都' ? ' selected' : ''}>${p}</option>`).join('');
+$('#age').innerHTML = Object.entries(AGES).map(([k, t]) => `<option value="${k}">${t}</option>`).join('');
+const NAME = { kenko: '健康保険', shien: '子育て支援金', nenkin: '厚生年金', kyoshutsu: '子育て拠出金', koyo: '雇用保険' };
+let mode = 'month';
+function run() {
+  try {
+    const c = { pref: $('#pref').value, age: $('#age').value, koyo: $('#koyo').value }, b = mode === 'bonus';
+    const a = mode === 'avg' ? average([v('#m4'), v('#m5'), v('#m6')]) : v('#pay'), r = b ? bonus({ amount: v('#bonus'), prior: v('#prior'), ...c }) : monthly({ pay: a, ...c });
+    const y = (n) => n.toLocaleString('ja-JP');
+    const table = `<div class="table-wrap" style="margin-top:8px"><table><thead><tr><th>円</th><th>本人</th><th>会社</th></tr></thead><tbody>${r.list.map((x) => `<tr><th>${NAME[x.key]}${x.key === 'kenko' && r.kaigo ? '<br><span class="small">（介護こみ）</span>' : ''}</th><td>${y(x.self)}</td><td>${y(x.company)}</td></tr>`).join('')}<tr><th>合計</th><td><strong>${y(r.self)}</strong></td><td><strong>${y(r.company)}</strong></td></tr></tbody></table></div>`;
+    let head, note;
+    if (b) {
+      head = `賞与の社会保険料：本人の負担は <span class="big">${yen(r.self)}</span><div>会社の負担 <strong>${yen(r.company)}</strong>（賞与と合わせて${yen(r.amount + r.company)}）</div>`;
+      note = `計算のもと：健康保険 ${yen(r.kenpo)}、厚生年金 ${yen(r.nenkin)}${r.kenpo < Math.floor(r.amount / 1000) * 1000 || r.nenkin < Math.floor(r.amount / 1000) * 1000 ? '（上限を反映）' : ''}、雇用保険 ${yen(r.amount)}。`;
+    } else {
+      head = mode === 'avg' ? `4〜6月の平均は${yen(a)}。9月からの標準報酬月額は <span class="big">${yen(r.kenpo.standard)}</span><div>本人の負担 <strong>${yen(r.self)}</strong>、会社の負担 <strong>${yen(r.company)}</strong>（1か月）</div>`
+        : `本人の負担は1か月 <span class="big">${yen(r.self)}</span><div>会社の負担 <strong>${yen(r.company)}</strong>（給料と合わせて${yen(r.pay + r.company)}）</div>`;
+      const s = r.kenpo.standard === r.nenkin.standard || c.age === '70over' ? `標準報酬月額 ${yen(r.kenpo.standard)}（健康保険${r.kenpo.grade}等級${c.age === '70over' ? '' : `・厚生年金${r.nenkin.grade}等級`}）` : `標準報酬月額は、健康保険 ${yen(r.kenpo.standard)}（${r.kenpo.grade}等級）、厚生年金 ${yen(r.nenkin.standard)}（${r.nenkin.grade}等級）`;
+      note = `${s}。${r.to ? `月給${y(r.from)}円以上${y(r.to)}円未満なら、同じ等級です（次の等級まで、あと${yen(r.to - a)}）。` : 'いちばん上の等級です。'}`;
+    }
+    out.innerHTML = `${head}${table}<p class="small" style="margin:8px 0 0">${note}</p>`;
+  } catch (e) { showError(out, e.message); }
+}
+tabs(root);
+root.querySelectorAll('[data-tab]').forEach((x) => x.addEventListener('click', () => { mode = x.dataset.tab; run(); }));
+root.addEventListener('input', run);
+run();
+</script>
