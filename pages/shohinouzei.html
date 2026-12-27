@@ -1,0 +1,99 @@
+<section class="tool" id="tool">
+  <div class="row"><label>いつの分 <select id="year"><option value="2026">2026年分（2027年3月に申告）</option><option value="2027">2027年分（2028年3月に申告）</option></select></label></div>
+  <div class="row"><label>1年の売上（税込） <input type="number" id="sales" inputmode="decimal" min="0" step="any" value="550" style="width:7em"> 万円</label></div>
+  <div class="row"><label>業種 <select id="kind" style="max-width:100%"><option value="1">卸売業</option><option value="2">小売業</option><option value="3">製造業・建設業など</option><option value="4">飲食店業など</option><option value="5" selected>サービス業・フリーランスなど</option><option value="6">不動産業</option></select></label></div>
+  <div class="row"><label>消費税がかかる経費・仕入れ（税込） <input type="number" id="buys" inputmode="decimal" min="0" step="any" value="110" style="width:7em"> 万円</label></div>
+  <div class="row"><label>2年前の売上 <select id="base"><option value="low">1,000万円以下</option><option value="mid">1,000万円超〜5,000万円</option><option value="high">5,000万円超</option></select></label></div>
+  <details id="food"><summary>軽減税率8%の売上・仕入れがある</summary>
+    <div class="row"><label>上の売上のうち8%の分 <input type="number" id="sales8" inputmode="decimal" min="0" step="any" value="0" style="width:6em"> 万円</label></div>
+    <div class="row"><label>上の経費のうち8%の分 <input type="number" id="buys8" inputmode="decimal" min="0" step="any" value="0" style="width:6em"> 万円</label></div>
+  </details>
+  <p class="small">インボイスの登録をした年は、登録した日からあとの売上と経費だけを入れます。給料・保険料・税金は、消費税がかからないので経費に入れません。</p>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>インボイスの登録などで消費税を納める<strong>個人事業主・フリーランス</strong>が、いくら納めるかを計算します。<strong>2割特例・3割特例・簡易課税・一般課税</strong>を並べて、いちばん少ない方法がわかります。</p>
+
+<h2>2027年分から「2割」が「3割」に変わります</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th>いつの分</th><th>使える特例</th><th>納める額</th></tr></thead>
+  <tbody>
+    <tr><th style="white-space:nowrap">2026年分まで</th><td>2割特例</td><td>売上の消費税の20%</td></tr>
+    <tr><th style="white-space:nowrap">2027・2028年分</th><td>3割特例（個人だけ）</td><td>売上の消費税の30%</td></tr>
+    <tr><th style="white-space:nowrap">2029年分から</th><td>なし</td><td>簡易課税か一般課税</td></tr>
+  </tbody>
+</table></div>
+<p>どちらも、インボイスの登録をしたために消費税を納めることになった人のための特例です。届け出はいりません。申告書に、特例を使うと書きます。経費の消費税を集計する必要もありません。</p>
+
+<h2>売上別の早見表（10%の売上だけの場合）</h2>
+<!--gen:shohinouzei-table-->
+
+<h2>4つの方法のちがい</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th>方法</th><th>納める額</th><th>使える人</th></tr></thead>
+  <tbody>
+    <tr><th style="white-space:nowrap">2割特例<br>3割特例</th><td>売上の消費税の20%か30%</td><td>インボイスの登録で納めることになり、2年前の課税売上が1,000万円以下の人</td></tr>
+    <tr><th style="white-space:nowrap">簡易課税</th><td>業種ごとに、売上の消費税の10〜60%</td><td>届け出をした、2年前の課税売上が5,000万円以下の人</td></tr>
+    <tr><th style="white-space:nowrap">一般課税</th><td>売上の消費税 − 経費の消費税</td><td>だれでも。多く払いすぎた分は戻る</td></tr>
+  </tbody>
+</table></div>
+
+<h2>簡易課税の業種と割合</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th>業種</th><th>みなし仕入率</th><th>納める割合</th></tr></thead>
+  <tbody>
+    <tr><th>第1種：卸売業</th><td>90%</td><td>10%</td></tr>
+    <tr><th>第2種：小売業、食べ物を作る農林漁業</th><td>80%</td><td>20%</td></tr>
+    <tr><th>第3種：製造業、建設業など</th><td>70%</td><td>30%</td></tr>
+    <tr><th>第4種：飲食店業、材料をもらって加工する仕事など</th><td>60%</td><td>40%</td></tr>
+    <tr><th>第5種：サービス業、運輸通信業、金融・保険業</th><td>50%</td><td>50%</td></tr>
+    <tr><th>第6種：不動産業</th><td>40%</td><td>60%</td></tr>
+  </tbody>
+</table></div>
+<p>3割特例の年は、<strong>卸売業と小売業なら、簡易課税のほうが少なくなります</strong>。業種は、仕事の中身ごとに決まります。迷うときは、国税庁のページか税務署で確かめてください。2つ以上の業種があるときは、この計算では出せません。</p>
+
+<h2>簡易課税の届け出はいつまで？</h2>
+<ul>
+  <li>原則：使いたい年が<strong>始まる前の日（12月31日）まで</strong></li>
+  <li>前の年に2割特例・3割特例を使った人：<strong>使いたい年の申告の期限まで</strong>でよい。2026年分に2割特例を使った人が2027年分を簡易課税にするなら、2028年3月31日までです</li>
+  <li>一度選ぶと、原則2年間は続けます。大きな買い物で税金が戻るはずの年も、簡易課税では戻りません</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>インボイスの登録をしていなければ、納めなくてよいですか？</dt>
+  <dd>2年前の課税売上が1,000万円以下なら、ふつうは納めません。ただし、前の年の1〜6月の課税売上が1,000万円を超えたときなど、納める場合があります。</dd>
+  <dt>経費が少ないフリーランスは、どれが得ですか？</dt>
+  <dd>サービス業なら、経費が売上の8割より少ないとき2割特例、7割より少ないとき3割特例が得になるのがふつうです。経費は、消費税がかかるものだけで比べます。</dd>
+  <dt>特例を使えないのは、どんなときですか？</dt>
+  <dd>2年前か、前の年の1〜6月の課税売上が1,000万円を超えた年、課税期間を1か月や3か月に短くしている年などです。一般課税の年に1,000万円以上の資産を買った場合なども、しばらく使えません。</dd>
+  <dt>インボイスのない相手から買った分は？</dt>
+  <dd>一般課税では、消費税の一部しか引けません。引ける割合は買った時期で変わるので、この計算には入れていません。その分を除いた額を、経費に入れてください。2割・3割特例と簡易課税には関係ありません。</dd>
+  <dt>申告と納める期限は？</dt>
+  <dd>個人事業主は、翌年の<strong>3月31日</strong>です。所得税（3月15日）とは別の申告書を出します。国の分の消費税が1年で48万円を超えると、次の年は途中でも納めます（中間申告）。</dd>
+  <dt>食料品を売っている人は、2027年分も計算できますか？</dt>
+  <dd>この計算ではできません。2027年4月から食料品の税率が1%に下がり、簡易課税にも特別な計算が設けられるためです。国税庁の「消費税率引下げ特設サイト」を見てください。</dd>
+</dl>
+<p>所得税と住民税は<a href="{{base}}jigyo/">個人事業主の税金・手取り</a>で、請求書の消費税は<a href="{{base}}seikyusho/">請求書の作成</a>で計算できます。</p>
+<p class="small">出典（2026年12月に確認）：国税庁 <a href="https://www.nta.go.jp/publication/pamph/pdf/0023008-043.pdf" rel="noopener">2割特例用の確定申告の手引き（令和8年11月版）</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/invoice-review/index.htm" rel="noopener">令和8年度税制改正特集（3割特例）</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shohi/6351.htm" rel="noopener">No.6351</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shohi/6505.htm" rel="noopener">No.6505</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shohi/6509.htm" rel="noopener">No.6509</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shohi/6609.htm" rel="noopener">No.6609</a>。売上と経費の合計から割り戻す計算です。値引き・返品・貸し倒れは入れていません。</p>
+
+<script type="module">
+import { shohinouzei } from '{{base}}assets/js/lib/shohinouzei.js';
+import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out'), man = (s) => ($(s).value.trim() === '' ? 0 : Math.round(num($(s).value) * 10000));
+const money = (n) => (n < 0 ? `${yen(-n)}戻る` : yen(n));
+function run() {
+  try {
+    const year = Number($('#year').value), y27 = year === 2027; $('#food').hidden = y27;
+    const s8 = y27 ? 0 : man('#sales8'), b8 = y27 ? 0 : man('#buys8'), s = man('#sales'), b = man('#buys');
+    if (s8 > s) throw new Error('8%の売上は、1年の売上までの額で入れてください');
+    if (b8 > b) throw new Error('8%の経費は、経費の合計までの額で入れてください');
+    const r = shohinouzei({ year, sales: [s - s8, s8], buys: [b - b8, b8], kind: Number($('#kind').value), base: $('#base').value }), names = r.best.map((x) => x.name).join('・');
+    out.innerHTML = `いちばん少ないのは <strong>${names}</strong>${r.best.length > 1 ? '（同じ額）' : ''}<br><span class="big">${r.min < 0 ? '' : '約'}${money(r.min)}</span>
+      <div class="table-wrap" style="margin-top:8px"><table><thead><tr><th>方法</th><th>納める消費税</th></tr></thead><tbody>${r.rows.map((x) => `<tr><th>${x.name}</th><td>${x.ok ? money(x.sum) : '使えない'}</td></tr>`).join('')}</tbody></table></div>
+      <p class="small" style="margin:8px 0 0">${y27 ? '2027年分は、10%の売上と経費だけの計算です。' : ''}${r.rows[1].ok ? '簡易課税は、届け出をした人だけが使えます。' : ''}${r.rows[0].ok ? `${r.rows[0].name}は、インボイスの登録で納めることになった人が対象です。` : ''}</p>`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+run();
+</script>
