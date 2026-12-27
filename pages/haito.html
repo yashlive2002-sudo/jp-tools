@@ -1,0 +1,119 @@
+<section class="tool" id="tool">
+  <div class="row"><label>1年間の配当の合計（税金が引かれる前） <input type="number" id="div" inputmode="numeric" value="100000" min="0" step="any" style="width:8em"> 円</label></div>
+  <div class="row"><label>配当の種類 <select id="kind"><option value="stock">国内の株・国内株のETF</option><option value="reit">J-REIT（配当控除なし）</option></select></label></div>
+  <div class="tabs" role="tablist"><button type="button" role="tab" data-tab="income">年収で目安</button><button type="button" role="tab" data-tab="slip">源泉徴収票で計算</button></div>
+  <div data-panel="income">
+    <div class="row"><label>給与の年収（額面） <input type="number" id="man" inputmode="decimal" value="500" min="100" max="2000" step="any" style="width:6em"> 万円</label></div>
+    <div class="row"><label>年齢 <select id="age">
+      <option value="under40">39歳以下</option>
+      <option value="40to64">40〜64歳</option>
+      <option value="65to69">65〜69歳</option>
+    </select></label></div>
+    <p class="small">独身・扶養なしの会社員として計算します。扶養する家族がいる人や、生命保険料控除などがある人は「源泉徴収票で計算」を使ってください。</p>
+  </div>
+  <div data-panel="slip">
+    <p class="small">源泉徴収票の金額をそのまま入れてください。</p>
+    <div class="row"><label>給与所得控除後の金額（調整控除後） <input type="number" id="after" inputmode="numeric" placeholder="例 3560000" min="0" step="any" style="width:8em"> 円</label></div>
+    <div class="row"><label>所得控除の額の合計額 <input type="number" id="kojo" inputmode="numeric" placeholder="例 1760000" min="0" step="any" style="width:8em"> 円</label></div>
+  </div>
+  <details>
+    <summary>株で損をした（今年の譲渡損失・繰り越した損失がある）</summary>
+    <div class="row"><label>上場株式の損失の額 <input type="number" id="loss" inputmode="numeric" placeholder="0" min="0" step="any" style="width:8em"> 円</label></div>
+  </details>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>上場株式の配当は、受け取るときに<strong>20.315%</strong>（所得税15.315%＋住民税5%）の税金が引かれていて、何もしなくても手続きは終わりです。ただし確定申告で<strong>総合課税</strong>や<strong>申告分離課税</strong>を選ぶと、税金が戻ることがあります。このページは3つの方法の税金を比べます。2026年（令和8年）分の計算です。</p>
+
+<h2>3つの方法の違い</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>方法</th><th>税金の計算</th><th>向いている人</th></tr></thead>
+<tbody>
+<tr><th>申告しない</th><td>引かれた20.315%で終わり</td><td>課税所得が695万円を超える人、手間をかけたくない人</td></tr>
+<tr><th>総合課税</th><td>給料などと合算。<strong>配当控除</strong>がある</td><td>課税所得が695万円以下の人</td></tr>
+<tr><th>申告分離課税</th><td>ほかの所得と分けて20.315%。<strong>株の損失と差し引ける</strong>。配当控除はない</td><td>株の売却で損がある人</td></tr>
+</tbody></table></div>
+<p>申告するときは、申告する上場株式の配当の<strong>全部</strong>を、総合課税か申告分離課税のどちらか一方にそろえます。確定申告で選んだ方法（申告しないことを含む）は、<strong>あとから修正申告や更正の請求で変えられません</strong>。</p>
+
+<h2>課税所得ごとの、総合課税を選んだときの税率</h2>
+<!--gen:haito-table-->
+<p class="small">配当の額に対する税金の率の目安です。マイナスは、配当控除が余って給料の所得税まで減ることを表します。「課税所得」は、収入ではなく、所得控除を引いたあとの金額（配当を足したあと）です。申告しない場合は、どの段階でも20.315%です。</p>
+<p>表の「合計」が20.315%より低い段階（<strong>課税所得695万円以下</strong>）なら、総合課税を選ぶと税金が戻ります。695万円を超えると、申告しないほうが安くなります。ただし、下の「基礎控除が変わる境目」をまたぐ人は、695万円以下でも申告しないほうがよいことがあります。</p>
+
+<h2>申告する前に確かめること</h2>
+<ul>
+  <li><strong>扶養に入っている人</strong>（専業主婦・学生・親など）は、配当を申告すると所得に数えられ、合計所得が62万円を超えると家族の扶養控除の対象から外れます（学生本人の勤労学生控除は89万円）</li>
+  <li><strong>国民健康保険・後期高齢者医療・介護保険</strong>の保険料や、病院の窓口の負担割合は、申告した配当を含めた所得で決まることがあります。自営業の人や年金生活の人は、税金が戻っても保険料の増え方のほうが大きくなることがあります。会社の健康保険と厚生年金の保険料は給料で決まります</li>
+  <li>住民税は、<strong>所得税と同じ方法</strong>になります（2024年度から）。住民税だけ「申告しない」にすることはできません</li>
+  <li><strong>基礎控除が変わる境目</strong>（合計所得489万円、655万円）をまたぐと、総合課税でも分離課税でも所得税が大きく増えます。このページの計算はこれも含めています</li>
+</ul>
+
+<h2>申告の期限と持ち物</h2>
+<ul>
+  <li>2026年分の確定申告は<strong>2027年2月16日（火）〜3月15日（月）</strong>です。税金が戻るだけの申告（還付申告）は、<strong>2027年1月1日から5年間</strong>出せます</li>
+  <li>用意するのは、証券会社の<strong>年間取引報告書</strong>（または配当の支払通知書）と、給与の源泉徴収票です</li>
+  <li>源泉徴収ありの特定口座は、<strong>口座ごと</strong>に申告するかしないかを選びます</li>
+</ul>
+
+<h2>この計算で扱わないもの</h2>
+<ul>
+  <li>投資信託の分配金（配当控除の率が違います）、外国の株の配当（配当控除がなく、外国税額控除の計算が必要です）</li>
+  <li>会社の株の3%以上を持つ人（大口株主等）と、上場していない会社の配当</li>
+  <li>NISA口座の配当は、株式数比例配分方式で受け取れば税金がかからないので、申告しません。NISA口座の損失は差し引けません</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>配当が少しでも、申告したほうが得ですか？</dt>
+  <dd>戻る額は配当が少ないと小さくなります。上の計算で戻る額を見て、手間と、扶養や保険料への影響を比べて決めてください。</dd>
+  <dt>株の売却益は総合課税にできますか？</dt>
+  <dd>できません。総合課税を選べるのは配当です。売却益は20.315%の分離課税です（<a href="{{base}}kabu/">株・投資信託の税金</a>）。</dd>
+  <dt>株の損失があるときは？</dt>
+  <dd>申告分離課税を選ぶと、配当から損失を差し引けます。引ききれない損失は、確定申告をすれば翌年から3年間繰り越せます。</dd>
+  <dt>入力した金額はどこかに送られますか？</dt>
+  <dd>いいえ。計算はお使いのブラウザの中だけで行います。</dd>
+</dl>
+
+<h2>計算の前提と出典</h2>
+<p class="small">所得税は復興特別所得税などを含み、年税額の100円未満を切り捨てて差を出します。住民税は標準の税率（所得割10%）の目安で、ほかの控除は所得税の控除の合計から基礎控除の差を直して見積もっています。住宅ローン控除、ふるさと納税の上限の変化は考えていません。2027年分からは防衛特別所得税が加わりますが、復興特別所得税が下がるので合計の率は変わりません。</p>
+<ul class="small">
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1250.htm" rel="noopener">No.1250 配当控除</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1330.htm" rel="noopener">No.1330 配当金を受け取ったとき</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1331.htm" rel="noopener">No.1331 申告分離課税</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1474.htm" rel="noopener">No.1474 損益通算と繰越控除</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1535.htm" rel="noopener">No.1535 NISA</a></li>
+  <li>西宮市 <a href="https://www.nishi.or.jp/kurashi/shizei/kojinshiminzei/kisotishiki/zeigakumenjo.html" rel="noopener">税額控除</a>、<a href="https://www.nishi.or.jp/kurashi/shizei/kojinshiminzei/kisotishiki/bunrikazei.html" rel="noopener">分離課税</a>、<a href="https://www.nishi.or.jp/kurashi/shizei/kojinshiminzei/zeisei/R6_Kaisei.html" rel="noopener">令和6年度の主な改正点</a></li>
+</ul>
+<p class="small">2026年12月確認。住民税は市区町村で違うことがあります。投資をすすめるものではありません。</p>
+
+<script type="module">
+import { haito } from '{{base}}assets/js/lib/haito.js';
+import { calcNenshu } from '{{base}}assets/js/lib/nenshu.js';
+import { $, num, yen, showError, tabs } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+let mode = 'income';
+const opt = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
+function other() {
+  if (mode === 'income') {
+    const r = calcNenshu({ income: Math.round(num($('#man').value) * 10000), pref: '東京都', age: $('#age').value });
+    return { shotoku: r.shotoku, kojo: r.shakai + r.kiso };
+  }
+  const shotoku = num($('#after').value), kojo = num($('#kojo').value);
+  if (!(shotoku >= 0 && kojo >= 0)) throw new Error('源泉徴収票の2つの金額を入れてください');
+  return { shotoku, kojo };
+}
+const NAMES = { none: '申告しない', sogo: '総合課税', bunri: '分離課税' };
+function run() {
+  try {
+    if ($('#div').value.trim() === '') throw new Error('配当の額を入れてください');
+    const r = haito({ div: num($('#div').value), ...other(), loss: opt('#loss'), noCredit: $('#kind').value === 'reit' });
+    const money = (n) => (n < 0 ? `−${yen(-n)}` : yen(n));
+    const rows = ['none', 'sogo', 'bunri'].map((k) => `<tr><th style="white-space:nowrap">${NAMES[k]}${k === r.best ? '<br><span class="small">おすすめ</span>' : ''}</th><td>${money(r[k].total)}</td><td>${r[k].refund > 0 ? `${yen(r[k].refund)}戻る` : r[k].refund < 0 ? `${yen(-r[k].refund)}払う` : 'なし'}</td></tr>`).join('');
+    const gain = r.none.total - r[r.best].total;
+    const head = r.best === 'none' ? '<span class="big">申告しないのがおすすめ</span>' : `<span class="big">${NAMES[r.best]}で約${yen(gain)}お得</span>`;
+    out.innerHTML = `${head}<div class="table-wrap" style="margin-top:8px"><table><thead><tr><th>方法</th><th>配当の分の税金</th><th>申告すると</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <p class="small">先に引かれた税金は${yen(r.withheld.total)}です。「配当の分の税金」は、配当を足して増える所得税と住民税の合計です。住民税の戻りは、市区町村から通知されます。${r.best === 'none' ? '' : '扶養や保険料への影響は下の説明を確かめてください。'}</p>`;
+  } catch (e) { showError(out, e.message); }
+}
+tabs($('#tool'));
+$('#tool').querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.tab; run(); }));
+$('#tool').addEventListener('input', run);
+$('#tool').addEventListener('change', run);
+run();
+</script>

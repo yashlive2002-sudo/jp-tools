@@ -6,6 +6,7 @@ import { toWareki } from '../assets/js/lib/wareki.js';
 import { HOLIDAYS } from '../assets/js/lib/holidays.js';
 import { fromExcluded, fromIncluded, compareFood, RATES } from '../assets/js/lib/shohizei.js';
 import { seimeiKubun } from '../assets/js/lib/kojo.js';
+import { RATE_TABLE } from '../assets/js/lib/haito.js';
 import { kinrogakusei } from '../assets/js/lib/kinrogakusei.js';
 import { SHOGAI, SINGLE, kazokukojo } from '../assets/js/lib/kazokukojo.js';
 import { FUYO } from '../assets/js/lib/nenshu.js';
@@ -71,6 +72,10 @@ const eerTable = (sex) => `<div class="table-wrap"><table><thead><tr><th>年齢<
   `<tr><th>${g.label}</th>${g[sex].eer.map((v) => `<td>${v === null ? '—' : v.toLocaleString('ja-JP')}</td>`).join('')}</tr>`).join('\n')}\n</tbody></table></div>`;
 
 const mainGenerators = {
+  'haito-table': () => {
+    const r = (n) => `${n < 0 ? '−' : ''}${Math.abs(n)}%`;
+    return `<div class="table-wrap"><table><thead><tr><th>課税所得</th><th>所得税</th><th>住民税</th><th>合計</th></tr></thead><tbody>\n${RATE_TABLE.map((x) => `<tr><th>${x.label}</th><td>${r(x.shotoku)}</td><td>${r(x.jumin)}</td><td>${r(x.total)}</td></tr>`).join('\n')}\n</tbody></table></div>`;
+  },
   'nenkin-table': () => `<div class="table-wrap"><table><thead><tr><th>受け取り<br>始める年齢</th><th>増減率</th><th>基礎年金<br>満額の月額</th><th>65歳開始と<br>総額が並ぶ年齢</th></tr></thead><tbody>\n${Array.from({ length: 16 }, (_, i) => {
     const m = (i - 5) * 12, p = adjustPermille(m), be = breakevenAge(m);
     return `<tr><th>${60 + i}歳</th><td>${m ? rateText(p) : '—'}</td><td>${Math.floor(adjusted(KISO_FULL_R8, p) / 12).toLocaleString('ja-JP')}円</td><td>${be ? ageText(be) : '—'}</td></tr>`;

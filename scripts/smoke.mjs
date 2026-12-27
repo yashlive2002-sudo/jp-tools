@@ -522,6 +522,8 @@ const scenarios = {
   'kokunen#tsuino': async (pg) => { await pg.click('[data-tab="tsuino"]'); return '年金が1年に 21,183円 増える'; },
   'kokunen#fuka': async (pg) => { await pg.click('[data-tab="fuka"]'); return '年金が1年に 24,000円 増える'; },
   kabu: async () => '税金 20,315円',
+  haito: async () => '総合課税で約',
+  'haito#slip': async (pg) => { await pg.click('[data-tab="slip"]'); await pg.fill('#after', '8620000'); await pg.fill('#kojo', '620000'); return '申告しないのがおすすめ'; },
   'kabu#target': async (pg) => { await pg.click('[data-tab="target"]'); return '3,255円 以上で売る'; },
   'kabu#avg': async (pg) => { await pg.click('[data-tab="avg"]'); return '平均 1,750円'; },
   entai: async (pg) => { await pg.fill('#tax', '1000000'); await pg.fill('#paid', '2026-07-16'); return '延滞税 約19,800円'; },

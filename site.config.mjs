@@ -29,6 +29,7 @@ export const categories = [
 // 書いていないツールは、同じカテゴリから自動で選ばれる。
 // トップページの検索にだけ使う言葉（題名や説明にない言い方）。ツールを足したら必ず書く。
 export const keywords = {
+  haito: '配当 配当金 株の配当 配当控除 総合課税 申告分離 申告不要 確定申告 還付 損益通算 株主 J-REIT 分配金',
   kinrogakusei: '学生 バイト アルバイト 大学生 高校生 専門学校生 163万 150万 130万 103万 学生の壁 年末調整 扶養控除等申告書 住民税 親の扶養',
   touki: '登録免許税 登記 登記費用 所有権移転 保存登記 抵当権 設定 抹消 相続登記 名義変更 司法書士 住宅用家屋証明書 不動産 土地 家 マイホーム 諸費用 贈与',
   gyoji: '七五三 お宮参り お食い初め 百日祝い 100日 お七夜 初節句 ひな祭り 端午の節句 ハーフバースデー 赤ちゃん 子ども 行事 誕生日 数え年 入学 命名',
@@ -345,7 +346,8 @@ export const related = {
   alcohol: ['undo', 'taisha', 'bmi', 'percent', 'suimin', 'ketsuatsu'],
   hayasa: ['jikan', 'undo', 'hosu', 'nenpi', 'timer', 'jisa', 'tsushin'],
   kokunen: ['ideco', 'nenkingaku', 'ninikeizoku', 'shogai', 'nenkin', 'jigyo', 'shitsugyo', 'kokuho'],
-  kabu: ['angoshisan', 'gold', 'shinkoku', 'tsumitate', 'zoyo', 'iryohi', 'entai', 'risoku'],
+  haito: ['kabu', 'shinkoku', 'shotokuzei', 'juminzei', 'iryohi', 'kokuho'],
+  kabu: ['haito', 'angoshisan', 'gold', 'shinkoku', 'tsumitate', 'zoyo', 'iryohi', 'entai', 'risoku'],
   entai: ['yoteinozei', 'jigyo', 'sozoku', 'zoyo', 'days'],
   jigyo: ['yoteinozei', 'shohinouzei', 'shinkoku', 'gensen', 'genka', 'kokunen', 'entai', 'shotokuzei', 'anbun', 'ryoshu', 'kokuho', 'bunkiten', 'seikyusho'],
   shinsu: ['yakusu', 'heikin', 'tani', 'qr', 'iro', 'roman', 'tsushin', 'hissan'],
@@ -852,6 +854,14 @@ export const tools = [
     h1: '株・投資信託を売ったときの税金の計算（20.315%・NISA・損失）',
     description: '株や投資信託を売ったときの税金と手元に残る額を計算します。目標の利益から売値を逆算、買い増したときの平均の値段、NISA口座との差、損失の繰り越しに対応。利益ごとの税金の早見表と、確定申告が必要な場合の説明つき。',
     updated: '2026-12-26',
+  },
+  {
+    slug: 'haito',
+    category: 'tax',
+    title: '配当金の確定申告は得？',
+    h1: '配当金の確定申告は得？総合課税・申告分離の比較計算',
+    description: '上場株式の配当を確定申告すると税金が戻るかを計算。申告しない・総合課税（配当控除）・申告分離課税の3つを年収や源泉徴収票で比べます。課税所得ごとの税率の表と、扶養や保険料への影響の説明つき。2026年分。',
+    updated: '2026-12-27',
   },
   {
     slug: 'entai',
