@@ -33,7 +33,7 @@ import { kabuTax } from '../assets/js/lib/kabu.js';
 import { entai, RATES } from '../assets/js/lib/entai.js';
 import { jigyo } from '../assets/js/lib/jigyo.js';
 import { convert as shinsu } from '../assets/js/lib/shinsu.js';
-import { factor } from '../assets/js/lib/yakusu.js';
+import { factor, divisors } from '../assets/js/lib/yakusu.js';
 import { RATES as TAX_RATES, incomeTax, nenkinTax } from '../assets/js/lib/shotokuzei.js';
 import { risoku } from '../assets/js/lib/risoku.js';
 import { kakyu } from '../assets/js/lib/kakyu.js';
@@ -267,6 +267,11 @@ export const kurashiGenerators = {
   'ribo-table': () => table(['毎月の額', '手数料を足して払う', '手数料が含まれる'], [5000, 10000, 15000, 20000, 30000, 50000].map((pay) => [`${n(pay)}円`, ...['gankin', 'ganri'].map((method) => { const r = ribo({ balance: 300000, rate: 15, pay, method }); return `${n(r.interest)}円<br>${r.months}回`; })])),
   'kakei-items': () => ITEMS.map(([k, name, v]) => `<div class="row"><label>${name} <input type="number" id="${k}" inputmode="numeric" min="0" value="${v}" style="width:6.5em"> 円</label></div>`).join('\n  '),
   'kakei-table': () => table(['手取り（月）', '10%', '20%', '30%'], [18, 20, 22, 25, 28, 30, 35, 40, 50].map((m) => [`${m}万円`, ...[10, 20, 30].map((g) => `${f1((kakei({ income: m * 10000, costs: {}, goal: g }).target * 12) / 10000)}万円`)])),
+  'yakusu-table': () => table(['数', '素因数分解', '約数（個数）'], Array.from({ length: 100 }, (_, i) => i + 1).map((k) => {
+    const f = factor(k), d = divisors(k);
+    const expr = k === 1 ? '−' : f.length === 1 && f[0][1] === 1 ? '素数' : f.map(([p, e]) => `${p}${e > 1 ? `<sup>${e}</sup>` : ''}`).join('×');
+    return [`${k}`, expr, `${d.join('、')}<span style="white-space:nowrap">（${d.length}個）</span>`];
+  })).replace('class="table-wrap"', 'class="table-wrap text"'),
   'bunsu-table': () => pairs('分数', '小数', ['1/2', '1/3', '2/3', '1/4', '3/4', '1/5', '2/5', '3/5', '4/5', '1/6', '5/6', '1/7', '1/8', '3/8', '5/8', '7/8', '1/9', '1/10', '1/12', '1/16'], (x) => { const d = decimal(bunsuParse(x)); return d.exact ? d.head : `${(d.head + d.loop.repeat(4)).slice(0, 5)}…`; }),
   'roman-table': () => pairs('数', 'ローマ数字', [...Array.from({ length: 20 }, (_, i) => i + 1), 30, 40, 50, 60, 70, 80, 90, 100, 200, 300, 400, 500, 600, 900, 1000, 2000], toRoman),
   'roman-years': () => pairs('西暦', 'ローマ数字', [1980, 1985, 1990, 1995, 1999, 2000, 2005, 2010, 2015, 2020, 2024, 2025, 2026, 2027, 2028, 2030], toRoman),
