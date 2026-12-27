@@ -1,0 +1,99 @@
+<section class="tool" id="tool">
+  <div class="row"><label>使い方 <select id="use"><option value="stay">入所している</option><option value="short">ショートステイ</option></select></label></div>
+  <div class="row"><label>施設 <select id="kind" style="max-width:100%"><option value="tokuyo">特別養護老人ホーム（特養）</option><option value="roken">老健・介護医療院</option></select></label></div>
+  <div class="row"><label>部屋 <select id="room" style="max-width:100%"></select></label></div>
+  <div class="row"><label>日数 <input type="number" id="days" inputmode="numeric" min="1" max="31" value="30" style="width:4.5em"> 日</label></div>
+  <div class="row" id="lrow"><label>要介護度 <select id="level"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label></div>
+  <div class="row"><label>世帯の住民税 <select id="home" style="max-width:100%"><option value="hikazei">全員かからない（別居の配偶者も）</option><option value="kazei">かかる人がいる</option><option value="seiho">生活保護を受けている</option></select></label></div>
+  <div id="hrow">
+    <div class="row"><label>本人の年金など <input type="number" id="income" inputmode="decimal" min="0" step="any" value="90" style="width:5.5em"> 万円（1年）</label></div>
+    <p class="small">遺族年金・障害年金も入れ、年金以外の所得も足します。</p>
+    <div class="row"><label>預貯金・株など <input type="number" id="savings" inputmode="decimal" min="0" step="any" value="300" style="width:6em"> 万円</label></div>
+    <div class="row"><label><input type="checkbox" id="couple"> 配偶者がいる（預貯金は2人の合計を入れる）</label></div>
+    <div class="row"><label><input type="checkbox" id="young"> 本人が65歳未満</label></div>
+  </div>
+  <div class="row" id="rrow" hidden><label>介護サービスの割合 <select id="rate"><option value="1">1割</option><option value="2">2割</option><option value="3">3割</option></select></label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>特養や老健などの<strong>食費と部屋代</strong>は、介護保険の1〜3割とは別にかかります。世帯の全員に住民税がかからない人は、申請すると安くなります（<strong>負担限度額認定</strong>）。2026年8月から2027年7月までの額です。</p>
+
+<h2>だれが安くなる？</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th>段階</th><th>年金など（1年）</th><th>預貯金など</th></tr></thead>
+  <tbody>
+    <tr><th>1</th><td>生活保護</td><td>条件なし</td></tr>
+    <tr><th>2</th><td>82.65万円以下</td><td style="white-space:nowrap">650万円まで</td></tr>
+    <tr><th>3①</th><td>82.65万円超〜120万円</td><td>550万円まで</td></tr>
+    <tr><th>3②</th><td>120万円超</td><td>500万円まで</td></tr>
+  </tbody>
+</table></div>
+<ul>
+  <li>第2・第3段階は、<strong>世帯の全員と配偶者</strong>に住民税がかからないことが条件です。配偶者は、別の世帯でも数えます</li>
+  <li>夫婦は、預貯金の上限に1,000万円を足します。65歳未満の人は、年金などの額に関係なく1,000万円（夫婦は2,000万円）以下です</li>
+  <li>預貯金には、株・国債・投資信託・金・現金も入ります。生命保険と自動車は入りません。借金は引けます</li>
+</ul>
+
+<h2>1日の食費と部屋代の一覧</h2>
+<!--gen:shisetsu-table-->
+<p class="small">円。2・3①・3②は段階です。第1段階は、食費300円、ユニット型個室880円などです。「ユニット多床室」はユニット型個室的多床室のことです。「標準」は国が決めた標準の額で、軽減がない人の額は施設との契約で決まります。食費のかっこは、ショートステイの額です。老健の「室料なし」の多床室は、軽減がない人の標準の額が安い部屋です。</p>
+
+<h2>特養の1か月（30日）の食費と部屋代</h2>
+<!--gen:shisetsu-month-->
+<p>このほかに、介護サービスの1〜3割、日用品代、理美容代、医療費などがかかります。サービスの分には月の上限があり、くわしくは<a href="{{base}}kaigoservice/">介護サービスの自己負担の計算</a>でわかります。</p>
+
+<h2>2027年8月から上がる予定の人</h2>
+<ul>
+  <li>年金などが<strong>100万円超〜120万円</strong>の人：食費が月1.2万円上がる（ショートステイは月0.5万円）</li>
+  <li>年金などが<strong>140万円超</strong>の人：部屋代が月0.7万円上がる（老健・介護医療院の多床室は月0.5万円）</li>
+</ul>
+<p>国の審議会が2026年12月24日にまとめた意見の内容です。1日の額は、まだ決まっていません。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>どこに申請しますか？</dt>
+  <dd>市区町村の、介護保険の窓口です。通帳の写しなどを付けます。中野区と西宮市では、<strong>申請を受け付けた月の1日</strong>から安くなり、前の月にはさかのぼりません。月末に郵送するときは、早めに出してください。</dd>
+  <dt>毎年、申請がいりますか？</dt>
+  <dd>認定の期間は、8月から翌年7月までの区切りです。続けるには更新の手続きをします。</dd>
+  <dt>有料老人ホームやグループホームも安くなりますか？</dt>
+  <dd>この制度の対象は、特養・老健・介護医療院と、ショートステイだけです。</dd>
+  <dt>住民税がかかる夫婦の、1人が施設に入ったら？</dt>
+  <dd>施設の費用を払ったあとの世帯の収入が1年に82.65万円以下になり、預貯金などが450万円以下などの条件をすべて満たすと、食費や部屋代が安くなる特例があります。市区町村の窓口で相談してください。</dd>
+  <dt>夫婦で世帯を分けると安くなりますか？</dt>
+  <dd>世帯を分けても、配偶者の住民税と預貯金を見るので変わりません。</dd>
+</dl>
+
+<p class="small">出典（2026年12月に確認）：厚生労働省 <a href="https://www.mhlw.go.jp/content/001706483.pdf" rel="noopener">介護保険最新情報 Vol.1506（食費・居住費の額と段階）</a>、<a href="https://www.mhlw.go.jp/content/12300000/001195509.pdf" rel="noopener">介護報酬の算定構造</a>、<a href="https://www.mhlw.go.jp/content/12404000/001675936.pdf" rel="noopener">令和8年度介護報酬改定の概要</a>、<a href="https://www.mhlw.go.jp/content/12300000/001786035.pdf" rel="noopener">介護保険制度の見直しに関する意見</a>（2027年8月の予定）、<a href="https://www.nishi.or.jp/kurashi/kaigohoken/kaigo/tetsuzuki/futangendo.html" rel="noopener">西宮市 介護保険負担限度額の認定</a>、<a href="https://www.city.tokyo-nakano.lg.jp/kurashi/denshishinsei/kenko-fukushi/kaigohoken/futangendogaku.html" rel="noopener">中野区 介護保険負担限度額認定申請について</a>。特養のサービスの分は、1単位10円、加算なしの目安です。</p>
+
+<script type="module">
+import { shisetsu, ROOM, ROOM_NAMES, STAGES } from '{{base}}assets/js/lib/shisetsu.js';
+import { $, num, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out'), yen = (n) => `${Math.round(n).toLocaleString('ja-JP')}円`, man = (n) => `${(n / 10000).toLocaleString('ja-JP')}万円`;
+function rooms() {
+  const old = $('#room').value, keys = Object.keys(ROOM[$('#kind').value]);
+  $('#room').innerHTML = keys.map((k) => `<option value="${k}">${k === 'tasho' && $('#kind').value === 'roken' ? '多床室（室料をとらない所）' : ROOM_NAMES[k]}</option>`).join('');
+  $('#room').value = keys.includes(old) ? old : old ? 'tasho' : 'unit';
+}
+function run() {
+  const home = $('#home').value, use = $('#use').value, kind = $('#kind').value, stay = use === 'stay';
+  $('#hrow').hidden = home !== 'hikazei'; $('#lrow').hidden = !(stay && kind === 'tokuyo');
+  try {
+    const o = { use, kind, room: $('#room').value, days: num($('#days').value), level: Number($('#level').value), rate: Number($('#rate').value), home };
+    if (home === 'hikazei') Object.assign(o, { income: Math.round(num($('#income').value) * 10000), savings: Math.round(num($('#savings').value) * 10000), couple: $('#couple').checked, senior: !$('#young').checked });
+    const r = shisetsu(o), s = r.service;
+    $('#rrow').hidden = !(r.stage === 0 && s);
+    out.innerHTML = `食費と部屋代は ${stay ? '月 ' : `${o.days}日で `}<span class="big">${yen(r.sum)}</span>${r.stage ? '' : '（標準の額）'}
+      <div>${STAGES[r.stage]}：食費 1日${yen(r.day.food)}、部屋代 1日${yen(r.day.room)}</div>
+      ${r.saved ? `<p style="margin:8px 0 0">標準の額（${yen(r.full)}）より<strong>${yen(r.saved)}</strong>安くなります。<strong>申請が必要です。</strong></p>` : ''}
+      ${r.by === 'savings' ? `<p style="margin:8px 0 0">預貯金などが上限の${man(r.limit)}をこえているので、安くなりません。上限以下になると${STAGES[r.would]}です。</p>` : ''}
+      ${s ? `<p style="margin:8px 0 0">介護サービスの分（要介護${o.level}）は約${yen(s.pay)}${s.raw > s.pay ? `（月の上限。こえた分はあとで戻る）` : `（加算は別。月の上限は${yen(s.cap)}）`}。<br>合わせて<strong>約${yen(r.total)}</strong>が目安です。</p>` : '<p class="small" style="margin:8px 0 0">このほかに、介護サービスの1〜3割がかかります。</p>'}
+      ${r.stage === 0 && s ? '<p class="small" style="margin:8px 0 0">月の上限は、課税所得380万円未満の世帯の額です。</p>' : ''}
+      ${r.plan ? `<p style="margin:8px 0 0">2027年8月から、${r.plan.what}が月${man(r.plan.up)}上がる予定です（毎日使う場合）。</p>` : ''}`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#kind').addEventListener('change', rooms);
+$('#use').addEventListener('change', () => { $('#days').value = $('#use').value === 'stay' ? 30 : 7; });
+$('#tool').addEventListener('input', () => { if (document.activeElement !== $('#room')) rooms(); run(); });
+$('#tool').addEventListener('change', run);
+rooms(); run();
+</script>

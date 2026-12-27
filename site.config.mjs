@@ -64,6 +64,7 @@ export const keywords = {
   ideco: 'イデコ 個人型確定拠出年金 確定拠出年金 節税 掛金 上限 6.2万円 62000円 7.5万円 2.3万円 企業型DC マッチング 小規模企業共済等掛金控除 老後資金 主婦 公務員 手数料',
   heikinchingin: '解雇予告手当 休業手当 平均賃金 解雇 クビ 即日解雇 予告 30日前 会社都合 休み 6割 60% シフト 減らされた 労働基準法 12条 20条 26条 計算方法 アルバイト パート シフトカット カット',
   okuyami: '死亡 亡くなった 後 手続き 期限 いつまで 死亡届 7日 14日 相続放棄 3か月 準確定申告 4か月 相続税 10か月 葬祭費 埋葬料 未支給年金 死亡一時金 相続登記 お悔やみ 葬儀 チェックリスト 親 世帯主変更 葬式 お葬式 おくやみ 親が亡くなった 家族が亡くなった',
+  shisetsu: '老人ホーム 特養 特別養護老人ホーム 老健 老人保健施設 介護医療院 ショートステイ 食費 居住費 部屋代 負担限度額認定証 補足給付 特定入所者介護サービス費 ユニット型 多床室 月額 費用 いくら 介護費用 親 非課税 預貯金 施設 入所',
   kaigoservice: '介護サービス 自己負担 1割 2割 3割 負担割合証 高額介護サービス費 上限 限度額 単位 要介護 要支援 デイサービス 訪問介護 ヘルパー 区分支給限度基準額 240万円 2027年8月 親の介護 ケアプラン 介護保険 介護費用 費用 料金 いくら',
   yoteinozei: '予定納税 中間申告 中間納付 前払い 個人事業主 フリーランス 15万円 7月 11月 減額申請 所得税 消費税 48万円 税務署 通知 いつ いくら 第1期 第2期',
   gassan: '高額医療 高額介護 合算 合算療養費 医療費 介護費 1年 年間 上限 限度額 8月 7月 自己負担 戻る 還付 後期高齢者 親 夫婦 世帯',
@@ -211,7 +212,7 @@ export const keywords = {
 };
 
 // 入力をリンクにするボタンを出さないツール。名前やパスワードなど、他人に渡すと困る入力や長い文章が入るもの。
-export const noShare = ['kazokukojo', 'gassan', 'kaigoservice', 'okuyami', 'heikinchingin', 'ketsuatsu', 'seikyusho', 'shutcho', 'gyoji', 'rosai', 'jifu', 'kaigohoken', 'jido', 'hikazei', 'ninshin', 'ryoshu', 'taisen', 'touban', 'bingo', 'sekigae', 'amida', 'password', 'qr', 'kuji', 'mojisu', 'romaji', 'seiri', 'sabun', 'speech', 'zenhan'];
+export const noShare = ['shisetsu', 'kazokukojo', 'gassan', 'kaigoservice', 'okuyami', 'heikinchingin', 'ketsuatsu', 'seikyusho', 'shutcho', 'gyoji', 'rosai', 'jifu', 'kaigohoken', 'jido', 'hikazei', 'ninshin', 'ryoshu', 'taisen', 'touban', 'bingo', 'sekigae', 'amida', 'password', 'qr', 'kuji', 'mojisu', 'romaji', 'seiri', 'sabun', 'speech', 'zenhan'];
 
 /** トップページで、分類ごとに先に見せるツール（8個まで表示し、残りは「ほか○個を表示」で開く）。 */
 export const picks = ['tedori', 'nenshu', 'zangyo', 'kabe', 'taishoku', 'jikyu', 'yukyu', 'shoyo', 'shohizei', 'furusato', 'juminzei', 'iryohi', 'shinkoku', 'shotokuzei', 'nencho', 'hokenryokojo', 'zasson', 'sozoku', 'kotei', 'nenkingaku', 'nenkintedori', 'nenkin', 'kaigohoken', 'jido', 'shitsugyo', 'ikuji', 'shobyo', 'kogaku', 'kokuho', 'sankyu', 'jifu', 'loan', 'kariire', 'tsubo', 'chintai', 'jutaku', 'kuriage', 'karikae', 'tsumitate', 'warikan', 'nenpi', 'denki', 'fire', 'kakei', 'tanka', 'risoku', 'age', 'wareki', 'days', 'jikan', 'eigyobi', 'yakudoshi', 'calendar', 'gakureki', 'rokuyo', 'percent', 'hayasa', 'tani', 'menseki', 'heikin', 'hiritsu', 'bunsu', 'ryori', 'kuji', 'sekigae', 'hensachi', 'drill', 'amida', 'taisen', 'calprint', 'bingo'];
@@ -243,18 +244,19 @@ export const related = {
   niji: ['menseki', 'bunsu', 'yakusu', 'heikin', 'junretsu', 'renritsu', 'chokusen', 'sankaku', 'suretsu'],
   nenkintedori: ['nenkinzei', 'kaigohoken', 'kouki', 'kokuho', 'nenkingaku', 'kyuryobi'],
   jifu: ['kazokukojo', 'jido', 'hikazei', 'baito', 'juminzei'],
-  kaigohoken: ['kaigoservice', 'kouki', 'nenkinzei', 'hikazei', 'kokuho', 'kaigo', 'nenkintedori'],
+  kaigohoken: ['shisetsu', 'kaigoservice', 'kouki', 'nenkinzei', 'hikazei', 'kokuho', 'kaigo', 'nenkintedori'],
   kotei: ['loan', 'jutaku', 'fudosan', 'tsubo', 'kariire', 'kei', 'touki'],
   jido: ['ikuji', 'tsumitate', 'gakureki', 'ninshin', 'kakei', 'jifu', 'gyoji'],
-  hikazei: ['juminzei', 'kabe', 'kogaku', 'kokuho', 'nenkinzei', 'kaigohoken', 'jifu'],
+  hikazei: ['shisetsu', 'juminzei', 'kabe', 'kogaku', 'kokuho', 'nenkinzei', 'kaigohoken', 'jifu'],
   kouki: ['gassan', 'kaigoservice', 'kokuho', 'madoguchi', 'nenkinzei', 'kogaku', 'nenkingaku', 'kaigohoken', 'nenkintedori'],
   shohinouzei: ['yoteinozei', 'jigyo', 'shohizei', 'seikyusho', 'gensen', 'shinkoku', 'entai'],
   ideco: ['tsumitate', 'nenshu', 'taishoku', 'nenkingaku', 'nencho', 'furusato'],
   heikinchingin: ['shitsugyo', 'rosai', 'kekkin', 'taishoku', 'shobyo', 'zangyo'],
   okuyami: ['hoyo', 'izoku', 'sozoku', 'manki', 'touki', 'days'],
-  kaigoservice: ['gassan', 'kaigohoken', 'kaigo', 'kogaku', 'madoguchi', 'kouki', 'nenkintedori'],
+  shisetsu: ['kaigoservice', 'gassan', 'hikazei', 'kaigohoken', 'madoguchi', 'nenkintedori'],
+  kaigoservice: ['shisetsu', 'gassan', 'kaigohoken', 'kaigo', 'kogaku', 'madoguchi', 'kouki', 'nenkintedori'],
   yoteinozei: ['jigyo', 'shohinouzei', 'entai', 'shinkoku', 'shotokuzei'],
-  gassan: ['kogaku', 'kaigoservice', 'madoguchi', 'iryohi', 'kouki'],
+  gassan: ['kogaku', 'shisetsu', 'kaigoservice', 'madoguchi', 'iryohi', 'kouki'],
   kekkin: ['heikinchingin', 'yukyu', 'tedori', 'zangyo', 'shobyo', 'jikyu', 'taishokubi'],
   taishokubi: ['kekkin', 'ninikeizoku', 'shitsugyo', 'taishoku', 'kokuho', 'yukyu', 'shakaihoken'],
   shakaihoken: ['tedori', 'shoyo', 'ninikeizoku', 'kabe', 'zangyo'],
@@ -1541,6 +1543,14 @@ export const tools = [
     title: '医療費と介護費の合算で戻る額の計算',
     h1: '医療費と介護費の合算で戻る額の計算（1年の上限）',
     description: '1年分の医療費と介護サービスの自己負担を合わせ、高額医療・高額介護合算で戻る額を計算します。70歳以上と70歳未満の所得区分ごとの上限、入れる金額の数え方、申請のしかたもわかります。',
+    updated: '2026-12-27',
+  },
+  {
+    slug: 'shisetsu',
+    category: 'benefit',
+    title: '特養・老健の食費と部屋代の計算',
+    h1: '特養・老健の食費と部屋代の計算（負担限度額・2026年8月から）',
+    description: '特養・老健・介護医療院とショートステイの食費と部屋代を、年金の額・預貯金・部屋の種類から計算します。負担限度額認定で安くなるかどうか、段階別の1日と1か月の一覧、2027年8月の見直しの予定もわかります。',
     updated: '2026-12-27',
   },
   {
