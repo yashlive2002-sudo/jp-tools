@@ -43,7 +43,7 @@ import { parse as iroParse } from '../assets/js/lib/iro.js';
 import { pay as madoguchiPay } from '../assets/js/lib/madoguchi.js';
 import { CITIES, diff as tzDiff } from '../assets/js/lib/jisa.js';
 import { period } from '../assets/js/lib/kinzoku.js';
-import { SHAPES } from '../assets/js/lib/zukei.js';
+import { SHAPES, shape } from '../assets/js/lib/zukei.js';
 import { real } from '../assets/js/lib/hi.js';
 import { calcShoyo, SHOYO_RATES, SHOYO_TABLES } from '../assets/js/lib/shoyo.js';
 import { KINDS, limits, credit } from '../assets/js/lib/jutaku.js';
@@ -218,6 +218,7 @@ export const kurashiGenerators = {
   'risoku-table': () => table(['金利（年）', '税引き前', '税引き後'], [0.1, 0.2, 0.3, 0.5, 0.75, 1, 1.25, 1.5, 2, 3].map((r) => { const x = risoku({ principal: 1000000, rate: r, months: 12 }); return [`${r}%`, `${n(x.interest)}円`, `${n(x.net)}円`]; })),
   'menseki-table': () => shapeTable(2),
   'taiseki-table': () => shapeTable(3),
+  'en-table': () => table(['半径', '直径', '面積', '3.14で計算'], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20, 25, 30, 50].map((r) => [`${r}cm`, `${r * 2}cm`, `${shape('circle', [r]).value.toLocaleString('ja-JP', { maximumFractionDigits: 2 })}㎠`, `${((r * r * 314) / 100).toLocaleString('ja-JP')}㎠`])),
   'scale-table': () => table(['縮尺', '図の1cm', '使われるもの'], [[50, '部屋の図面'], [100, '家の間取り図'], [500, '敷地の図'], [2500, '市街地の詳しい地図'], [10000, '街歩きの地図'], [25000, '登山などの地形図'], [50000, '広い範囲の地形図'], [200000, '県くらいの範囲の地図']].map(([s, use]) => { const cm = real(1, s); return [`1：${n(s)}`, cm >= 100000 ? `${cm / 100000}km` : `${cm / 100}m`, use]; })),
   'kakyu-table': () => table(['年の差', '受け取る期間', '合計'], [1, 2, 3, 5, 7, 10].map((d) => { const r = kakyu({ self: '1961-06-10', spouse: `${1961 + d}-06-10` }); return [`${d}歳下`, `${r.months / 12}年`, `約${n(r.total / 10000)}万円`]; })),
   'madoguchi-table': () => table(['1か月の医療費', '1割', '2割', '増える額'], [5000, 10000, 20000, 30000, 50000, 80000].map((t) => { const a = madoguchiPay(t, 1), b = madoguchiPay(t, 2); return [`${n(t)}円`, `${n(a)}円`, `${n(b)}円`, `＋${n(b - a)}円`]; })),
