@@ -27,16 +27,23 @@ export function splitOrganizerPaysRest(total, people, unit = 1) {
  */
 export function splitWeighted(total, groups, unit = 1) {
   if (!Array.isArray(groups) || groups.length === 0) throw new Error('グループがありません');
+  if (groups.some((g) => !Number.isInteger(g.count) || g.count < 1)) throw new Error('グループの人数は1以上の整数で入れてください');
+  if (groups.some((g) => !Number.isFinite(g.weight) || g.weight < 0)) throw new Error('比率は0以上の数で入れてください');
   const people = groups.reduce((a, g) => a + g.count, 0);
   check(total, people, unit);
   const weightSum = groups.reduce((a, g) => a + g.count * g.weight, 0);
   if (!(weightSum > 0)) throw new Error('比率が正しくありません');
   const rows = groups.map((g) => {
-    const each = Math.ceil((total * g.weight) / weightSum / unit) * unit;
+    const each = ceil((total * g.weight) / weightSum / unit) * unit;
     return { ...g, each, subtotal: each * g.count };
   });
   const collected = rows.reduce((a, r) => a + r.subtotal, 0);
   return { rows, collected, surplus: collected - total };
+}
+
+// 比率が 0.1 などの小数だと、割り切れるはずの値が 300.00000000000006 のようになり、1単位多く切り上がるのを防ぐ。
+function ceil(x) {
+  return Math.ceil(x * (1 - 1e-12));
 }
 
 function check(total, people, unit) {

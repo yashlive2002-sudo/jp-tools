@@ -1424,3 +1424,13 @@ test('高額療養費：混じる世帯の区分の組み合わせ', () => {
   assert.throws(() => kogakuKonzai({ ...p, cls: 'u', cls70: 'g3' }), /組み合わせ/);
   assert.throws(() => kogakuKonzai({ ...p, persons: [{}], cls: 'u', cls70: 'ippan' }), /医療費/);
 });
+
+test('割り勘の傾斜配分：小数の比率でも、割り切れる額は切り上げない', () => {
+  const r = splitWeighted(1000, [{ count: 1, weight: 0.1 }, { count: 3, weight: 0.3 }], 1);
+  assert.deepEqual(r.rows.map((x) => x.each), [100, 300]);
+  assert.equal(r.surplus, 0);
+  // 割り切れないときは、これまでどおり切り上げる
+  assert.deepEqual(splitWeighted(1001, [{ count: 1, weight: 0.1 }, { count: 3, weight: 0.3 }], 1).rows.map((x) => x.each), [101, 301]);
+  assert.throws(() => splitWeighted(3000, [{ count: 1.5, weight: 1 }, { count: 1.5, weight: 1 }]), /整数/);
+  assert.throws(() => splitWeighted(3000, [{ count: 2, weight: -1 }, { count: 4, weight: 1 }]), /0以上/);
+});
