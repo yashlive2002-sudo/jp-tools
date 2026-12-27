@@ -29,6 +29,7 @@ export const categories = [
 // 書いていないツールは、同じカテゴリから自動で選ばれる。
 // トップページの検索にだけ使う言葉（題名や説明にない言い方）。ツールを足したら必ず書く。
 export const keywords = {
+  kinrogakusei: '学生 バイト アルバイト 大学生 高校生 専門学校生 163万 150万 130万 103万 学生の壁 年末調整 扶養控除等申告書 住民税 親の扶養',
   touki: '登録免許税 登記 登記費用 所有権移転 保存登記 抵当権 設定 抹消 相続登記 名義変更 司法書士 住宅用家屋証明書 不動産 土地 家 マイホーム 諸費用 贈与',
   gyoji: '七五三 お宮参り お食い初め 百日祝い 100日 お七夜 初節句 ひな祭り 端午の節句 ハーフバースデー 赤ちゃん 子ども 行事 誕生日 数え年 入学 命名',
   kawase: '為替 両替 ドル ユーロ ウォン 円安 円高 外貨 レート 手数料 海外旅行 カード 換算 円ドル ドル円 TTS TTB 元 バーツ ポンド',
@@ -219,6 +220,7 @@ export const noShare = ['shisetsu', 'kazokukojo', 'gassan', 'kaigoservice', 'oku
 export const picks = ['tedori', 'nenshu', 'zangyo', 'kabe', 'taishoku', 'jikyu', 'yukyu', 'shoyo', 'shohizei', 'furusato', 'juminzei', 'iryohi', 'shinkoku', 'shotokuzei', 'nencho', 'hokenryokojo', 'zasson', 'sozoku', 'kotei', 'nenkingaku', 'nenkintedori', 'nenkin', 'kaigohoken', 'jido', 'shitsugyo', 'ikuji', 'shobyo', 'kogaku', 'kokuho', 'sankyu', 'jifu', 'loan', 'kariire', 'tsubo', 'chintai', 'jutaku', 'kuriage', 'karikae', 'tsumitate', 'warikan', 'nenpi', 'denki', 'fire', 'kakei', 'tanka', 'risoku', 'age', 'wareki', 'days', 'jikan', 'eigyobi', 'yakudoshi', 'calendar', 'gakureki', 'rokuyo', 'percent', 'hayasa', 'tani', 'menseki', 'heikin', 'hiritsu', 'bunsu', 'ryori', 'kuji', 'sekigae', 'hensachi', 'drill', 'amida', 'taisen', 'calprint', 'bingo'];
 
 export const related = {
+  kinrogakusei: ['kabe', 'baito', 'juminzei', 'kazokukojo', 'nencho'],
   touki: ['okuyami', 'kotei', 'karikae', 'sozoku', 'inshi', 'fudosan'],
   gyoji: ['ninshin', 'jido', 'rokuyo', 'age', 'gakureki', 'setsubun'],
   kawase: ['tani', 'jisa', 'percent', 'mochimono'],
@@ -291,8 +293,8 @@ export const related = {
   hissan: ['drill', 'bunsu', 'yakusu', 'shinsu', 'renritsu'],
   drill: ['bunsu', 'timer', 'yakusu', 'kuji', 'calprint', 'jikanwari', 'yoshi', 'hissan'],
   kaigo: ['kaigoservice', 'ikuji', 'shobyo', 'yukyu', 'kogaku', 'kaigohoken'],
-  baito: ['heikinchingin', 'jikyu', 'jikan', 'zangyo', 'tedori', 'kabe', 'jifu', 'kyuryobi'],
-  kabe: ['kazokukojo', 'jikyu', 'baito', 'nenshu', 'juminzei', 'tedori', 'nencho', 'kokuho', 'hikazei'],
+  baito: ['heikinchingin', 'jikyu', 'jikan', 'zangyo', 'tedori', 'kabe', 'jifu', 'kyuryobi', 'kinrogakusei'],
+  kabe: ['kazokukojo', 'jikyu', 'baito', 'nenshu', 'juminzei', 'tedori', 'nencho', 'kokuho', 'hikazei', 'kinrogakusei'],
   koyokeizoku: ['zaishoku', 'nenkin', 'tedori', 'shitsugyo', 'saishushoku'],
   kyoiku: ['shitsugyo', 'taishoku', 'nenshu', 'kinzoku', 'saishushoku'],
   nenreisa: ['age', 'gakureki', 'wareki', 'days'],
@@ -318,11 +320,11 @@ export const related = {
   manki: ['okuyami', 'shinkoku', 'gold', 'zoyo', 'sozoku', 'shotokuzei'],
   angoshisan: ['shinkoku', 'kabu', 'gold', 'shotokuzei', 'juminzei', 'entai'],
   gold: ['angoshisan', 'manki', 'shinkoku', 'kabu', 'fudosan', 'shotokuzei', 'nenshu'],
-  kazokukojo: ['nencho', 'kabe', 'jifu', 'juminzei', 'shinkoku', 'nenshu'],
+  kazokukojo: ['nencho', 'kabe', 'jifu', 'juminzei', 'shinkoku', 'nenshu', 'kinrogakusei'],
   zasson: ['shinkoku', 'iryohi', 'shotokuzei', 'hokenryokojo', 'juminzei'],
   hokenryokojo: ['nencho', 'shinkoku', 'shotokuzei', 'juminzei', 'iryohi', 'nenshu'],
   shinkoku: ['angoshisan', 'yoteinozei', 'zasson', 'hokenryokojo', 'gold', 'iryohi', 'nencho', 'furusato', 'shotokuzei', 'jigyo', 'nenkinzei', 'entai'],
-  nencho: ['kazokukojo', 'ideco', 'hokenryokojo', 'shinkoku', 'nenshu', 'shotokuzei', 'iryohi', 'jutaku', 'furusato', 'kabe', 'tsukin'],
+  nencho: ['kazokukojo', 'ideco', 'hokenryokojo', 'shinkoku', 'nenshu', 'shotokuzei', 'iryohi', 'jutaku', 'furusato', 'kabe', 'tsukin', 'kinrogakusei'],
   rieki: ['percent', 'shohizei', 'jigyo', 'warikan', 'bunkiten'],
   password: ['qr', 'shinsu', 'kuji', 'mojisu'],
   seiri: ['zenhan', 'mojisu', 'romaji', 'sabun', 'heikin', 'password'],
@@ -362,7 +364,7 @@ export const related = {
   hensachi: ['heikin', 'hakohige', 'percent', 'wareki', 'mojisu', 'drill', 'seiseki'],
   shoyo: ['shakaihoken', 'tedori', 'nenshu', 'furusato', 'tsumitate', 'jikyu'],
   tedori: ['shakaihoken', 'shoyo', 'nenshu', 'juminzei', 'zangyo', 'jikyu', 'furusato', 'shobyo', 'kakei', 'jitan', 'kabe', 'tsukin', 'rosai', 'kyuryobi'],
-  juminzei: ['kazokukojo', 'nenshu', 'furusato', 'tedori', 'kabe', 'taishoku', 'hikazei', 'jifu'],
+  juminzei: ['kazokukojo', 'nenshu', 'furusato', 'tedori', 'kabe', 'taishoku', 'hikazei', 'jifu', 'kinrogakusei'],
   nenshu: ['ideco', 'juminzei', 'furusato', 'tedori', 'shoyo', 'loan', 'jikyu', 'taishoku', 'kabe', 'tsukin', 'kariire'],
   zangyo: ['kekkin', 'shakaihoken', 'tedori', 'jikan', 'jikyu', 'yukyu', 'nenshu'],
   jikyu: ['kekkin', 'tedori', 'nenshu', 'jikan', 'zangyo', 'yukyu', 'baito', 'kabe'],
@@ -1057,6 +1059,14 @@ export const tools = [
     title: '扶養・ひとり親・障害者控除の計算',
     h1: '扶養控除・ひとり親控除・障害者控除で減る税金の計算',
     description: '年収と家族の人数を入れると、扶養控除・配偶者控除・ひとり親控除・寡婦控除・障害者控除の額と、所得税・住民税が1年にいくら減るかを計算します。年収別の早見表と、対象になる条件つき。2026年分。',
+    updated: '2026-12-27',
+  },
+  {
+    slug: 'kinrogakusei',
+    category: 'tax',
+    title: '勤労学生控除の判定',
+    h1: '勤労学生控除の判定と計算（学生バイトは163万円まで）',
+    description: 'アルバイトの年収と年齢を入れると、勤労学生控除を使えるか、住民税がいくら減るか、親の扶養控除がどうなるかがわかります。163万円の上限、対象の学校、年末調整の出し方も説明。2026年分。',
     updated: '2026-12-27',
   },
   {
