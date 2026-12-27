@@ -26,6 +26,11 @@
   <li><strong>○日後・○か月後</strong>：基準日から、日・週間・か月・年の単位で進めた（戻した）日付と曜日を出します。</li>
 </ul>
 
+<h2>今日から○日後・○日前の早見表</h2>
+<p id="from-today-base">今日の日付を0日目として数えた日付です。</p>
+<div id="from-today"><p class="small">表の表示には JavaScript が必要です。</p></div>
+<p class="small">「1か月後」などは、次の月の同じ日です（同じ日がなければ月の末日）。今日を1日目と数える「100日目」は、この表の「100日後」の1日前になります。</p>
+
 <h2>日数を週・月・年に直した早見表</h2>
 <!--gen:days-table-->
 
@@ -55,12 +60,18 @@
 </dl>
 
 <script type="module">
-import { parseISODate, daysBetween, addDays, shiftMonths, formatISO, weekday } from '{{base}}assets/js/lib/dates.js';
+import { parseISODate, daysBetween, addDays, shiftMonths, formatISO, weekday, relativeDates } from '{{base}}assets/js/lib/dates.js';
 import { $, num, tabs, todayISO, showError } from '{{base}}assets/js/ui.js';
 tabs($('#tool'));
 const out = $('#out');
 const fmt = (t) => { const s = formatISO(t); return `${Number(s.slice(0, 4))}年${Number(s.slice(5, 7))}月${Number(s.slice(8))}日（${weekday(t)}）`; };
 $('#a').value = todayISO(); $('#c').value = todayISO();
+const today = parseISODate(todayISO());
+const cell = (t) => `${fmt(t).replace('年', '年<br><span style="white-space:nowrap">')}</span>`;
+$('#from-today-base').textContent = `今日 ${fmt(today)} を0日目として数えた日付です。`;
+$('#from-today').innerHTML = `<div class="table-wrap"><table style="font-size:.9em"><thead><tr><th>いつ</th><th>後の日付</th><th>前の日付</th></tr></thead><tbody>` +
+  relativeDates(today).map((r) => `<tr><th>${r.label}</th><td>${cell(r.after)}</td><td>${cell(r.before)}</td></tr>`).join('') +
+  `</tbody></table></div>`;
 function between() {
   const a = parseISODate($('#a').value), b = parseISODate($('#b').value);
   if (a === null || b === null) { out.textContent = '2つの日付を選ぶと、ここに日数が出ます。'; return; }
