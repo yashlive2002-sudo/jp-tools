@@ -1,0 +1,95 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="off">欠勤・遅刻</button>
+    <button type="button" role="tab" data-tab="part">途中入社・退職</button>
+  </div>
+  <div class="row"><label>月給（基本給と、毎月決まって出る手当） <input type="number" id="pay" inputmode="decimal" min="0" step="any" value="250000" style="width:8em"> 円</label></div>
+  <div data-panel="off">
+    <div class="row"><label>休んだ月 <input type="month" id="month"></label></div>
+    <div class="row"><label>欠勤した日数 <input type="number" id="absent" inputmode="decimal" min="0" max="31" step="0.5" value="1" style="width:5em"> 日（半日は0.5）</label></div>
+    <div class="row"><label>遅刻・早退の合計 <input type="number" id="lh" inputmode="numeric" min="0" value="0" style="width:4.5em"> 時間</label> <label><input type="number" id="lm" inputmode="numeric" min="0" max="59" value="0" aria-label="遅刻・早退の分" style="width:4.5em"> 分</label></div>
+    <div class="row"><label>1日の働く時間 <input type="number" id="hours" inputmode="decimal" min="1" max="24" step="any" value="8" style="width:5em"> 時間</label></div>
+  </div>
+  <div data-panel="part">
+    <div class="row"><label><input type="radio" name="kind" value="in" checked> 途中で入社</label> <label><input type="radio" name="kind" value="out"> 途中で退職</label></div>
+    <div class="row"><label>入社日・退職日 <input type="date" id="date"></label></div>
+  </div>
+  <details><summary>休みの日数・締め日を変える</summary>
+    <div class="row"><label>年間休日 <input type="number" id="holidays" inputmode="numeric" min="0" max="300" value="120" style="width:5em"> 日</label></div>
+    <div class="row"><label>給料の締め日 <select id="close"><option value="0">月末</option><option value="10">10日</option><option value="15">15日</option><option value="20">20日</option><option value="25">25日</option></select></label></div>
+    <div class="row"><label>その月の働く日数 <input type="number" id="days" inputmode="numeric" min="1" max="31" placeholder="自動" style="width:5em"> 日</label></div>
+    <div class="row" data-panel="part"><label>在籍した間の働く日数 <input type="number" id="worked" inputmode="numeric" min="0" max="31" placeholder="自動" style="width:5em"> 日</label></div>
+    <p class="small">自動は、土日と祝日を休みとして数えます。シフトの人は日数を入れてください。</p>
+  </details>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>月給の人が<strong>欠勤・遅刻・早退したときに引かれる額</strong>と、<strong>月の途中で入社・退職したときの日割りの給料</strong>を計算します。会社によって割り方が違うので、よく使われる3通りを並べて出します。</p>
+
+<h2>欠勤1日で引かれる額の早見表</h2>
+<!--gen:kekkin-table-->
+
+<h2>計算のしかたは3通り</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th>割る日数</th><th>1日分の出し方</th><th>特徴</th></tr></thead>
+  <tbody>
+    <tr><th style="white-space:nowrap">年の平均の<br>働く日数</th><td>月給 ÷（（365 − 年間休日）÷ 12）</td><td>どの月に休んでも同じ額。国のモデル就業規則の、欠勤の計算と同じ考え方</td></tr>
+    <tr><th style="white-space:nowrap">その月の<br>働く日数</th><td>月給 ÷ その月の働く日数</td><td>働く日が少ない月は、1日分が高くなる。モデル就業規則の、途中入社・退職の計算と同じ</td></tr>
+    <tr><th style="white-space:nowrap">カレンダー<br>の日数</th><td>月給 ÷ 28〜31日</td><td>休日も数えるので、1日分は安くなる</td></tr>
+  </tbody>
+</table></div>
+<p>どれを使うかは<strong>会社の就業規則（賃金規程）</strong>で決まっています。給与明細と合わないときは、「欠勤控除」「日割り」の項目を確かめてください。</p>
+
+<h2>引いてよい額には限りがある</h2>
+<p>働かなかった時間の給料は、会社が払わなくてもよいことになっています。ただし、引けるのは<strong>働かなかった時間の分だけ</strong>です。10分の遅刻で30分の分を引くような、時間を超えた減額は「減給の制裁」とみなされ、就業規則の定めと、法律の上限（1回は平均賃金の1日分の半分まで、合計は給料の10分の1まで）が必要です。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>有給休暇を使った日も引かれますか？</dt>
+  <dd>引かれません。欠勤の日を有給に替えてもらえるかは会社の決まりによります。残りの日数は<a href="{{base}}yukyu/">有給休暇の計算</a>で確かめられます。</dd>
+  <dt>欠勤すると、社会保険料も安くなりますか？</dt>
+  <dd>健康保険と厚生年金の保険料は変わりません。毎月の給料ではなく、決まった区切りの額（標準報酬月額）にかかるためです。雇用保険料と所得税は、減った給料をもとに計算します。休みが多い月は、引かれたあとの手取りが思ったより少なくなります。</dd>
+  <dt>病気で長く休むときは？</dt>
+  <dd>健康保険から<a href="{{base}}shobyo/">傷病手当金</a>が出ることがあります。続けて3日休んだあとの、4日目からが対象です。仕事中や通勤中のけがなら<a href="{{base}}rosai/">労災</a>です。</dd>
+  <dt>手当も引かれますか？</dt>
+  <dd>会社の決まりによります。基本給だけから引く会社も、手当も合わせて引く会社もあります。モデル就業規則は、基本給から引く形です。上の月給には、引く対象になる分だけを入れてください。</dd>
+  <dt>ほとんど休んだ月は、マイナスになりませんか？</dt>
+  <dd>「年の平均」で割ると、働く日が多い月に全部休んだとき、引く額が月給を超えることがあります。逆に、働く日が少ない月は、全部休んでも少し残ります。このため、休みが多い月は「出勤した日数の日割りで払う」と決めている会社もあります。このツールは、月給を超える分を引きません。</dd>
+  <dt>時給や日給の人は？</dt>
+  <dd>働いた分だけ払われるので、この計算はいりません。<a href="{{base}}baito/">バイト代の計算</a>を使ってください。</dd>
+</dl>
+<p class="small">出典（2026年12月に確認）：厚生労働省 <a href="https://www.mhlw.go.jp/content/001620507.pdf" rel="noopener">モデル就業規則（令和7年12月版）</a> 第45条（欠勤等の扱い）、第46条（賃金の計算期間）、第67条の解説（減給の制裁）。1円未満は、引く額は切り捨て、払う額は切り上げで計算しています。会社の決まりによって、1円くらい変わることがあります。</p>
+
+<script type="module">
+import { kekkin, hiwari, WAYS } from '{{base}}assets/js/lib/kekkin.js';
+import { $, num, yen, tabs, showError } from '{{base}}assets/js/ui.js';
+const root = $('#tool'), out = $('#out'), blank = (s) => $(s).value.trim() === '', z = (s) => (blank(s) ? 0 : num($(s).value)), opt = (s) => (blank(s) ? null : num($(s).value));
+const now = new Date(), p2 = (n) => String(n).padStart(2, '0'), ym = `${now.getFullYear()}-${p2(now.getMonth() + 1)}`;
+if (!$('#month').value) $('#month').value = ym;
+if (!$('#date').value) $('#date').value = `${ym}-16`;
+const md = (t) => { const d = new Date(t); return `${d.getUTCMonth() + 1}月${d.getUTCDate()}日`; }, n1 = (n) => (Number.isInteger(n) ? n : n.toFixed(2));
+let mode = 'off';
+function run() {
+  try {
+    const c = { pay: num($('#pay').value), holidays: num($('#holidays').value), close: Number($('#close').value), days: opt('#days') };
+    if (mode === 'off') {
+      if (blank('#month')) throw new Error('休んだ月を入れてください');
+      // 「3月」は、3月に締まる計算期間のこと（20日締めなら2月21日〜3月20日）
+      const r = kekkin({ ...c, absent: z('#absent'), minutes: Math.round(z('#lh') * 60 + z('#lm')), hours: num($('#hours').value), t: Date.parse(`${$('#month').value}-01`) }), a = r.rows[0];
+      out.innerHTML = `引かれる額は <span class="big">約${yen(a.cut)}</span><div>残りの月給 <strong>${yen(a.paid)}</strong>（年の平均の働く日数で割った場合）</div>
+        <div class="table-wrap" style="margin-top:8px"><table><thead><tr><th>割る日数</th><th>1日分</th><th>引かれる額</th></tr></thead><tbody>${r.rows.map((x) => `<tr><th>${WAYS[x.key]}<br><span class="small">${n1(x.basis)}日</span></th><td>${yen(x.day)}</td><td>${yen(x.cut)}</td></tr>`).join('')}</tbody></table></div>
+        <p class="small" style="margin:8px 0 0">${md(r.from)}〜${md(r.to)}の計算です。1時間分は約${yen(a.hour)}（年の平均）。${r.all ? '働く日の全部を休んだ計算になっています。' : ''}</p>`;
+    } else {
+      if (blank('#date')) throw new Error('入社日・退職日を入れてください');
+      const kind = root.querySelector('[name=kind]:checked').value, r = hiwari({ ...c, kind, t: Date.parse($('#date').value), worked: opt('#worked') }), a = r.rows[1];
+      out.innerHTML = `日割りの給料は <span class="big">約${yen(a.paid)}</span><div>${md(r.start)}〜${md(r.end)}の働く日 <strong>${r.worked}日</strong>（全部で${r.month}日）で割った場合</div>
+        <div class="table-wrap" style="margin-top:8px"><table><thead><tr><th>割る日数</th><th>数える日</th><th>給料</th></tr></thead><tbody>${r.rows.map((x) => `<tr><th>${WAYS[x.key]}<br><span class="small">${n1(x.basis)}日</span></th><td>${x.count}日</td><td>${yen(x.paid)}</td></tr>`).join('')}</tbody></table></div>
+        <p class="small" style="margin:8px 0 0">${md(r.from)}〜${md(r.to)}の計算期間です。通勤手当などは、会社の決まりで別に計算します。</p>`;
+    }
+  } catch (e) { showError(out, e.message); }
+}
+tabs(root);
+root.querySelectorAll('[data-tab]').forEach((x) => x.addEventListener('click', () => { mode = x.dataset.tab; run(); }));
+root.addEventListener('input', run);
+run();
+</script>
