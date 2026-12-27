@@ -1,0 +1,77 @@
+<section class="tool" id="tool">
+  <div class="row"><label>売った金額（1年の合計） <input type="number" id="sold" inputmode="decimal" min="0" step="any" value="150" style="width:6em"> 万円</label></div>
+  <div class="row"><label>売った数量 <input type="number" id="soldQty" inputmode="decimal" min="0" step="any" value="0.1" style="width:7em"></label></div>
+  <div class="row"><label><input type="checkbox" id="unknown"> 買った値段がわからない</label></div>
+  <div id="buy">
+    <p class="small">前の年から持ち越した分と、今年買った分の合計を入れます。</p>
+    <div class="row"><label>買った金額の合計 <input type="number" id="cost" inputmode="decimal" min="0" step="any" value="100" style="width:6em"> 万円</label></div>
+    <div class="row"><label>買った数量の合計 <input type="number" id="qty" inputmode="decimal" min="0" step="any" value="0.2" style="width:7em"></label></div>
+  </div>
+  <div class="row"><label>売るときの手数料など <input type="number" id="fee" inputmode="decimal" min="0" step="any" value="0" style="width:5em"> 万円</label></div>
+  <div class="row"><label>そのほかの雑所得（赤字はマイナス） <input type="number" id="other" inputmode="text" step="any" value="0" style="width:5em"> 万円</label></div>
+  <div class="row"><label>給与の年収（なければ0） <input type="number" id="pay" inputmode="decimal" min="0" step="any" value="500" style="width:6em"> 万円</label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>ビットコインなどの<strong>暗号資産（仮想通貨）を売って出た利益</strong>と、増える所得税・住民税の目安を計算します。通貨が2種類以上あるときは、1種類ずつ計算して、ほかの分の損益を「そのほかの雑所得」に入れます。2026年分（令和8年分）の計算です。</p>
+
+<h2>税金がかかるのはいつ？</h2>
+<ul>
+  <li><strong>日本円に換えたとき</strong>（売却）</li>
+  <li><strong>暗号資産で買い物をしたとき</strong></li>
+  <li><strong>別の暗号資産と交換したとき</strong>（円にしていなくてもかかります）</li>
+  <li><strong>マイニング・ステーキング・レンディングで受け取ったとき</strong>（受け取った時の時価が収入になります）</li>
+</ul>
+
+<h2>所得の計算のしかた</h2>
+<p class="formula">所得 ＝ 売った金額 − 譲渡原価 − 手数料などの経費</p>
+<p>譲渡原価は、通貨の種類ごとに計算します。届出をしていない個人は<strong>総平均法</strong>で、「（持ち越した分＋今年買った分の金額）÷（その数量）× 売った数量」です。移動平均法を使う人は、結果が変わります。</p>
+<p><strong>例</strong>：4BTCを400万円で買い、0.2BTCを21万円で売ると、21万円 −（400万円÷4）×0.2 ＝ <strong>1万円</strong>が所得です。</p>
+<p>買った値段がわからないときは、売った金額の<strong>5%</strong>を取得価額にすることが認められています。国内の交換業者の「年間取引報告書」や、入出金の記録でわかる場合は、そちらのほうが税金が少なくなることがあります。</p>
+
+<h2>利益の額と、増える税金の早見表</h2>
+<!--gen:angoshisan-table-->
+
+<h2>損をしたときは</h2>
+<ul>
+  <li>雑所得の赤字は、<strong>給与など、ほかの所得から引けません</strong></li>
+  <li>翌年への繰り越しもできません</li>
+  <li>同じ年の、ほかの雑所得の黒字とは差し引きできます</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>利益が20万円以下なら、何もしなくていいですか？</dt>
+  <dd>給料を1か所からもらい年末調整が済んでいる人は、給与と退職金以外の所得の合計が20万円以下なら、原則として所得税の確定申告はいりません。ただし<strong>住民税の申告は必要</strong>です。医療費控除などで確定申告をするときは、20万円以下の分も一緒に書きます。</dd>
+  <dt>買って持っているだけでも税金はかかりますか？</dt>
+  <dd>売る・使う・交換するまでは、値上がりしただけでは計算に入りません。</dd>
+  <dt>事業所得になることはありますか？</dt>
+  <dd>暗号資産の取引の収入が300万円を超え、帳簿を保存していると、原則として事業所得です（営利性がない場合などは別に判断します）。帳簿がないと、業務に係る雑所得になります。</dd>
+  <dt>税率が20%の分離課税になると聞きました。</dt>
+  <dd>令和8年度の改正で、特定の暗号資産の譲渡は分けて課税される仕組みになります。ただし、関係する法律（令和8年法律第64号）が施行された年の、翌年1月1日からの譲渡が対象です。2026年に売った分は、この計算のとおり、給料などと合わせて課税されます。</dd>
+  <dt>確定申告の期限は？</dt>
+  <dd>2026年分は、2027年3月15日（月）までです。申告が必要かは<a href="{{base}}shinkoku/">確定申告は必要？</a>で確かめられます。</dd>
+</dl>
+
+<p class="small">出典（2026年12月に確認）：国税庁 <a href="https://www.nta.go.jp/publication/pamph/pdf/virtual_currency_faq_03.pdf" rel="noopener">暗号資産等に関する税務上の取扱いについて（FAQ・令和8年12月）</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1900.htm" rel="noopener">No.1900 給与所得者で確定申告が必要な人</a>。増える税金は、39歳以下・東京都の協会けんぽの社会保険料で、扶養する家族がいないとした目安です。端数の扱いで、国税庁の計算書と数円ずれることがあります。自営業の人は、国民健康保険料が増えることもあります。</p>
+
+<script type="module">
+import { angoshisan } from '{{base}}assets/js/lib/angoshisan.js';
+import { $, showError, yen } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+const read = (id, name, need = true) => { const v = $(id).value.trim(); if (v === '') { if (need) throw new Error(`${name}を入れてください`); return 0; } return Number(v); };
+const man = (id, name, need) => Math.round(read(id, name, need) * 10000);
+function run() {
+  const unknown = $('#unknown').checked; $('#buy').hidden = unknown;
+  try {
+    const r = angoshisan({ sold: man('#sold', '売った金額'), unknown, soldQty: unknown ? 0 : read('#soldQty', '売った数量'), cost: unknown ? 0 : man('#cost', '買った金額の合計'), qty: unknown ? 0 : read('#qty', '買った数量の合計'), fee: man('#fee', '手数料', false), other: man('#other', 'そのほかの雑所得', false), pay: man('#pay', '給与の年収') });
+    const signed = (n) => (n < 0 ? `−${yen(-n)}` : yen(n));
+    out.innerHTML = `この通貨の所得は <span class="big" style="display:inline-block">${signed(r.gain)}</span><div>譲渡原価 ${yen(r.basis)}${unknown ? '（売った金額の5%）' : ''}${r.sum === r.gain ? '' : `<br>雑所得の合計 ${signed(r.sum)}`}</div>
+      ${r.taxable ? `<p style="margin:8px 0 0">増える税金の目安は <strong>${yen(r.total)}</strong><br><span class="small">所得税 ${yen(r.shotokuzei)}、住民税（翌年度）${yen(r.jumin)}</span></p>` : '<p style="margin:8px 0 0">雑所得がないので、税金は増えません。</p>'}
+      ${r.loss ? '<p style="margin:8px 0 0">赤字は、給与などから引けず、翌年にも繰り越せません。</p>' : ''}
+      ${r.small ? `<p style="margin:8px 0 0">ほかに給与と退職金以外の所得がなく20万円以下なら、<strong>所得税の確定申告は原則いりません</strong>。住民税の申告は必要で、増えるのは住民税の約${yen(r.jumin)}です。</p>` : ''}`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+run();
+</script>

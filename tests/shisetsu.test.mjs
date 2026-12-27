@@ -46,6 +46,12 @@ test('月の上限と、2027年8月の案', () => {
   assert.equal(shisetsu({ ...b, kind: 'roken', room: 'tashoPay', income: 15e5 }).plan.up, 5000);
 });
 
+test('預貯金が上限をこえても、サービスの割合と月の上限は住民税で決まる', () => {
+  const b = { kind: 'tokuyo', room: 'unit', home: 'hikazei', savings: 3e7, rate: 3 };
+  const a = shisetsu({ ...b, income: 8e5 }); assert.deepEqual([a.stage, a.service.raw, a.service.pay, a.service.cap], [0, 24450, 15000, 15000]);
+  const c = shisetsu({ ...b, income: 15e5, level: 5 }); assert.deepEqual([c.stage, c.service.raw, c.service.pay, c.service.cap], [0, 28650, 24600, 24600]);
+});
+
 test('おかしな入力', () => {
   const b = { kind: 'tokuyo', room: 'unit', home: 'hikazei', income: 1e6, savings: 0 };
   for (const o of [{ kind: 'x' }, { room: 'tashoPay' }, { room: 'toString' }, { days: 0 }, { days: 32 }, { income: NaN }, { savings: -1 }, { home: '' }, { level: 6 }, { use: 'x' }]) assert.throws(() => shisetsu({ ...b, ...o }));
