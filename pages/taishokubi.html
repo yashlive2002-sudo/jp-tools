@@ -1,0 +1,84 @@
+<section class="tool" id="tool">
+  <div class="row"><label>辞める月 <input type="month" id="month" value="2027-03" min="2026-12" max="2030-12"></label></div>
+  <div class="row"><label>月給（額面・残業代や通勤費こみ） <input type="number" id="pay" inputmode="decimal" min="0" step="any" value="300000" style="width:8em"> 円</label></div>
+  <div class="row"><label>会社のある都道府県 <select id="pref"></select></label></div>
+  <div class="row"><label>年齢 <select id="age"></select></label></div>
+  <div class="row"><label>辞めたあと <select id="after"></select></label></div>
+  <div class="row" id="kokuhoRow"><label>国保の1か月分（分かれば） <input type="number" id="kokuho" inputmode="numeric" min="0" placeholder="自動で計算" style="width:8em"> 円</label></div>
+  <div class="row"><label><input type="checkbox" id="spouse"> 20〜59歳の配偶者を扶養している</label></div>
+  <div class="row"><label>辞める月にもらう賞与 <input type="number" id="bonus" inputmode="decimal" min="0" step="any" value="0" style="width:8em"> 円</label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>退職日を<strong>月末</strong>にするか<strong>月末の前の日</strong>にするかで、辞める月の社会保険料をだれに払うかが変わります。その1か月分を並べて比べます。協会けんぽの2026年度の料率です。</p>
+
+<h2>月末と月末の前日で何が変わる？</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th></th><th>月末に退職</th><th>月末の前日に退職</th></tr></thead>
+  <tbody>
+    <tr><th>会社の健康保険・厚生年金</th><td>辞める月の分も<strong>かかる</strong>（会社が半分払う）</td><td>前の月の分まで。辞める月の分は<strong>かからない</strong></td></tr>
+    <tr><th>国民年金と国保など</th><td>次の月の分から払う</td><td><strong>辞める月の分から</strong>全額を自分で払う</td></tr>
+    <tr><th>辞める月の賞与</th><td>保険料がかかる</td><td>健康保険と厚生年金はかからない</td></tr>
+  </tbody>
+</table></div>
+<p>会社の保険は、退職日の<strong>次の日</strong>に抜けたことになります。保険料は、抜けた日が入る月の前の月まで。3月31日に辞めると、抜けるのは4月1日なので3月分までかかります。3月30日に辞めると、抜けるのは3月31日なので2月分までです。月の途中なら、何日に辞めても「月末の前日」と同じ扱いです。</p>
+
+<h2>月給別の早見表（東京都・39歳以下・ひとり）</h2>
+<!--gen:taishokubi-table-->
+
+<h2>どちらを選ぶとよい？</h2>
+<ul>
+  <li><strong>月末がよい人</strong>：次の会社に翌月1日から入る人（すき間ができず、手続きがいりません）、国保や国民年金を自分で払う人で月給が高くない人、配偶者を扶養している人、将来の年金を減らしたくない人</li>
+  <li><strong>月末の前日が安い人</strong>：辞めてすぐ配偶者の扶養に入る人、辞める月に大きな賞与がある人</li>
+</ul>
+<p>安く見えても、月末の前日に辞めると<strong>厚生年金が1か月分少なく</strong>なります。月給30万円なら、年金が1年に約1,600円減り、一生続きます。差が数千円なら、月末のほうが有利になることがよくあります。</p>
+
+<h2>最後の給料から2か月分引かれるのはなぜ？</h2>
+<p>保険料は、ふつう前の月の分を今月の給料から引きます。月末に辞めると、次の月の給料がないため、<strong>前の月と辞める月の2か月分</strong>をまとめて引くことがあります。二重に取られているわけではありません。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>月末が土日や祝日でも、月末に退職できますか？</dt>
+  <dd>できます。退職日は、会社が休みの日でもかまいません。最後に出勤する日と、退職日は別に決められます。退職届の日付を「○月31日」のように月末にします。</dd>
+  <dt>3月30日に辞めて、4月1日に次の会社に入る場合は？</dt>
+  <dd>3月31日だけ会社の保険が空くので、3月分の国民年金と健康保険を自分で払うことになります。3月31日まで在籍できるなら、そのほうが手続きもなく簡単です。</dd>
+  <dt>入社した月に辞めた場合は？</dt>
+  <dd>同じ月に入って辞めた場合は、月の途中でもその月の厚生年金保険料がかかります。ただし、その月のうちに次の会社の厚生年金か国民年金に入ると、前の会社の厚生年金の分は会社を通じて戻ります。この計算では扱っていません。</dd>
+  <dt>配偶者を扶養していると、なぜ差が出るのですか？</dt>
+  <dd>会社員に扶養されている20〜59歳の配偶者は、国民年金の保険料がかかりません。会社を辞めると配偶者も国民年金に切り替わり、月17,920円（2026年度）がかかります。月末の前日に辞めると、これが1か月早く始まります。</dd>
+  <dt>失業保険に影響しますか？</dt>
+  <dd>1日の違いで、もらえる額はほとんど変わりません。ただし、雇用保険に入っていた期間がちょうど境目の人は、1日で日数が変わることがあります。<a href="{{base}}shitsugyo/">失業保険の計算</a>と<a href="{{base}}kinzoku/">勤続年数の計算</a>で確かめてください。</dd>
+  <dt>有給休暇や賞与はどうなりますか？</dt>
+  <dd>月末まで在籍すると、1日分の給料か有給が増えます。賞与は「支給日に在籍していること」が条件の会社が多いので、日を決める前に就業規則を確かめてください。残りの日数は<a href="{{base}}yukyu/">有給休暇の計算</a>でわかります。</dd>
+</dl>
+<p class="small">出典（2026年12月に確認）：日本年金機構 <a href="https://www.nenkin.go.jp/service/kounen/hokenryo/nofu/20120330-01.html" rel="noopener">退職した従業員の保険料の徴収</a>、<a href="https://www.nenkin.go.jp/service/kokunen/kanyu/20140710-03.html" rel="noopener">会社を退職したときの国民年金の手続き</a>、<a href="https://www.nenkin.go.jp/service/kounen/tekiyo/hihokensha1/20150407-02.html" rel="noopener">資格喪失の手続き</a> ・ 協会けんぽ <a href="https://www.kyoukaikenpo.or.jp/about/business/insurance_rate/premium_prefectures/r08" rel="noopener">令和8年度の保険料額表</a>。国保の自動計算は、中野区の2026年度の料率で、前の年の年収を月給の12か月分とした目安です。2027年4月からは料率が変わります。健康保険組合の会社では額が変わります。</p>
+
+<script type="module">
+import { leave, AGES, AFTER } from '{{base}}assets/js/lib/taishokubi.js';
+import { KENPO_RATES_R8 } from '{{base}}assets/js/lib/tedori.js';
+import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out'), opts = (o) => Object.entries(o).map(([k, t]) => `<option value="${k}">${t}</option>`).join('');
+$('#pref').innerHTML = Object.keys(KENPO_RATES_R8).map((p) => `<option${p === '東京都' ? ' selected' : ''}>${p}</option>`).join('');
+$('#age').innerHTML = opts(AGES); $('#after').innerHTML = opts(AFTER);
+const md = (t) => { const d = new Date(t); return `${d.getUTCMonth() + 1}月${d.getUTCDate()}日（${'日月火水木金土'[d.getUTCDay()]}）`; };
+const y = (n) => n.toLocaleString('ja-JP'), blank = (s) => $(s).value.trim() === '';
+function run() {
+  const after = $('#after').value; $('#kokuhoRow').hidden = after !== 'kokuho';
+  try {
+    const r = leave({ month: $('#month').value, pay: num($('#pay').value), bonus: blank('#bonus') ? 0 : num($('#bonus').value), pref: $('#pref').value, age: $('#age').value, after, kokuhoMonth: blank('#kokuho') ? null : num($('#kokuho').value), spouse: $('#spouse').checked });
+    const d = Math.abs(r.diff), head = d === 0 ? '<span class="big">どちらも同じ額</span>' : `<span class="big">${r.diff < 0 ? md(r.end) : md(r.before)}</span>に辞めるほうが、辞める月の保険料が <strong>${yen(d)}</strong> 少ない`;
+    const own = { kokuho: `国保${r.guess ? '（目安）' : ''}`, nini: '任意継続', spouse: '健康保険', family: '健康保険', next: '次の会社の健康保険' }[after];
+    const row = (k, a, b) => `<tr><th>${k}</th><td>${y(a)}</td><td>${y(b)}</td></tr>`;
+    const rows = after === 'next' ? row('健康保険', r.a.kenpo, r.b.kenpo) + row('厚生年金', r.a.nenkin, r.b.nenkin)
+      : row('会社の健康保険', r.a.kenpo, 0) + (r.a.nenkin ? row('厚生年金', r.a.nenkin, 0) : '') + (r.b.kenpo ? row(own, 0, r.b.kenpo) : '') + (r.b.nenkin ? row('国民年金', 0, r.b.nenkin) : '') + (r.b.spouse ? row('配偶者の国民年金', 0, r.b.spouse) : '');
+    let note = '';
+    if (r.gain) note += r.diff > 0 ? `月末に辞めると、厚生年金が1年に約${yen(r.gain)}増えます（${Math.ceil(r.diff / r.gain)}年受け取ると、差の${yen(d)}を取り戻せます）。` : `そのうえ、月末に辞めると厚生年金が1年に約${yen(r.gain)}増えます。`;
+    if (after === 'next') note += '次の会社の月給も同じとして計算しています。';
+    if (after === 'spouse') note += '扶養に入れるのは、これからの収入の見込みが少ない場合などです。';
+    if (r.guess) note += '国保は中野区の料率での目安です。';
+    out.innerHTML = `${head}<div class="table-wrap" style="margin-top:8px"><table><thead><tr><th>円</th><th>${md(r.end)}<br>月末</th><th>${md(r.before)}<br>前日</th></tr></thead><tbody>${rows}${r.a.bonus ? row('賞与の保険料', r.a.bonus, 0) : ''}<tr><th>合計</th><td><strong>${y(r.a.total)}</strong></td><td><strong>${y(r.b.total)}</strong></td></tr></tbody></table></div><p class="small" style="margin:8px 0 0">${note}</p>`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+run();
+</script>
