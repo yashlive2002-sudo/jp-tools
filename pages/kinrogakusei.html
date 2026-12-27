@@ -1,0 +1,98 @@
+<section class="tool" id="tool">
+  <div class="row"><label>給与の年収（バイト代の合計・交通費を除く） <input type="number" id="pay" inputmode="decimal" min="0" step="any" value="150" style="width:5em"> 万円</label></div>
+  <div class="row"><label>年齢（12月31日時点） <input type="number" id="age" inputmode="numeric" min="15" max="99" value="20" style="width:4em"> 歳</label></div>
+  <label for="school">通っている学校</label>
+  <div class="row"><select id="school">
+    <option value="school">高校・大学・大学院・高専など</option>
+    <option value="senmon">専門学校などで、対象と確認した</option>
+    <option value="none">上のどれでもない（塾・対象外の講座など）</option>
+  </select></div>
+  <details><summary>給与のほかに所得がある・保険料を払った</summary>
+    <div class="row"><label>業務委託などで働いた所得（収入−経費） <input type="number" id="job" inputmode="decimal" min="0" step="any" value="0" style="width:5em"> 万円</label></div>
+    <div class="row"><label>株・配当・暗号資産などの所得 <input type="number" id="other" inputmode="decimal" min="0" step="any" value="0" style="width:5em"> 万円</label></div>
+    <div class="row"><label>自分で払った社会保険料（1年分） <input type="number" id="shakai" inputmode="decimal" min="0" step="any" value="0" style="width:5em"> 万円</label></div>
+  </details>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>学生がアルバイトをしているときに使える<strong>勤労学生控除</strong>の対象かどうかを判定し、住民税がいくら減るかを計算します。2026年（令和8年）の収入向けです。住民税は、2027年度にかかる分です。</p>
+
+<h2>勤労学生控除の3つの条件</h2>
+<p>その年の<strong>12月31日の状況</strong>で、次のすべてに当てはまる人が対象です。</p>
+<ol>
+  <li>給与など、<strong>自分で働いて得た所得</strong>がある</li>
+  <li>合計所得金額が<strong>89万円以下</strong>（給与だけなら<strong>年収163万円以下</strong>）で、働いて得たもの以外の所得が10万円以下</li>
+  <li>対象になる<strong>学校の学生・生徒</strong>である</li>
+</ol>
+<p>対象になるのは、小学校・中学校・高校・大学・高等専門学校などの学校教育法の学校と、学校法人などが設置する専修学校・各種学校や認定職業訓練のうち、修業期間や授業時間数の条件を満たす課程です。専門学校や職業訓練の生徒は、学校から証明書をもらって申告書に付けるか見せる必要があります（年末調整で控除を受けた人は、申告書への添付は不要です）。当てはまるかわからないときは、学校の窓口で確認してください。</p>
+
+<h2>控除の額</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>税金</th><th>控除の額</th></tr></thead>
+<tbody>
+<tr><th>所得税</th><td>27万円</td></tr>
+<tr><th>住民税</th><td>26万円</td></tr>
+</tbody></table></div>
+<p><strong>2026年分の所得税は、控除がなくても、この条件に当てはまる人はかかりません。</strong>所得税がかかり始めるのは給与の年収が178万円をこえてからで、勤労学生控除の上限（163万円）より高いためです。控除の効き目があるのは、おもに<strong>住民税</strong>です。</p>
+
+<h2>年収ごとの住民税（20歳・給与だけの場合）</h2>
+<!--gen:kinrogakusei-table-->
+<p class="small">1級地（東京23区など）の目安で、社会保険料を払っていない場合です。住民税がかかり始める年収は、地域によって112万円ほどからのこともあります。</p>
+
+<h2>163万円をこえると</h2>
+<p>勤労学生控除が使えなくなり、住民税が一度に増えます。親の税金にも影響があります。</p>
+<ul>
+  <li>年収136万円をこえると、親は<strong>扶養控除</strong>を受けられなくなります</li>
+  <li>19〜22歳の子なら、代わりに<strong>特定親族特別控除</strong>があり、159万円までは親の控除は63万円のままです。159万円をこえると少しずつ減ります</li>
+  <li>社会保険の扶養は別の基準で、19〜22歳は<strong>150万円未満</strong>（交通費も含む）です</li>
+</ul>
+<p>扶養や社会保険まで含めて調べるには<a href="{{base}}kabe/">年収の壁の判定</a>、残りのシフトでいくらになるかは<a href="{{base}}baito/">バイト代の計算</a>を使ってください。</p>
+
+<h2>手続きのしかた</h2>
+<ul>
+  <li><strong>バイト先に出す</strong>：「給与所得者の扶養控除等（異動）申告書」の勤労学生の欄に記入します。毎月の源泉徴収でも、扶養親族等の数に1人を足して計算されます</li>
+  <li><strong>出し忘れたとき・かけもちで分けて受け取ったとき</strong>：確定申告か、市区町村への住民税の申告で控除を入れます</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>3月に卒業して就職する年は、使えますか？</dt>
+  <dd>使えません。12月31日の状況で判定するので、その日に学生でなければ対象外です。</dd>
+  <dt>未成年でも申告する必要がありますか？</dt>
+  <dd>未成年の人は、合計所得135万円以下（給与だけなら年収209万円以下）なら住民税がかかりません。年齢は、課税する年の1月1日の時点で見ます。</dd>
+  <dt>親にばれずに使えますか？</dt>
+  <dd>勤労学生控除を使っても、親が扶養控除を受けられる年収の上限（136万円）は変わりません。年収は親の申告にも関係するので、こえそうなときは早めに伝えてください。</dd>
+  <dt>来年も163万円ですか？</dt>
+  <dd>2026年と2027年は163万円です。給与所得控除の上乗せが終わる2028年は、いまの法律のままなら158万円になる見込みです。</dd>
+  <dt>給付型の奨学金は収入に入りますか？</dt>
+  <dd>日本学生支援機構の給付型奨学金は非課税で、ここで入れる所得には含めません。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1175.htm" rel="noopener">No.1175 勤労学生控除</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/gensen/2511.htm" rel="noopener">No.2511 税額表の種類と使い方</a></li>
+  <li>西宮市 <a href="https://www.nishi.or.jp/kurashi/shizei/kojinshiminzei/zeisei/zeiseikaisei.html" rel="noopener">令和9年度から適用される税制改正</a>、<a href="https://www.nishi.or.jp/kurashi/shizei/kojinshiminzei/kisotishiki/kojoshurui.html" rel="noopener">所得控除</a>、<a href="https://www.nishi.or.jp/kurashi/shizei/kojinshiminzei/kisotishiki/juminshotoku-sa.html" rel="noopener">住民税と所得税の人的控除額の差</a></li>
+</ul>
+<p class="small">2026年12月確認。住民税の額は、市区町村で違うことがあります。</p>
+
+<script type="module">
+import { kinrogakusei } from '{{base}}assets/js/lib/kinrogakusei.js';
+import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out'), v = (s) => Math.round(($(s).value.trim() === '' ? 0 : num($(s).value)) * 10000);
+function run() {
+  try {
+    const r = kinrogakusei({ pay: Math.round(num($('#pay').value) * 10000), age: num($('#age').value), job: v('#job'), other: v('#other'), shakai: v('#shakai'), school: $('#school').value !== 'none' });
+    const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
+    const jumin = r.ok && r.with.jumin !== r.without.jumin ? `<strong>${yen(r.with.jumin)}</strong>（控除なしは${yen(r.without.jumin)}）` : yen(r.with.jumin);
+    const income = r.with.shotoku ? yen(r.with.shotoku) : 'かかりません';
+    const parent = r.parent.amount ? `${r.parent.name} ${r.parent.amount / 10000}万円` : $('#age').value < 16 ? '16歳未満は、もともと扶養控除がありません' : 'ありません';
+    out.innerHTML = `<span class="big">勤労学生控除は${r.ok ? '使えます' : '使えません'}</span>
+      ${r.ok ? `<p style="margin:8px 0 0">${r.saved ? `税金が<strong>${yen(r.saved)}</strong>減ります` : '控除を使わなくても税金がかからないので、税額は変わりません'}</p>` : `<p style="margin:8px 0 0">理由：${r.reasons.join('、')}</p>`}
+      <table class="text" style="margin-top:8px"><tbody>${row('合計所得', yen(r.shotoku))}${row('住民税（2027年度）', jumin)}${row('所得税（2026年分）', income)}${row('親の控除（所得税）', parent)}</tbody></table>
+      <p class="small">住民税は目安です。親の控除は、親などの所得税から引ける額です。</p>`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+$('#tool').addEventListener('change', run);
+run();
+</script>
