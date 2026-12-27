@@ -12,6 +12,7 @@ import { ichiji as mankiIchiji } from '../assets/js/lib/manki.js';
 import { gain as goldGain, extraTax as goldTax } from '../assets/js/lib/gold.js';
 import { walk, SPEEDS as WALK_SPEEDS } from '../assets/js/lib/hosu.js';
 import { compare as niniCompare } from '../assets/js/lib/ninikeizoku.js';
+import { kekkin } from '../assets/js/lib/kekkin.js';
 import { leave } from '../assets/js/lib/taishokubi.js';
 import { monthly as shahoMonth } from '../assets/js/lib/shakaihoken.js';
 import { feetInches, convert } from '../assets/js/lib/tani.js';
@@ -329,6 +330,8 @@ export const kurashiGenerators = {
   'kariire-table': () => table(['年収', '20%<br>余裕あり', '25%<br>無理が少ない', '30〜35%<br>上限の目安'], [250, 300, 350, 400, 450, 500, 550, 600, 700, 800, 900, 1000, 1200].map((m) => [m.toLocaleString('ja-JP'), ...[20, 25, flatRatio(m * 10000)].map((ratio, i) => `${(kariire({ income: m * 10000, rate: 1.5, months: 420, ratio }).amount / 10000).toLocaleString('ja-JP')}${i === 2 ? `<span class="small" style="white-space:nowrap">（${ratio}%）</span>` : ''}`)])) + '<p class="small">単位は万円。金利1.5%・35年・元利均等・ほかの借入れなしの場合。かっこと上の%は返済負担率です。</p>',
   'kariire-rate': () => table(['審査の金利', '借りられる額の目安', '年収の何倍'], [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4].map((rate) => { const r = kariire({ income: 5000000, rate, months: 420 }); return [`${rate}%`, `${(r.amount / 10000).toLocaleString('ja-JP')}万円`, `約${r.times.toFixed(1)}倍`]; })),
   'ninshin-months': () => table(['月数', '週数', '時期', '予定日まで'], Array.from({ length: 10 }, (_, i) => [`<span style="white-space:nowrap">${i + 1}か月</span>`, `<span style="white-space:nowrap">${i * 4}〜${i * 4 + 3}週</span>`, i * 4 < 14 && i * 4 + 3 >= 14 ? '初期（13週まで）<br>→中期' : i * 4 < 14 ? '初期' : i * 4 < 28 ? '中期' : '後期', `<span style="white-space:nowrap">${280 - i * 28}〜${280 - i * 28 - 27}日</span>`])),
+  'kekkin-table': () => { const y = (n) => n.toLocaleString('ja-JP');
+    return table(['月給', '欠勤1日', '遅刻1時間', '欠勤3日'], [180000, 200000, 220000, 250000, 280000, 300000, 350000, 400000, 500000].map((pay) => { const f = (o) => kekkin({ pay, t: Date.UTC(2027, 0, 10), ...o }).rows[0].cut; return [`<span style="white-space:nowrap">${pay / 10000}万円</span>`, y(f({ absent: 1 })), y(f({ minutes: 60 })), y(f({ absent: 3 }))]; })) + '<p class="small">円。年間休日120日・1日8時間の会社で、年の平均の働く日数（月20.42日）で割った場合です。</p>'; },
   'taishokubi-table': () => table(['月給', '月末', '前日<br>（国保）', '前日<br>（任意継続）'], [180000, 200000, 220000, 250000, 280000, 300000, 350000, 400000, 450000, 500000, 600000].map((pay) => {
     const f = (after) => leave({ month: '2027-03', pay, pref: '東京都', age: 'a20', after }), a = f('kokuho'), y = (n) => n.toLocaleString('ja-JP'), c = f('nini').b.total, w = (n) => (n === Math.min(a.a.total, a.b.total, c) ? `<strong>${y(n)}</strong>` : y(n));
     return [`<span style="white-space:nowrap">${pay / 10000}万円</span>`, w(a.a.total), w(a.b.total), w(c)];
