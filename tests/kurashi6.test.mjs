@@ -38,3 +38,15 @@ test('時差：夏時間の期間の表と、バンクーバーの通年の時�
   for (const v of ['3月14日〜11月7日', '3月12日〜11月5日', '3月28日〜10月31日', '3月26日〜10月29日', '4月4日まで<br>10月3日から', '4月2日まで<br>9月24日から']) assert.ok(html.includes(v), v);
   for (const m of [0, 6]) assert.equal(tzDiff('Asia/Tokyo', 'America/Vancouver', Date.UTC(2027, m, 15)), -16 * 60);
 });
+
+test('約数の一覧表（1〜100）：本文に書いた個数と合う', async () => {
+  const { generators } = await import('../scripts/generators.mjs');
+  const html = generators['yakusu-table']();
+  assert.equal((html.match(/<tr><(td|th)/g) ?? []).length >= 100, true);
+  const { divisors } = await import('../assets/js/lib/yakusu.js');
+  const counts = Array.from({ length: 100 }, (_, i) => [i + 1, divisors(i + 1).length]);
+  assert.equal(Math.max(...counts.map((c) => c[1])), 12);
+  assert.deepEqual(counts.filter((c) => c[1] === 12).map((c) => c[0]), [60, 72, 84, 90, 96]);
+  assert.deepEqual(counts.filter((c) => c[1] === 3).map((c) => c[0]), [4, 9, 25, 49]);
+  assert.ok(html.includes('1、2、3、4、5、6、10、12、15、20、30、60<span style="white-space:nowrap">（12個）'));
+});
