@@ -31,3 +31,10 @@ test('勤続年数：両端を含む、月末、うるう年、合計', () => {
   } assert.throws(() => period('2026-01-02', '2026-01-01'));
 });
 test('すべてのツールに検索用の言葉がある', () => { for (const t of tools) assert.ok(keywords[t.slug], t.slug); for (const k of Object.keys(keywords)) assert.ok(tools.some((t) => t.slug === k), k); });
+
+test('時差：夏時間の期間の表と、バンクーバーの通年の時刻', async () => {
+  const { generators } = await import('../scripts/generators.mjs');
+  const html = generators['jisa-natsu']();
+  for (const v of ['3月14日〜11月7日', '3月12日〜11月5日', '3月28日〜10月31日', '3月26日〜10月29日', '4月4日まで<br>10月3日から', '4月2日まで<br>9月24日から']) assert.ok(html.includes(v), v);
+  for (const m of [0, 6]) assert.equal(tzDiff('Asia/Tokyo', 'America/Vancouver', Date.UTC(2027, m, 15)), -16 * 60);
+});
