@@ -14,6 +14,6 @@ export function keep({ amount, interest, rate, years, tax = true }) {
   return { net, face, real: face / (1 + rate / 100) ** years };
 }
 /** 2つの時点の値段から、1年あたりの上がり方（%）。 */
-export function yearly(before, after, years) { if (!(before > 0 && after > 0)) throw new Error('値段は0より大きい数で入れてください'); if (!(years > 0 && years <= 100)) throw new Error('年数は0より大きく、100年までで入れてください'); return ((after / before) ** (1 / years) - 1) * 100; }
+export function yearly(before, after, years) { if (!(before > 0 && after > 0)) throw new Error('値段は0より大きい数で入れてください'); if (!(years >= 0.1 && years <= 100)) throw new Error('年数は0.1〜100年で入れてください'); const r = ((after / before) ** (1 / years) - 1) * 100; if (!(r < 1e6)) throw new Error('値段の差が大きすぎます。2つの値段を確かめてください'); return r; }
 /** 価値が半分になるまでの年数。 */
 export const half = (rate) => Math.log(2) / Math.log1p(rate / 100);

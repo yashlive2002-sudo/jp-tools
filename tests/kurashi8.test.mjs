@@ -50,3 +50,7 @@ test('分数：四則、帯分数、小数、循環小数', () => {
   assert.equal(decimal(parse('1/97')).loop, null);
   assert.deepEqual(common(parse('1/6'), parse('3/4')), { d: 12n, a: 2n, b: 9n });
 });
+
+test('家計：手取りを万円のつもりで入れたら、円で入れるよう案内する', () => {
+  assert.throws(() => kakei({ income: 28, costs: {} }), /円で入れて/); assert.equal(kakei({ income: 1000, costs: {} }).rest, 1000);
+});

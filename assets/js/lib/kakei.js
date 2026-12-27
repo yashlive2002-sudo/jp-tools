@@ -5,6 +5,7 @@ export const ITEMS = [['home', '住まい（家賃・住宅ローン）', 80000]
 export function kakei({ income, costs, bonus = 0, goal = 20, saved = 0 }) {
   const ok = (v) => Number.isFinite(v) && v >= 0 && v <= 1e9;
   if (!ok(income) || income === 0) throw new Error('1か月の手取りを入れてください');
+  if (income < 1000) throw new Error('1か月の手取りは円で入れてください（1,000円以上。28万円なら 280000）');
   if (!Object.values(costs).every(ok)) throw new Error('支出は0円以上で入れてください');
   if (!ok(bonus) || !ok(saved)) throw new Error('ボーナスからの貯金と今の貯金は0円以上で入れてください');
   if (!(goal >= 0 && goal <= 100)) throw new Error('目標は0〜100%で入れてください');

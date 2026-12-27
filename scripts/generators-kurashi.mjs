@@ -120,7 +120,7 @@ import { byTimes, ml } from '../assets/js/lib/kishaku.js';
 import { parse as bunsuParse, decimal } from '../assets/js/lib/bunsu.js';
 import { kyufu } from '../assets/js/lib/jitan.js';
 import { GROUPS as PFC, target as pfcTarget, fromKcal } from '../assets/js/lib/pfc.js';
-import { COMMON, PAPERS, need } from '../assets/js/lib/aspect.js';
+import { COMMON, PAPERS, need, resize } from '../assets/js/lib/aspect.js';
 import { SPEEDS, chars } from '../assets/js/lib/speech.js';
 import { ribo } from '../assets/js/lib/ribo.js';
 import { convert as zenhanConvert, TARGETS as ZENHAN_TARGETS, PRESETS as ZENHAN_PRESETS } from '../assets/js/lib/zenhan.js';
@@ -259,6 +259,8 @@ export const kurashiGenerators = {
   'pfc-target': () => table(['年齢', 'たんぱく質', '脂質', '炭水化物', '飽和脂肪酸'], Object.entries(PFC).map(([k, g]) => { const t = pfcTarget(k); return [g.label, ...['p', 'f', 'c'].map((x) => `${t[x].join('〜')}%`), g.sat ? `${g.sat}%以下` : '−']; })),
   'aspect-papers': () => Object.entries(PAPERS).map(([k, [name, a, b]]) => `<option value="${k}">${name}（${a}×${b}mm）</option>`).join(''),
   'aspect-common': () => table(['比', '使われるもの', '例'], [[1, 1, 1080], [16, 9, 1920], [9, 16, 1080], [4, 3, 4032], [3, 2, 6000], [16, 10, 1920], [4, 5, 1080]].map(([a, b, w]) => [`${a}:${b}`, COMMON.find((c) => c[0] === a && c[1] === b)[2], `${w}×${(w * b) / a}`])),
+  'aspect-169': () => table(['解像度（幅×高さ）', '呼び方', '画素数'], [[640, '360p'], [1280, 'HD（720p）'], [1600, 'HD+'], [1920, 'フルHD（1080p）'], [2560, 'WQHD（1440p）'], [3840, '4K（UHD）'], [7680, '8K']].map(([w, name]) => { const { h } = resize({ rw: 16, rh: 9, w }); return [`${w}×${h}`, name, `約${Math.round((w * h) / 1e4).toLocaleString('ja-JP')}万`]; })),
+  'aspect-heights': () => table(['幅', '16:9', '4:3', '3:2', '1.91:1'], [320, 640, 800, 1080, 1200, 1280, 1920].map((w) => [`${w}`, ...[[16, 9], [4, 3], [3, 2], [1.91, 1]].map(([rw, rh]) => { const { h } = resize({ rw, rh, w }); return Number.isInteger(h) ? `${h}` : `約${Math.round(h)}`; })])),
   'aspect-print': () => table(['用紙', '200dpi', '300dpi'], Object.entries(PAPERS).map(([k, [name]]) => [name, ...[200, 300].map((d) => { const x = need(k, d); return `${x.short}×${x.long}`; })])),
   'speech-speeds': () => Object.entries(SPEEDS).map(([k, [name, v]]) => `<option value="${v}"${k === 'mid' ? ' selected' : ''}>${name}</option>`).join(''),
   'speech-table': () => table(['時間', 'ゆっくり', 'ふつう', '速め'], [0.5, 1, 2, 3, 5, 7, 10, 15, 20, 30].map((m) => [m === 0.5 ? '30秒' : `${m}分`, ...[250, 300, 350].map((v) => `${n(chars(m * 60, v))}字`)])),
