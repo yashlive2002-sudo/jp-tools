@@ -178,6 +178,7 @@ export const keywords = {
   kakyu: '年金 配偶者 年下 家族手当 振替加算',
   madoguchi: '後期高齢者 75歳 病院 1割 2割 3割',
   hokenryokojo: '生保控除 控除証明書 介護医療保険料 個人年金 旧制度 新制度 年末調整の書き方 保険料控除申告書 火災保険 地震保険 確定申告',
+  kazokukojo: '扶養控除 配偶者控除 シングルマザー シングルファザー 母子家庭 父子家庭 離婚 死別 未婚 障害者手帳 特別障害者 同居老親 寡夫 38万円 35万円 27万円 人的控除 年末調整 確定申告 所得控除 親を扶養 仕送り',
   zasson: '災害 台風 地震 水害 浸水 火事 火災 落雷 雪害 シロアリ 盗難 空き巣 横領 災害減免法 罹災証明 り災 確定申告 所得控除 泥棒 どろぼう 被害',
   nencho: '還付 源泉徴収票 控除 戻る 12月',
   rieki: '粗利 原価 値入 マージン 売価 仕入れ 飲食店',
@@ -210,7 +211,7 @@ export const keywords = {
 };
 
 // 入力をリンクにするボタンを出さないツール。名前やパスワードなど、他人に渡すと困る入力や長い文章が入るもの。
-export const noShare = ['gassan', 'kaigoservice', 'okuyami', 'heikinchingin', 'ketsuatsu', 'seikyusho', 'shutcho', 'gyoji', 'rosai', 'jifu', 'kaigohoken', 'jido', 'hikazei', 'ninshin', 'ryoshu', 'taisen', 'touban', 'bingo', 'sekigae', 'amida', 'password', 'qr', 'kuji', 'mojisu', 'romaji', 'seiri', 'sabun', 'speech', 'zenhan'];
+export const noShare = ['kazokukojo', 'gassan', 'kaigoservice', 'okuyami', 'heikinchingin', 'ketsuatsu', 'seikyusho', 'shutcho', 'gyoji', 'rosai', 'jifu', 'kaigohoken', 'jido', 'hikazei', 'ninshin', 'ryoshu', 'taisen', 'touban', 'bingo', 'sekigae', 'amida', 'password', 'qr', 'kuji', 'mojisu', 'romaji', 'seiri', 'sabun', 'speech', 'zenhan'];
 
 /** トップページで、分類ごとに先に見せるツール（8個まで表示し、残りは「ほか○個を表示」で開く）。 */
 export const picks = ['tedori', 'nenshu', 'zangyo', 'kabe', 'taishoku', 'jikyu', 'yukyu', 'shoyo', 'shohizei', 'furusato', 'juminzei', 'iryohi', 'shinkoku', 'shotokuzei', 'nencho', 'hokenryokojo', 'zasson', 'sozoku', 'kotei', 'nenkingaku', 'nenkintedori', 'nenkin', 'kaigohoken', 'jido', 'shitsugyo', 'ikuji', 'shobyo', 'kogaku', 'kokuho', 'sankyu', 'jifu', 'loan', 'kariire', 'tsubo', 'chintai', 'jutaku', 'kuriage', 'karikae', 'tsumitate', 'warikan', 'nenpi', 'denki', 'fire', 'kakei', 'tanka', 'risoku', 'age', 'wareki', 'days', 'jikan', 'eigyobi', 'yakudoshi', 'calendar', 'gakureki', 'rokuyo', 'percent', 'hayasa', 'tani', 'menseki', 'heikin', 'hiritsu', 'bunsu', 'ryori', 'kuji', 'sekigae', 'hensachi', 'drill', 'amida', 'taisen', 'calprint', 'bingo'];
@@ -241,7 +242,7 @@ export const related = {
   shokuensui: ['renritsu', 'hiritsu', 'percent', 'kishaku'],
   niji: ['menseki', 'bunsu', 'yakusu', 'heikin', 'junretsu', 'renritsu', 'chokusen', 'sankaku', 'suretsu'],
   nenkintedori: ['nenkinzei', 'kaigohoken', 'kouki', 'kokuho', 'nenkingaku', 'kyuryobi'],
-  jifu: ['jido', 'hikazei', 'baito', 'juminzei'],
+  jifu: ['kazokukojo', 'jido', 'hikazei', 'baito', 'juminzei'],
   kaigohoken: ['kaigoservice', 'kouki', 'nenkinzei', 'hikazei', 'kokuho', 'kaigo', 'nenkintedori'],
   kotei: ['loan', 'jutaku', 'fudosan', 'tsubo', 'kariire', 'kei', 'touki'],
   jido: ['ikuji', 'tsumitate', 'gakureki', 'ninshin', 'kakei', 'jifu', 'gyoji'],
@@ -288,7 +289,7 @@ export const related = {
   drill: ['bunsu', 'timer', 'yakusu', 'kuji', 'calprint', 'jikanwari', 'yoshi', 'hissan'],
   kaigo: ['kaigoservice', 'ikuji', 'shobyo', 'yukyu', 'kogaku', 'kaigohoken'],
   baito: ['heikinchingin', 'jikyu', 'jikan', 'zangyo', 'tedori', 'kabe', 'jifu', 'kyuryobi'],
-  kabe: ['jikyu', 'baito', 'nenshu', 'juminzei', 'tedori', 'nencho', 'kokuho', 'hikazei'],
+  kabe: ['kazokukojo', 'jikyu', 'baito', 'nenshu', 'juminzei', 'tedori', 'nencho', 'kokuho', 'hikazei'],
   koyokeizoku: ['zaishoku', 'nenkin', 'tedori', 'shitsugyo', 'saishushoku'],
   kyoiku: ['shitsugyo', 'taishoku', 'nenshu', 'kinzoku', 'saishushoku'],
   nenreisa: ['age', 'gakureki', 'wareki', 'days'],
@@ -313,10 +314,11 @@ export const related = {
   madoguchi: ['gassan', 'kaigoservice', 'kogaku', 'iryohi', 'nenkinzei', 'shobyo', 'kouki'],
   manki: ['okuyami', 'shinkoku', 'gold', 'zoyo', 'sozoku', 'shotokuzei'],
   gold: ['manki', 'shinkoku', 'kabu', 'fudosan', 'shotokuzei', 'nenshu'],
+  kazokukojo: ['nencho', 'kabe', 'jifu', 'juminzei', 'shinkoku', 'nenshu'],
   zasson: ['shinkoku', 'iryohi', 'shotokuzei', 'hokenryokojo', 'juminzei'],
   hokenryokojo: ['nencho', 'shinkoku', 'shotokuzei', 'juminzei', 'iryohi', 'nenshu'],
   shinkoku: ['yoteinozei', 'zasson', 'hokenryokojo', 'gold', 'iryohi', 'nencho', 'furusato', 'shotokuzei', 'jigyo', 'nenkinzei', 'entai'],
-  nencho: ['ideco', 'hokenryokojo', 'shinkoku', 'nenshu', 'shotokuzei', 'iryohi', 'jutaku', 'furusato', 'kabe', 'tsukin'],
+  nencho: ['kazokukojo', 'ideco', 'hokenryokojo', 'shinkoku', 'nenshu', 'shotokuzei', 'iryohi', 'jutaku', 'furusato', 'kabe', 'tsukin'],
   rieki: ['percent', 'shohizei', 'jigyo', 'warikan', 'bunkiten'],
   password: ['qr', 'shinsu', 'kuji', 'mojisu'],
   seiri: ['zenhan', 'mojisu', 'romaji', 'sabun', 'heikin', 'password'],
@@ -356,7 +358,7 @@ export const related = {
   hensachi: ['heikin', 'hakohige', 'percent', 'wareki', 'mojisu', 'drill', 'seiseki'],
   shoyo: ['shakaihoken', 'tedori', 'nenshu', 'furusato', 'tsumitate', 'jikyu'],
   tedori: ['shakaihoken', 'shoyo', 'nenshu', 'juminzei', 'zangyo', 'jikyu', 'furusato', 'shobyo', 'kakei', 'jitan', 'kabe', 'tsukin', 'rosai', 'kyuryobi'],
-  juminzei: ['nenshu', 'furusato', 'tedori', 'kabe', 'taishoku', 'hikazei', 'jifu'],
+  juminzei: ['kazokukojo', 'nenshu', 'furusato', 'tedori', 'kabe', 'taishoku', 'hikazei', 'jifu'],
   nenshu: ['ideco', 'juminzei', 'furusato', 'tedori', 'shoyo', 'loan', 'jikyu', 'taishoku', 'kabe', 'tsukin', 'kariire'],
   zangyo: ['kekkin', 'shakaihoken', 'tedori', 'jikan', 'jikyu', 'yukyu', 'nenshu'],
   jikyu: ['kekkin', 'tedori', 'nenshu', 'jikan', 'zangyo', 'yukyu', 'baito', 'kabe'],
@@ -1043,6 +1045,14 @@ export const tools = [
     title: '年末調整でいくら戻る？',
     h1: '年末調整でいくら戻る？還付額の計算（不足で追加になる場合も）',
     description: '源泉徴収票や給与明細の額から、年末調整や確定申告で戻る額、または追加で引かれる額の目安を計算します。扶養・生命保険（新旧の契約）・地震保険・iDeCo・住宅ローン控除に対応。出し忘れた控除を取り戻す方法も説明します。',
+    updated: '2026-12-27',
+  },
+  {
+    slug: 'kazokukojo',
+    category: 'tax',
+    title: '扶養・ひとり親・障害者控除の計算',
+    h1: '扶養控除・ひとり親控除・障害者控除で減る税金の計算',
+    description: '年収と家族の人数を入れると、扶養控除・配偶者控除・ひとり親控除・寡婦控除・障害者控除の額と、所得税・住民税が1年にいくら減るかを計算します。年収別の早見表と、対象になる条件つき。2026年分。',
     updated: '2026-12-27',
   },
   {

@@ -1,0 +1,94 @@
+<section class="tool" id="tool">
+  <div class="row"><label>年収（給与・税込み） <input type="number" id="income" inputmode="numeric" min="0" step="any" value="400" style="width:6em"> 万円</label></div>
+  <div class="row"><label>ひとり親・寡婦 <select id="single" style="max-width:100%"><option value="none">当てはまらない</option><option value="mother" selected>ひとり親（母）</option><option value="father">ひとり親（父）</option><option value="kafu">寡婦（ひとり親ではない）</option></select></label></div>
+  <div class="row"><label>配偶者 <select id="spouse" style="max-width:100%"><option value="none">いない・所得62万円超</option><option value="young">いる（70歳未満）</option><option value="old">いる（70歳以上）</option></select></label></div>
+  <p class="small">養っている家族の人数（1年の所得が62万円以下＝給与だけなら年収136万円以下の人。年齢は12月31日で数えます）</p>
+  <div class="row"><label>15歳以下 <input type="number" id="child" inputmode="numeric" min="0" max="10" value="1" style="width:4em"> 人</label> <label>16〜18歳 <input type="number" id="teen" inputmode="numeric" min="0" max="10" value="0" style="width:4em"> 人</label></div>
+  <div class="row"><label>19〜22歳 <input type="number" id="student" inputmode="numeric" min="0" max="10" value="0" style="width:4em"> 人</label> <label>23〜69歳 <input type="number" id="adult" inputmode="numeric" min="0" max="10" value="0" style="width:4em"> 人</label></div>
+  <div class="row"><label>70歳以上・同居の親や祖父母 <input type="number" id="elderHome" inputmode="numeric" min="0" max="10" value="0" style="width:4em"> 人</label></div>
+  <div class="row"><label>70歳以上・そのほか <input type="number" id="elder" inputmode="numeric" min="0" max="10" value="0" style="width:4em"> 人</label></div>
+  <details><summary>障害のある人がいる・社会保険料を入れる</summary>
+    <div class="row"><label>あなた自身 <select id="self" style="max-width:100%"><option value="none">当てはまらない</option><option value="normal">障害者</option><option value="special">特別障害者</option></select></label></div>
+    <p class="small">上に入れた家族（配偶者も）のうち、障害のある人の人数</p>
+    <div class="row"><label>障害者 <input type="number" id="normal" inputmode="numeric" min="0" max="10" value="0" style="width:4em"> 人</label></div>
+    <div class="row"><label>特別障害者・同居 <input type="number" id="together" inputmode="numeric" min="0" max="10" value="0" style="width:4em"> 人</label></div>
+    <div class="row"><label>特別障害者・別居 <input type="number" id="special" inputmode="numeric" min="0" max="10" value="0" style="width:4em"> 人</label></div>
+    <div class="row"><label>1年の社会保険料 <input type="number" id="shakai" inputmode="numeric" min="0" step="any" placeholder="年収の15%" style="width:8em"> 円</label></div>
+  </details>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>ひとり親、扶養している家族、障害のある人がいると、所得税と住民税が安くなります。<strong>控除の額と、減る税金の目安</strong>を計算します。2026年分（令和8年分）の、給与だけの人の計算です。</p>
+
+<h2>控除の額の一覧</h2>
+<!--gen:kazokukojo-list-->
+<p class="small">配偶者控除は、あなたの所得が900万円以下の額です。15歳以下の子の扶養控除はありませんが、障害者控除とひとり親控除は使えます。</p>
+<p><strong>2027年分から、ひとり親控除の所得税の額は35万円から38万円に上がります。</strong></p>
+
+<h2>年収別：減る税金の早見表</h2>
+<!--gen:kazokukojo-table-->
+<p class="small">1年に減る所得税と住民税の合計（約・円）です。1人分で、社会保険料は年収の15%とみています。</p>
+
+<h2>ひとり親控除と寡婦控除の条件</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th></th><th>ひとり親控除</th><th>寡婦控除</th></tr></thead>
+  <tbody>
+    <tr><th style="white-space:nowrap">対象</th><td>結婚していない人（未婚も、男性も）</td><td>ひとり親に当たらない女性で、夫と離婚・死別したあと結婚していない人</td></tr>
+    <tr><th style="white-space:nowrap">家族</th><td>生計が同じ子（所得62万円以下）がいる</td><td>離婚なら扶養親族が必要。死別ならいらない</td></tr>
+    <tr><th style="white-space:nowrap">所得</th><td colspan="2">あなたの合計所得が500万円以下（給与だけなら年収約677万円まで）</td></tr>
+    <tr><th style="white-space:nowrap">同居</th><td colspan="2">事実上の夫・妻にあたる人がいない</td></tr>
+  </tbody>
+</table></div>
+
+<h2>障害者控除の対象になる人</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th>手帳など</th><th>特別<br>障害者</th><th style="white-space:nowrap">障害者</th></tr></thead>
+  <tbody>
+    <tr><th>身体障害者手帳</th><td>1・2級</td><td>3級から</td></tr>
+    <tr><th>精神障害者保健福祉手帳</th><td>1級</td><td>2・3級</td></tr>
+    <tr><th>知的障害の判定</th><td>重度</td><td>ほか</td></tr>
+  </tbody>
+</table></div>
+<p><strong>65歳以上の人は、手帳がなくても</strong>、市区町村長などから「障害者に準ずる」と認定されれば対象です。12月31日の時点で6か月以上寝たきりで、複雑な介護が必要な人は、特別障害者になります。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>年末調整で出し忘れました。</dt>
+  <dd>確定申告をすれば戻ります。税金が戻るだけの申告は、翌年の1月1日から5年間出せます。<a href="{{base}}shinkoku/">確定申告は必要？</a>で確かめられます。</dd>
+  <dt>大学生の子が、136万円を超えて稼いだら？</dt>
+  <dd>19〜22歳の子は、給与だけで年収136万円を超えても、159万円までは所得税で同じ63万円を引けます（特定親族特別控除）。そのあとは少しずつ減り、197万円を超えるとなくなります。住民税は169万円まで45万円です。くわしくは<a href="{{base}}kabe/">年収の壁の判定</a>をご覧ください。この計算では、136万円以下の子だけを数えます。</dd>
+  <dt>ひとり親控除と扶養控除は、両方使えますか？</dt>
+  <dd>使えます。16歳以上の子なら、ひとり親控除と扶養控除の両方を引けます。</dd>
+  <dt>元の夫や妻と、同じ子を扶養に入れられますか？</dt>
+  <dd>入れられるのは、どちらか1人だけです。ひとり親控除も、ほかの人の扶養に入っている子では使えません。</dd>
+  <dt>別に暮らす親も扶養に入れられますか？</dt>
+  <dd>生計が同じで、親の所得が62万円以下なら対象になります。70歳以上なら48万円、同居なら58万円です。親が老人ホームに入っていると、同居には当たりません。</dd>
+  <dt>住民税がかからなくなることはありますか？</dt>
+  <dd>あなた自身が障害者・ひとり親・寡婦で、合計所得が135万円以下（給与だけなら年収209万円以下）なら、住民税はかかりません。</dd>
+</dl>
+<p>ひとり親家庭の手当は<a href="{{base}}jifu/">児童扶養手当の計算</a>で、源泉徴収票から戻る額は<a href="{{base}}nencho/">年末調整の還付額</a>で計算できます。</p>
+
+<p class="small">出典（2026年12月に確認）：国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1160.htm" rel="noopener">No.1160 障害者控除</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1170.htm" rel="noopener">No.1170 寡婦控除</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1171.htm" rel="noopener">No.1171 ひとり親控除</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1177.htm" rel="noopener">No.1177 特定親族特別控除</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1180.htm" rel="noopener">No.1180 扶養控除</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1191.htm" rel="noopener">No.1191 配偶者控除</a>、<a href="https://www.nta.go.jp/publication/pamph/gensen/2026kaisei.pdf" rel="noopener">令和8年4月 源泉所得税の改正のあらまし</a>（2027年分の額）。西宮市 <a href="https://www.nishi.or.jp/kurashi/shizei/kojinshiminzei/kisotishiki/kojoshurui.html" rel="noopener">所得控除</a>、<a href="https://www.nishi.or.jp/kurashi/shizei/kojinshiminzei/kisotishiki/juminshotoku-sa.html" rel="noopener">住民税と所得税の人的控除額の差</a>（住民税）。生命保険料控除や住宅ローン控除などは入れていません。住民税の非課税の基準は、東京23区などの額です。</p>
+
+<script type="module">
+import { kazokukojo } from '{{base}}assets/js/lib/kazokukojo.js';
+import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out'), n = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
+const man = (v) => v / 10000;
+function run() {
+  try {
+    const o = { income: num($('#income').value) * 10000, shakai: $('#shakai').value.trim() === '' ? null : num($('#shakai').value) };
+    for (const k of ['single', 'spouse', 'self']) o[k] = $(`#${k}`).value;
+    for (const k of ['child', 'teen', 'student', 'adult', 'elderHome', 'elder', 'normal', 'together', 'special']) o[k] = n(`#${k}`);
+    const r = kazokukojo(o), [a, b] = r.shotokuzei, [c, d] = r.juminzei;
+    out.innerHTML = `税金は1年に約<span class="big">${yen(r.saved)}</span> 減ります
+      <div>所得税 ${yen(a)} → <strong>${yen(b)}</strong><br>住民税 ${yen(c)} → <strong>${yen(d)}</strong></div>
+      ${r.items.length ? `<div class="table-wrap text" style="margin-top:8px"><table><thead><tr><th>使える控除（万円）</th><th style="white-space:nowrap">所得税</th><th style="white-space:nowrap">住民税</th></tr></thead><tbody>${r.items.map((x) => `<tr><th>${x.name}</th><td>${man(x.shotoku)}</td><td>${man(x.jumin)}</td></tr>`).join('')}</tbody></table></div>` : '<p style="margin:8px 0 0">使える控除はありません。</p>'}
+      ${r.over ? '<p style="margin:8px 0 0">あなたの所得が500万円を超えるため、ひとり親控除・寡婦控除は使えません。</p>' : ''}
+      ${r.spouseOver ? '<p style="margin:8px 0 0">あなたの所得が1,000万円を超えるため、配偶者控除は使えません。</p>' : ''}
+      ${r.juminFree ? '<p style="margin:8px 0 0">住民税は、かからない見込みです。</p>' : ''}`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+run();
+</script>
