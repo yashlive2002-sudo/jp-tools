@@ -38,3 +38,7 @@ test('FIRE：必要な資産・届くまで・もつ期間', () => {
   // 物価0%なら積立ツールの取り崩しと、ほぼ同じ月数（月の利率の決め方と、引く順番の差だけ）
   const a = last({ asset: 20000000, take: 100000, realRate: 3 }), b = drawdown({ principal: 20000000, monthly: 100000, rate: 3 }).months; assert.ok(Math.abs(a - b) <= 6, `${a} ${b}`);
 });
+
+test('物価：年数が極端に短いと Infinity になるのを防ぐ', () => {
+  assert.throws(() => yearly(100, 130, 0.000001), /0\.1/); assert.throws(() => yearly(1, 1e13, 0.1), /大きすぎ/); near(yearly(100, 121, 2), 10);
+});
