@@ -1,17 +1,24 @@
 // 平均・中央値・最頻値・標準偏差と加重平均。DOM に触らない純粋関数。
+import { readNumber } from './suji.js';
 const MAX = 5000;
 const toNum = (s) => { const v = Number(s); if (!Number.isFinite(v) || Math.abs(v) > 1e12) throw new Error(`「${s.slice(0, 20)}」を数字として読めません`); return v; };
 
 // 数字の後ろに付いていてもよい単位（長いものを先に書く）
 const UNIT = '(?:cm|mm|km|kg|mg|ml|mL|m|g|L|円|点|人|個|歳|才|回|本|枚|件|冊|台|分|秒|度|%)';
 
+/** 「1万4000円」「1.8万」を、単位を付けたまま数字に直す。読めないものはそのまま返す（後で「読めません」と止まる）。 */
+const man = (p) => {
+  if (!new RegExp(`^[-+]?¥?[\\d,.億万千]*[億万千][\\d,.億万千]*${UNIT}?$`).test(p)) return p;
+  const v = readNumber(p); return v === null ? p : `${v}${/円$|¥/.test(p) ? '円' : (new RegExp(`${UNIT}$`).exec(p)?.[0] ?? '')}`;
+};
+
 /** 改行・空白・読点・カンマで区切る。「1,200」のような桁区切りも、3桁ごとなら1つの数として読む。
  * 表から貼り付けた「65点」「¥1,200」は単位を外して読む。「1m 50cm」のように単位がまざるときは、取り違えないように止める。 */
 export function parseNumbers(text) {
   // 「1,200, 1,500」のように区切りのカンマが後ろに付いても、桁区切りはそのまま読めるように、前後のカンマは先に落とす
-  const parts = String(text).normalize('NFKC').replaceAll('−', '-').replace(new RegExp(`(\\d${UNIT})`, 'g'), '$1 ')
+  const parts = String(text).normalize('NFKC').replaceAll('−', '-').replace(new RegExp(`([\\d億万千]${UNIT})`, 'g'), '$1 ')
     .split(/[\s、;]+/).map((p) => p.replace(/^,+|,+$/g, '')).filter(Boolean)
-    .flatMap((p) => (new RegExp(`^[-+]?¥?\\d{1,3}(,\\d{3})+(\\.\\d+)?${UNIT}?$`).test(p) ? [p.replaceAll(',', '')] : p.split(',').filter(Boolean)));
+    .map(man).flatMap((p) => (new RegExp(`^[-+]?¥?\\d{1,3}(,\\d{3})+(\\.\\d+)?${UNIT}?$`).test(p) ? [p.replaceAll(',', '')] : p.split(',').filter(Boolean).map(man)));
   if (!parts.length) throw new Error('数字を入れてください');
   if (parts.length > MAX) throw new Error(`一度に計算できるのは${MAX.toLocaleString('ja-JP')}個までです`);
   const units = new Set();
