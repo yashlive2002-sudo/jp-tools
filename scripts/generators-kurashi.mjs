@@ -12,6 +12,7 @@ import { ichiji as mankiIchiji } from '../assets/js/lib/manki.js';
 import { gain as goldGain, extraTax as goldTax } from '../assets/js/lib/gold.js';
 import { walk, SPEEDS as WALK_SPEEDS } from '../assets/js/lib/hosu.js';
 import { compare as niniCompare } from '../assets/js/lib/ninikeizoku.js';
+import { monthly as shahoMonth } from '../assets/js/lib/shakaihoken.js';
 import { feetInches, convert } from '../assets/js/lib/tani.js';
 import { invoice } from '../assets/js/lib/gensen.js';
 import { ASSETS, straightRate } from '../assets/js/lib/genka.js';
@@ -327,6 +328,10 @@ export const kurashiGenerators = {
   'kariire-table': () => table(['年収', '20%<br>余裕あり', '25%<br>無理が少ない', '30〜35%<br>上限の目安'], [250, 300, 350, 400, 450, 500, 550, 600, 700, 800, 900, 1000, 1200].map((m) => [m.toLocaleString('ja-JP'), ...[20, 25, flatRatio(m * 10000)].map((ratio, i) => `${(kariire({ income: m * 10000, rate: 1.5, months: 420, ratio }).amount / 10000).toLocaleString('ja-JP')}${i === 2 ? `<span class="small" style="white-space:nowrap">（${ratio}%）</span>` : ''}`)])) + '<p class="small">単位は万円。金利1.5%・35年・元利均等・ほかの借入れなしの場合。かっこと上の%は返済負担率です。</p>',
   'kariire-rate': () => table(['審査の金利', '借りられる額の目安', '年収の何倍'], [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4].map((rate) => { const r = kariire({ income: 5000000, rate, months: 420 }); return [`${rate}%`, `${(r.amount / 10000).toLocaleString('ja-JP')}万円`, `約${r.times.toFixed(1)}倍`]; })),
   'ninshin-months': () => table(['月数', '週数', '時期', '予定日まで'], Array.from({ length: 10 }, (_, i) => [`<span style="white-space:nowrap">${i + 1}か月</span>`, `<span style="white-space:nowrap">${i * 4}〜${i * 4 + 3}週</span>`, i * 4 < 14 && i * 4 + 3 >= 14 ? '初期（13週まで）<br>→中期' : i * 4 < 14 ? '初期' : i * 4 < 28 ? '中期' : '後期', `<span style="white-space:nowrap">${280 - i * 28}〜${280 - i * 28 - 27}日</span>`])),
+  'shakaihoken-table': () => {
+    const y = (n) => n.toLocaleString('ja-JP');
+    return table(['月給', '標準報酬<br>月額', '本人の<br>負担', '会社の<br>負担'], [100000, 150000, 180000, 200000, 220000, 250000, 280000, 300000, 320000, 350000, 380000, 400000, 450000, 500000, 550000, 600000, 700000, 800000, 1000000].map((pay) => { const r = shahoMonth({ pay, pref: '東京都', age: 'under40' }); return [`<span style="white-space:nowrap">${pay / 10000}万円</span>`, y(r.kenpo.standard), y(r.self), y(r.company)]; })) + '<p class="small">1か月分（円）。健康保険・子育て支援金・厚生年金・雇用保険の合計で、会社は子育て拠出金もふくみます。40〜64歳は、標準報酬月額の0.81%ずつ（30万円なら2,430円ずつ）増えます。</p>';
+  },
   'ninikeizoku-table': () => {
     const row = (m, family) => { const r = niniCompare({ pay: (m * 10000) / 12, pref: '東京都', self: 'adult', income: m * 10000, family, city: 'nakano' }), f = (on, n) => (on ? `<strong>${n.toLocaleString('ja-JP')}</strong>` : n.toLocaleString('ja-JP')); return [`${m}万円`, f(r.cheaper === 'nini', r.nini.year), f(r.cheaper === 'kokuho', r.kokuho.year)]; };
     const one = (title, family) => `<h3>${title}</h3>${table(['年収', '任意継続', '国保（中野区）'], [150, 200, 250, 300, 350, 400, 500, 600, 700, 800, 1000].map((m) => row(m, family)))}`;
