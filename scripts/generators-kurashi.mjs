@@ -41,7 +41,7 @@ import { priceFor, fromPrice, discountTimes } from '../assets/js/lib/rieki.js';
 import { password } from '../assets/js/lib/password.js';
 import { parse as iroParse } from '../assets/js/lib/iro.js';
 import { pay as madoguchiPay } from '../assets/js/lib/madoguchi.js';
-import { CITIES, diff as tzDiff } from '../assets/js/lib/jisa.js';
+import { CITIES, diff as tzDiff, offset as tzOffset } from '../assets/js/lib/jisa.js';
 import { period } from '../assets/js/lib/kinzoku.js';
 import { SHAPES, shape } from '../assets/js/lib/zukei.js';
 import { real } from '../assets/js/lib/hi.js';
@@ -233,6 +233,21 @@ export const kurashiGenerators = {
   'jisa-table': () => {
     const h = (m) => (m === 0 ? '0' : `${m > 0 ? '＋' : '−'}${Math.abs(m) / 60}時間`);
     return table(['場所', '1月', '7月'], CITIES.slice(1).map(([tz, name]) => [name, ...[0, 6].map((mo) => h(tzDiff('Asia/Tokyo', tz, Date.UTC(2027, mo, 15))))]));
+  },
+  'jisa-natsu': () => {
+    // 時刻データから、時計が切り替わる現地の日付を拾う。始まり（進める）と終わり（戻す）。
+    const day = (tz, y, sign) => {
+      for (let t = Date.UTC(y, 0, 1), prev = tzOffset(tz, t); t < Date.UTC(y + 1, 0, 1); t += 3600000) {
+        const o = tzOffset(tz, t);
+        if (Math.sign(o - prev) === sign) { const d = new Date(t + prev * 60000); return `${d.getUTCMonth() + 1}月${d.getUTCDate()}日`; }
+        prev = o;
+      }
+      throw new Error(`${tz} の ${y}年の切り替えがありません`);
+    };
+    const rows = [['アメリカ・カナダ', 'America/New_York'], ['ヨーロッパ・イギリス', 'Europe/London'], ['オーストラリア（シドニー）', 'Australia/Sydney'], ['ニュージーランド', 'Pacific/Auckland']];
+    // 南半球は年をまたぐので、1年の中では「4月まで」と「9〜10月から」の2つに分かれる
+    const cell = (tz, y) => { const s = day(tz, y, 1), e = day(tz, y, -1); return tz.startsWith('America') || tz.startsWith('Europe') ? `${s}〜${e}` : `${e}まで<br>${s}から`; };
+    return table(['地域', '2027年', '2028年'], rows.map(([name, tz]) => [name, cell(tz, 2027), cell(tz, 2028)]));
   },
   'kinzoku-table': () => table(['入社（4月1日）', '2027年3月末まで'], [2025, 2024, 2023, 2022, 2021, 2017, 2012, 2007, 2002, 1997, 1992, 1987].map((y) => [`${y}年`, `${period(`${y}-04-01`, '2027-03-31').years}年`])),
   'zenhan-presets': () => `${Object.entries(ZENHAN_PRESETS).map(([k, p]) => `<option value="${k}">${p.label}</option>`).join('')}<option value="">自分で選ぶ</option>`,
