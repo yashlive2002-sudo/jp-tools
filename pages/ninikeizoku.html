@@ -86,6 +86,7 @@ $('#pref').innerHTML = Object.keys(KENPO_RATES_R8).map((p) => `<option${p === '�
 function run() {
   const city = $('#city').value, own = city === 'own'; $('#ownbox').hidden = !own; $('#calc').hidden = own;
   try {
+    if (!own && $('#income').value.trim() === '') { out.textContent = '前の年の給与の年収を入れると、ここに比べた結果が出ます（収入がなかった人は0）。'; return; }
     if (own && $('#ownYear').value.trim() === '') { out.textContent = '国保の1年分の保険料を入れると、ここに比べた結果が出ます。'; return; }
     const r = compare({ pay: man('#pay'), pref: $('#pref').value, self: $('#self').value, income: man('#income'), city, ownYear: Math.round(v0('#ownYear')), lost: $('#lost').checked,
       family: Object.fromEntries(['pre', 'child', 'adult', 'mid'].map((k) => [k, v0(`#${k}`)])), next: $('#next').value.trim() === '' ? null : man('#next') });

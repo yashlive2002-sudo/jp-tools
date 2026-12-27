@@ -168,6 +168,7 @@ export const keywords = {
   qr: '二次元コード バーコード wifi url',
   kakyu: '年金 配偶者 年下 家族手当 振替加算',
   madoguchi: '後期高齢者 75歳 病院 1割 2割 3割',
+  hokenryokojo: '生保控除 控除証明書 介護医療保険料 個人年金 旧制度 新制度 年末調整の書き方 保険料控除申告書 火災保険 地震保険 確定申告',
   nencho: '還付 源泉徴収票 控除 戻る 12月',
   rieki: '粗利 原価 値入 マージン 売価 仕入れ 飲食店',
   password: '乱数 セキュリティ ランダム 文字列',
@@ -202,7 +203,7 @@ export const keywords = {
 export const noShare = ['ketsuatsu', 'seikyusho', 'shutcho', 'gyoji', 'rosai', 'jifu', 'kaigohoken', 'jido', 'hikazei', 'ninshin', 'ryoshu', 'taisen', 'touban', 'bingo', 'sekigae', 'amida', 'password', 'qr', 'kuji', 'mojisu', 'romaji', 'seiri', 'sabun', 'speech', 'zenhan'];
 
 /** トップページで、分類ごとに先に見せるツール（8個まで表示し、残りは「ほか○個を表示」で開く）。 */
-export const picks = ['tedori', 'nenshu', 'zangyo', 'kabe', 'taishoku', 'jikyu', 'yukyu', 'shoyo', 'shohizei', 'furusato', 'juminzei', 'iryohi', 'shinkoku', 'shotokuzei', 'nencho', 'sozoku', 'kotei', 'nenkingaku', 'nenkintedori', 'nenkin', 'kaigohoken', 'jido', 'shitsugyo', 'ikuji', 'shobyo', 'kogaku', 'kokuho', 'sankyu', 'jifu', 'loan', 'kariire', 'tsubo', 'chintai', 'jutaku', 'kuriage', 'karikae', 'tsumitate', 'warikan', 'nenpi', 'denki', 'fire', 'kakei', 'tanka', 'risoku', 'age', 'wareki', 'days', 'jikan', 'eigyobi', 'yakudoshi', 'calendar', 'gakureki', 'rokuyo', 'percent', 'hayasa', 'tani', 'menseki', 'heikin', 'hiritsu', 'bunsu', 'ryori', 'kuji', 'sekigae', 'hensachi', 'drill', 'amida', 'taisen', 'calprint', 'bingo'];
+export const picks = ['tedori', 'nenshu', 'zangyo', 'kabe', 'taishoku', 'jikyu', 'yukyu', 'shoyo', 'shohizei', 'furusato', 'juminzei', 'iryohi', 'shinkoku', 'shotokuzei', 'nencho', 'hokenryokojo', 'sozoku', 'kotei', 'nenkingaku', 'nenkintedori', 'nenkin', 'kaigohoken', 'jido', 'shitsugyo', 'ikuji', 'shobyo', 'kogaku', 'kokuho', 'sankyu', 'jifu', 'loan', 'kariire', 'tsubo', 'chintai', 'jutaku', 'kuriage', 'karikae', 'tsumitate', 'warikan', 'nenpi', 'denki', 'fire', 'kakei', 'tanka', 'risoku', 'age', 'wareki', 'days', 'jikan', 'eigyobi', 'yakudoshi', 'calendar', 'gakureki', 'rokuyo', 'percent', 'hayasa', 'tani', 'menseki', 'heikin', 'hiritsu', 'bunsu', 'ryori', 'kuji', 'sekigae', 'hensachi', 'drill', 'amida', 'taisen', 'calprint', 'bingo'];
 
 export const related = {
   touki: ['kotei', 'karikae', 'sozoku', 'inshi', 'fudosan'],
@@ -293,8 +294,9 @@ export const related = {
   madoguchi: ['kogaku', 'iryohi', 'nenkinzei', 'shobyo', 'kouki'],
   manki: ['shinkoku', 'gold', 'zoyo', 'sozoku', 'shotokuzei'],
   gold: ['manki', 'shinkoku', 'kabu', 'fudosan', 'shotokuzei', 'nenshu'],
-  shinkoku: ['gold', 'iryohi', 'nencho', 'furusato', 'shotokuzei', 'jigyo', 'nenkinzei', 'entai'],
-  nencho: ['shinkoku', 'nenshu', 'shotokuzei', 'iryohi', 'jutaku', 'furusato', 'kabe', 'tsukin'],
+  hokenryokojo: ['nencho', 'shinkoku', 'shotokuzei', 'juminzei', 'iryohi', 'nenshu'],
+  shinkoku: ['hokenryokojo', 'gold', 'iryohi', 'nencho', 'furusato', 'shotokuzei', 'jigyo', 'nenkinzei', 'entai'],
+  nencho: ['hokenryokojo', 'shinkoku', 'nenshu', 'shotokuzei', 'iryohi', 'jutaku', 'furusato', 'kabe', 'tsukin'],
   rieki: ['percent', 'shohizei', 'jigyo', 'warikan', 'bunkiten'],
   password: ['qr', 'shinsu', 'kuji', 'mojisu'],
   seiri: ['zenhan', 'mojisu', 'romaji', 'sabun', 'heikin', 'password'],
@@ -346,7 +348,7 @@ export const related = {
   ikuji: ['sankyu', 'tedori', 'shobyo', 'yukyu', 'jitan', 'kaigo', 'ninshin', 'jido'],
   shobyo: ['kogaku', 'shogai', 'shitsugyo', 'tedori', 'yukyu', 'kaigo', 'rosai'],
   kogaku: ['iryohi', 'shobyo', 'tedori', 'sankyu', 'madoguchi', 'kaigo', 'kouki', 'hikazei', 'rosai'],
-  iryohi: ['shinkoku', 'kogaku', 'furusato', 'nenshu', 'sankyu', 'shotokuzei'],
+  iryohi: ['hokenryokojo', 'shinkoku', 'kogaku', 'furusato', 'nenshu', 'sankyu', 'shotokuzei'],
   sankyu: ['ikuji', 'shobyo', 'tedori', 'days', 'jitan', 'ninshin'],
   loan: ['kuriage', 'jutaku', 'nenshu', 'tsumitate', 'tsubo', 'ribo', 'chintai', 'kariire', 'kotei', 'karikae', 'touki'],
   kuriage: ['loan', 'jutaku', 'tsumitate', 'nenshu', 'taishoku', 'kariire', 'karikae'],
@@ -965,6 +967,14 @@ export const tools = [
     title: '年末調整でいくら戻る？',
     h1: '年末調整でいくら戻る？還付額の計算（不足で追加になる場合も）',
     description: '源泉徴収票や給与明細の額から、年末調整や確定申告で戻る額、または追加で引かれる額の目安を計算します。扶養・生命保険（新旧の契約）・地震保険・iDeCo・住宅ローン控除に対応。出し忘れた控除を取り戻す方法も説明します。',
+    updated: '2026-12-27',
+  },
+  {
+    slug: 'hokenryokojo',
+    category: 'tax',
+    title: '生命保険料控除の計算',
+    h1: '生命保険料控除の計算（地震保険料控除も・2026年分）',
+    description: '控除証明書の金額を入れると、生命保険料控除（新旧の制度）と地震保険料控除の額を、所得税と住民税に分けて計算します。減る税金の目安、支払額ごとの早見表、23歳未満の扶養親族がいる場合の上限6万円にも対応。',
     updated: '2026-12-27',
   },
   {

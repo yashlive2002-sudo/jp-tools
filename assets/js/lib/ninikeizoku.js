@@ -8,7 +8,7 @@ import { kokuho, CITIES } from './kokuho.js';
 export const CAP = 320000;
 /** 任意継続の1か月の保険料。pay は退職したときの給料（月額）。40〜64歳は介護分を足す。1円未満は切り捨て。 */
 export function nini({ pay, pref, kaigo }) {
-  if (!Number.isFinite(pay) || pay < 0 || pay > 1e8) throw new Error('退職時の月給は0円以上で入れてください');
+  if (!Number.isFinite(pay) || pay < 0 || pay > 1e8) throw new Error('退職時の月給は0円〜1億円で入れてください');
   if (!pay) throw new Error('退職時の月給を入れてください');
   const rate = KENPO_RATES_R8[pref]; if (!rate) throw new Error('都道府県を選んでください');
   const own = kenpoGrade(pay).standard, standard = Math.min(own, CAP), all = rate + SHIENKIN_RATE + (kaigo ? KAIGO_RATE : 0);
