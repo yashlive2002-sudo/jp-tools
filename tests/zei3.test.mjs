@@ -69,6 +69,7 @@ test('個人事業：所得税と手取り', () => {
   assert.equal(r.kazei, 2194000); // 3,850,000 − 615,040 − 1,040,000 ＝ 2,194,960
   assert.equal(r.tax, Math.floor((219400 - 97500) * 1.021 / 100) * 100); assert.equal(r.net, 4500000 - 615040 - r.tax - r.jumin);
   assert.equal(jigyo({ sales: 1000000, expenses: 700000, aoiro: 650000 }).special, 300000);
+  assert.equal(jigyo({ sales: 6000000, expenses: 1500000, aoiro: 750000 }).shotoku, 3750000); // 2027年分から
   const loss = jigyo({ sales: 100, expenses: 1000 }); assert.equal(loss.tax, 0); assert.equal(loss.jumin, 0);
   assert.throws(() => jigyo({ sales: 30000000 }), /2,350万円/);
 });
