@@ -124,6 +124,7 @@ import { COMMON, PAPERS, need, resize } from '../assets/js/lib/aspect.js';
 import { SPEEDS, chars } from '../assets/js/lib/speech.js';
 import { ribo } from '../assets/js/lib/ribo.js';
 import { convert as zenhanConvert, TARGETS as ZENHAN_TARGETS, PRESETS as ZENHAN_PRESETS } from '../assets/js/lib/zenhan.js';
+import { toTarget, fmt as shioExact } from '../assets/js/lib/shokuensui.js';
 
 const n = (x) => Math.round(x).toLocaleString('ja-JP');
 const kamiOptions = (pick) => KAMI.map((x) => `<option value="${x}"${x === pick ? ' selected' : ''}>${x}</option>`).join('');
@@ -131,6 +132,7 @@ const cityOptions = (pick) => CITIES.map(([tz, name]) => `<option value="${tz}"$
 const shapeTable = (dim) => table(['図形', '公式'], Object.values(SHAPES).filter((d) => d[4] === dim).map((d) => [d[0], d[2]]));
 /** 小数第1位まで（切り捨て）。上限の額を、四捨五入で大きく見せないため。 */
 const dec1 = (v) => (Math.floor(v * 10 + 1e-6) / 10).toLocaleString('ja-JP');
+const shioFmt = (g) => shioExact(Math.round(g * 10) / 10);
 export const table = (head, rows) => `<div class="table-wrap"><table><thead><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>\n${rows
   .map(([h, ...c]) => `<tr><th>${h}</th>${c.map((x) => `<td>${x}</td>`).join('')}</tr>`).join('\n')}\n</tbody></table></div>`;
 
@@ -418,6 +420,7 @@ export const kurashiGenerators = {
   'junretsu-fact': () => table(['n', 'n!'], Array.from({ length: 13 }, (_, k) => k).concat([15, 20]).map((k) => [`${k}`, bigText(nFact(k))])),
   'kakuritsu-table': () => table(['1回の確率', '50%', '90%', '99%'], [0.1, 0.5, 1, 2, 3, 5, 10, 20].map((p) => [`${p}%`, ...[0.5, 0.9, 0.99].map((g) => `${n(winTries(p / 100, g))}回`)])) + '<p class="small">上の行は、少なくとも1回当たる確率。</p>',
   'kakuritsu-saikoro': () => table(['回数', '6が1回以上出る'], [1, 2, 3, 4, 6, 10, 20].map((k) => [`${k}回`, `約${(winOnce(1 / 6, k) * 100).toFixed(1)}%`])),
+  'shokuensui-shio': () => { const P = [1, 2, 3, 5, 10]; return table(['水の量', ...P.map((p) => `${p}%`)], [100, 200, 500, 1000].map((w) => [`${n(w)}g`, ...P.map((p) => shioFmt(toTarget(0, w, p).salt))])); },
   'kakuritsu-kai': () => table(['確率と回数', '1回以上当たる'], [2, 6, 10, 100, 1000].map((k) => [`${n(k)}分の1を${n(k)}回`, `${k === 2 ? '' : '約'}${(winOnce(1 / k, k) * 100).toFixed(k === 2 ? 0 : 1)}%`])),
   'rosai-table': () => table(['月給', '日額', '1日', '30日分'], [10, 15, 20, 25, 30, 35, 40, 50].map((m) => { const b = rosaiBase({ total: m * 30000, days: 92 }).base, d = rosaiDay(b).sum; return [`${m}万円`, n(b), n(d), n(d * 30)]; })) + '<p class="small">単位は円。前の3か月が92日の場合。月給10万円は最低保障額の4,350円で計算。</p>',
   'bukka-worth': () => table(['年数', '年1%', '年2%', '年3%'], [5, 10, 20, 30, 40].map((y) => [`${y}年後`, ...[1, 2, 3].map((r) => `${(bukka(100, r, y).worth).toFixed(1)}`)])) + '<p class="small">単位は万円。</p>',

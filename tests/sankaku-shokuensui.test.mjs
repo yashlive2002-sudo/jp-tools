@@ -36,3 +36,11 @@ test('食塩水: 間違いと境目', () => {
   assert.throws(() => fromSalt(0, 0)); assert.throws(() => fromPercent(101, 5)); assert.throws(() => fromPercent(5, 0)); assert.throws(() => change(8, 300, 'dry', 277)); assert.equal(change(8, 300, 'dry', 276).percent, 100); assert.throws(() => change(0, 300, 'dry', 300)); assert.throws(() => toTarget(8, 300, 0)); assert.equal(toTarget(8, 300, 100).salt, null); near(toTarget(0, 90, 10).salt, 10);
   assert.throws(() => blend(5, 10, 11, 300)); assert.throws(() => blend(5, 5, 5, 300)); assert.equal(fmt(-0), '0'); assert.equal(fmt(1.005), '1.01');
 });
+
+test('食塩水：水に入れる塩の早見表は、入れたあとの濃度が指定どおり', async () => {
+  const { toTarget, fromSalt } = await import('../assets/js/lib/shokuensui.js');
+  const { generators } = await import('../scripts/generators.mjs');
+  for (const w of [100, 200, 500, 1000]) for (const p of [1, 2, 3, 5, 10]) assert.ok(Math.abs(fromSalt(toTarget(0, w, p).salt, w).percent - p) < 1e-9);
+  const html = generators['shokuensui-shio']();
+  for (const v of ['1', '5.3', '30.9', '111.1']) assert.ok(html.includes(`>${v}<`), v);
+});
