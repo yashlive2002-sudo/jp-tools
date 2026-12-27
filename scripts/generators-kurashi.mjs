@@ -11,6 +11,7 @@ import { ACTIVITIES, byKey, burn } from '../assets/js/lib/undo.js';
 import { ichiji as mankiIchiji } from '../assets/js/lib/manki.js';
 import { gain as goldGain, extraTax as goldTax } from '../assets/js/lib/gold.js';
 import { walk, SPEEDS as WALK_SPEEDS } from '../assets/js/lib/hosu.js';
+import { compare as niniCompare } from '../assets/js/lib/ninikeizoku.js';
 import { feetInches, convert } from '../assets/js/lib/tani.js';
 import { invoice } from '../assets/js/lib/gensen.js';
 import { ASSETS, straightRate } from '../assets/js/lib/genka.js';
@@ -326,6 +327,11 @@ export const kurashiGenerators = {
   'kariire-table': () => table(['年収', '20%<br>余裕あり', '25%<br>無理が少ない', '30〜35%<br>上限の目安'], [250, 300, 350, 400, 450, 500, 550, 600, 700, 800, 900, 1000, 1200].map((m) => [m.toLocaleString('ja-JP'), ...[20, 25, flatRatio(m * 10000)].map((ratio, i) => `${(kariire({ income: m * 10000, rate: 1.5, months: 420, ratio }).amount / 10000).toLocaleString('ja-JP')}${i === 2 ? `<span class="small" style="white-space:nowrap">（${ratio}%）</span>` : ''}`)])) + '<p class="small">単位は万円。金利1.5%・35年・元利均等・ほかの借入れなしの場合。かっこと上の%は返済負担率です。</p>',
   'kariire-rate': () => table(['審査の金利', '借りられる額の目安', '年収の何倍'], [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4].map((rate) => { const r = kariire({ income: 5000000, rate, months: 420 }); return [`${rate}%`, `${(r.amount / 10000).toLocaleString('ja-JP')}万円`, `約${r.times.toFixed(1)}倍`]; })),
   'ninshin-months': () => table(['月数', '週数', '時期', '予定日まで'], Array.from({ length: 10 }, (_, i) => [`<span style="white-space:nowrap">${i + 1}か月</span>`, `<span style="white-space:nowrap">${i * 4}〜${i * 4 + 3}週</span>`, i * 4 < 14 && i * 4 + 3 >= 14 ? '初期（13週まで）<br>→中期' : i * 4 < 14 ? '初期' : i * 4 < 28 ? '中期' : '後期', `<span style="white-space:nowrap">${280 - i * 28}〜${280 - i * 28 - 27}日</span>`])),
+  'ninikeizoku-table': () => {
+    const row = (m, family) => { const r = niniCompare({ pay: (m * 10000) / 12, pref: '東京都', self: 'adult', income: m * 10000, family, city: 'nakano' }), f = (on, n) => (on ? `<strong>${n.toLocaleString('ja-JP')}</strong>` : n.toLocaleString('ja-JP')); return [`${m}万円`, f(r.cheaper === 'nini', r.nini.year), f(r.cheaper === 'kokuho', r.kokuho.year)]; };
+    const one = (title, family) => `<h3>${title}</h3>${table(['年収', '任意継続', '国保（中野区）'], [150, 200, 250, 300, 350, 400, 500, 600, 700, 800, 1000].map((m) => row(m, family)))}`;
+    return one('1人の場合', {}) + one('配偶者と小学生の子1人（収入なし）がいる場合', { adult: 1, child: 1 }) + '<p class="small">保険料は1年分（円）。太字が安いほうです。月給は年収の12分の1（賞与なし）としています。賞与があった人は月給が下がるので、任意継続はこの表より安くなることがあります。</p>';
+  },
   'kokuho-table': () => {
     const f = (age, other, rates) => kokuhoPlan({ people: [{ age, other: other * 10000 }], rates }).year.toLocaleString('ja-JP');
     const one = (c) => `<h3>${KOKUHO[c].name}</h3>${table(['所得', '39歳以下・<br>65〜74歳', '40〜64歳'], [0, 50, 100, 150, 200, 250, 300, 400, 500, 600, 800, 1000].map((m) => [`${m.toLocaleString('ja-JP')}万円`, f('adult', m, KOKUHO[c]), f('mid', m, KOKUHO[c])]))}`;

@@ -1,0 +1,101 @@
+<section class="tool">
+  <div class="row"><label>退職したときの月給（額面・手当や通勤費こみ） <input type="number" id="pay" inputmode="decimal" min="0" step="any" value="30" style="width:6em"> 万円</label></div>
+  <div class="row"><label>住んでいる都道府県 <select id="pref"></select></label></div>
+  <div class="row"><label>あなたの年齢 <select id="self"><option value="adult">39歳以下</option><option value="mid">40〜64歳</option><option value="senior">65〜74歳</option></select></label></div>
+  <div class="row"><label>国民健康保険の料率 <select id="city"><option value="nakano">東京都中野区</option><option value="nishinomiya">兵庫県西宮市</option><option value="own">国保の額を自分で入れる</option></select></label></div>
+  <div class="row" id="ownbox" hidden><label>国保の1年分の保険料 <input type="number" id="ownYear" inputmode="numeric" min="0" step="any" placeholder="例：420000" style="width:8em"> 円</label><p class="small"><a href="{{base}}kokuho/">国民健康保険料の計算</a>で「自分で入れる」を選ぶか、市区町村の試算の額を使ってください。</p></div>
+  <div id="calc">
+    <div class="row"><label>前の年の給与の年収（額面・賞与こみ） <input type="number" id="income" inputmode="decimal" min="0" step="any" value="450" style="width:6em"> 万円</label></div>
+    <fieldset class="row"><legend>一緒に入る家族（収入なし）</legend>
+      <label>小学校に入る前 <input type="number" id="pre" inputmode="numeric" min="0" max="9" value="0" style="width:3.6em"> 人</label>
+      <label>小学生〜18歳の3月 <input type="number" id="child" inputmode="numeric" min="0" max="9" value="0" style="width:3.6em"> 人</label>
+      <label>18歳の4月〜39歳 <input type="number" id="adult" inputmode="numeric" min="0" max="9" value="0" style="width:3.6em"> 人</label>
+      <label>40〜64歳 <input type="number" id="mid" inputmode="numeric" min="0" max="9" value="0" style="width:3.6em"> 人</label>
+    </fieldset>
+    <div class="row"><label><input type="checkbox" id="lost"> 倒産・解雇・雇い止めなどで辞めた（65歳未満）</label></div>
+    <div class="row"><label>退職したあとの1年の給与（2年目の比較用・なくてもよい） <input type="number" id="next" inputmode="decimal" min="0" step="any" placeholder="なし" style="width:6em"> 万円</label></div>
+  </div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>会社を辞めたあとの健康保険を、<strong>「任意継続」と「国民健康保険」のどちらが安いか</strong>、1年分の保険料で比べます。任意継続は協会けんぽの2026年度の料率で計算します。</p>
+
+<h2>年収別の早見表（東京都・39歳以下）</h2>
+<!--gen:ninikeizoku-table-->
+
+<h2>どちらが安くなりやすい？</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th>こんな人</th><th>安くなりやすいほう</th></tr></thead>
+  <tbody>
+    <tr><th>月給が32万円を超えていた</th><td>任意継続（保険料に上限がある）</td></tr>
+    <tr><th>扶養する家族がいる</th><td>任意継続（家族が増えても保険料は同じ）</td></tr>
+    <tr><th>倒産・解雇などで辞めた</th><td>国保（給与の所得を30%とみなす軽減がある）</td></tr>
+    <tr><th>前の年の収入が少ない</th><td>国保（所得が少ない世帯は7割・5割・2割の軽減）</td></tr>
+    <tr><th>辞めて2年目</th><td>国保（退職後の少ない収入で計算し直される）</td></tr>
+  </tbody>
+</table></div>
+<p>国保の率は市区町村で違うので、最後は<strong>両方の窓口で額を聞いて</strong>決めてください。国保は市区町村の窓口、任意継続は住んでいる都道府県の協会けんぽ支部です。</p>
+
+<h2>もう1つの選び方：家族の扶養に入る（保険料0円）</h2>
+<p>配偶者や子、親が会社の健康保険に入っていて、これからの収入の見込みが年130万円未満（60歳以上は180万円未満）などの条件に合えば、扶養に入れます。<strong>自分の保険料はかからない</strong>ので、いちばん先に確かめてください。失業保険をもらっている間は入れないことがあります。くわしくは<a href="{{base}}kabe/">年収の壁の判定</a>をご覧ください。</p>
+
+<h2>任意継続の保険料の決まり方</h2>
+<ul>
+  <li>退職したときの<strong>標準報酬月額 × 都道府県の料率</strong>です。会社が払っていた分も自分で払うので、給与から引かれていた額の約2倍になります</li>
+  <li>標準報酬月額の<strong>上限は32万円</strong>（2026年度）。東京都なら、月給がいくら高くても月32,256円（40〜64歳は37,440円）までです</li>
+  <li>賞与や前の年の収入は関係なく、家族が何人いても同じ額です</li>
+  <li>原則<strong>2年間変わりません</strong>。料率や上限が変わったとき、40歳・65歳になったとき、ほかの都道府県へ引っ越したときは変わります</li>
+</ul>
+
+<h2>申し込みの期限と手続き</h2>
+<div class="table-wrap text"><table>
+  <tbody>
+    <tr><th>条件</th><td>退職日までに、続けて2か月以上、健康保険に入っていたこと</td></tr>
+    <tr><th>期限</th><td>退職日の翌日から<strong>20日以内に必着</strong>（20日目が土日・祝日なら次の営業日）。過ぎると入れません</td></tr>
+    <tr><th>出す所</th><td>住んでいる都道府県の協会けんぽ支部。郵送か電子申請。健康保険組合だった人は、その組合</td></tr>
+    <tr><th>入れる期間</th><td>2年間。途中でやめることもできる</td></tr>
+    <tr><th>支払い</th><td>毎月10日まで。<strong>1回でも遅れると、資格がなくなる</strong></td></tr>
+  </tbody>
+</table></div>
+<p>6か月分か12か月分をまとめて先に払うと、年4%の割引があります。前納の途中で就職したときや、やめると申し出たときは、残りの分が戻ります。</p>
+
+<h2>2年目に国保へ切り替えるには</h2>
+<p>国保は前の年の所得で決まるので、仕事をしていない期間が長い人は、2年目に国保のほうが安くなりやすくなります。任意継続は「やめることを希望する」と申し出れば、2年たつ前でもやめられます。やめたあとは、市区町村で国保に入る手続きをしてください。新しい年度の国保の額は6月ごろに決まるので、先に試算を頼むと安心です。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>健康保険組合に入っていました。この計算は使えますか？</dt>
+  <dd>目安にはなりますが、料率も上限も組合ごとに違います。上限が32万円より高い組合もあります。組合に任意継続の保険料を聞いて、国保の額と比べてください。</dd>
+  <dt>任意継続でも、傷病手当金や出産手当金はもらえますか？</dt>
+  <dd>任意継続の間に始まった病気やけが、出産では、もらえません。在職中から続けてもらっている場合は、条件に合えば続けて受け取れます。病院の窓口で払う割合は、在職中と同じです。</dd>
+  <dt>月の途中で辞めると、保険料は二重に払うのですか？</dt>
+  <dd>二重にはなりません。保険料は月ごとに計算し、入った月の分からかかって、抜けた月の分はかかりません。任意継続も、月の初めに入っても終わりに入っても1か月分です。</dd>
+  <dt>払った保険料は税金の計算で引けますか？</dt>
+  <dd>任意継続も国保も、全額が社会保険料控除になります。年の途中で辞めた人は、確定申告で税金が戻ることがあります。</dd>
+  <dt>国民年金の手続きも必要ですか？</dt>
+  <dd>はい。健康保険とは別に、国民年金に切り替えます。<a href="{{base}}kokunen/">国民年金保険料の免除・追納</a>で、失業したときの特例も確かめられます。</dd>
+</dl>
+<p class="small">出典（2026年12月に確認）：協会けんぽ <a href="https://www.kyoukaikenpo.or.jp/benefit/voluntary_continuation/" rel="noopener">任意継続</a>、<a href="https://www.kyoukaikenpo.or.jp/faq/voluntary_continuation/" rel="noopener">よくあるご質問</a>、<a href="https://www.kyoukaikenpo.or.jp/about/business/insurance_rate/premium_prefectures/r08" rel="noopener">令和8年度の保険料額表</a> ・ <a href="https://www.city.tokyo-nakano.lg.jp/kurashi/hoken/hokenryo/keisan.html" rel="noopener">中野区 国民健康保険料の計算方法</a> ・ <a href="https://www.nishi.or.jp/kurashi/kokuminkenkohoken/hokenryo/about_hokenryo/hokensantei.html" rel="noopener">西宮市 保険料の算定方法</a>。1年を通して入った場合の目安です。</p>
+
+<script type="module">
+import { compare, zenno, CAP } from '{{base}}assets/js/lib/ninikeizoku.js';
+import { KENPO_RATES_R8 } from '{{base}}assets/js/lib/tedori.js';
+import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out'), v0 = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value)), man = (s) => Math.round(v0(s) * 10000);
+$('#pref').innerHTML = Object.keys(KENPO_RATES_R8).map((p) => `<option${p === '東京都' ? ' selected' : ''}>${p}</option>`).join('');
+function run() {
+  const city = $('#city').value, own = city === 'own'; $('#ownbox').hidden = !own; $('#calc').hidden = own;
+  try {
+    if (own && $('#ownYear').value.trim() === '') { out.textContent = '国保の1年分の保険料を入れると、ここに比べた結果が出ます。'; return; }
+    const r = compare({ pay: man('#pay'), pref: $('#pref').value, self: $('#self').value, income: man('#income'), city, ownYear: Math.round(v0('#ownYear')), lost: $('#lost').checked,
+      family: Object.fromEntries(['pre', 'child', 'adult', 'mid'].map((k) => [k, v0(`#${k}`)])), next: $('#next').value.trim() === '' ? null : man('#next') });
+    const n = r.nini, d = yen(Math.abs(r.diff)), b = (on, s) => (on ? `<strong>${s}</strong>` : s);
+    const head = r.cheaper === 'same' ? '<span class="big">どちらも同じ額です</span>' : `<span class="big">${r.cheaper === 'nini' ? '任意継続' : '国保'}が安い</span><div>1年で約<strong>${d}</strong>の差（ひと月あたり約${yen(Math.abs(r.diff) / 12)}）</div>`;
+    const two = r.second ? `<p style="margin:8px 0 0"><strong>2年目</strong>：国保は1年で約${yen(r.second.year)}の見込み。${r.secondCheaper === 'kokuho' ? '<strong>国保に切り替えるほうが安く</strong>なりそうです。' : r.secondCheaper === 'nini' ? '任意継続のままのほうが安そうです。' : '任意継続と同じくらいです。'}</p>` : '';
+    out.innerHTML = `${head}<div class="table-wrap" style="margin-top:8px"><table><thead><tr><th></th><th>ひと月</th><th>1年</th></tr></thead><tbody><tr><th>任意継続</th><td>${b(r.cheaper === 'nini', yen(n.month))}</td><td>${b(r.cheaper === 'nini', yen(n.year))}</td></tr><tr><th>国保</th><td>${b(r.cheaper === 'kokuho', `約${yen(r.kokuho.month)}`)}</td><td>${b(r.cheaper === 'kokuho', `約${yen(r.kokuho.year)}`)}</td></tr></tbody></table></div>${two}` +
+      `<p class="small" style="margin:8px 0 0">任意継続：標準報酬月額 ${yen(n.standard)}${n.capped ? `（上限の${CAP / 10000}万円で計算）` : ''} × ${n.rate.toFixed(2)}%。12か月分の前納なら${yen(zenno(n.raw, 12))}。${r.kokuho.off ? `国保：均等割・平等割は${r.kokuho.off}割軽減。` : ''}</p>`;
+  } catch (e) { showError(out, e.message); }
+}
+document.querySelector('.tool').addEventListener('input', run);
+run();
+</script>
