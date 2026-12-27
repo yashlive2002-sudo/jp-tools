@@ -1,0 +1,108 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="cut">解雇予告手当</button>
+    <button type="button" role="tab" data-tab="off">休業手当</button>
+  </div>
+  <div data-panel="cut">
+    <div class="row"><label>予告された日 <input type="date" id="notice"></label></div>
+    <div class="row"><label>解雇の日（最後の在籍日） <input type="date" id="leave"></label></div>
+    <p class="small">その日に突然言われたときは、2つを同じ日にします。</p>
+  </div>
+  <div data-panel="off">
+    <div class="row"><label>休みになった最初の日 <input type="date" id="start"></label></div>
+    <div class="row"><label>休みになった日数（働くはずだった日） <input type="number" id="off" inputmode="numeric" min="1" max="366" value="5" style="width:5em"> 日</label></div>
+  </div>
+  <div class="row"><label>給料の締め日 <select id="close"><option value="0">月末</option><option value="5">5日</option><option value="10">10日</option><option value="15">15日</option><option value="20">20日</option><option value="25">25日</option></select></label></div>
+  <p style="margin:12px 0 0"><strong>3か月分の賃金</strong>（引かれる前の額。残業代・通勤手当も入れ、賞与は入れない）</p>
+  <div class="row"><label><span id="p0"></span> <input type="number" id="w0" inputmode="numeric" min="0" step="any" value="250000" style="width:8em"> 円</label></div>
+  <div class="row"><label><span id="p1"></span> <input type="number" id="w1" inputmode="numeric" min="0" step="any" value="250000" style="width:8em"> 円</label></div>
+  <div class="row"><label><span id="p2"></span> <input type="number" id="w2" inputmode="numeric" min="0" step="any" value="250000" style="width:8em"> 円</label></div>
+  <div class="row"><label>給料の種類 <select id="type"><option value="month">月給</option><option value="hour">時給・日給・歩合</option></select></label></div>
+  <div id="hour" hidden>
+    <div class="row"><label>3か月で働いた日数 <input type="number" id="worked" inputmode="numeric" min="1" max="92" value="45" style="width:5em"> 日</label></div>
+    <div class="row"><label>賃金のうち、毎月決まった額の手当（3か月の合計） <input type="number" id="fixed" inputmode="numeric" min="0" step="any" value="0" style="width:7em"> 円</label></div>
+  </div>
+  <details><summary>産休・育休などがあった／入社して3か月たっていない</summary>
+    <div class="row"><label>期間の日数 <input type="number" id="days" inputmode="numeric" min="1" max="92" placeholder="自動" style="width:5em"> 日</label></div>
+    <p class="small">仕事のけがや病気の休み、産休、育休、介護休業、会社都合の休業、試用期間は、日数もその間の賃金も除きます。入社して3か月たっていない人は、入社してからの日数と賃金を入れます。</p>
+  </details>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>会社に急に解雇されたときの<strong>解雇予告手当</strong>と、会社の都合で休みになったときの<strong>休業手当</strong>を計算します。どちらも、直前3か月の賃金から出す<strong>平均賃金</strong>がもとになります。</p>
+
+<h2>月給別の早見表</h2>
+<!--gen:heikinchingin-table-->
+
+<h2>平均賃金の出し方</h2>
+<p class="formula">3か月の賃金の合計 ÷ その3か月の<strong>カレンダーの日数</strong></p>
+<ul>
+  <li>3か月は、予告された日や休みの初日の<strong>直前の締め日</strong>からさかのぼります。締め日の当日なら、1つ前の締め日からです</li>
+  <li>働いた日数ではなく、休みの日も入れた日数（89〜92日）で割ります。そのため、月給を働く日数で割った額より少なくなります</li>
+  <li>残業代、通勤手当、家族手当なども入れます。賞与と、結婚祝いのような臨時のお金は入れません</li>
+  <li>時給・日給・歩合の人には最低保障があります。賃金の合計を<strong>働いた日数で割った額の60%</strong>のほうが多ければ、そちらを使います</li>
+</ul>
+
+<h2>解雇予告手当は何日分？</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th>予告</th><th>手当</th></tr></thead>
+  <tbody>
+    <tr><th>30日以上前</th><td>なし</td></tr>
+    <tr><th>20日前</th><td>10日分</td></tr>
+    <tr><th>10日前</th><td>20日分</td></tr>
+    <tr><th>その日に解雇</th><td>30日分</td></tr>
+  </tbody>
+</table></div>
+<p>予告された日は、日数に入れません。3月31日に解雇するなら、3月1日までの予告が必要です。</p>
+<p>次の人には、予告も手当もいらないことになっています。かっこの中の場合は必要です。</p>
+<ul>
+  <li>日雇いの人（1か月を超えて続けて働いた場合は必要）</li>
+  <li>2か月以内の契約の人（契約の期間を超えて働いた場合は必要）</li>
+  <li>4か月以内の季節の仕事の人（契約の期間を超えて働いた場合は必要）</li>
+  <li>試用期間中の人（14日を超えて働いた場合は必要）</li>
+</ul>
+<p>このほか、災害で事業を続けられないときや、横領など働く人に重い責任があるときは、会社が労働基準監督署の認定を受ければいりません。</p>
+
+<h2>休業手当がもらえるとき</h2>
+<p>会社の都合で、働くはずだった日が休みになったら、会社は平均賃金の<strong>60%以上</strong>を払います。シフトの休みなど、もともと働かない日の分はありません。1日の一部だけ働いた日は、その日の賃金が平均賃金の60%に足りない分をもらえます。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>手当がもらえれば、解雇は有効ですか？</dt>
+  <dd>別の話です。予告や手当があっても、もっともな理由のない解雇は無効になることがあります。納得できないときは、会社に解雇の理由の証明書を求め、労働局や労働基準監督署の「総合労働相談コーナー」（無料）に相談してください。</dd>
+  <dt>自分から辞めた場合や、契約が終わった場合は？</dt>
+  <dd>解雇ではないので、解雇予告手当はありません。</dd>
+  <dt>税金や社会保険料は引かれますか？</dt>
+  <dd>解雇予告手当は、税金では<strong>退職金</strong>と同じ扱いです。ほかに退職金がなければ、税金がかからないことがほとんどです。勤め先に「退職所得の受給に関する申告書」を出します。休業手当は<strong>給料</strong>と同じ扱いです。</dd>
+  <dt>休業手当と、労災や傷病手当金はちがいますか？</dt>
+  <dd>ちがいます。休業手当は会社の都合の休みで、会社が払います。仕事中のけがは<a href="{{base}}rosai/">労災の休業給付</a>、仕事と関係ない病気やけがは<a href="{{base}}shobyo/">傷病手当金</a>です。</dd>
+  <dt>解雇されたら、失業保険はすぐもらえますか？</dt>
+  <dd>会社の都合の解雇なら、7日間の待期のあとが対象です。自分から辞めた場合のような給付制限はありません。額は<a href="{{base}}shitsugyo/">失業保険の計算</a>で確かめられます。</dd>
+</dl>
+<p class="small">出典（2026年12月に確認）：労働基準法 <a href="https://www.mhlw.go.jp/web/t_doc?dataId=73022000" rel="noopener">第12条・第20条・第21条・第26条</a>、厚生労働省 <a href="https://www.mhlw.go.jp/new-info/kobetu/roudou/gyousei/dl/140811-1.pdf" rel="noopener">解雇の手続きのリーフレット</a>、<a href="https://www.mhlw.go.jp/content/001620507.pdf" rel="noopener">モデル就業規則（令和7年12月版）</a>、国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1420.htm" rel="noopener">No.1420</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1905.htm" rel="noopener">No.1905</a>。平均賃金は1銭未満を切り捨て、手当は1円未満を四捨五入しています。法律で決まった最低の額の目安です。会社の決まりのほうが多ければ、そちらになります。</p>
+
+<script type="module">
+import { periods, yokoku, kyugyo } from '{{base}}assets/js/lib/heikinchingin.js';
+import { $, num, yen, tabs, todayISO, showError } from '{{base}}assets/js/ui.js';
+const root = $('#tool'), out = $('#out'), z = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value)), opt = (s) => ($(s).value.trim() === '' ? null : num($(s).value));
+for (const s of ['#notice', '#leave', '#start']) if (!$(s).value) $(s).value = todayISO();
+const md = (t) => { const d = new Date(t); return `${d.getUTCMonth() + 1}/${d.getUTCDate()}`; };
+const sen = (n) => `${Math.floor(n).toLocaleString('ja-JP')}円${String(Math.round(n * 100) % 100).padStart(2, '0')}銭`;
+let mode = 'cut';
+function run() {
+  const t = Date.parse($(mode === 'cut' ? '#notice' : '#start').value), close = Number($('#close').value), hour = $('#type').value === 'hour'; $('#hour').hidden = !hour;
+  try { periods(t, close).forEach((p, i) => { $(`#p${i}`).textContent = `${md(p.from)}〜${md(p.to)}`; }); } catch { [0, 1, 2].forEach((i) => { $(`#p${i}`).textContent = `${i + 1}つ目の月`; }); }
+  try {
+    const o = { close, pays: [z('#w0'), z('#w1'), z('#w2')], type: $('#type').value, worked: z('#worked'), fixed: z('#fixed'), days: opt('#days') };
+    const r = mode === 'cut' ? yokoku({ notice: t, leave: Date.parse($('#leave').value), ...o }) : kyugyo({ start: t, off: num($('#off').value), ...o });
+    const base = `<p class="small" style="margin:8px 0 0">平均賃金は、3か月の賃金${yen(r.total)}を${r.days}日で割った額です。${r.byLow ? '働いた日数で割った60%のほうが多いので、最低保障の額を使っています。' : ''}</p>`;
+    out.innerHTML = mode === 'cut'
+      ? `解雇予告手当は <span class="big">${r.short ? `約${yen(r.pay)}` : '0円'}</span><div>${r.short ? `平均賃金 ${sen(r.avg)} × <strong>${r.short}日分</strong>` : '30日以上前の予告なので、手当はいりません'}</div><div>予告から解雇まで ${r.given}日（平均賃金 1日 ${sen(r.avg)}）</div>${base}`
+      : `休業手当は <span class="big">約${yen(r.pay)}</span><div>平均賃金 ${sen(r.avg)} × 60% × <strong>${r.off}日</strong></div><div>1日あたり 約${yen(r.day)}</div>${base}`;
+  } catch (e) { showError(out, e.message); }
+}
+tabs(root);
+root.querySelectorAll('[data-tab]').forEach((x) => x.addEventListener('click', () => { mode = x.dataset.tab; run(); }));
+root.addEventListener('input', run);
+run();
+</script>
