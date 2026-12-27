@@ -2,7 +2,7 @@
   <div class="row"><label>1年の給料（額面） <input type="number" id="income" inputmode="decimal" value="500" min="0" step="any" style="width:6em"> 万円</label></div>
   <div class="row"><label>引かれた所得税の合計 <input type="number" id="withheld" inputmode="numeric" value="110000" min="0" style="width:7em"> 円</label></div>
   <div class="row"><label>社会保険料の合計 <input type="number" id="shakai" inputmode="numeric" value="750000" min="0" style="width:7em"> 円</label></div>
-  <p class="small">1月〜12月の給与明細とボーナス明細の合計です。</p>
+  <p class="small">1月〜12月の給与明細とボーナス明細の合計です。<strong>年末調整が終わった人</strong>は、源泉徴収票の「支払金額」「源泉徴収税額」「社会保険料等の金額」を入れ、下で年末調整に使った控除と出し忘れた控除の両方を入れると、確定申告で戻る額の目安がわかります。</p>
   <div class="row"><label><input type="checkbox" id="spouse"> 配偶者控除を使う（配偶者の給料が年136万円以下）</label></div>
   <details><summary>扶養・保険・住宅ローンなどを入れる</summary>
     <div class="row"><label>16〜18歳・23〜69歳の扶養 <input type="number" id="general" inputmode="numeric" value="0" min="0" max="10" style="width:4.5em"> 人</label></div>

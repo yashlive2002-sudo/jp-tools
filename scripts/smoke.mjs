@@ -386,7 +386,13 @@ const scenarios = {
   'days#month': async (pg) => { await pg.click('[data-tab="add"]'); await pg.fill('#c', '2027-01-31'); await pg.fill('#n', '1'); await pg.selectOption('#unit', 'm'); return '2027年2月28日'; },
   'days#first': async (pg) => { await pg.click('[data-tab="add"]'); await pg.fill('#c', '2027-01-01'); await pg.fill('#n', '100'); await pg.check('#first'); return '2027年4月10日'; },
   'age#detail': async (pg) => { await pg.fill('#birth', '2000-01-15'); await pg.fill('#on', '2026-12-26'); return '26歳11か月と11日'; },
-  daiyobi: async (pg) => { await pg.fill('#from', '2027-01'); return '次は 1月12日'; },
+  daiyobi: async (pg) => {
+    // 今日（日本時間）か 2027-01 のうち遅いほうから、次の第2・第4火曜日を別の方法で数える
+    const from = Math.max(Date.UTC(2027, 0, 1), Math.floor((Date.now() + 324e5) / 864e5) * 864e5);
+    const d = Array.from({ length: 40 }, (_, i) => new Date(from + i * 864e5)).find((x) => x.getUTCDay() === 2 && [2, 4].includes(Math.ceil(x.getUTCDate() / 7)));
+    await pg.fill('#from', new Date(from).toISOString().slice(0, 7));
+    return `次は ${d.getUTCMonth() + 1}月${d.getUTCDate()}日`;
+  },
   'daiyobi#which': async (pg) => { await pg.click('[data-tab="which"]'); await pg.fill('#date', '2027-05-09'); return '第2日曜日'; },
   calprint: async (pg) => { await pg.fill('#from', '2027-05'); return '憲法記念日'; },
   'calprint#year': async (pg) => { await pg.selectOption('#kind', 'year'); await pg.fill('#from', '2027-04'); return '2027年4月〜2028年3月'; },
