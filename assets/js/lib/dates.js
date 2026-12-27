@@ -8,7 +8,8 @@ export function parseISODate(s) {
   const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
   const t = Date.UTC(y, mo - 1, d);
   const dt = new Date(t);
-  if (dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return null;
+  // 年が0〜99だと Date.UTC は1900年代にしてしまう（日付の欄に年を打っている途中の「0026」など）。
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return null;
   return t;
 }
 
@@ -88,4 +89,18 @@ export function ageDetail(birth, on) {
   if (at(months) > on) months -= 1;
   const years = Math.floor(months / 12), next = at((years + 1) * 12);
   return { years, months: months % 12, days: Math.round((on - at(months)) / DAY), totalMonths: months, next, left: Math.round((next - on) / DAY), birthday: at(years * 12) === on };
+}
+
+/** 早見表に出す「○日後・○か月後」の区切り。unit は d（日）か m（か月）。 */
+export const RELATIVE_STEPS = [
+  ...[7, 10, 14, 30, 60, 90, 100, 180, 200, 365, 1000].map((n) => ({ n, unit: 'd', label: `${n.toLocaleString('ja-JP')}日` })),
+  ...[[1, '1か月'], [3, '3か月'], [6, '6か月'], [12, '1年']].map(([n, label]) => ({ n, unit: 'm', label })),
+];
+
+/** today（その日を0日目とする）から見た、区切りごとの後と前の日付。 */
+export function relativeDates(today) {
+  return RELATIVE_STEPS.map((s) => {
+    const at = (k) => (s.unit === 'd' ? addDays(today, s.n * k) : shiftMonths(today, s.n * k));
+    return { ...s, after: at(1), before: at(-1) };
+  });
 }

@@ -47,7 +47,11 @@ const scenarios = {
   'wareki#birth': async (pg) => { await pg.click('[data-tab="birth"]'); await pg.selectOption('#bera', '平成'); await pg.fill('#by', '2'); await pg.fill('#bm', '4'); await pg.fill('#bd', '1'); return '1990年4月1日／平成2年4月1日'; },
   'wareki#year': async (pg) => { await pg.click('[data-tab="birth"]'); await pg.fill('#by', '2012'); return '4月2日〜12月31日生まれは'; },
   'wareki#grade': async (pg) => { await pg.click('[data-tab="grade"]'); await pg.fill('#fy', '2026'); return '2019年4月2日〜2020年4月1日'; },
-  days: async (pg) => { await pg.fill('#a', '2026-01-01'); await pg.fill('#b', '2026-12-31'); return '364日'; },
+  days: async (pg) => {
+    const rows = await pg.$$eval('#from-today tbody tr', (els) => els.map((e) => e.textContent));
+    if (rows.length !== 15 || !rows.some((t) => /^100日\d{4}年/.test(t))) throw new Error(`今日からの早見表が出ない: ${rows.length}行`);
+    await pg.fill('#a', '2026-01-01'); await pg.fill('#b', '2026-12-31'); return '364日';
+  },
   eigyobi: async (pg) => { await pg.fill('#a', '2026-05-01'); await pg.fill('#b', '2026-05-31'); return '18営業日'; },
   'eigyobi#own': async (pg) => { await pg.click('#tool summary >> nth=1'); await pg.fill('#own', '8/13〜8/16 お盆'); await pg.fill('#a', '2026-08-01'); await pg.fill('#b', '2026-08-31'); return '18営業日'; },
   'eigyobi#teikyu': async (pg) => { await pg.click('#tool summary >> nth=0'); for (const s of ['#sat', '#sun', '#hol']) await pg.uncheck(s); await pg.check('#w3'); await pg.fill('#a', '2026-08-01'); await pg.fill('#b', '2026-08-31'); return '27営業日'; },

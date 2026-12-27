@@ -18,9 +18,9 @@ export const ehou = (year) => EHOU[(((year - 4) % 10) + 10) % 10];
 export function mame(birth, year) {
   const b = parseISODate(birth), on = SETSUBUN[year] ? parseISODate(SETSUBUN[year]) : null;
   if (on === null) throw new Error('この年の節分の日は、まだ確かめられていません');
+  if (/^\d{4}-/.test(birth) && Number(birth.slice(0, 4)) < 1900) throw new Error('1900年より後の生年月日を入れてください');
   if (b === null) throw new Error('生年月日を入れてください');
   if (b > on) throw new Error(`${year}年の節分より後に生まれた日です`);
-  if (Number(birth.slice(0, 4)) < 1900) throw new Error('1900年より後の生年月日を入れてください');
   const man = age(b, on);
   return { man, plus: man + 1, kazoe: kazoeAge(b, on), hard: man >= 6 };
 }
