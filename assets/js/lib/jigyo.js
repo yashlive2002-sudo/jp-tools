@@ -6,7 +6,7 @@ import { kisoKojo, shotokuzei, juminzei } from './nenshu.js';
 import { PREMIUM_R8 } from './kokunen.js';
 
 export const NENKIN_YEAR = PREMIUM_R8 * 12;
-export const AOIRO = [650000, 550000, 100000, 0];
+export const AOIRO = [750000, 650000, 550000, 100000, 0];
 
 export function jigyo({ sales, expenses = 0, aoiro = 0, nenkin = NENKIN_YEAR, kokuho = 0, other = 0 }) {
   for (const [v, name] of [[sales, '売上'], [expenses, '経費'], [nenkin, '国民年金'], [kokuho, '国民健康保険料'], [other, 'そのほかの控除']]) {

@@ -108,7 +108,8 @@ const mainGenerators = {
       '<p class="small">新は2012年1月1日以後、旧は2011年12月31日以前に契約した保険です。保険会社の控除証明書で区分を確かめてください。</p>'].join('\n');
   },
   // 年末に作ったページが年明けも役に立つように、今年と来年の2年分を出す。
-  'yaku-table': () => [jstYear(), jstYear() + 1].map((year) => [['male', '男性'], ['female', '女性']].map(([sex, name]) => {
+  // 10月からは、次の年と、その次の年を出す（厄年は年末に次の年の分を調べる人が多い）
+  'yaku-table': () => ((y) => [y, y + 1])(new Date(Date.now() + 9 * 36e5 + 92 * 864e5).getUTCFullYear()).map((year) => [['male', '男性'], ['female', '女性']].map(([sex, name]) => {
     const c = (y) => `<td>${y}年<br><span class="small">${eraShort(y)}<br>${eto(y).animal}</span></td>`;
     const rows = yakuTable(year, sex).map((r) => `<tr><th>${r.kazoe}歳${r.big ? '<br><span class="small">大厄</span>' : ''}${r.optional ? '<br><span class="small">寺社による</span>' : ''}</th>${c(r.mae)}${c(r.hon)}${c(r.ato)}</tr>`).join('\n');
     return `<h3>${year}年（${eraShort(year)}）の${name}の厄年</h3><div class="table-wrap"><table><thead><tr><th>本厄の<br>数え年</th><th>前厄の人</th><th>本厄の人</th><th>後厄の人</th></tr></thead><tbody>\n${rows}\n</tbody></table></div>`;
