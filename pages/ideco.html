@@ -1,0 +1,87 @@
+<section class="tool" id="tool">
+  <div class="row"><label>働き方 <select id="kind" style="max-width:100%"><option value="kaisha">会社員・公務員</option><option value="jiei">自営業・フリーランス</option><option value="haigu">扶養されている配偶者（主婦・主夫）</option></select></label></div>
+  <div class="row"><label><span id="il">年収（額面・賞与こみ）</span> <input type="number" id="income" inputmode="decimal" min="0" step="any" value="500" style="width:5.5em"> 万円</label></div>
+  <div class="row"><label>毎月の掛金 <input type="number" id="monthly" inputmode="numeric" min="5000" step="1000" value="20000" style="width:7em"> 円</label></div>
+  <div class="row" id="orow"><label><span id="ol">会社の企業年金の掛金（月）</span> <input type="number" id="others" inputmode="numeric" min="0" step="any" value="0" style="width:7em"> 円</label></div>
+  <div class="row"><label>今の年齢 <input type="number" id="age" inputmode="numeric" min="20" max="69" value="35" style="width:4.5em"> 歳</label> <label>掛金を出すのは <input type="number" id="until" inputmode="numeric" min="21" max="70" value="60" style="width:4.5em"> 歳まで</label></div>
+  <div class="row"><label>運用の利回り（年） <input type="number" id="rate" inputmode="decimal" min="-20" max="30" step="any" value="0" style="width:5em"> %</label></div>
+  <p class="small" id="note"></p>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>iDeCo（イデコ、個人型確定拠出年金）の掛金で、<strong>所得税と住民税が年にいくら減るか</strong>を計算します。2026年12月分から上がった<strong>新しい掛金の上限</strong>で確かめられます。</p>
+
+<h2>年収別：減る税金の早見表（会社員）</h2>
+<!--gen:ideco-table-->
+
+<h2>掛金の上限（2026年12月分から）</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th>働き方</th><th>月の上限</th><th>合わせて数えるもの</th></tr></thead>
+  <tbody>
+    <tr><th>会社員・公務員</th><td style="white-space:nowrap">62,000円</td><td>会社の企業型DC・確定給付企業年金など、公務員の年金払い退職給付</td></tr>
+    <tr><th>自営業・フリーランス・学生</th><td style="white-space:nowrap">75,000円</td><td>国民年金基金、付加保険料</td></tr>
+    <tr><th>扶養されている配偶者</th><td style="white-space:nowrap">23,000円</td><td>なし</td></tr>
+  </tbody>
+</table></div>
+<p>掛金は<strong>月5,000円から、1,000円きざみ</strong>です。掛金は次の月の26日に引き落とされるので、新しい上限は2027年1月の引き落としから使えます。掛金を上げるには、金融機関で変更の手続きをします。会社の企業型DCで自分の掛金を上乗せしている人（マッチング拠出）は、iDeCoには入れません。会社の掛金の額は、会社の年金の担当の人に聞いてください。</p>
+
+<h2>始める前に知っておくこと</h2>
+<ul>
+  <li><strong>原則60歳まで引き出せません</strong>。60歳から受け取るには、それまでに10年以上の加入期間なども必要です。急に使うかもしれないお金は、別に残しておきます</li>
+  <li>減る税金は、自分が払っている税金の分だけです。<strong>収入がない人や少ない人は、掛金を払っても税金は減りません</strong></li>
+  <li>運用の結果で、受け取る額は増えも減りもします。掛金より少なくなることもあります</li>
+  <li>受け取るときには税金がかかることがあります。まとめて受け取ると退職金、分けて受け取ると年金と同じ扱いです。会社の退職金と近い年に受け取ると、税金が増えることがあります（<a href="{{base}}taishoku/">退職金の手取り計算</a>）</li>
+  <li>手数料がかかります。加入のときに2,829円、掛金を出す月に120円です。このほかに、金融機関と信託銀行の手数料があります</li>
+</ul>
+
+<h2>減った税金はどうやって戻る？</h2>
+<ul>
+  <li>会社員で、自分の口座から払っている人：10月ごろから届く証明書を、<strong>年末調整</strong>で会社に出します。間に合わないときは確定申告をします</li>
+  <li>会社員で、給料から引かれている人：毎月の所得税が先に少なくなります。証明書はいりません</li>
+  <li>自営業の人：<strong>確定申告</strong>で掛金の額を書きます</li>
+</ul>
+<p>住民税は、次の年の6月からの分が安くなります。戻ってくるのではなく、引かれる額が減ります。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>NISAとどちらがよいですか？</dt>
+  <dd>掛金の分だけ税金が減るのはiDeCoだけです。NISAは、いつでも引き出せます。税金を多く払っていて60歳まで使わないお金ならiDeCo、途中で使うかもしれないお金ならNISAが向いています。積立の額は<a href="{{base}}tsumitate/">積立の計算</a>で確かめられます。</dd>
+  <dt>専業主婦・主夫は、入っても意味がありませんか？</dt>
+  <dd>自分に収入がなければ、掛金で減る税金はありません。運用の利益に税金がかからないことと、老後の準備になることは同じです。配偶者の税金から引くことはできません。</dd>
+  <dt>掛金は途中で変えられますか？</dt>
+  <dd>1年に1回変えられます。止めることもできます。止めている間も、金融機関や信託銀行の手数料はかかります。</dd>
+  <dt>何歳まで入れますか？</dt>
+  <dd>2026年12月から、条件に合えば70歳になるまで掛金を出せます。老齢基礎年金か、iDeCoの老齢給付金を受け取った人は入れません。会社員は60歳以後も続けられます。</dd>
+  <dt>住宅ローン控除やふるさと納税と一緒に使えますか？</dt>
+  <dd>使えますが、互いに影響します。掛金で税金が減ると、ふるさと納税の上限額が少し下がり、住宅ローン控除を引ききれなくなることがあります。この計算には入れていません。</dd>
+</dl>
+<p class="small">出典（2026年12月に確認）：iDeCo公式サイト <a href="https://www.ideco-koushiki.jp/start/entry.html" rel="noopener">加入手続きについて</a>、<a href="https://www.ideco-koushiki.jp/guide/structure.html" rel="noopener">iDeCoの仕組み</a>、厚生労働省 <a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/nenkin/nenkin/kyoshutsu/2025kaisei.html" rel="noopener">2025年の制度改正</a>、国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1135.htm" rel="noopener">No.1135</a>。税金は、2026年分の所得税と、その次の年度の住民税の目安です。会社員は東京都の協会けんぽの保険料で計算し、扶養・生命保険料などの控除は入れていません。自営業は、国民年金保険料の1年分を引いています。今の収入と税金のしくみが続くとした計算です。</p>
+
+<script type="module">
+import { ideco, limit } from '{{base}}assets/js/lib/ideco.js';
+import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out'), z = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
+const about = (n) => (n ? `約${yen(n)}` : '0円');
+const T = { kaisha: ['年収（額面・賞与こみ）', '会社の企業年金の掛金（月）'], jiei: ['所得（売上 − 経費 − 青色申告特別控除）', '国民年金基金・付加保険料（月）'], haigu: ['自分の年収（なしは0）', ''] };
+function run() {
+  const kind = $('#kind').value; $('#il').textContent = T[kind][0]; $('#ol').textContent = T[kind][1]; $('#orow').hidden = kind === 'haigu';
+  $('#note').textContent = '';
+  try {
+    const others = kind === 'haigu' ? 0 : z('#others'), max = limit(kind, others); if (max) $('#note').textContent = `あなたの掛金の上限は、月${yen(max)}です。`;
+    const age = num($('#age').value), until = num($('#until').value), rate = z('#rate');
+    if (!Number.isInteger(age) || age < 20 || age > 69) throw new Error('今の年齢は20〜69歳で入れてください');
+    if (!Number.isInteger(until) || until <= age || until > 70) throw new Error(`掛金を出す年齢は、${age + 1}〜70歳で入れてください`);
+    if (kind === 'haigu' && z('#income') >= 130) throw new Error('年収130万円以上の人は、ふつう扶養から外れます。働き方を選び直してください');
+    const r = ideco({ kind, income: Math.round(z('#income') * 10000), monthly: num($('#monthly').value), others, years: until - age, rate, age: age >= 40 && age < 65 ? '40to64' : age >= 65 ? '65to69' : 'under40' }), n = until - age;
+    out.innerHTML = `減る税金は 1年で <span class="big">${about(r.cut.total)}</span><div>${r.cut.total ? `所得税 ${yen(r.cut.tax)}・住民税 ${yen(r.cut.jumin)}（1年の掛金${yen(r.year)}の約${r.percent.toFixed(1)}%）` : 'かかっている税金がないので、掛金を払っても減りません'}</div>
+      <div class="table-wrap" style="margin-top:8px"><table><tbody>
+        <tr><th>${n}年間の掛金の合計</th><td>${yen(r.paid)}</td></tr>
+        <tr><th>${n}年間で減る税金</th><td>${about(r.cutAll)}</td></tr>
+        <tr><th>${until}歳のときの額${rate ? `<br><span class="small">年${rate}%で運用できた場合</span>` : '<br><span class="small">増えも減りもしない場合</span>'}</th><td>約${yen(r.value)}</td></tr>
+      </tbody></table></div>
+      <p class="small" style="margin:8px 0 0">${until}歳のときの額は、連合会の手数料（${n}年で${yen(r.fee)}）を引いたあとです。金融機関の手数料と、受け取るときの税金は入れていません。${kind !== 'kaisha' && until > 60 ? '60歳からは、加入の条件と掛金の上限が変わることがあります。' : ''}</p>`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+run();
+</script>

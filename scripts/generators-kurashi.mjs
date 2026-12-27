@@ -13,6 +13,7 @@ import { gain as goldGain, extraTax as goldTax } from '../assets/js/lib/gold.js'
 import { walk, SPEEDS as WALK_SPEEDS } from '../assets/js/lib/hosu.js';
 import { compare as niniCompare } from '../assets/js/lib/ninikeizoku.js';
 import { shohinouzei } from '../assets/js/lib/shohinouzei.js';
+import { taxCut } from '../assets/js/lib/ideco.js';
 import { kekkin } from '../assets/js/lib/kekkin.js';
 import { leave } from '../assets/js/lib/taishokubi.js';
 import { monthly as shahoMonth } from '../assets/js/lib/shakaihoken.js';
@@ -333,6 +334,8 @@ export const kurashiGenerators = {
   'ninshin-months': () => table(['月数', '週数', '時期', '予定日まで'], Array.from({ length: 10 }, (_, i) => [`<span style="white-space:nowrap">${i + 1}か月</span>`, `<span style="white-space:nowrap">${i * 4}〜${i * 4 + 3}週</span>`, i * 4 < 14 && i * 4 + 3 >= 14 ? '初期（13週まで）<br>→中期' : i * 4 < 14 ? '初期' : i * 4 < 28 ? '中期' : '後期', `<span style="white-space:nowrap">${280 - i * 28}〜${280 - i * 28 - 27}日</span>`])),
   'shohinouzei-table': () => { const y = (n) => n.toLocaleString('ja-JP'), f = (v, year, key, kind = 5) => y(shohinouzei({ year, sales: [v * 10000, 0], kind }).rows.find((r) => r.key === key).sum);
     return table(['売上（税込）', '2割特例<br>2026年分', '3割特例<br>2027年分', '簡易課税<br>サービス業'], [220, 330, 440, 550, 660, 770, 880, 990, 1100].map((v) => [`<span style="white-space:nowrap">${v.toLocaleString('ja-JP')}万円</span>`, f(v, 2026, 'special'), f(v, 2027, 'special'), f(v, 2027, 'simple')])) + '<p class="small">円。国と地方の消費税の合計です。</p>'; },
+  'ideco-table': () => { const y = (n) => n.toLocaleString('ja-JP');
+    return table(['年収', '月1万円', '月2万円', '月6.2万円'], [300, 400, 500, 600, 700, 800, 1000].map((v) => [`<span style="white-space:nowrap">${y(v)}万円</span>`, ...[10000, 20000, 62000].map((m) => y(taxCut({ kind: 'kaisha', income: v * 10000, paid: m * 12 }).total))])) + '<p class="small">円。1年で減る所得税と住民税の合計です。東京都・39歳以下で、扶養する家族がいない場合。</p>'; },
   'kekkin-table': () => { const y = (n) => n.toLocaleString('ja-JP');
     return table(['月給', '欠勤1日', '遅刻1時間', '欠勤3日'], [180000, 200000, 220000, 250000, 280000, 300000, 350000, 400000, 500000].map((pay) => { const f = (o) => kekkin({ pay, t: Date.UTC(2027, 0, 10), ...o }).rows[0].cut; return [`<span style="white-space:nowrap">${pay / 10000}万円</span>`, y(f({ absent: 1 })), y(f({ minutes: 60 })), y(f({ absent: 3 }))]; })) + '<p class="small">円。年間休日120日・1日8時間の会社で、年の平均の働く日数（月20.42日）で割った場合です。</p>'; },
   'taishokubi-table': () => table(['月給', '月末', '前日<br>（国保）', '前日<br>（任意継続）'], [180000, 200000, 220000, 250000, 280000, 300000, 350000, 400000, 450000, 500000, 600000].map((pay) => {
