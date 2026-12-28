@@ -88,7 +88,7 @@ function run() {
       const head = r.dew === null
         ? `露点は <span class="big">表の範囲の外</span><p>水蒸気量 ${f(r.w)} g/m³ は、表の${f(r.edge.t)}℃（${f(r.edge.s)} g/m³）より${r.out === 'low' ? '少ないので、露点は' + f(r.edge.t) + '℃より低い温度です' : '多いので、露点は' + f(r.edge.t) + '℃より高い温度です'}。</p>`
         : r.exact ? `露点 <span class="big">${f(r.dew, 1)}℃</span><p>表の${f(r.dew)}℃の飽和水蒸気量が、水蒸気量 ${f(r.w)} g/m³ と同じです。</p>`
-          : `露点 <span class="big">約${f(r.dew, 1)}℃</span><p>水蒸気量 ${f(r.w)} g/m³ は、${f(r.low.t)}℃（${f(r.low.s)}）と${f(r.high.t)}℃（${f(r.high.s)}）の間です。</p><p class="small">間をまっすぐな線でつないだ目安です。表から選ぶ問題では、いちばん近い値の温度を答えることが多く、この場合は${f(r.w - r.low.s <= r.high.s - r.w ? r.low.t : r.high.t)}℃です。</p>`;
+          : `露点 <span class="big">約${f(r.dew, 1)}℃</span><p>水蒸気量 ${f(r.w)} g/m³ は、${f(r.low.t)}℃（${f(r.low.s)}）と${f(r.high.t)}℃（${f(r.high.s)}）の間です。</p><p class="small">間をまっすぐな線でつないだ目安です。表の中でいちばん近いのは${f(r.w - r.low.s <= r.high.s - r.w ? r.low.t : r.high.t)}℃の値です。</p>`;
       const sub = [r.h === null ? '' : `今の湿度は ${f(r.h, 1)}%（${f(r.w)} ÷ ${f(r.s)} × 100）`, $('#dw').value.trim() === '' ? `水蒸気量は ${f(r.s)} × ${f(parseNum($('#dh').value, '湿度'))} ÷ 100 ＝ ${f(r.w)} g/m³` : ''].filter(Boolean);
       out.innerHTML = head + sub.map((x) => `<p class="small">${x}</p>`).join('');
       return;
