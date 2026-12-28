@@ -1,0 +1,84 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="n">何角形かから</button>
+    <button type="button" role="tab" data-tab="angle">角度から</button>
+    <button type="button" role="tab" data-tab="x">残りの角 x</button>
+  </div>
+  <div data-panel="n">
+    <div class="row"><label>角の数 <input type="number" id="n" inputmode="numeric" min="3" step="1" value="5" style="width:6em"> 角形</label></div>
+    <div class="row"><label>正多角形の辺の長さ（面積も出すとき） <input type="number" id="side" inputmode="decimal" min="0" step="any" value="" style="width:6em"></label></div>
+  </div>
+  <div data-panel="angle">
+    <div class="row"><label>わかっている角 <select id="kind"><option value="inner">正多角形の1つの内角</option><option value="outer">正多角形の1つの外角</option><option value="sum">内角の和</option></select></label></div>
+    <div class="row"><label>角度 <input type="number" id="value" inputmode="decimal" step="any" value="140" style="width:7em"> 度</label></div>
+  </div>
+  <div data-panel="x">
+    <div class="row"><label>x 以外の内角（空白かカンマで区切る）<br><input type="text" id="list" value="100, 120, 95, 110" style="width:100%"></label></div>
+    <p class="small">角の数は、入れた角の数＋1です。4つ入れると五角形になります。</p>
+  </div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p><strong>n角形の内角の和は 180 ×（n − 2）度</strong>、<strong>外角の和は何角形でも360度</strong>です。角の数を入れると、内角の和、正多角形の1つの内角と外角、対角線の本数を計算します。角度から「何角形か」を求めたり、残りの角 x を求めたりもできます。</p>
+
+<h2>正多角形の角度の早見表</h2>
+<!--gen:takakukei-hyo-->
+
+<h2>公式の考え方</h2>
+<ul>
+  <li><strong>内角の和</strong>：1つの頂点から対角線を引くと、n角形は（n − 2）個の三角形に分かれます。三角形の内角の和は180度なので、180 ×（n − 2）度です</li>
+  <li><strong>外角の和</strong>：どの頂点でも、内角と外角を足すと180度です。全部の合計 180 × n から内角の和 180 ×（n − 2）を引くと、残りは360度です</li>
+  <li><strong>正多角形の1つの角</strong>：外角は 360 ÷ n、内角は 180 − 外角 です。先に外角を出すほうが、計算が楽です</li>
+  <li><strong>対角線の本数</strong>：1つの頂点から引けるのは（n − 3）本。n個の頂点で数えると同じ線を2回数えるので、n（n − 3）÷ 2 本です</li>
+</ul>
+
+<h2>よく出る問題</h2>
+<ul>
+  <li><strong>1つの外角が24度の正多角形は？</strong> 360 ÷ 24 ＝ 15 なので、正十五角形です</li>
+  <li><strong>内角の和が1440度の多角形は？</strong> 1440 ÷ 180 ＝ 8、8 ＋ 2 ＝ 10 なので、十角形です</li>
+  <li><strong>四角形の角が80度・95度・70度のとき、残りは？</strong> 360 −（80 ＋ 95 ＋ 70）＝ 115度です</li>
+  <li><strong>角が外角で出ている問題</strong>：内角 ＝ 180 − 外角 に直してから「残りの角 x」に入れます</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>へこんだ多角形でも、内角の和は同じですか？</dt>
+  <dd>同じです。180度より大きい内角があっても、辺が交差していなければ 180 ×（n − 2）度になります。「残りの角 x」にも、180度より大きい角を入れられます。</dd>
+  <dt>星形の先の角の和は？</dt>
+  <dd>ふつうの五つの頂点の星形（☆）は、先の5つの角の和が180度です。辺が交差する形なので、上の公式は使いません。</dd>
+  <dt>タイルのように敷き詰められる正多角形は？</dt>
+  <dd>1種類だけなら、正三角形・正方形・正六角形の3つです。1つの内角（60度・90度・120度）で360度を割り切れるからです。</dd>
+  <dt>正多角形の面積はどう出しますか？</dt>
+  <dd>辺の長さを a とすると、n × a² ÷（4 × tan(180°÷ n)）です。正六角形なら約2.598 × a² になります。三角形は<a href="{{base}}sankaku/">三角形の計算</a>、円やおうぎ形は<a href="{{base}}ougi/">おうぎ形の計算</a>が使えます。</dd>
+</dl>
+
+<script type="module">
+import { polygon, area, fromAngle, parseAngles, missing } from '{{base}}assets/js/lib/takakukei.js';
+import { $, num, showError, tabs } from '{{base}}assets/js/ui.js';
+const root = $('#tool'), out = $('#out'); let mode = 'n'; tabs(root);
+const f = (x) => x.toLocaleString('ja-JP', { maximumFractionDigits: 4 });
+const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
+const deg = ([p, q]) => (q === 1 ? `${f(p)}度` : `約${f(p / q)}度<br><span class="small">${f(p)}/${f(q)}度</span>`);
+const table = (r, extra = '') => `<div class="table-wrap" style="margin-top:8px"><table><tbody>${row('内角の和', `${f(r.sum)}度`)}${row('正多角形の1つの内角', deg(r.innerFrac))}${row('正多角形の1つの外角', deg(r.outerFrac))}${row('対角線の本数', `${f(r.diagonals)}本（1つの頂点から${f(r.fromOne)}本）`)}${extra}</tbody></table></div>`;
+function run() {
+  try {
+    if (mode === 'n') {
+      const r = polygon(num($('#n').value)), s = $('#side').value.trim();
+      const extra = s === '' ? '' : row('正多角形の面積', `約${f(area(r.n, num(s)))}`);
+      out.innerHTML = `${f(r.n)}角形の内角の和 <span class="big">${f(r.sum)}度</span>${table(r, extra)}<div class="small">式：180 ×（${f(r.n)} − 2）＝ ${f(r.sum)}</div>`;
+    } else if (mode === 'angle') {
+      const kind = $('#kind').value, t = $('#value').value.trim();
+      const r = fromAngle(kind, t === '' ? NaN : num(t), (t.split('.')[1] || '').length);
+      const why = kind === 'sum' ? `${t} ÷ 180 ＋ 2 ＝ ${f(r.n)}` : kind === 'outer' ? `360 ÷ ${t} ＝ ${f(r.n)}` : `360 ÷（180 − ${t}）＝ ${f(r.n)}`;
+      out.innerHTML = `<span class="big">${kind === 'sum' ? '' : '正'}${f(r.n)}角形</span><div class="small">式：${why}</div>${table(r)}`;
+    } else {
+      const r = missing(parseAngles($('#list').value));
+      out.innerHTML = `残りの角 x ＝ <span class="big">${f(r.x)}度</span><div class="small">${f(r.n)}角形の内角の和は${f(r.sum)}度。${f(r.sum)} − ${f(r.known)} ＝ ${f(r.x)}</div>`;
+    }
+  } catch (e) { showError(out, e.message); }
+}
+root.addEventListener('input', run);
+root.addEventListener('change', run);
+root.addEventListener('click', (e) => { if (e.target.dataset.tab) { mode = e.target.dataset.tab; run(); } });
+run();
+</script>
