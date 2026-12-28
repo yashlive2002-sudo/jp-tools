@@ -1,0 +1,92 @@
+<section class="tool" id="tool">
+  <div class="row"><label>源泉徴収票 <select id="mode"><option value="rough">まだない（月給から目安を出す）</option><option value="hyo">ある（書いてある額を入れる）</option></select></label></div>
+  <div id="roughRows">
+    <div class="row"><label>月給（額面） <input type="number" id="pay" inputmode="decimal" value="25" min="5" max="150" step="any" style="width:6em"> 万円</label></div>
+    <div class="row"><label>2026年に給料を受け取った月数 <input type="number" id="months" inputmode="numeric" value="6" min="1" max="12" style="width:5em"> か月</label></div>
+  </div>
+  <div id="hyoRows" hidden>
+    <div class="row"><label>支払金額 <input type="number" id="income" inputmode="numeric" value="1500000" min="0" style="width:8em"> 円</label></div>
+    <div class="row"><label>源泉徴収税額 <input type="number" id="withheld" inputmode="numeric" value="28560" min="0" style="width:7em"> 円</label></div>
+    <div class="row"><label>社会保険料等の金額 <input type="number" id="shakai" inputmode="numeric" value="228864" min="0" style="width:7em"> 円</label></div>
+  </div>
+  <div class="row"><label>辞めたあと、2026年中に自分で納めた国民年金・国民健康保険など <input type="number" id="jibun" inputmode="numeric" value="0" min="0" style="width:7em"> 円</label></div>
+  <details><summary>家族やほかの控除を入れる</summary>
+    <div class="row"><label><input type="checkbox" id="spouse"> 配偶者控除を使う（配偶者の給料が年136万円以下）</label></div>
+    <div class="row"><label>扶養している16〜18歳・23〜69歳 <input type="number" id="general" inputmode="numeric" value="0" min="0" max="10" style="width:4.5em"> 人</label></div>
+    <div class="row"><label>扶養している19〜22歳 <input type="number" id="student" inputmode="numeric" value="0" min="0" max="10" style="width:4.5em"> 人</label></div>
+    <div class="row"><label>生命保険料・iDeCo・医療費などの控除額 <input type="number" id="other" inputmode="numeric" value="0" min="0" style="width:7em"> 円</label></div>
+  </details>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>年の途中で会社を辞めて、その年のうちに再就職しなかった人は、<strong>確定申告をすると所得税が戻ることがよくあります</strong>。毎月の給料からは1年働く前提で税金が引かれていて、辞めた人は年末調整で精算されないからです。月給25万円で6か月働いて辞めた人なら、引かれた約2万9,000円が全部戻る計算です。</p>
+
+<h2>戻る所得税の早見表（2026年分）</h2>
+<!--gen:tochu-table-->
+<p class="small">1人暮らし、ボーナスなしの目安です。辞めたあとに自分で納めた保険料があると、戻る額が増えることがあります。戻るのは、給料から引かれた所得税の額までです。</p>
+
+<h2>確定申告がいる人・いらない人</h2>
+<ul>
+  <li><strong>12月31日まで再就職しなかった人</strong>：年末調整を受けていないので、確定申告で精算します</li>
+  <li><strong>同じ年に再就職した人</strong>：新しい会社に前の会社の源泉徴収票を出すと、まとめて年末調整をしてくれます。申告はふつういりません</li>
+  <li><strong>前の会社の分を出さなかった人</strong>：確定申告が必要なことがあります。<a href="{{base}}shinkoku/">確定申告は必要？の判定</a>で確かめてください</li>
+</ul>
+
+<h2>いつまでに、何を出す？</h2>
+<ul>
+  <li><strong>期間</strong>：戻してもらう申告は、翌年1月1日から5年間できます。2026年分は2027年1月1日から2031年12月31日までです。3月15日を過ぎても間に合います</li>
+  <li><strong>用意するもの</strong>：辞めた会社の源泉徴収票、国民年金保険料などの控除証明書、マイナンバーカード、還付金を受け取る口座の番号</li>
+  <li><strong>出し方</strong>：国税庁の「確定申告書等作成コーナー」に源泉徴収票の額を入れると、申告書ができます</li>
+</ul>
+<p>2021年に辞めて申告していない人は、2026年12月31日が期限です。</p>
+
+<h2>忘れやすい控除</h2>
+<ul>
+  <li><strong>辞めたあとに納めた国民年金・国民健康保険・任意継続の保険料</strong>：全額が控除になります。源泉徴収票には載っていないので、自分で足します</li>
+  <li><strong>家族の分</strong>：生計が同じ家族の国民年金などを自分が払ったときも、控除になります</li>
+  <li><strong>生命保険料・地震保険料・iDeCo</strong>：ふだん年末調整で出していた証明書を使います</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>失業保険も収入に入れますか？</dt>
+  <dd>入れません。失業保険（基本手当）には税金がかからないので、申告書にも書きません。</dd>
+  <dt>退職金をもらった場合は？</dt>
+  <dd>確定申告をするときは、退職金の分も一緒に書きます。退職金の税金はふつう会社で精算が終わっていますが、「退職所得の受給に関する申告書」を出さずに20.42%を引かれた人は、申告で戻ることがあります。額は<a href="{{base}}taishoku/">退職金の手取りの計算</a>で確かめられます。</dd>
+  <dt>源泉徴収票をもらっていません。</dt>
+  <dd>会社は、辞めた日から1か月以内に渡すことになっています。届かないときは、辞めた会社に連絡してください。</dd>
+  <dt>住民税も戻りますか？</dt>
+  <dd>住民税は前の年の所得で決まるので、辞めた年に納めた分は戻りません。辞めた年の収入が少なければ、翌年6月からの住民税が下がります。</dd>
+  <dt>戻る額が0円になるのは？</dt>
+  <dd>引かれた所得税が0円の人は、申告しても戻りません。源泉徴収票の「源泉徴収税額」を見てください。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1910.htm" rel="noopener">No.1910 中途退職で年末調整を受けていないとき</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2030.htm" rel="noopener">No.2030 還付申告</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1130.htm" rel="noopener">No.1130 社会保険料控除</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1420.htm" rel="noopener">No.1420 退職金を受け取ったとき</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/hotei/7411.htm" rel="noopener">No.7411 給与所得の源泉徴収票</a></li>
+</ul>
+<p class="small">2026年（令和8年）12月確認。月給からの目安は、東京都の協会けんぽ・40歳未満で、社会保険料を働いた月数分として計算しています。ボーナスがあった人は、源泉徴収票の額を入れてください。住宅ローン控除は入っていません。</p>
+
+<script type="module">
+import { tochu, fromMonthly } from '{{base}}assets/js/lib/tochu.js';
+import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out'), root = $('#tool');
+const v = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
+const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
+function run() {
+  const rough = $('#mode').value === 'rough';
+  $('#roughRows').hidden = !rough;
+  $('#hyoRows').hidden = rough;
+  try {
+    const spouse = $('#spouse').checked, general = v('#general'), student = v('#student');
+    const base = rough ? fromMonthly(Math.round(v('#pay') * 10000), v('#months'), (spouse ? 1 : 0) + general + student) : { income: v('#income'), withheld: v('#withheld'), shakai: v('#shakai') };
+    const r = tochu({ ...base, jibun: v('#jibun'), other: v('#other'), spouse, general, student });
+    const head = r.refund ? `戻る所得税 約${yen(r.refund)}` : '戻る所得税はない見込み';
+    const note = !base.withheld ? '給料から引かれた所得税がないので、申告しても戻りません。' : r.short ? `1年分の税額のほうが、引かれた額より約${yen(r.short)}多くなっています。入れた額を確かめてください。` : r.tax === 0 ? '1年分の税額が0円なので、引かれた所得税が全部戻ります。' : r.byJibun ? `そのうち約${yen(r.byJibun)}は、自分で納めた保険料の控除で増えた分です。` : '';
+    out.innerHTML = `<span class="big">${head}</span><div class="table-wrap" style="margin-top:8px"><table><tbody>${row('1年の給料', yen(base.income))}${row('引かれた所得税', yen(base.withheld))}${row('1年分の正しい税額', yen(r.tax))}</tbody></table></div>${note ? `<div class="small">${note}</div>` : ''}`;
+  } catch (e) { showError(out, e.message); }
+}
+root.addEventListener('input', run);
+root.addEventListener('change', run);
+run();
+</script>
