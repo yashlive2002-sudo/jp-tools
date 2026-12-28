@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseNum, humidity, cooling } from '../assets/js/lib/shitsudo.js';
+import { parseNum, humidity, cooling, parseTable, parseTemp, dewPoint } from '../assets/js/lib/shitsudo.js';
 
 test('shitsudo：2つから残りが出る', () => {
   assert.equal(humidity({ w: 9.4, s: 17.3 }).h.toFixed(1), '54.3');
@@ -33,4 +33,44 @@ test('shitsudo：書き方', () => {
   assert.equal(parseNum('  ', 'x'), null);
   for (const t of ['abc', '-1', '1.2.3', '2×3']) assert.throws(() => parseNum(t, 'x'), /読めません/, t);
   assert.throws(() => parseNum('9'.repeat(30), 'x'), /大きすぎ/);
+});
+
+test('shitsudo：表の読み取り', () => {
+  const want = [{ t: 10, s: 9.4 }, { t: 15, s: 12.8 }, { t: 20, s: 17.3 }];
+  for (const text of [
+    '10 9.4\n15 12.8\n20 17.3',
+    '気温\t飽和水蒸気量\n20℃\t17.3g/m³\n10℃\t9.4g/m³\n15℃\t12.8g/m³',
+    '気温[℃]　１０　１５　２０\n飽和水蒸気量[g/㎥]　９．４　１２．８　１７．３',
+    '気温(℃),10,15,20\n飽和水蒸気量(g/m3),9.4,12.8,17.3',
+    '| 気温 | 10 | 15 |\n| 量 | 9.4 | 12.8 |\n| 気温 | 20 |\n| 量 | 17.3 |',
+  ]) assert.deepEqual(parseTable(text), want, text);
+  assert.deepEqual(parseTable('気温 10 20\n量 9.4 17.3'), [{ t: 10, s: 9.4 }, { t: 20, s: 17.3 }]);
+  assert.equal(parseTable('−5℃ 3.4\n0℃ 4.8')[0].t, -5);
+  assert.throws(() => parseTable(''), /表」を貼って/);
+  assert.throws(() => parseTable('10 9.4'), /2つ以上/);
+  assert.throws(() => parseTable('10 9.4\n15'), /読めません/);
+  assert.throws(() => parseTable('気温 10 15 20\n量 9.4 12.8'), /そろえて/);
+  assert.throws(() => parseTable('10 9.4\n10 12.8'), /2回/);
+  assert.throws(() => parseTable('10 12.8\n15 9.4'), /以下になって/);
+  assert.equal(parseTemp('－５℃'), -5);
+  assert.equal(parseTemp(''), null);
+  assert.throws(() => parseTemp('二十'), /読めません/);
+});
+
+test('shitsudo：露点', () => {
+  const table = parseTable('10 9.4\n15 12.8\n20 17.3');
+  assert.equal(dewPoint({ table, w: 9.4 }).dew, 10);
+  const r = dewPoint({ table, temp: 20, h: 60 });
+  assert.equal(r.w, 10.38);
+  assert.equal(r.dew.toFixed(1), '11.4');
+  assert.equal(r.exact, false);
+  assert.equal(dewPoint({ table, temp: 20, h: 100 }).dew, 20);
+  assert.equal(dewPoint({ table, w: 5 }).out, 'low');
+  assert.equal(dewPoint({ table, w: 20 }).out, 'high');
+  assert.equal(dewPoint({ table, w: 8.65, temp: 20 }).h, 50);
+  assert.equal(dewPoint({ table, w: 10, temp: 25 }).h, null);
+  assert.throws(() => dewPoint({ table, w: 1, h: 50 }), /どちらか片方/);
+  assert.throws(() => dewPoint({ table, temp: 25, h: 50 }), /25℃がありません/);
+  assert.throws(() => dewPoint({ table, temp: 20 }), /気温と湿度/);
+  assert.throws(() => dewPoint({ table, w: 18, temp: 20 }), /多くなっています/);
 });

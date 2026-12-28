@@ -1,0 +1,116 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="s">ばねの伸び</button>
+    <button type="button" role="tab" data-tab="l">ばねの自然の長さ</button>
+    <button type="button" role="tab" data-tab="b">浮力</button>
+  </div>
+  <div class="row" data-panel="s l"><label>力の表し方 <select id="unit"><option value="N">N（ニュートン）</option><option value="g">g（おもりの質量）</option></select></label></div>
+  <div data-panel="s">
+    <p class="small">基準（わかっている1組）と、求めたい側の「片方」を入れます。</p>
+    <div class="row"><label>基準の力 <input type="text" inputmode="decimal" id="f0" value="0.5" maxlength="20" class="n"></label> <span class="fu">N</span></div>
+    <div class="row"><label>そのときの伸び <input type="text" inputmode="decimal" id="x0" value="2" maxlength="20" class="n"></label> cm</div>
+    <div class="row"><label>力 <input type="text" inputmode="decimal" id="f" value="1.5" maxlength="20" class="n"></label> <span class="fu">N</span></div>
+    <div class="row"><label>伸び <input type="text" inputmode="decimal" id="x" value="" maxlength="20" class="n"></label> cm</div>
+  </div>
+  <div data-panel="l">
+    <p class="small">2回はかった「力」と「ばね全体の長さ」を入れます。</p>
+    <div class="row"><label>1回目の力 <input type="text" inputmode="decimal" id="f1" value="0.2" maxlength="20" class="n"></label> <span class="fu">N</span></div>
+    <div class="row"><label>1回目の長さ <input type="text" inputmode="decimal" id="l1" value="12" maxlength="20" class="n"></label> cm</div>
+    <div class="row"><label>2回目の力 <input type="text" inputmode="decimal" id="f2" value="0.5" maxlength="20" class="n"></label> <span class="fu">N</span></div>
+    <div class="row"><label>2回目の長さ <input type="text" inputmode="decimal" id="l2" value="15" maxlength="20" class="n"></label> cm</div>
+    <p class="small">ほかの力や長さも知りたいときは、どちらか片方を入れます（空欄でもよい）。</p>
+    <div class="row"><label>力 <input type="text" inputmode="decimal" id="lf" value="" maxlength="20" class="n"></label> <span class="fu">N</span></div>
+    <div class="row"><label>ばね全体の長さ <input type="text" inputmode="decimal" id="ll" value="" maxlength="20" class="n"></label> cm</div>
+  </div>
+  <div data-panel="b">
+    <div class="row"><label>わかっているもの <select id="how"><option value="scale">ばねばかりの値</option><option value="vol">水に沈んでいる体積</option></select></label></div>
+    <div id="scale">
+    <div class="row"><label>空気中の値 <input type="text" inputmode="decimal" id="air" value="1.5" maxlength="20" class="n"></label> N</div>
+    <div class="row"><label>水中の値 <input type="text" inputmode="decimal" id="water" value="1.1" maxlength="20" class="n"></label> N</div>
+    </div>
+    <div id="vol" hidden>
+    <div class="row"><label>沈んでいる体積 <input type="text" inputmode="decimal" id="v" value="40" maxlength="20" class="n"></label> cm³</div>
+    <div class="row"><label>液体の密度 <input type="text" inputmode="decimal" id="rho" value="1" maxlength="20" class="n"></label> g/cm³（水は1）</div>
+    <div class="row"><label>空気中の値（任意） <input type="text" inputmode="decimal" id="air2" value="1.5" maxlength="20" class="n"></label> N</div>
+    </div>
+  </div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+<style>.n{width:6em;text-align:right}</style>
+
+<p><strong>ばねの伸びは、ばねを引く力の大きさに比例します（フックの法則）。</strong>このページでは、ばねの伸びや力、おもりをつるす前の「自然の長さ」、水の中の物体にはたらく<strong>浮力</strong>を、式といっしょに計算します。中学理科の宿題の答え合わせに使えます。</p>
+
+<h2>フックの法則の計算のしかた</h2>
+<p>力が2倍、3倍になると、伸びも2倍、3倍になります。比例の式にすると、<strong>伸び ＝ 基準の伸び × 力 ÷ 基準の力</strong>です。</p>
+<p>例：0.5Nの力で2cm伸びるばねに、1.5Nの力を加えると、2 × 1.5 ÷ 0.5 ＝ <strong>6cm</strong> 伸びます。</p>
+<p>中学理科では、ふつう<strong>100gの物体にはたらく重力を約1N</strong>とします。問題に「300gのおもり」とあれば、力は約3Nです。上の「力の表し方」で g を選ぶと、おもりの質量のまま比例の計算ができます。</p>
+<p class="small">ばねを伸ばしすぎると、比例しなくなり、元の長さに戻らなくなります。この計算は、比例する範囲の話です。</p>
+
+<h2>自然の長さの求め方</h2>
+<p>「ばね全体の長さ」は、力に比例しません。比例するのは<strong>伸び（全体の長さ − 自然の長さ）</strong>です。2回の測定があれば、差をとって求められます。</p>
+<p>例：0.2Nで12cm、0.5Nで15cmのばね</p>
+<ol>
+  <li>力が 0.5 − 0.2 ＝ 0.3N 増えると、長さは 15 − 12 ＝ 3cm 増える（0.1Nあたり1cm）</li>
+  <li>0.2Nでの伸びは2cm</li>
+  <li>自然の長さは 12 − 2 ＝ <strong>10cm</strong></li>
+</ol>
+
+<h2>浮力の求め方</h2>
+<ul>
+  <li><strong>ばねばかりの値から</strong>：浮力 ＝ 空気中の値 − 水中の値。例：1.5N − 1.1N ＝ <strong>0.4N</strong></li>
+  <li><strong>体積から</strong>：浮力は、物体が押しのけた液体にはたらく重力と同じ大きさです（アルキメデスの原理）。水なら、沈んでいる部分100cm³で約1Nです。例：40cm³なら <strong>0.4N</strong></li>
+</ul>
+<p>全部が水に沈んでいれば、深さを変えても浮力は変わりません。水に浮いている物体では、浮力と、物体にはたらく重力がつり合っています。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>ばねを2本直列につないだら、伸びはどうなりますか？</dt>
+  <dd>ばねの重さを考えないとき、どちらのばねにも同じ力がはたらきます。それぞれの伸びを計算して足します。</dd>
+  <dt>グラフから読むときは？</dt>
+  <dd>横軸が力、縦軸が伸びのグラフは、原点を通る直線になります。読みやすい点を1つ選び、その力と伸びを「基準」に入れてください。縦軸が「ばねの長さ」のグラフは、力が0のときの値が自然の長さです。</dd>
+  <dt>浮くか沈むかはどう判断しますか？</dt>
+  <dd>液体より密度が小さい物体は浮き、大きい物体は沈みます。密度の計算は<a href="{{base}}mitsudo/">密度・圧力・仕事の計算</a>をご覧ください。</dd>
+  <dt>100g ＝ 1N と 1kg ＝ 9.8N、どちらを使いますか？</dt>
+  <dd>問題の指定に合わせます。このページの浮力は、中学理科でよく使う100g ＝ 1Nで計算しています。</dd>
+</dl>
+<p>あわせて、<a href="{{base}}hirei/">比例と反比例の計算</a>、<a href="{{base}}mitsudo/">密度・圧力・仕事の計算</a>もどうぞ。</p>
+
+<script type="module">
+import { parseNum, spring, naturalLength, buoyancyByScale, buoyancyByVolume } from '{{base}}assets/js/lib/bane.js';
+import { $, showError, tabs } from '{{base}}assets/js/ui.js';
+const root = $('#tool'), out = $('#out'); let mode = 's'; tabs(root);
+const f = (v) => v.toLocaleString('ja-JP', { maximumFractionDigits: 3 });
+const n = (id, name) => parseNum($(id).value, name);
+function run() {
+  const unit = $('#unit').value;
+  root.querySelectorAll('.fu').forEach((e) => { e.textContent = unit; });
+  const vol = $('#how').value === 'vol'; $('#scale').hidden = vol; $('#vol').hidden = !vol;
+  try {
+    if (mode === 's') {
+      const r = spring({ f0: n('#f0', '基準の力'), x0: n('#x0', '基準の伸び'), f: n('#f', '力'), x: n('#x', '伸び') });
+      out.innerHTML = r.found === 'x'
+        ? `ばねの伸び <span class="big">${f(r.x)} cm</span><p>式：${f(r.x0)} × ${f(r.f)} ÷ ${f(r.f0)}</p>`
+        : `ばねを引く力 <span class="big">${f(r.f)} ${unit}</span><p>式：${f(r.f0)} × ${f(r.x)} ÷ ${f(r.x0)}</p>`;
+      return;
+    }
+    if (mode === 'l') {
+      const r = naturalLength({ f1: n('#f1', '1回目の力'), l1: n('#l1', '1回目の長さ'), f2: n('#f2', '2回目の力'), l2: n('#l2', '2回目の長さ'), f: n('#lf', '力'), length: n('#ll', '長さ') });
+      const extra = r.found === 'length' ? `<p>力が ${f(r.f)} ${unit} のときの長さは <strong>${f(r.length)} cm</strong></p>` : r.found === 'f' ? `<p>長さが ${f(r.length)} cm になる力は <strong>${f(r.f)} ${unit}</strong></p>` : '';
+      out.innerHTML = `自然の長さ <span class="big">${f(r.natural)} cm</span><p class="small">力が1${unit}増えるごとに ${Number(r.per.toPrecision(3))} cm 伸びます。</p>${extra}`;
+      return;
+    }
+    if (!vol) {
+      const air = n('#air', '空気中の値'), water = n('#water', '水中の値'), r = buoyancyByScale({ air, water });
+      out.innerHTML = `浮力 <span class="big">${f(r.force)} N</span><p>式：${f(air)} − ${f(water)}</p>`;
+    } else {
+      const v = n('#v', '体積'), density = n('#rho', '液体の密度'), air = n('#air2', '空気中の値'), r = buoyancyByVolume({ v, density, air });
+      const more = air === null ? '' : r.floats ? `<p>浮力が空気中の値（${f(air)}N）より大きいので、手をはなすと<strong>浮き上がります</strong>。</p>` : `<p>液体の中でのばねばかりの値は <strong>${f(r.water)} N</strong></p>`;
+      out.innerHTML = `浮力 <span class="big">${f(r.force)} N</span><p>式：${f(density)} × ${f(v)} ÷ 100</p>${more}`;
+    }
+  } catch (e) { showError(out, e.message); }
+}
+root.addEventListener('input', run);
+root.addEventListener('change', run);
+root.addEventListener('click', (e) => { if (e.target.dataset.tab) { mode = e.target.dataset.tab; run(); } });
+run();
+</script>
