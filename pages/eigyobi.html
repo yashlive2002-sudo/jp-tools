@@ -117,7 +117,7 @@
 <p class="small">祝日データは2026年・2027年分です（2026年12月時点）。</p>
 
 <script type="module">
-import { parseISODate, formatISO, weekday } from '{{base}}assets/js/lib/dates.js';
+import { parseISODate, formatISO, weekday, shiftMonths } from '{{base}}assets/js/lib/dates.js';
 import { countBusinessDays, addBusinessDays, parseClosedDays, HOLIDAY_YEARS } from '{{base}}assets/js/lib/holidays.js';
 import { $, num, tabs, todayISO, showError, esc } from '{{base}}assets/js/ui.js';
 tabs($('#tool'));
@@ -128,7 +128,8 @@ const weeklyDays = () => [...document.querySelectorAll('#weekly input:checked')]
 const opts = () => ({ saturday: $('#sat').checked, sunday: $('#sun').checked, weekly: weeklyDays(), holidays: $('#hol').checked, nenmatsu: $('#nen').checked, custom: parseClosedDays($('#own').value) });
 const rangeNote = `<br><span class="error">※祝日データは${HOLIDAY_YEARS.from}〜${HOLIDAY_YEARS.to}年分だけです。範囲外の年の祝日は休みとして数えていません。</span>`;
 let mode = 'between';
-$('#a').value = todayISO(); $('#c').value = todayISO();
+// 終了日は、例として1か月後を入れておく
+$('#a').value = todayISO(); $('#c').value = todayISO(); $('#b').value = formatISO(shiftMonths(parseISODate(todayISO()), 1));
 function between() {
   const a = parseISODate($('#a').value), b = parseISODate($('#b').value);
   if (a === null || b === null) { out.textContent = '開始日と終了日を選ぶと、ここに営業日数が出ます。'; return; }
