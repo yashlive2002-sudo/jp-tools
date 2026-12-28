@@ -1,0 +1,126 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="ohm">オームの法則・電力</button>
+    <button type="button" role="tab" data-tab="gosei">合成抵抗</button>
+    <button type="button" role="tab" data-tab="energy">電力量・発熱量</button>
+  </div>
+  <div data-panel="ohm">
+    <p class="small">わかっている<strong>2つ</strong>を入れて、残りは空欄にします。</p>
+    <div class="row"><label>電圧 V <input type="text" inputmode="decimal" id="V" value="6" maxlength="14" class="n"></label> <select id="Vu" aria-label="電圧の単位"><option value="1">V</option><option value="0.001">mV</option><option value="1000">kV</option></select></div>
+    <div class="row"><label>電流 I <input type="text" inputmode="decimal" id="I" value="" maxlength="14" class="n"></label> <select id="Iu" aria-label="電流の単位"><option value="1">A</option><option value="0.001">mA</option></select></div>
+    <div class="row"><label>抵抗 R <input type="text" inputmode="decimal" id="R" value="30" maxlength="14" class="n"></label> <select id="Ru" aria-label="抵抗の単位"><option value="1">Ω</option><option value="1000">kΩ</option><option value="1000000">MΩ</option></select></div>
+    <div class="row"><label>電力 P <input type="text" inputmode="decimal" id="P" value="" maxlength="14" class="n"></label> <select id="Pu" aria-label="電力の単位"><option value="1">W</option><option value="0.001">mW</option><option value="1000">kW</option></select></div>
+    <div class="row"><button type="button" id="clear">欄を空にする</button></div>
+  </div>
+  <div data-panel="gosei">
+    <label>抵抗（Ω）を空白で区切って <input type="text" id="list" value="20 30" maxlength="200"></label>
+    <div class="row"><label>つなぎ方 <select id="kind"><option value="series">直列</option><option value="parallel">並列</option></select></label></div>
+    <div class="row"><label>全体の電圧（任意） <input type="text" inputmode="decimal" id="GV" value="6" maxlength="14" class="n"> V</label></div>
+  </div>
+  <div data-panel="energy">
+    <div class="row"><label>電力 <input type="text" inputmode="decimal" id="EP" value="6" maxlength="14" class="n"> W</label></div>
+    <div class="row"><label>時間 <input type="text" inputmode="decimal" id="t" value="5" maxlength="14" class="n"></label> <select id="tu" aria-label="時間の単位"><option value="1">秒</option><option value="60" selected>分</option><option value="3600">時間</option></select></div>
+    <div class="row"><label>温める水（任意） <input type="text" inputmode="decimal" id="g" value="100" maxlength="14" class="n"> g</label></div>
+  </div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+<style>.n{width:6em;text-align:right}</style>
+
+<p><strong>電圧・電流・抵抗・電力</strong>のうち2つを入れると、残りの2つを出します。直列・並列の<strong>合成抵抗</strong>と、電力量（J・Wh）・水の温度の上がり方も計算できます。中学理科の宿題の答え合わせに使えます。</p>
+
+<h2>オームの法則と電力の公式</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th>求めるもの</th><th>式</th><th>例（6V・30Ω）</th></tr></thead>
+  <tbody>
+    <tr><th>電圧 V（ボルト）</th><td>抵抗 × 電流</td><td>30 × 0.2 ＝ 6V</td></tr>
+    <tr><th>電流 I（アンペア）</th><td>電圧 ÷ 抵抗</td><td>6 ÷ 30 ＝ 0.2A</td></tr>
+    <tr><th>抵抗 R（オーム）</th><td>電圧 ÷ 電流</td><td>6 ÷ 0.2 ＝ 30Ω</td></tr>
+    <tr><th>電力 P（ワット）</th><td>電圧 × 電流</td><td>6 × 0.2 ＝ 1.2W</td></tr>
+  </tbody>
+</table></div>
+<p>単位に気をつけます。<strong>1A ＝ 1000mA</strong>、<strong>1kΩ ＝ 1000Ω</strong> です。200mA は、式に入れる前に 0.2A に直します。</p>
+
+<h2>直列回路と並列回路</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th></th><th>直列</th><th>並列</th></tr></thead>
+  <tbody>
+    <tr><th>電流</th><td>どこも同じ</td><td>枝の合計が全体の電流</td></tr>
+    <tr><th>電圧</th><td>各抵抗の合計が全体の電圧</td><td>どの抵抗にも全体の電圧</td></tr>
+    <tr><th>合成抵抗</th><td>R ＝ R1 ＋ R2</td><td>1/R ＝ 1/R1 ＋ 1/R2</td></tr>
+    <tr><th>20Ωと30Ωなら</th><td>50Ω</td><td>12Ω</td></tr>
+  </tbody>
+</table></div>
+<p>並列の合成抵抗は、<strong>いちばん小さい抵抗よりも小さく</strong>なります。2つだけなら「積 ÷ 和」（20 × 30 ÷ 50 ＝ 12Ω）でも出せます。3つ以上のときは、この方法をそのまま使えないので、1/R の足し算をします。</p>
+
+<h2>直列と並列が混ざった回路</h2>
+<p>先に、まとまりを1つの抵抗に置きかえます。たとえば「20Ωと30Ωの並列」に「8Ω」を直列につないだ回路なら、並列の部分が12Ωなので、全体は 12 ＋ 8 ＝ <strong>20Ω</strong> です。</p>
+
+<h2>電力量と発熱量</h2>
+<ul>
+  <li><strong>電力量（J）＝ 電力（W）× 時間（秒）</strong>。6Wを5分使うと 6 × 300 ＝ 1800J です</li>
+  <li><strong>Wh</strong> は「W × 時間」です。1Wh ＝ 3600J</li>
+  <li><strong>水の温度</strong>：水1gを1℃上げるのに約4.2Jかかります。1800Jの熱がすべて100gの水に伝わると、約4.3℃上がります。実際の実験では熱がにげるので、これより小さくなります</li>
+</ul>
+<p>家の電気代を出したいときは<a href="{{base}}denki/">電気代の計算</a>が使えます。</p>
+
+<h2>家の100Vでは、何A流れる？</h2>
+<p>電流 ＝ 電力 ÷ 電圧 で、おおよその値がわかります（モーターやインバーターのある家電は、表示の電力から出した値と少し違うことがあります）。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>家電の電力</th><th>100Vでの電流</th></tr></thead>
+  <tbody><tr><td>100W</td><td>約1A</td></tr><tr><td>500W</td><td>約5A</td></tr><tr><td>1000W</td><td>約10A</td></tr><tr><td>1200W</td><td>約12A</td></tr><tr><td>1500W</td><td>約15A</td></tr></tbody>
+</table></div>
+<p>コンセントや延長コードには、使える上限（「合計1500Wまで」など）が書かれています。同時に使う家電の電力を足して、表示をこえないようにしてください。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>公式の覚え方はありますか？</dt>
+  <dd>「V ＝ R × I」の1つを覚えて、求めたいものが左に来るように割り算します。電流なら I ＝ V ÷ R、抵抗なら R ＝ V ÷ I です。</dd>
+  <dt>「4.7k」のように入れられますか？</dt>
+  <dd>はい。数字のあとに k、M、m（ミリ）を書くと、選んだ単位より、書いた単位を優先します。「200mA」のように単位ごと入れても読めます。</dd>
+  <dt>交流の回路にも使えますか？</dt>
+  <dd>ヒーターや電球のような抵抗だけの回路なら、実効値（100Vなど）で同じ式が使えます。コイルやコンデンサーのある回路は、この計算の対象外です。</dd>
+  <dt>答えがわり切れないときは？</dt>
+  <dd>有効数字6けたまでで表示します。テストでは、問題の指示に合わせて四捨五入してください。</dd>
+</dl>
+
+<script type="module">
+import { parseValue, solve, parseList, combine, energy, fmt } from '{{base}}assets/js/lib/ohm.js';
+import { $, showError, tabs } from '{{base}}assets/js/ui.js';
+const root = $('#tool'), out = $('#out'); let mode = 'ohm'; tabs(root);
+const NAME = { V: '電圧', I: '電流', R: '抵抗', P: '電力' };
+const unit = (k, v) => {
+  if (k === 'V') return `${fmt(v)} V`;
+  if (k === 'I') return `${fmt(v)} A${v < 1 ? `（${fmt(v * 1000)} mA）` : ''}`;
+  if (k === 'R') return `${fmt(v)} Ω${v >= 1000 ? `（${fmt(v / 1000)} kΩ）` : ''}`;
+  return `${fmt(v)} W${v >= 1000 ? `（${fmt(v / 1000)} kW）` : ''}`;
+};
+const row = (k, v) => `<tr><th>${k}</th><td>${v}</td></tr>`, table = (r) => `<div class="table-wrap text"><table><tbody>${r.join('')}</tbody></table></div>`;
+function run() {
+  try {
+    if (mode === 'ohm') {
+      const given = {};
+      for (const k of ['V', 'I', 'R', 'P']) given[k] = parseValue($(`#${k}`).value, k, Number($(`#${k}u`).value));
+      const s = solve(given), found = ['V', 'I', 'R', 'P'].filter((k) => given[k] === null);
+      out.innerHTML = `${found.map((k) => `${NAME[k]} <span class="big">${unit(k, s[k])}</span>`).join('<br>')}${table(['V', 'I', 'R', 'P'].map((k) => row(`${NAME[k]} ${k}`, unit(k, s[k]))))}<p>使った式：${s.used.join('、')}</p>`;
+      return;
+    }
+    if (mode === 'gosei') {
+      const list = parseList($('#list').value), kind = $('#kind').value, V = parseValue($('#GV').value, 'V'), c = combine(list, kind, V);
+      const shiki = kind === 'series' ? `R ＝ ${list.map(fmt).join(' ＋ ')}` : `1/R ＝ ${list.map((r) => `1/${fmt(r)}`).join(' ＋ ')}`;
+      const parts = c.parts ? `${table([row('全体の電流', unit('I', c.I)), row('全体の電力', unit('P', c.P))])}<div class="table-wrap"><table><thead><tr><th>抵抗</th><th>電圧</th><th>電流</th><th>電力</th></tr></thead><tbody>${c.parts.map((p) => `<tr><td>${fmt(p.R)}Ω</td><td>${fmt(p.V)}V</td><td>${fmt(p.I)}A</td><td>${fmt(p.P)}W</td></tr>`).join('')}</tbody></table></div>` : '';
+      out.innerHTML = `合成抵抗 <span class="big">${unit('R', c.R)}</span><p>${shiki}</p>${parts}`;
+      return;
+    }
+    const P = parseValue($('#EP').value, 'P'), t = parseValue($('#t').value, 't'), g = parseValue($('#g').value, 'g');
+    if (P === null || t === null) throw new Error('電力と時間を入れてください');
+    const e = energy(P, t * Number($('#tu').value), g);
+    out.innerHTML = `電力量 <span class="big">${fmt(e.J)} J</span>${table([row('Wh で', `${fmt(e.Wh)} Wh`), row('kWh で', `${fmt(e.Wh / 1000)} kWh`), ...(e.rise === null ? [] : [row('水の温度の上昇', e.rise > 100 ? '熱量が多く、水が沸とうする量です（水の量を増やすと計算できます）' : `約${fmt(Number(e.rise.toPrecision(3)))} ℃（熱がすべて水に伝わるとき）`)])])}`;
+  } catch (e) { showError(out, e.message); }
+}
+root.addEventListener('input', run);
+root.addEventListener('click', (e) => {
+  if (e.target.id === 'clear') { for (const k of ['V', 'I', 'R', 'P']) $(`#${k}`).value = ''; run(); $('#V').focus(); }
+  if (e.target.dataset.tab) { mode = e.target.dataset.tab; run(); }
+});
+run();
+</script>
