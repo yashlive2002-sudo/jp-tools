@@ -32,6 +32,7 @@ for (const f of htmlFiles) {
     if (descs.has(desc)) errors.push(`${rel}: description が ${descs.get(desc)} と重複`);
     titles.set(title, rel); descs.set(desc, rel);
   }
+  if (/<nav(?![^>]*aria-label)/.test(html)) errors.push(`${rel}: nav に aria-label がない（読み上げで区別できない）`);
   if ((html.match(/<h1[\s>]/g) || []).length !== 1) errors.push(`${rel}: h1 は1つにする`);
   if (/\{\{|<!--gen:/.test(html)) errors.push(`${rel}: 置き換えられていないテンプレートが残っている`);
   for (const m of html.matchAll(/(?:href|src)="([^"#?]+)/g)) {

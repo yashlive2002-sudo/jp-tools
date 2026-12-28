@@ -146,6 +146,7 @@ const scenarios = {
   'shohizei#mix': async (pg) => { await pg.click('[data-tab="mix"]'); return '合計 1,961円'; },
   'shohizei#food': async (pg) => { await pg.click('[data-tab="food"]'); await pg.fill('#food', '54000'); return '3,500円安くなる計算'; },
   'shohizei#one': async (pg) => { await pg.fill('#excl', '88'); await pg.selectOption('#rate', '1'); return '税込 88円'; },
+  'percent#tabkey': async (pg) => { await pg.focus('[data-tab]'); await pg.keyboard.press('ArrowRight'); const ok = await pg.evaluate(() => { const t = document.querySelectorAll('[role=tab]'); return t[1].getAttribute('aria-selected') === 'true' && document.activeElement === t[1]; }); if (!ok) throw new Error('矢印キーでタブが切り替わらない'); return ''; },
   percent: async (pg) => { await pg.fill('#part', '38'); await pg.fill('#whole', '50'); return '76%'; },
   'percent#of': async (pg) => { await pg.click('[data-tab="of"]'); await pg.fill('#base', '3'); await pg.fill('#pct', '10'); return '0.3'; },
   'percent#off': async (pg) => { await pg.click('[data-tab="off"]'); await pg.fill('#price', '10000'); await pg.selectOption('#unit', 'wari'); await pg.fill('#rate1', '2'); await pg.fill('#rate2', '1'); return '7,200円'; },

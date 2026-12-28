@@ -11,6 +11,15 @@ export function showError(el, msg) { el.innerHTML = `<span class="error">${esc(m
 /** タブ切り替え。[data-tab] ボタンと [data-panel] を対応させる。data-panel="a b" なら a と b の両方で表示。 */
 export function tabs(root) {
   const btns = [...root.querySelectorAll('[data-tab]')];
+  // 読み上げソフトに「タブ」と伝える。左右の矢印キーでも移れる
+  btns.forEach((b, i) => {
+    if (!b.closest('[role=tablist]')) return;
+    b.setAttribute('role', 'tab');
+    b.addEventListener('keydown', (e) => {
+      const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (d) { e.preventDefault(); const n = btns[(i + d + btns.length) % btns.length]; n.focus(); n.click(); }
+    });
+  });
   const select = (name) => {
     btns.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
     root.querySelectorAll('[data-panel]').forEach((p) => { p.hidden = !p.dataset.panel.split(' ').includes(name); });
