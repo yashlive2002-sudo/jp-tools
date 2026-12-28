@@ -69,6 +69,7 @@ import { touki } from '../assets/js/lib/touki.js';
 import { exchange } from '../assets/js/lib/kawase.js';
 import { payday } from '../assets/js/lib/kyuryobi.js';
 import { nishinomiya } from '../assets/js/lib/suido.js';
+import { polygon } from '../assets/js/lib/takakukei.js';
 import { sin as sinD, cos as cosD, tan as tanD } from '../assets/js/lib/sankaku.js';
 import { karikae } from '../assets/js/lib/karikae.js';
 import { CARS, BIKES, heavyYear } from '../assets/js/lib/kei.js';
@@ -446,6 +447,7 @@ export const kurashiGenerators = {
   'hosu-speeds': () => WALK_SPEEDS.map(([k, name]) => `<option value="${k}">${name}</option>`).join(''),
   'hosu-table': () => table(['歩数', '距離', '時間', 'カロリー'], [1000, 2000, 3000, 5000, 6000, 8000, 10000, 12000, 15000, 20000].map((s) => { const r = walk({ by: 'steps', value: s, stride: 70, speed: 'slow', weight: 60 }), m = Math.round(r.minutes); return [`${n(s)}歩`, `${Math.round(r.km * 10) / 10}km`, m < 60 ? `${m}分` : `${Math.floor(m / 60)}時間${m % 60}分`, `${Math.round(r.total)}kcal`]; })) + '<p class="small">歩幅70cm、体重60kg、ふつうの速さ（分速67m）の場合。カロリーは、座っていても使う分を含みます。</p>',
   'ougi-en': () => table(['半径', '円周', '面積'], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((r) => [`${r}cm`, `${(r * 628) / 100}cm`, `${(r * r * 314) / 100}㎠`])),
+  'takakukei-hyo': () => table(['正多角形', '内角の和', '1つの内角', '1つの外角', '対角線'], [3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 18, 20, 24, 36].map((n) => { const r = polygon(n), d = (x) => (Number.isInteger(x) ? `${x}度` : `約${x.toFixed(2)}度`); return [`正${n}角形`, `${r.sum.toLocaleString('ja-JP')}度`, d(r.inner), d(r.outer), `${r.diagonals}本`]; })),
   'sankaku-seisu': () => table(['a', 'b', 'c（斜辺）', '面積'], Array.from({ length: 50 }, (_, i) => i + 1).flatMap((c) => Array.from({ length: c }, (_, i) => i + 1).map((a) => [a, Math.sqrt(c * c - a * a), c]).filter(([a, b]) => Number.isInteger(b) && a < b && ![2, 3, 5, 7].some((p) => a % p === 0 && b % p === 0))).map(([a, b, c]) => [a, b, c, (a * b) / 2])),
   'suretsu-ruijo': () => table(['n', '2のn乗', '3のn乗', '5のn乗'], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((k) => [k, n(2 ** k), n(3 ** k), n(5 ** k)])),
   'niji-root': () => table(['√', '簡単な形', '小数'], Array.from({ length: 30 }, (_, i) => i + 1).map((k) => [`√${k}`, rootText(simpleRoot(k)), Number.isInteger(Math.sqrt(k)) ? `${Math.sqrt(k)}` : Math.sqrt(k).toFixed(5)])),
