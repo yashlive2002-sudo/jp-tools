@@ -117,6 +117,7 @@ write('', layout({
 <div id="recent" hidden><h2>最近使ったツール</h2><ul class="jump"></ul><p class="small">このブラウザにだけ保存しています。<button type="button" class="link">消す</button></p></div>
 <ul class="jump" id="cats">${categories.filter((c) => tools.some((t) => t.category === c.id)).map((c) => `<li><a href="#${c.id}">${esc(c.name)}</a></li>`).join('')}</ul>
 <div class="scenes"><h2>場面から探す</h2><ul class="jump">${guides.map((g) => `<li><a href="${rel(`guide/${g.slug}/`)}">${esc(g.short)}</a></li>`).join('')}</ul></div>
+<p id="near" role="status" hidden>ぴったり合うものがないので、近いものを出しています。</p>
 <p id="none" role="status" hidden>見つかりませんでした。「残業」「年金」のように、短い言葉でお試しください。</p>
 ${cards}`,
   jsonLd: [orgLd],
