@@ -2,6 +2,7 @@
   <div class="tabs" role="tablist">
     <button type="button" role="tab" data-tab="h">湿度・水蒸気量</button>
     <button type="button" role="tab" data-tab="c">冷やしたときの水滴</button>
+    <button type="button" role="tab" data-tab="d">露点（表から）</button>
   </div>
   <div data-panel="h">
     <p class="small">わかっている<strong>2つ</strong>を入れて、残りは空欄にします。</p>
@@ -14,11 +15,19 @@
     <div class="row"><label>冷やした後の飽和水蒸気量 <input type="text" inputmode="decimal" id="cs" value="9.4" maxlength="20" class="n"></label> g/m³</div>
     <div class="row"><label>空気の体積 <input type="text" inputmode="decimal" id="cv" value="50" maxlength="20" class="n"></label> m³</div>
   </div>
+  <div data-panel="d">
+    <label>問題の「気温と飽和水蒸気量の表」（下は例です。問題の表に置きかえてください） <textarea id="dt" rows="5" maxlength="4000" style="min-height:0;height:9em">気温(℃) 10 15 20
+飽和水蒸気量(g/m³) 9.4 12.8 17.3</textarea></label>
+    <p class="small">1行に「気温 量」の形や、表計算ソフトの2列もそのまま貼れます。次は、<strong>水蒸気量だけ</strong>か、<strong>今の気温と湿度</strong>を入れます。</p>
+    <div class="row"><label>今の水蒸気量 <input type="text" inputmode="decimal" id="dw" value="" maxlength="20" class="n"></label> g/m³</div>
+    <div class="row"><label>今の気温 <input type="text" id="dtemp" value="20" maxlength="20" class="n"></label> ℃</div>
+    <div class="row"><label>今の湿度 <input type="text" inputmode="decimal" id="dh" value="60" maxlength="20" class="n"></label> %</div>
+  </div>
   <div class="result" id="out" aria-live="polite"></div>
 </section>
 <style>.n{width:6em;text-align:right}</style>
 
-<p><strong>湿度（%）＝ 空気1m³にふくまれる水蒸気量 ÷ その気温の飽和水蒸気量 × 100</strong>です。このページでは、湿度・水蒸気量・飽和水蒸気量のうち2つから残りを出し、空気を冷やしたときにできる水滴の量も計算します。飽和水蒸気量は気温ごとに決まった値なので、<strong>問題文や教科書の表の値</strong>を入れてください。</p>
+<p><strong>湿度（%）＝ 空気1m³にふくまれる水蒸気量 ÷ その気温の飽和水蒸気量 × 100</strong>です。このページでは、湿度・水蒸気量・飽和水蒸気量のうち2つから残りを出し、空気を冷やしたときにできる水滴の量も計算します。「露点（表から）」では、問題の表を貼ると露点まで一度に出せます。飽和水蒸気量は気温ごとに決まった値なので、<strong>問題文や教科書の表の値</strong>を入れてください。</p>
 
 <h2>湿度の求め方</h2>
 <p><strong>飽和水蒸気量</strong>は、空気1m³がふくむことのできる水蒸気の最大の量（g）です。気温が高いほど大きくなります。たとえば表で、20℃が17.3g/m³、10℃が9.4g/m³と与えられたとします。</p>
@@ -34,6 +43,7 @@
 
 <h2>露点と、水滴の量の求め方</h2>
 <p>空気を冷やしていくと、飽和水蒸気量が小さくなり、ある温度で水蒸気が水滴に変わり始めます。この温度が<strong>露点</strong>です。露点は、<strong>飽和水蒸気量が、その空気の水蒸気量と同じになる温度</strong>なので、表から探します。水蒸気量が9.4g/m³の空気なら、上の例の表では露点は10℃です。</p>
+<p>上の「露点（表から）」に問題の表を貼ると、水蒸気量か「気温と湿度」から露点を探せます。表の値と値の間になるときは、目安の温度と、いちばん近い値の温度の両方を出します。</p>
 <p>露点より下まで冷やすと、<strong>1m³あたりの水滴 ＝ 水蒸気量 − 冷やした温度の飽和水蒸気量</strong>です。</p>
 <p>例：水蒸気量12.8g/m³の空気50m³を、飽和水蒸気量が9.4g/m³の温度まで下げると、1m³あたり 12.8 − 9.4 ＝ 3.4g、全体で 3.4 × 50 ＝ <strong>170g</strong> の水滴ができます。冷やした後の湿度は100%です。</p>
 <p>露点まで下がらないときは、水滴はできません。水蒸気量はそのままで、湿度だけが上がります。</p>
@@ -51,7 +61,7 @@
   <dt>湿度が100%を超えることはありますか？</dt>
   <dd>中学理科では、100%を超えた分は水滴になると考えます。このツールも、水蒸気量が飽和水蒸気量より多い入力は計算せず、「冷やしたときの水滴」で扱います。</dd>
   <dt>湿度と気温だけ分かるときの露点は？</dt>
-  <dd>まず「表のその気温の飽和水蒸気量 × 湿度 ÷ 100」で水蒸気量を出し、次に表で、その量に当たる温度を探します。</dd>
+  <dd>まず「表のその気温の飽和水蒸気量 × 湿度 ÷ 100」で水蒸気量を出し、次に表で、その量に当たる温度を探します。上の「露点（表から）」なら、気温と湿度を入れるだけです。</dd>
   <dt>乾湿計の問題もこのページで解けますか？</dt>
   <dd>乾湿計は、乾球の温度と、乾球と湿球の温度の差を「湿度表」に当てはめて読みます。式で計算するものではないので、問題についている湿度表を使ってください。</dd>
   <dt>部屋全体の水蒸気の量はどう出しますか？</dt>
@@ -60,7 +70,7 @@
 <p>あわせて、<a href="{{base}}mitsudo/">密度・圧力・仕事の計算</a>、<a href="{{base}}shokuensui/">食塩水の濃度の計算</a>、<a href="{{base}}yukosuji/">有効数字の計算</a>もどうぞ。</p>
 
 <script type="module">
-import { parseNum, humidity, cooling } from '{{base}}assets/js/lib/shitsudo.js';
+import { parseNum, parseTemp, parseTable, dewPoint, humidity, cooling } from '{{base}}assets/js/lib/shitsudo.js';
 import { $, showError, tabs } from '{{base}}assets/js/ui.js';
 const root = $('#tool'), out = $('#out'); let mode = 'h'; tabs(root);
 const f = (v, d = 2) => v.toLocaleString('ja-JP', { maximumFractionDigits: d });
@@ -71,6 +81,16 @@ function run() {
       const main = { h: `湿度 <span class="big">${f(r.h, 1)}%</span><br><span class="small">整数にすると約${Math.round(r.h)}%</span>`, w: `水蒸気量 <span class="big">${f(r.w)} g/m³</span>`, s: `飽和水蒸気量 <span class="big">${f(r.s)} g/m³</span>` }[r.found];
       const shiki = { h: `${f(r.w)} ÷ ${f(r.s)} × 100`, w: `${f(r.s)} × ${f(r.h)} ÷ 100`, s: `${f(r.w)} ÷ ${f(r.h)} × 100` }[r.found];
       out.innerHTML = `${main}<p>式：${shiki}</p><p class="small">あと ${f(r.s - r.w)} g/m³ の水蒸気をふくむことができます。露点は、表で飽和水蒸気量が ${f(r.w)} g/m³ になる温度です。</p>`;
+      return;
+    }
+    if (mode === 'd') {
+      const r = dewPoint({ table: parseTable($('#dt').value), w: parseNum($('#dw').value, '水蒸気量'), temp: parseTemp($('#dtemp').value), h: parseNum($('#dh').value, '湿度') });
+      const head = r.dew === null
+        ? `露点は <span class="big">表の範囲の外</span><p>水蒸気量 ${f(r.w)} g/m³ は、表の${f(r.edge.t)}℃（${f(r.edge.s)} g/m³）より${r.out === 'low' ? '少ないので、露点は' + f(r.edge.t) + '℃より低い温度です' : '多いので、露点は' + f(r.edge.t) + '℃より高い温度です'}。</p>`
+        : r.exact ? `露点 <span class="big">${f(r.dew, 1)}℃</span><p>表の${f(r.dew)}℃の飽和水蒸気量が、水蒸気量 ${f(r.w)} g/m³ と同じです。</p>`
+          : `露点 <span class="big">約${f(r.dew, 1)}℃</span><p>水蒸気量 ${f(r.w)} g/m³ は、${f(r.low.t)}℃（${f(r.low.s)}）と${f(r.high.t)}℃（${f(r.high.s)}）の間です。</p><p class="small">間をまっすぐな線でつないだ目安です。表から選ぶ問題では、いちばん近い値の温度を答えることが多く、この場合は${f(r.w - r.low.s <= r.high.s - r.w ? r.low.t : r.high.t)}℃です。</p>`;
+      const sub = [r.h === null ? '' : `今の湿度は ${f(r.h, 1)}%（${f(r.w)} ÷ ${f(r.s)} × 100）`, $('#dw').value.trim() === '' ? `水蒸気量は ${f(r.s)} × ${f(parseNum($('#dh').value, '湿度'))} ÷ 100 ＝ ${f(r.w)} g/m³` : ''].filter(Boolean);
+      out.innerHTML = head + sub.map((x) => `<p class="small">${x}</p>`).join('');
       return;
     }
     const w = parseNum($('#cw').value, '水蒸気量');

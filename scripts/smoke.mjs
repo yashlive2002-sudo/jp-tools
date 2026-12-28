@@ -444,6 +444,8 @@ const scenarios = {
   'shitsudo#w': async (pg) => { await pg.fill('#w', ''); await pg.fill('#h', '60'); return '10.38 g/m³'; },
   'shitsudo#c': async (pg) => { await pg.click('[data-tab=c]'); return '170 g'; },
   'shitsudo#none': async (pg) => { await pg.click('[data-tab=c]'); await pg.fill('#cw', '4.7'); return 'できません'; },
+  'shitsudo#d': async (pg) => { await pg.click('[data-tab=d]'); return '約11.4℃'; },
+  'shitsudo#d2': async (pg) => { await pg.click('[data-tab=d]'); await pg.fill('#dt', '10 9.4\n20 17.3'); await pg.fill('#dh', ''); await pg.fill('#dtemp', ''); await pg.fill('#dw', '9.4'); return '露点 10℃'; },
   ougi: async () => '6π ㎠',
   'ougi#314': async (pg) => { await pg.selectOption('#pi', '314'); return '18.84 ㎠'; },
   'ougi#arc': async (pg) => { await pg.click('[data-tab=arc]'); return '中心角 120度'; },
