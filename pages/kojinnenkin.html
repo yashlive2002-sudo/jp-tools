@@ -1,0 +1,83 @@
+<section class="tool" id="tool">
+  <div class="row"><label>払った保険料の総額 <input type="number" id="paid" inputmode="decimal" value="500" min="0" step="any" style="width:6em"> 万円</label></div>
+  <div class="row"><label>1年に受け取る年金 <input type="number" id="yearly" inputmode="decimal" value="60" min="0" step="any" style="width:6em"> 万円</label></div>
+  <div class="row"><label>受け取る年数 <input type="number" id="years" inputmode="numeric" value="10" min="1" max="40" style="width:5em"> 年</label></div>
+  <div class="row"><label>今の主な収入 <select id="kind"><option value="kyuyo">給料</option><option value="nenkin">公的年金（または収入なし）</option></select></label></div>
+  <div class="row" id="payRow"><label>給料の年収 <input type="number" id="pay" inputmode="decimal" value="500" min="100" max="2000" step="any" style="width:6em"> 万円</label></div>
+  <div id="nenRows" hidden>
+    <div class="row"><label>公的年金の1年の額 <input type="number" id="income" inputmode="decimal" value="180" min="0" step="any" style="width:6em"> 万円</label></div>
+    <div class="row"><label><input type="checkbox" id="senior" checked> 65歳以上</label></div>
+    <div class="row"><label>健康保険と介護保険の保険料（1年） <input type="number" id="shakai" inputmode="decimal" value="15" min="0" step="any" style="width:6em"> 万円</label></div>
+  </div>
+  <div class="row"><label>一括で受け取る場合の額（比べるとき） <input type="number" id="lump" inputmode="decimal" value="" min="0" step="any" style="width:6em"> 万円</label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>自分で保険料を払った個人年金保険は、受け取った年金の全部に税金がかかるわけではありません。かかるのは、<strong>年金から、払った保険料にあたる分を引いた「もうけ」</strong>だけです。500万円払って、年60万円を10年受け取る場合、もうけは1年で9万6,000円です。年収500万円の会社員なら、増える税金は住民税の約9,600円だけです。</p>
+
+<h2>もうけと税金の早見表</h2>
+<!--gen:kojinnenkin-table-->
+<p class="small">500万円払って10年で受け取り、給料の年収が500万円の場合。もうけが年20万円以下なら所得税の申告をしないとして、住民税だけを入れています。</p>
+
+<h2>もうけの計算のしかた</h2>
+<ol>
+  <li><strong>割合</strong> ＝ 払った保険料の総額 ÷ 受け取る年金の総額（小数点第3位以下は切り上げ）</li>
+  <li><strong>必要経費</strong> ＝ 1年の年金 × 割合</li>
+  <li><strong>もうけ（雑所得）</strong> ＝ 1年の年金 − 必要経費</li>
+</ol>
+<p>例：500万円 ÷ 600万円 ＝ 0.84（切り上げ）。60万円 × 0.84 ＝ 50万4,000円が必要経費で、残りの9万6,000円がもうけです。保険会社から届く通知に必要経費が書いてあれば、その額を使ってください。</p>
+
+<h2>確定申告はいる？</h2>
+<ul>
+  <li><strong>会社員（給料が1か所で年末調整ずみ）</strong>：個人年金のもうけと、ほかの副業などのもうけを合わせて20万円以下なら、所得税の申告はいりません</li>
+  <li><strong>年金で暮らす人</strong>：公的年金が年400万円以下で、ほかのもうけが20万円以下なら、所得税の申告はいりません</li>
+  <li><strong>どちらも</strong>：所得税の申告がいらなくても、もうけがあれば<strong>住民税の申告は必要</strong>です</li>
+</ul>
+<p>もうけが年25万円以上になると、受け取るときに、もうけの10.21%が先に引かれます。確定申告で正しい税額と差し引きし、引かれすぎていれば戻ります。</p>
+
+<h2>年金と一括、どちらで受け取る？</h2>
+<p>受け取り始めに一括で受け取ると「一時所得」になり、<strong>もうけから50万円を引いて、さらに半分</strong>にした額に税金がかかります。もうけが50万円までなら税金はかかりません。税金だけ見ると一括が軽いことが多いのですが、受け取る総額は年金のほうが多いのがふつうです。上の計算に一括の額を入れると、税金を引いた後の手取りで比べられます。</p>
+<p>国民健康保険や後期高齢者医療に入っている人は、もうけが増えると<strong>翌年の保険料も上がる</strong>ことがあります。この計算には入っていません。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>保険料を払った人と、年金を受け取る人が違うときは？</dt>
+  <dd>年金を受け取る権利をもらったことになり、受け取り始めるときに<strong>贈与税</strong>がかかります。たとえば夫が払って妻が受け取る契約です。2年目からは所得税もかかります。このツールでは計算できません。</dd>
+  <dt>一生受け取れる年金（終身年金）も計算できますか？</dt>
+  <dd>受け取る総額が決まっていないので、平均的に受け取る年数を使う別の計算になります。保険会社の通知に書かれた必要経費を使ってください。</dd>
+  <dt>iDeCoの年金も同じですか？</dt>
+  <dd>違います。iDeCoや企業年金は、国民年金や厚生年金と同じ「公的年金等」として計算します。<a href="{{base}}nenkinzei/">年金の税金の計算</a>を使ってください。</dd>
+  <dt>満期金や解約金を受け取ったときは？</dt>
+  <dd>一時金なので計算のしかたが違います。<a href="{{base}}manki/">保険の満期金・解約金の税金</a>で確かめられます。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1610.htm" rel="noopener">No.1610 本人が支払を受ける個人年金</a>、<a href="https://www.nta.go.jp/publication/pamph/koho/kurashi/html/03_1.htm" rel="noopener">高齢者と税（年金と税）</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1900.htm" rel="noopener">No.1900 確定申告が必要な人</a></li>
+  <li>東京国税局 <a href="https://www.nta.go.jp/about/organization/tokyo/bunshokaito/shotoku/230605/01.htm" rel="noopener">個人年金の必要経費の計算方法について</a>（割合の切り上げの例）</li>
+</ul>
+<p class="small">2026年（令和8年）12月確認。2026年分の税率と控除が、受け取る間ずっと続くとした目安です。配偶者控除などは入っていません。毎年の年金額が同じで、受け取る年数が決まっている契約（確定年金）を前提にしています。</p>
+
+<script type="module">
+import { kojinnenkin } from '{{base}}assets/js/lib/kojinnenkin.js';
+import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out'), root = $('#tool');
+const v = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
+const man = (s) => Math.round(v(s) * 10000);
+const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
+function run() {
+  const kyuyo = $('#kind').value === 'kyuyo';
+  $('#payRow').hidden = !kyuyo;
+  $('#nenRows').hidden = kyuyo;
+  try {
+    const base = kyuyo ? { kind: 'kyuyo', pay: man('#pay') } : { kind: 'nenkin', income: man('#income'), senior: $('#senior').checked, shakai: man('#shakai') };
+    const years = v('#years'), r = kojinnenkin({ paid: man('#paid'), yearly: man('#yearly'), years, base, lump: man('#lump') });
+    const note = !r.shotoku ? '払った保険料のほうが多いので、税金はかかりません。' : r.need ? `所得税の確定申告が必要です。${r.gensen ? `受け取るときに約${yen(r.gensen)}が先に引かれ、申告で${r.due < 0 ? `約${yen(-r.due)}戻ります` : `約${yen(r.due)}を納めます`}。` : ''}` : `所得税の確定申告はいりません（ほかの所得がない場合）。${r.jumin ? '<strong>住民税の申告は必要です。</strong>' : ''}${r.gensen ? `先に引かれた約${yen(r.gensen)}は、申告すると戻ります。` : ''}`;
+    const cmp = r.lump ? `<div class="table-wrap" style="margin-top:8px"><table><thead><tr><th></th><th>税金</th><th>手取りの合計</th></tr></thead><tbody><tr><th style="white-space:nowrap">年金</th><td>約${yen(r.sumTax)}</td><td>約${yen(r.sumNet)}</td></tr><tr><th style="white-space:nowrap">一括</th><td>約${yen(r.lump.tax)}</td><td>約${yen(r.lump.net)}</td></tr></tbody></table></div>` : '';
+    out.innerHTML = `<span class="big">増える税金 1年 約${yen(r.yearTax)}</span><div class="table-wrap" style="margin-top:8px"><table><tbody>${row('必要経費', `${yen(r.keihi)}（割合${r.ratio.toFixed(2)}）`)}${row('もうけ（雑所得）', yen(r.shotoku))}${row('所得税', r.need || !r.full ? yen(r.tax) : '0円（申告しない場合）')}${row('住民税', yen(r.jumin))}</tbody></table></div><div class="small">${note}</div>${cmp}`;
+  } catch (e) { showError(out, e.message); }
+}
+root.addEventListener('input', run);
+root.addEventListener('change', run);
+run();
+</script>
