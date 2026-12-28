@@ -76,7 +76,7 @@ function run() {
     const r = mode === 'fee' ? invoice({ fee: num($('#fee').value), ...o }) : feeForNet({ net: num($('#net').value), ...o });
     const row = (k, v) => `<tr><th>${k}</th><td>${v}</td></tr>`;
     out.innerHTML = (mode === 'fee' ? `<span class="big">振り込まれる額 ${yen(r.net)}</span>` : `<span class="big">報酬（税抜）を ${yen(r.fee)} に</span>`) +
-      `<div class="table-wrap" style="margin-top:8px"><table><tbody>${row('報酬（税抜）', yen(r.fee))}${taxRate ? row(`消費税（${taxRate}%）`, yen(r.tax)) + row('請求額の合計', yen(r.total)) : ''}${row('源泉徴収税額', `−${yen(r.withheld)}`)}${row('振り込まれる額', yen(r.net))}</tbody></table></div>`;
+      `<div class="table-wrap" style="margin-top:8px"><table><tbody>${row('報酬（税抜）', yen(r.fee))}${taxRate ? row(`消費税（${taxRate}%）`, yen(r.tax)) + row('請求額の合計', yen(r.total)) : ''}${row('源泉徴収税額', r.withheld ? `−${yen(r.withheld)}` : '0円')}${row('振り込まれる額', yen(r.net))}</tbody></table></div>`;
   } catch (e) { showError(out, e.message); }
 }
 tabs($('#tool'));

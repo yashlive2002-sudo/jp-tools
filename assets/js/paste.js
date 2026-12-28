@@ -1,12 +1,14 @@
 // 全ツール共通：数字の欄への貼り付けと、日本語入力での「5万」を正しい数にする（assets/js/lib/suji.js）。読めないときは、違う数を入れずに知らせる。
-import { readNumber, readMonth } from './lib/suji.js';
+// 円と万円を入れまちがえたらしいときは、欄の下に、今の額と直すボタンを出す。
+import { readNumber, readMonth, unitSlip } from './lib/suji.js';
 
 const isNumber = (e) => e instanceof HTMLInputElement && e.type === 'number' && !e.readOnly && !e.disabled;
-/** 欄のすぐ後ろに書いてある単位が「万円」か。 */
-function isMan(input) {
-  for (let n = input.nextSibling ?? input.parentElement?.nextSibling; n; n = n.nextSibling) if (n.textContent.trim()) return /^\s*万/.test(n.textContent);
-  return false;
+/** 欄のすぐ後ろに書いてある単位（「万円」「円」。ほかは ''）。 */
+function unitOf(input) {
+  for (let n = input.nextSibling ?? input.parentElement?.nextSibling; n; n = n.nextSibling) if (n.textContent.trim()) return /^\s*(万円?|円)/.exec(n.textContent)?.[1].replace(/^万$/, '万円') ?? '';
+  return '';
 }
+const isMan = (input) => unitOf(input) === '万円';
 function put(input, v) {
   input.value = String(v);
   for (const type of ['input', 'change']) input.dispatchEvent(new Event(type, { bubbles: true }));
@@ -43,4 +45,26 @@ document.addEventListener('compositionend', (ev) => {
   if (!isNumber(input) || !/[億万千]/.test(ev.data)) return;
   const v = readNumber(before + ev.data, { man: isMan(input) });
   setTimeout(() => { if (v === null) warn(input, before + ev.data); else put(input, v); });
+});
+
+// 打ちおわって少したってから確かめる（「300000」を打つ途中の「30」では出さない）
+const hints = new WeakMap(), timers = new WeakMap();
+function checkUnit(input) {
+  hints.get(input)?.remove();
+  const slip = input.value.trim() && unitSlip({ value: Number(input.value), unit: unitOf(input), usual: Number(input.defaultValue) });
+  if (!slip) return;
+  const p = document.createElement('p'), b = document.createElement('button');
+  p.className = 'small unit-slip'; p.setAttribute('role', 'status');
+  p.textContent = `いまは${slip.now}です。`;
+  b.type = 'button'; b.className = 'link'; b.textContent = `${slip.to}に直す`;
+  b.addEventListener('click', () => { p.remove(); put(input, slip.fix); input.focus(); });
+  p.append(b);
+  (input.closest('label') ?? input).after(p);
+  hints.set(input, p);
+}
+document.addEventListener('input', (ev) => {
+  const input = ev.target;
+  if (!isNumber(input)) return;
+  hints.get(input)?.remove(); clearTimeout(timers.get(input));
+  timers.set(input, setTimeout(() => checkUnit(input), 900));
 });

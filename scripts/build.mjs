@@ -136,9 +136,13 @@ function withShare(html, slug) {
   return `${html.slice(0, end)}<p class="share"><button type="button" class="link" id="share">この入力のリンクをコピー</button></p>${html.slice(end)}`;
 }
 
+// 「円」「人」「%」などの短い単位だけが次の行に落ちないように、数字の欄と単位をまとめる
+const keepUnits = (html) => html.replace(/(<input type="number"[^>]*>)( ?[^\s<>（，]{1,6})(?=\s*<)/g, '<span class="nw">$1$2</span>');
+
 // ツールページ
 for (const t of tools) {
-  const { body: raw, scripts } = readPage(t.slug);
+  const { body: source, scripts } = readPage(t.slug);
+  const raw = keepUnits(source);
   const body = noShare.includes(t.slug) ? raw : withShare(raw, t.slug);
   const cat = categories.find((c) => c.id === t.category);
   const picks = related[t.slug]?.map((slug) => tools.find((x) => x.slug === slug))

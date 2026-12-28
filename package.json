@@ -5,6 +5,7 @@
   "scripts": {
     "test": "node --test tests/*.test.mjs",
     "build": "node scripts/build.mjs",
-    "check": "node scripts/build.mjs && node scripts/check-site.mjs"
+    "check": "node scripts/build.mjs && node scripts/check-site.mjs",
+    "links": "node scripts/build.mjs && node scripts/links.mjs"
   }
 }

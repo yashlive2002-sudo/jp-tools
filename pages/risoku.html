@@ -52,7 +52,7 @@ function run() {
   try {
     const months = v('#y') * 12 + v('#m'), r = risoku({ principal: Math.round(num($('#principal').value) * 10000), rate: num($('#rate').value), months, type: $('#type').value });
     out.innerHTML = `<span class="big">税引き後の利息 ${yen(r.net)}</span><div>満期に受け取る額 ${yen(r.total)}</div>
-      <div class="table-wrap" style="margin-top:8px"><table><tbody>${row('利息（税引き前）', yen(r.interest))}${row('所得税など（15.315%）', `−${yen(r.tax.shotoku)}`)}${row('地方税（5%）', `−${yen(r.tax.chiho)}`)}${row('利息（税引き後）', yen(r.net))}</tbody></table></div>`;
+      <div class="table-wrap" style="margin-top:8px"><table><tbody>${row('利息（税引き前）', yen(r.interest))}${row('所得税など（15.315%）', r.tax.shotoku ? `−${yen(r.tax.shotoku)}` : '0円')}${row('地方税（5%）', r.tax.chiho ? `−${yen(r.tax.chiho)}` : '0円')}${row('利息（税引き後）', yen(r.net))}</tbody></table></div>`;
   } catch (e) { showError(out, e.message); }
 }
 $('#tool').addEventListener('input', run);

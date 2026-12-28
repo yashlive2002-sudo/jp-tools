@@ -157,6 +157,7 @@ function run() {
   if (k.error) return showError(out, k.error);
   const { kumiai, note = '' } = k;
   const r = calcTedori({ kumiai, pay, commute, pref: $('#pref').value, age: $('#age').value, koyo: $('#koyo').value, dependents: dep, year: Number($('#year').value), juminzei: jumin });
+  if (r.tedori < 0) return showError(out, `引かれる額（${yen(r.total)}）のほうが多くなります。月給は円で入れてください（30万円なら 300000）。`);
   const row = (k, v, note = '') => `<tr><th>${k}</th><td>${yen(v)}${note ? `<br><span class="small">${note}</span>` : ''}</td></tr>`;
   const self = r.kenpo.basis === 'self', percent = r.kenpo.rate / 100;
   const kenkoNote = `標準報酬月額 ${yen(r.kenpo.standard)}（${r.kenpo.grade}等級）× ` + (!kumiai ? `${pct(r.kenpo.rate)} ÷ 2`
