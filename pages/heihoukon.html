@@ -1,0 +1,80 @@
+<section class="tool" id="tool">
+  <label for="expr">√をふくむ式</label>
+  <input type="text" id="expr" value="√12＋√27" maxlength="100" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:100%">
+  <div class="row" id="keys">
+    <button type="button" data-k="√">√</button> <button type="button" data-k="(">（</button> <button type="button" data-k=")">）</button> <button type="button" data-k="＋">＋</button> <button type="button" data-k="−">−</button> <button type="button" data-k="×">×</button> <button type="button" data-k="÷">÷</button> <button type="button" data-k="/" aria-label="分数の線">／</button> <button type="button" data-k="^2">²</button> <button type="button" id="clear">消す</button>
+  </div>
+  <p class="small">「ルート」と打っても√になります。分数は「／」で、分母が式のときは「1/(√5−√2)」のようにかっこをつけます。</p>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p><strong>平方根（ルート）をふくむ式</strong>をそのまま入れると、√の中をできるだけ小さくし、分母に√があれば<strong>有理化</strong>して、答えを√の形と小数で出します。中学3年の「平方根」の宿題の答え合わせに使えます。</p>
+
+<h2>√を簡単にする方法</h2>
+<p>√の中に「同じ数の2回のかけ算」があれば、その数を√の外に出せます。<strong>√(a²×b) ＝ a√b</strong> です。たとえば 72 ＝ 6² × 2 なので、√72 ＝ 6√2 です。</p>
+<h2>100までの、√を簡単にできる数の一覧</h2>
+<!--gen:heihoukon-list-->
+
+<h2>たし算・ひき算・かけ算・わり算</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th>計算</th><th>やり方</th><th>例</th></tr></thead>
+  <tbody>
+    <tr><th>たし算・ひき算</th><td>√の中が同じものだけまとめる</td><td>√12 ＋ √27 ＝ 2√3 ＋ 3√3 ＝ 5√3</td></tr>
+    <tr><th>かけ算</th><td>√の中どうしをかける</td><td>2√3 × √6 ＝ 2√18 ＝ 6√2</td></tr>
+    <tr><th>わり算</th><td>√の中どうしを割る</td><td>√18 ÷ √2 ＝ √9 ＝ 3</td></tr>
+    <tr><th>2乗</th><td>乗法公式で展開する</td><td>(√3 ＋ 1)² ＝ 4 ＋ 2√3</td></tr>
+  </tbody>
+</table></div>
+<p><strong>√2 ＋ √3 は √5 ではありません。</strong>√の中が違うものは、まとめられないのでそのままが答えです。</p>
+
+<h2>分母の有理化のしかた</h2>
+<p>分母に√がない形に直すことを、分母の有理化といいます。分母と分子に同じ数をかけるので、大きさは変わりません。</p>
+<div class="table-wrap text"><table>
+  <thead><tr><th>分母の形</th><th>かけるもの</th><th>例</th></tr></thead>
+  <tbody>
+    <tr><th>√a</th><td>√a</td><td>6/√3 ＝ 6√3/3 ＝ 2√3</td></tr>
+    <tr><th>√a ＋ √b</th><td>√a − √b</td><td>2/(√3＋1) ＝ 2(√3−1)/2 ＝ √3−1</td></tr>
+    <tr><th>√a − √b</th><td>√a ＋ √b</td><td>1/(√5−√2) ＝ (√5＋√2)/3</td></tr>
+  </tbody>
+</table></div>
+<p>下の2つは、<strong>(x＋y)(x−y) ＝ x² − y²</strong> を使うと √ が消えることを利用しています。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>6÷2√3 はどう読みますか？</dt>
+  <dd>教科書の書き方に合わせて、「2√3」はひとまとまりの数として 6÷(2√3) ＝ √3 と計算します。結果の欄に、読み取った式を表示します。</dd>
+  <dt>答えの順番が教科書と違います</dt>
+  <dd>たとえば (√2＋√5)/3 と (√5＋√2)/3 は同じ数です。たし算は順番を入れかえても答えが変わりません。</dd>
+  <dt>√a² はいつも a ですか？</dt>
+  <dd>a が0以上のときは a ですが、マイナスのときは違います。√((−3)²) ＝ √9 ＝ 3 です。√の値は0以上です。</dd>
+  <dt>二重根号や3乗根も計算できますか？</dt>
+  <dd>√(3＋2√2) のような二重根号と、3乗根には対応していません。3乗根の小数の値は<a href="{{base}}niji/">二次方程式・平方根の計算</a>で出せます。</dd>
+</dl>
+<p>方程式の解に√が出る問題は<a href="{{base}}niji/">二次方程式の解の計算</a>、直角三角形の辺は<a href="{{base}}sankaku/">三角形の計算（三平方の定理）</a>を使ってください。</p>
+
+<script type="module">
+import { evaluate } from '{{base}}assets/js/lib/heihoukon.js';
+import { $, showError, esc } from '{{base}}assets/js/ui.js';
+const expr = $('#expr'), out = $('#out');
+function run() {
+  try {
+    const r = evaluate(expr.value);
+    const roots = r.roots.map((x) => `<li>${esc(x.from)}${x.square ? ` ＝ √(${x.square})` : ''} ＝ ${esc(x.to)}</li>`);
+    const steps = r.steps.map((x) => `<li>分母の ${esc(x.den)} に√があるので、分母と分子に（${esc(x.by)}）をかける。分母は ${esc(x.result)} になる</li>`);
+    out.innerHTML = `${esc(r.input)} ＝ <span class="big">${esc(r.text)}</span>${r.rational ? '' : `<br>小数では 約${r.decimal}`}${roots.length + steps.length ? `<p style="margin-bottom:0">途中の考え方</p><ul>${[...roots, ...steps].join('')}</ul>` : ''}`;
+  } catch (e) { showError(out, e.message); }
+}
+expr.addEventListener('input', run);
+$('#keys').addEventListener('click', (e) => {
+  const k = e.target.dataset.k;
+  if (e.target.id === 'clear') expr.value = '';
+  else if (k) {
+    const a = expr.selectionStart ?? expr.value.length, b = expr.selectionEnd ?? a;
+    if (expr.value.length - (b - a) + k.length > expr.maxLength) return;
+    expr.setRangeText(k, a, b, 'end');
+  } else return;
+  expr.focus();
+  expr.dispatchEvent(new Event('input', { bubbles: true }));
+});
+run();
+</script>

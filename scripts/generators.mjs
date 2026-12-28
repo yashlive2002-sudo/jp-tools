@@ -1,4 +1,5 @@
 // ページ内の <!--gen:名前--> に差し込むHTMLを作る。ビルドした年を基準にするので、年が変わっても古くならない。
+import { simplifiable } from '../assets/js/lib/heihoukon.js';
 import { erasOfYear } from '../assets/js/lib/wareki.js';
 import { eto, etoYomi, parseISODate, weekday } from '../assets/js/lib/dates.js';
 import { fiscalYear, gradeTable, entryGraduation } from '../assets/js/lib/gakunen.js';
@@ -72,6 +73,12 @@ const eerTable = (sex) => `<div class="table-wrap"><table><thead><tr><th>年齢<
   `<tr><th>${g.label}</th>${g[sex].eer.map((v) => `<td>${v === null ? '—' : v.toLocaleString('ja-JP')}</td>`).join('')}</tr>`).join('\n')}\n</tbody></table></div>`;
 
 const mainGenerators = {
+  'heihoukon-list': () => {
+    const list = simplifiable(100);
+    const rows = [];
+    for (let i = 0; i < list.length; i += 3) rows.push(`<tr>${[0, 1, 2].map((j) => (list[i + j] ? `<td>√${list[i + j].n} ＝ ${list[i + j].text}</td>` : '<td></td>')).join('')}</tr>`);
+    return `<div class="table-wrap text"><table><tbody>\n${rows.join('\n')}\n</tbody></table></div>`;
+  },
   'haito-table': () => {
     const r = (n) => `${n < 0 ? '−' : ''}${Math.abs(n)}%`;
     return `<div class="table-wrap"><table><thead><tr><th>課税所得</th><th>所得税</th><th>住民税</th><th>合計</th></tr></thead><tbody>\n${RATE_TABLE.map((x) => `<tr><th>${x.label}</th><td>${r(x.shotoku)}</td><td>${r(x.jumin)}</td><td>${r(x.total)}</td></tr>`).join('\n')}\n</tbody></table></div>`;
