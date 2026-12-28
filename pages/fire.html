@@ -4,8 +4,8 @@
   <p class="small">パート代や家賃収入など。少し働きながら暮らす「サイドFIRE」のときに入れます。</p>
   <div class="row"><label>今の資産 <input type="number" id="asset" inputmode="decimal" min="0" step="any" value="500" style="width:6em"> 万円</label></div>
   <div class="row"><label>毎月の積立 <input type="number" id="save" inputmode="decimal" min="0" step="any" value="10" style="width:5em"> 万円</label></div>
-  <div class="row"><label>利回り（年） <input type="number" id="ret" inputmode="decimal" min="-20" max="30" step="any" value="5" style="width:4.5em"> %</label></div>
-  <div class="row"><label>物価の上がり方（年） <input type="number" id="inf" inputmode="decimal" min="-10" max="30" step="any" value="2" style="width:4.5em"> %</label></div>
+  <div class="row"><label>利回り（年） <input type="number" id="ret" min="-20" max="30" step="any" value="5" style="width:4.5em"> %</label></div>
+  <div class="row"><label>物価の上がり方（年） <input type="number" id="inf" min="-10" max="30" step="any" value="2" style="width:4.5em"> %</label></div>
   <div class="row"><label>1年に取りくずす割合 <input type="number" id="rate" inputmode="decimal" min="0.5" max="20" step="any" value="4" style="width:4.5em"> %</label></div>
   <div class="result" id="out" aria-live="polite"></div>
 </section>
