@@ -1,0 +1,110 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="one">1つの数</button>
+    <button type="button" role="tab" data-tab="two">2つの数の計算</button>
+  </div>
+  <div data-panel="one">
+    <div class="row"><label>数 <input type="text" id="v" value="0.00120" maxlength="70" autocomplete="off" style="width:12em"></label></div>
+    <div class="row"><label>有効数字 <input type="number" id="k" inputmode="numeric" min="1" max="30" step="1" style="width:4em"> けたに四捨五入（空欄ならそのまま）</label></div>
+  </div>
+  <div data-panel="two">
+    <div class="row"><label>1つめの数 <input type="text" id="a" value="2.5" maxlength="70" autocomplete="off" style="width:10em"></label></div>
+    <div class="row"><label>計算 <select id="op"><option value="*">かける（×）</option><option value="/">わる（÷）</option><option value="+">足す（＋）</option><option value="-">引く（−）</option></select></label></div>
+    <div class="row"><label>2つめの数 <input type="text" id="b" value="3.42" maxlength="70" autocomplete="off" style="width:10em"></label></div>
+  </div>
+  <p class="small">指数は <strong>6.02×10^23</strong>、<strong>1.2e-3</strong> のように入れます。</p>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p><strong>有効数字のけた数</strong>を数え、<strong>指数表記（a × 10ⁿ）</strong>に直し、指定したけた数に四捨五入します。2つの数の足し算・引き算・かけ算・わり算では、有効数字のきまりに合わせて答えを丸めます。理科の実験レポートや問題集の答え合わせに使えます。</p>
+
+<h2>有効数字の数え方</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th>数</th><th>けた数</th><th>指数表記</th><th>理由</th></tr></thead>
+  <tbody>
+    <tr><td>12.3</td><td>3</td><td>1.23 × 10¹</td><td>0でない数字は全部数える</td></tr>
+    <tr><td>1005</td><td>4</td><td>1.005 × 10³</td><td>間にはさまれた0は数える</td></tr>
+    <tr><td>0.0012</td><td>2</td><td>1.2 × 10⁻³</td><td>はじめの0は位を示すだけなので数えない</td></tr>
+    <tr><td>0.00120</td><td>3</td><td>1.20 × 10⁻³</td><td>小数点より右の、終わりの0は数える</td></tr>
+    <tr><td>2.00</td><td>3</td><td>2.00</td><td>「2.00まで正しく測った」という意味</td></tr>
+    <tr><td>1200</td><td>決まらない</td><td>1.2 × 10³ など</td><td>終わりの0が測った数字か、位を示すだけかが分からない</td></tr>
+  </tbody>
+</table></div>
+<p>1200 を2けたのつもりなら <strong>1.2 × 10³</strong>、4けたのつもりなら <strong>1.200 × 10³</strong> と書けば区別できます。このツールでは、1200 はいったん4けたとして扱います。</p>
+
+<h2>指数表記への直し方</h2>
+<ul>
+  <li>小数点を動かして、<strong>1以上10未満の数</strong>にする</li>
+  <li>小数点を<strong>左</strong>に n けた動かしたら × 10ⁿ（例：34,500 ＝ 3.45 × 10⁴）</li>
+  <li>小数点を<strong>右</strong>に n けた動かしたら × 10⁻ⁿ（例：0.00072 ＝ 7.2 × 10⁻⁴）</li>
+</ul>
+
+<h2>計算のきまり</h2>
+<ul>
+  <li><strong>かけ算・わり算</strong>：答えのけた数を、<strong>けた数の少ないほう</strong>に合わせます。2.5（2けた）× 3.42（3けた）＝ 8.55 → <strong>8.6</strong></li>
+  <li><strong>足し算・引き算</strong>：けた数ではなく、<strong>末尾の位が大きいほう</strong>に合わせます。12.3（小数第1位まで）＋ 4.56（小数第2位まで）＝ 16.86 → <strong>16.9</strong></li>
+  <li><strong>何回も計算するとき</strong>：途中の値は1けた多く残し、四捨五入は最後にします。途中で丸めると、答えがずれることがあります</li>
+  <li><strong>個数や定義の数</strong>（3個の平均の「3」、1m ＝ 100cm の「100」など）は、けた数を決める対象にしません。このツールに入れると測った値として扱うので、注意してください</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>0.5 の有効数字は何けたですか？</dt>
+  <dd>1けたです。はじめの「0.」は位を示すだけなので数えません。0.50 と書くと2けたです。</dd>
+  <dt>小数第2位までと、有効数字2けたはどう違いますか？</dt>
+  <dd>小数第2位までは「どの位まで書くか」、有効数字2けたは「最初の0でない数字から何個書くか」です。0.01234 は、小数第2位までなら 0.01、有効数字2けたなら 0.012 です。</dd>
+  <dt>四捨五入ではない丸め方もありますか？</dt>
+  <dd>ちょうど半分のときに偶数のほうへ丸める方法もあり、実験や分析で指定されることがあります。このツールは、学校でふつうに使う四捨五入（5は切り上げ、負の数は大きさを切り上げ）で計算します。指定があるときは、その方法にしたがってください。</dd>
+  <dt>答えが学校の解答と1だけ違うのはなぜですか？</dt>
+  <dd>途中で四捨五入したか、円周率などの定数を何けたで使ったかで、最後の位が変わることがあります。定数は、ほかの値より1けた多く取るのがふつうです。</dd>
+</dl>
+<p>あわせて、<a href="{{base}}mitsudo/">密度・圧力・仕事の計算</a>、<a href="{{base}}ohm/">オームの法則</a>、<a href="{{base}}tani/">単位の換算</a>も使えます。</p>
+
+<script type="module">
+import { parse, digits, ambiguous, round, addSub, mulDiv, plain, plainIsClear, scientific, trim } from '{{base}}assets/js/lib/yukosuji.js';
+import { $, showError, tabs } from '{{base}}assets/js/ui.js';
+const root = $('#tool'), out = $('#out'); let mode = 'one'; tabs(root);
+const up = (n) => String(n).replace(/[-0-9]/g, (d) => (d === '-' ? '⁻' : '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]));
+const sci = (v) => { const s = scientific(v); return s ? `${s.a} × 10${up(s.n)}` : plain(v); };
+// 途中の値。長すぎるときは先の10けたまで
+const show = (v) => (plain(v).length <= 40 ? plain(v) : digits(v) <= 30 ? sci(v) : `${sci(round(v, 10))} …`);
+// 1〜10の数はそのまま、それ以外は指数表記を先に見せる
+const best = (v) => (plainIsClear(v) && (!scientific(v) || scientific(v).n === 0) ? plain(v) : sci(v));
+const also = (v) => (best(v) !== plain(v) && plainIsClear(v) && plain(v).length <= 25 ? `<div>ふつうの書き方：${plain(v)}</div>` : '');
+const note = (id) => (ambiguous($(`#${id}`).value) ? `<div class="small">${$(`#${id}`).value.replace(/[^\d,０-９，+\-−]/g, '')} の終わりの0は、有効数字に数えて計算しています。数えないときは、×10^ の形で入れてください。</div>` : '');
+function one() {
+  const v = parse($('#v').value), t = $('#k').value.trim();
+  if (t === '') {
+    const n = digits(v);
+    out.innerHTML = `指数表記 <span class="big">${sci(v)}</span><div>${n ? `有効数字 <strong>${n}けた</strong>` : '0は、有効数字のけた数が決まりません'}</div>${also(v)}${note('v')}`;
+    return;
+  }
+  const r = round(v, Number(t));
+  const padded = v.c !== 0n && Number(t) > digits(v) ? '<div class="small">もとの数よりけた数を増やしたので、0で埋めています。0の部分まで正しく分かっているときだけ使ってください。</div>' : '';
+  out.innerHTML = `有効数字${t}けた <span class="big">${best(r)}</span>${also(r)}<div class="small">もとの数：${sci(v)}${digits(v) ? `（${digits(v)}けた）` : '（0はけた数が決まりません）'}</div>${padded}${note('v')}`;
+}
+function two() {
+  const a = parse($('#a').value), b = parse($('#b').value), op = $('#op').value, mark = { '+': '＋', '-': '−', '*': '×', '/': '÷' }[op];
+  const paren = (v) => (v.neg ? `（${best(v)}）` : best(v));
+  const expr = `${paren(a)} ${mark} ${paren(b)}`;
+  let r, raw, why;
+  if (op === '+' || op === '-') {
+    const x = addSub(a, b, op); r = x.result; raw = show(x.exact);
+    const p = x.place;
+    why = `足し算・引き算なので、末尾の位が大きいほうの<strong>${p < 0 ? `小数第${-p}位` : ['一の位', '十の位', '百の位', '千の位'][p] || `10${up(p)}の位`}</strong>に合わせます（その下の位を四捨五入）。`;
+  } else {
+    const x = mulDiv(a, b, op); r = x.result;
+    const e = x.cut ? x.exact : trim(x.exact);
+    raw = `${best(e)}${x.cut ? ' …' : ''}`;
+    why = `かけ算・わり算なので、けた数の少ないほうの<strong>${x.k}けた</strong>に合わせます（${digits(a)}けたと${digits(b)}けた）。`;
+  }
+  out.innerHTML = `答え <span class="big">${best(r)}</span>${also(r)}<div>${expr} ＝ ${raw}</div><div class="small">${why}</div>${note('a')}${note('b')}`;
+}
+function run() {
+  try { (mode === 'one' ? one : two)(); } catch (e) { showError(out, e.message); }
+}
+root.addEventListener('input', run);
+root.addEventListener('change', run);
+root.addEventListener('click', (e) => { if (e.target.dataset.tab) { mode = e.target.dataset.tab; run(); } });
+run();
+</script>
