@@ -1,6 +1,7 @@
 // ページ内の <!--gen:名前--> に差し込むHTMLを作る。ビルドした年を基準にするので、年が変わっても古くならない。
 import { simplifiable } from '../assets/js/lib/heihoukon.js';
 import { erasOfYear } from '../assets/js/lib/wareki.js';
+import { list as sekkiList, greetings } from '../assets/js/lib/sekki.js';
 import { eto, etoYomi, parseISODate, weekday } from '../assets/js/lib/dates.js';
 import { fiscalYear, gradeTable, entryGraduation } from '../assets/js/lib/gakunen.js';
 import { toWareki } from '../assets/js/lib/wareki.js';
@@ -459,4 +460,11 @@ const mainGenerators = {
 // 2つのファイルで名前が重なると、別のページの表が出てしまうため、ビルドを止める。
 const dup = Object.keys(kurashiGenerators).filter((k) => k in mainGenerators);
 if (dup.length) throw new Error(`generator の名前が重複しています: ${dup.join(', ')}`);
-export const generators = { ...mainGenerators, ...kurashiGenerators };
+const sekkiDay = (t) => { const d = new Date(t); return `${d.getUTCMonth() + 1}月${d.getUTCDate()}日（${'日月火水木金土'[d.getUTCDay()]}）`; };
+/** 二十四節気の2027年の表と、あいさつ状の時期。年を進めるときは scripts/yotei.mjs を見る。 */
+const sekkiTable = () => `<div class="table-wrap text"><table><thead><tr><th>節気</th><th>2027年</th><th>意味</th></tr></thead><tbody>${sekkiList(2027).map((s) => `<tr><th>${s.name}<br><span class="small">${s.yomi}</span></th><td>${sekkiDay(s.at)}</td><td>${s.note}</td></tr>`).join('')}</tbody></table></div>`;
+const sekkiAisatsu = () => `<div class="table-wrap text"><table><thead><tr><th>あいさつ状</th><th>2027年の時期の目安</th></tr></thead><tbody>${greetings(2027).map((g) => `<tr><th>${g.name}</th><td>${sekkiDay(g.from)}〜${sekkiDay(g.to)}</td></tr>`).join('')}</tbody></table></div>`;
+
+export const generators = {
+  'sekki-table': sekkiTable,
+  'sekki-aisatsu': sekkiAisatsu, ...mainGenerators, ...kurashiGenerators };
