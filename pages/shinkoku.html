@@ -51,6 +51,21 @@
 </ol>
 <p>着なくなった服や家具など、自分が使っていた物をフリマアプリで売ったお金は、ふつう税金がかからず、申告もいりません。</p>
 
+<h2 id="keisan">もうけと控除の種類ごとの計算ページ</h2>
+<p>「給与以外の所得」に入れる額と、かかる税金は、もうけの種類で計算が違います。</p>
+<div class="table-wrap text"><table>
+  <thead><tr><th>種類</th><th>知っておくことと、計算するページ</th></tr></thead>
+  <tbody><tr><th>副業の売上・報酬</th><td>売上から経費を引いた額が所得です<br><a href="{{base}}fukugyo/">副業の税金</a></td></tr>
+  <tr><th>個人事業</th><td>青色申告の65万円控除は、期限までの申告が条件です<br><a href="{{base}}jigyo/">個人事業の税金</a>、<a href="{{base}}genka/">減価償却</a></td></tr>
+  <tr><th>家・土地を売った</th><td>3,000万円控除で税金が0円になる人も、申告が必要です<br><a href="{{base}}fudosan/">不動産を売った税金</a></td></tr>
+  <tr><th>株・配当</th><td>損を翌年に繰り越すなら、税金が0円でも申告します<br><a href="{{base}}kabu/">株の税金</a>、<a href="{{base}}haito/">配当を申告すると得か</a></td></tr>
+  <tr><th>FX</th><td>給料とは分けて、20.315%で計算します<br><a href="{{base}}fx/">FXの税金</a></td></tr>
+  <tr><th>暗号資産</th><td>給料などと合わせて計算します。円に替えなくても、買い物や交換で利益が出れば対象です<br><a href="{{base}}angoshisan/">暗号資産の税金</a></td></tr>
+  <tr><th>保険の満期金・個人年金・金</th><td>利益の全部ではなく、引ける額があります<br><a href="{{base}}manki/">満期金</a>、<a href="{{base}}kojinnenkin/">個人年金</a>、<a href="{{base}}gold/">金を売った税金</a></td></tr>
+  <tr><th>災害・盗難にあった</th><td>損をした額の一部を、所得から引けます<br><a href="{{base}}zasson/">雑損控除</a></td></tr>
+  <tr><th>家族を扶養している・保険料を払った</th><td>年末調整で出し忘れた分は、申告で引けます<br><a href="{{base}}kazokukojo/">扶養などの控除</a>、<a href="{{base}}hokenryokojo/">保険料の控除</a></td></tr></tbody>
+</table></div>
+
 <h2>いつからいつまで？（2026年分）</h2>
 <div class="table-wrap text"><table>
   <thead><tr><th>申告</th><th>期間</th></tr></thead>
@@ -109,7 +124,7 @@ const WHY = {
   small: '勤め先が1か所で、給与以外の所得が20万円以下だからです。', small2: '年末調整されなかった給与と、ほかの所得の合計が20万円以下だからです。', low: '給与の合計から控除を引いた額が150万円以下で、ほかの所得が20万円以下だからです。', two: '年末調整されなかった給与と、ほかの所得の合計が20万円を超えているためです。',
   pension: '公的年金が400万円以下で、ほかの所得が20万円以下だからです。', foreign: '源泉徴収されない年金があると、申告を省ける決まりを使えません。', pension400: '公的年金が400万円を超えると、申告を省ける決まりを使えません。', pensionOther: '年金以外の所得が20万円を超えると、申告を省ける決まりを使えません。',
 };
-const BACK = [['r1', '<a href="{{base}}iryohi/">医療費控除</a>'], ['r2', '<a href="{{base}}furusato/">ふるさと納税の寄附金控除</a>'], ['r3', '<a href="{{base}}jutaku/">住宅ローン控除</a>'], ['r4', '<a href="{{base}}nencho/">途中で辞めた年の精算</a>'], ['r5', '<a href="{{base}}nencho/">出し忘れた控除</a>']];
+const BACK = [['r1', '<a href="{{base}}iryohi/">医療費控除</a>'], ['r2', '<a href="{{base}}furusato/">ふるさと納税の寄附金控除</a>'], ['r3', '<a href="{{base}}jutaku/">住宅ローン控除</a>'], ['r4', '<a href="{{base}}tochu/">途中で辞めた年の精算</a>'], ['r5', '<a href="{{base}}nencho/">出し忘れた控除</a>']];
 let mode = 'kyuyo';
 function run() {
   try {
@@ -126,6 +141,7 @@ function run() {
     if (back.length) li.push(r.need ? `一緒に書くと税金が減るもの：${links}` : `税金が戻りそうなもの：${links}。<strong>2027年1月1日から5年間</strong>出せます`);
     if (!r.need && back.length && other > 0) li.push('申告するなら、20万円以下のほかの所得も一緒に書きます');
     if (back.length && !$('#r2').checked) li.push('ワンストップ特例を申し込んだ人が申告すると、特例は無効になります。寄附の分も書いてください');
+    if (other > 0) li.push('もうけにかかる税金は、<a href="#keisan">もうけの種類ごとの計算ページ</a>で確かめられます');
     if (!r.need && other > 0) li.push('所得税の申告がいらなくても、市区町村への住民税の申告は必要です');
     if (mode === 'jigyo' && !r.need) li.push('源泉徴収された税金があれば、申告すると戻ります。赤字を翌年に繰り越すときも申告します', '国民健康保険料の軽減などのため、住民税の申告は必要なことがあります');
     if (mode === 'kyuyo' && r.need && r.why !== 'special') li.push('申告すると税金が戻る計算になる人は、義務はありません');
