@@ -1,0 +1,90 @@
+<section class="tool" id="tool">
+  <div class="row"><label>本業の年収（2026年・額面） <input type="number" id="pay" inputmode="decimal" value="400" min="100" max="2000" step="any" style="width:6em"> 万円</label></div>
+  <div class="row"><label>副業の種類 <select id="type"><option value="gyomu">仕事の報酬・売上（フリマ、配達、記事など）</option><option value="baito">アルバイト（給与をもらう）</option></select></label></div>
+  <div class="row"><label>副業の収入（1年分） <input type="number" id="sales" inputmode="decimal" value="50" min="0" step="any" style="width:6em"> 万円</label></div>
+  <div class="row" id="costRow"><label>副業の経費（1年分） <input type="number" id="cost" inputmode="decimal" value="10" min="0" step="any" style="width:6em"> 万円</label></div>
+  <div class="row"><label>副業で先に引かれた所得税 <input type="number" id="withheld" inputmode="numeric" value="0" min="0" step="100" style="width:7em"> 円</label></div>
+  <details><summary>家族や控除を入れる</summary>
+    <div class="row"><label><input type="checkbox" id="spouse"> 配偶者控除を受けている（70歳未満）</label></div>
+    <div class="row"><label>扶養している16〜18歳・23〜69歳 <input type="number" id="general" inputmode="numeric" value="0" min="0" max="10" style="width:5em"> 人</label></div>
+    <div class="row"><label>扶養している19〜22歳 <input type="number" id="student" inputmode="numeric" value="0" min="0" max="10" style="width:5em"> 人</label></div>
+    <div class="row"><label>本業の社会保険料（源泉徴収票の額） <input type="number" id="shakai" inputmode="decimal" value="" min="0" step="any" placeholder="自動" style="width:6em"> 万円</label></div>
+    <div class="row"><label>iDeCoや医療費などの控除 <input type="number" id="other" inputmode="decimal" value="0" min="0" step="any" style="width:6em"> 万円</label></div>
+  </details>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>会社員が副業をすると、副業の<strong>もうけ（収入から経費を引いた額）</strong>に、所得税と住民税がかかります。本業の年収が400万円の人なら、もうけの<strong>約15%</strong>が目安です。もうけ20万円までは住民税の約2万円だけ、30万円なら合わせて約4万5,000円、50万円なら約7万6,000円増えます。</p>
+
+<h2>副業で増える税金の早見表（2026年分）</h2>
+<!--gen:fukugyo-table-->
+<p class="small">1人暮らし、本業の社会保険料を引いた場合の、所得税と住民税の合計。もうけ20万円以下は所得税の申告をしない場合で、住民税だけの額です。</p>
+<p>年収600万円の人が100万円もうけると、税金が大きく増えます。給与と副業を合わせた所得が<strong>489万円を超えると、所得税の基礎控除が104万円から67万円に減る</strong>からです。</p>
+
+<h2>20万円以下なら、申告しなくていい？</h2>
+<ul>
+  <li><strong>所得税</strong>：給与が1か所で年末調整を受けた人は、副業のもうけが20万円以下なら確定申告はいりません。副業がアルバイトなら、もうけではなく<strong>給与の額</strong>が20万円以下かどうかで見ます</li>
+  <li><strong>住民税</strong>：20万円以下でも、もうけがあれば<strong>市区町村への申告が必要</strong>です。確定申告をした人は、住民税の申告はいりません</li>
+  <li><strong>医療費控除などで確定申告をする人</strong>は、20万円以下のもうけも一緒に書きます</li>
+</ul>
+<p>報酬から先に所得税が引かれている人は、20万円以下でも、確定申告をすると戻ることがあります。申告が必要かどうかは<a href="{{base}}shinkoku/">確定申告は必要？の判定</a>でくわしく確かめられます。</p>
+
+<h2>会社に知られずに納められる？（住民税の納め方）</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th>副業の種類</th><th>副業分の住民税</th></tr></thead>
+  <tbody>
+    <tr><th>報酬・売上</th><td>申告書で「自分で納付」を選ぶと、副業分は自宅に届く納付書で納められる</td></tr>
+    <tr><th>アルバイト（給与）</th><td>分けられない。本業の給料から、まとめて天引きされる</td></tr>
+  </tbody>
+</table></div>
+<p>確定申告書では、第二表の「給与、公的年金等以外の所得に係る住民税の徴収方法」の欄で選びます。アルバイトの分を分けて納める扱いは、中野区では2026年度の住民税からなくなりました。西宮市も、法律上できないと案内しています。</p>
+<p>天引きの場合も、会社に届くのは住民税の額だけで、副業の種類や収入は書かれていません。ただし、給料のわりに住民税が多いと、気づかれることはあります。<strong>勤め先の決まりで副業に届け出が必要なら、先に確かめてください。</strong></p>
+
+<h2>経費にできるもの</h2>
+<p>副業の収入を得るために直接かかったお金です。材料費、送料、販売の手数料、仕事で使う道具などが当てはまります。スマホ代や家賃のように生活でも使うものは、仕事で使った分をはっきり分けられるときだけ、その分を経費にできます。</p>
+<p>自分が使っていた服や家具をフリマアプリで売ったお金には、ふつう税金がかかりません。売るために仕入れた物や、作った物の利益にはかかります。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>副業が赤字なら、給料の税金が戻りますか？</dt>
+  <dd>副業のもうけが「雑所得」なら、赤字を給与から引くことはできません。このツールも、赤字は0円として計算しています。</dd>
+  <dt>帳簿や領収書は必要ですか？</dt>
+  <dd>2年前の副業の収入が300万円を超えた人は、請求書や領収書などを保存する義務があります。1,000万円を超えた人は、申告書に収入と経費の内訳をつけます。それより少ない人も、経費を説明できるように残しておくと安心です。</dd>
+  <dt>増えた税金は、いつ納めますか？</dt>
+  <dd>2026年分の所得税は、2027年3月15日（月）までに申告して納めます。住民税は、2027年6月から納めます。</dd>
+  <dt>社会保険料も増えますか？</dt>
+  <dd>報酬や売上の副業では、本業の給料から引かれる社会保険料は変わりません。アルバイト先でも社会保険に入る条件に当てはまると、2か所の給料を合わせて計算されます。この計算には入っていません。</dd>
+  <dt>暗号資産（仮想通貨）の利益も副業と同じですか？</dt>
+  <dd>同じように、経費を引いたもうけが20万円を超えると申告が必要です。計算のしかたが違うので、<a href="{{base}}angoshisan/">暗号資産の税金の計算</a>を使ってください。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1900.htm" rel="noopener">No.1900 給与所得者で確定申告が必要な人</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1906.htm" rel="noopener">No.1906 副収入を得た場合</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1500.htm" rel="noopener">No.1500 雑所得</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1199.htm" rel="noopener">No.1199 基礎控除</a></li>
+  <li>中野区 <a href="https://www.city.tokyo-nakano.lg.jp/kurashi/zeikin/oshirase/choshuhouhou.html" rel="noopener">給与や所得が複数ある場合の住民税の徴収方法</a>、西宮市 <a href="https://www.nishi.or.jp/kurashi/shizei/kojinshiminzei/nouzeihouhou/Heicyou.html" rel="noopener">副業分を納付書で納めたい場合</a>・<a href="https://www.nishi.or.jp/kurashi/shizei/kojinshiminzei/zeinoshinkoku/shiminzeishinkoku.html" rel="noopener">市民税・県民税の申告</a></li>
+</ul>
+<p class="small">2026年（令和8年）12月確認。2026年分の目安です。社会保険料を空欄にすると、東京都の協会けんぽ・40歳未満として計算します。住宅ローン控除やふるさと納税、住民税の地域による違いは入っていません。副業の規模が大きく「事業所得」になる人は<a href="{{base}}jigyo/">個人事業主の税金</a>も見てください。</p>
+
+<script type="module">
+import { fukugyo } from '{{base}}assets/js/lib/fukugyo.js';
+import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out'), root = $('#tool');
+const v = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
+const man = (s) => Math.round(v(s) * 10000);
+const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
+function run() {
+  const type = $('#type').value, baito = type === 'baito';
+  $('#costRow').hidden = baito;
+  try {
+    const w = v('#withheld');
+    const r = fukugyo({ pay: man('#pay'), type, sales: man('#sales'), cost: baito ? 0 : man('#cost'), withheld: w, shakai: $('#shakai').value.trim() === '' ? undefined : man('#shakai'), spouse: $('#spouse').checked, general: v('#general'), student: v('#student'), other: man('#other') });
+    const tax = r.need ? `<div>確定申告で${r.due < 0 ? `戻る所得税 約${yen(-r.due)}` : `納める所得税 約${yen(r.due)}`}</div>` : '';
+    const note = r.need ? '所得税の確定申告が必要です。' : r.all ? `所得税の確定申告はいりません。<strong>住民税の申告は必要です。</strong>医療費控除などで確定申告をすると、所得税も約${yen(r.tax)}増えます。${w > r.tax ? `先に引かれた所得税が多いので、申告すると約${yen(w - r.tax)}戻ります。` : ''}` : '副業で増える税金はありません。';
+    out.innerHTML = `<span class="big">増える税金 約${yen(r.total)}</span>${tax}<div class="small">${note}</div>
+      <div class="table-wrap" style="margin-top:8px"><table><tbody>${row(baito ? '増える給与所得' : 'もうけ（所得）', yen(r.gain))}${row('増える所得税', r.need ? yen(r.tax) : '0円（申告しない場合）')}${row('増える住民税', yen(r.jumin))}${row('副業の手取り', r.net < 0 ? `−${yen(-r.net)}` : `約${yen(r.net)}`)}</tbody></table></div>`;
+  } catch (e) { showError(out, e.message); }
+}
+root.addEventListener('input', run);
+root.addEventListener('change', run);
+run();
+</script>
