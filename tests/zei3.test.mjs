@@ -102,3 +102,7 @@ test('最大公約数：桁区切りの「,」を、区切りと読み違えな�
   assert.deepEqual(parseList('100,200,300'), [100, 200, 300]);
   assert.deepEqual(parseList('12，18'), [12, 18]);
 });
+test('進数変換：全角の桁区切りつきで貼り付けても読める', () => {
+  assert.equal(convert('１，０００', 10).value, 1000n);
+  assert.equal(convert('11 111 010', 2).oct, '372');
+});
