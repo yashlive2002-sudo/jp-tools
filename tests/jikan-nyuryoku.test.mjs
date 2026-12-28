@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseDuration, parseClock } from '../assets/js/lib/jikan.js';
+import { parseDuration, parseClock, sumDurations } from '../assets/js/lib/jikan.js';
 import { tripCost } from '../assets/js/lib/nenpi.js';
 
 test('時間：秒つき（00だけ）と「半」を読む', () => {
@@ -21,4 +21,19 @@ test('ガソリン代の1人分：割り切れる額は切り上げで1円増え
       }
     }
   }
+});
+
+test('時刻：午前・午後を付けた書き方', () => {
+  assert.equal(parseClock('午前9時'), 540);
+  assert.equal(parseClock('午後6時半'), 1110);
+  assert.equal(parseClock('午後0:15'), 735);
+  assert.equal(parseClock('午前12時'), 0);
+  assert.equal(parseClock('午後12時'), 720);
+  assert.equal(parseClock('午後18時'), null);
+});
+
+test('合計：タブ区切りの横並びと、分の桁区切り', () => {
+  assert.equal(sumDurations('7:45\t8:15').total, 960);
+  assert.equal(sumDurations('1,000分\n20分').total, 1020);
+  assert.equal(sumDurations('1:00, 100分').total, 160);
 });

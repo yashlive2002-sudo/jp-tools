@@ -21,10 +21,16 @@ export function parseDuration(text) {
 
 /** 時刻 9:00 / 0900 / 9時30分 を0時からの分にする。24時を超える書き方（25:30）は29:59まで。読めなければ null。 */
 export function parseClock(text) {
-  const s = normalize(text);
+  let s = normalize(text);
+  // 「午後6時」のように午前・午後を付けた書き方は12時間表記として読む（午後0時・午後12時は12時、午前12時は0時）
+  const half = /^(午前|午後)/.exec(s)?.[1];
+  if (half) s = s.slice(2);
   const m = /^(\d{1,2}):([0-5]\d)(?::00)?$/.exec(s) ?? /^(\d{1,2})([0-5]\d)$/.exec(s) ?? /^(\d{1,2})時(?:([0-5]?\d)分)?$/.exec(s);
-  if (!m || Number(m[1]) > 29) return null;
-  return Number(m[1]) * 60 + Number(m[2] ?? 0);
+  if (!m) return null;
+  let h = Number(m[1]);
+  if (h > (half ? 12 : 29)) return null;
+  if (half) h = (h % 12) + (half === '午後' ? 12 : 0);
+  return h * 60 + Number(m[2] ?? 0);
 }
 
 /** 90 → 「1時間30分」。マイナスは前に − を付ける。 */
@@ -61,7 +67,8 @@ export function nightMinutes(start, end) {
 
 /** 1行に1つ（または読点・カンマ区切り）の時間を合計する。 */
 export function sumDurations(text) {
-  const items = String(text).split(/[\n,、，]+/).map((t) => t.trim()).filter(Boolean).map((t) => ({ text: t, min: parseDuration(t) }));
+  // 「1,000分」の桁区切りはつなげる。表計算ソフトの横並び（タブ区切り）も1つずつ読む
+  const items = String(text).replace(/(^|[^\d:：.])(\d{1,3})[,，](\d{3})(?=\s*分)/g, '$1$2$3').split(/[\n\t,、，]+/).map((t) => t.trim()).filter(Boolean).map((t) => ({ text: t, min: parseDuration(t) }));
   if (!items.length) throw new Error('時間を1行に1つずつ入れてください');
   if (items.length > 500) throw new Error('一度に計算できるのは500行までです');
   const bad = items.filter((i) => i.min === null);

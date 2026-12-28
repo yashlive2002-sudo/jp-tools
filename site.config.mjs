@@ -29,6 +29,7 @@ export const categories = [
 // 書いていないツールは、同じカテゴリから自動で選ばれる。
 // トップページの検索にだけ使う言葉（題名や説明にない言い方）。ツールを足したら必ず書く。
 export const keywords = {
+  jishin: '地震 震源距離 初期微動継続時間 初期微動 主要動 P波 S波 発生時刻 大森公式 緊急地震速報 震央 理科 中1 地学 求め方 公式 グラフ',
   heihoukon: '平方根 ルート √ 有理化 分母の有理化 根号 ルートの計算 ルートの足し算 ルートの掛け算 ルートを簡単にする a√b 中3 数学 宿題 答え合わせ',
   haito: '配当 配当金 株の配当 配当控除 総合課税 申告分離 申告不要 確定申告 還付 損益通算 株主 J-REIT 分配金',
   kinrogakusei: '学生 バイト アルバイト 大学生 高校生 専門学校生 163万 150万 130万 103万 学生の壁 年末調整 扶養控除等申告書 住民税 親の扶養',
@@ -225,6 +226,7 @@ export const noShare = ['shisetsu', 'kazokukojo', 'gassan', 'kaigoservice', 'oku
 export const picks = ['tedori', 'nenshu', 'zangyo', 'kabe', 'taishoku', 'jikyu', 'yukyu', 'shoyo', 'shohizei', 'furusato', 'juminzei', 'iryohi', 'shinkoku', 'shotokuzei', 'nencho', 'hokenryokojo', 'zasson', 'sozoku', 'kotei', 'nenkingaku', 'nenkintedori', 'nenkin', 'kaigohoken', 'jido', 'shitsugyo', 'ikuji', 'shobyo', 'kogaku', 'kokuho', 'sankyu', 'jifu', 'loan', 'kariire', 'tsubo', 'chintai', 'jutaku', 'kuriage', 'karikae', 'tsumitate', 'warikan', 'nenpi', 'denki', 'fire', 'kakei', 'tanka', 'risoku', 'age', 'wareki', 'days', 'jikan', 'eigyobi', 'yakudoshi', 'calendar', 'gakureki', 'rokuyo', 'percent', 'hayasa', 'tani', 'menseki', 'heikin', 'hiritsu', 'bunsu', 'ryori', 'kuji', 'sekigae', 'hensachi', 'drill', 'amida', 'taisen', 'calprint', 'bingo'];
 
 export const related = {
+  jishin: ['hayasa', 'jikan', 'mitsudo', 'ohm'],
   heihoukon: ['niji', 'sankaku', 'bunsu', 'yakusu', 'menseki'],
   kinrogakusei: ['kabe', 'baito', 'juminzei', 'kazokukojo', 'nencho'],
   touki: ['okuyami', 'kotei', 'karikae', 'sozoku', 'inshi', 'fudosan'],
@@ -248,7 +250,7 @@ export const related = {
   soukan: ['hakohige', 'heikin', 'hensachi', 'chokusen'],
   suretsu: ['niji', 'junretsu', 'chokusen', 'tsumitate'],
   ohm: ['mitsudo', 'denki', 'bunsu', 'tani', 'shokuensui'],
-  mitsudo: ['ohm', 'shokuensui', 'tani', 'menseki', 'hayasa'],
+  mitsudo: ['ohm', 'shokuensui', 'tani', 'menseki', 'hayasa', 'jishin'],
   ougi: ['menseki', 'sankaku', 'bunsu', 'hiritsu'],
   chokusen: ['renritsu', 'niji', 'bunsu', 'hiritsu', 'sankaku', 'suretsu', 'soukan'],
   sankaku: ['ougi', 'menseki', 'niji', 'chokusen', 'hiritsu', 'heihoukon'],
@@ -352,7 +354,7 @@ export const related = {
   shogai: ['shobyo', 'izoku', 'kokunen', 'nenkingaku'],
   gakureki: ['age', 'wareki', 'jikyu', 'kinzoku', 'hensachi', 'seiseki', 'jido', 'gyoji'],
   alcohol: ['undo', 'taisha', 'bmi', 'percent', 'suimin', 'ketsuatsu'],
-  hayasa: ['jikan', 'undo', 'hosu', 'nenpi', 'timer', 'jisa', 'tsushin'],
+  hayasa: ['jikan', 'undo', 'hosu', 'nenpi', 'timer', 'jisa', 'tsushin', 'jishin'],
   kokunen: ['ideco', 'nenkingaku', 'ninikeizoku', 'shogai', 'nenkin', 'jigyo', 'shitsugyo', 'kokuho'],
   haito: ['kabu', 'shinkoku', 'shotokuzei', 'juminzei', 'iryohi', 'kokuho'],
   kabu: ['haito', 'angoshisan', 'gold', 'shinkoku', 'tsumitate', 'zoyo', 'iryohi', 'entai', 'risoku'],
@@ -1845,6 +1847,15 @@ export const tools = [
     title: '密度・圧力・仕事の計算',
     h1: '密度・圧力・仕事と仕事率の計算（求め方と公式つき）',
     description: '質量と体積から密度、力と面積から圧力（Pa）、力と距離から仕事（J）と仕事率（W）を計算します。2つ入れると残りが出て、g・kg、cm²・m²の換算も自動。中学理科の公式と例つき。',
+    updated: '2026-12-28',
+  },
+
+  {
+    slug: 'jishin',
+    category: 'school',
+    title: '地震の震源距離の計算',
+    h1: '地震の震源距離と初期微動継続時間の計算（P波・S波）',
+    description: 'P波とS波の速さから、震源距離・初期微動継続時間・到着時刻を計算します。2地点の観測データの表から波の速さと地震発生時刻を出す問題や、緊急地震速報の問題にも対応。中1理科の求め方と例つき。',
     updated: '2026-12-28',
   },
 
