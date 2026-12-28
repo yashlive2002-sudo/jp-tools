@@ -4,6 +4,7 @@
 export const yotei = [
   { from: '2027-01-01', slugs: ['yakudoshi', 'wareki', 'age', 'hoyo', 'kinzoku', 'sankyu'], todo: '年が明けてから1回公開する（表は公開した日の年で作られる）' },
   { from: '2027-01-01', slugs: ['tochu'], todo: '「2026年分」「2031年12月31日まで」と、2021年に辞めた人の期限を1年進める' },
+  { from: '2027-01-02', slugs: ['hinode'], todo: '初日の出の表と description・本文の冒頭を2028年の元日に直す（generators.mjs の hinodeGantan）。月ごとの表は年の後半に2028年へ' },
   { from: '2027-01-05', slugs: ['shien'], todo: '「1月4日までに届けば10月分から」を、過ぎた後の案内に直す（ガイド kigen の先頭も）' },
   { from: '2027-01-05', slugs: ['shinkoku', 'iryohi'], todo: '国税庁の確定申告期のQ&Aが令和8年分に変わったら、還付の期間を見直す' },
   { from: '2027-01-10', slugs: ['tsumitate'], todo: 'こどもNISAの公式ページが出ていたら、説明と出典を直す' },

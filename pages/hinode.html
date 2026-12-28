@@ -1,0 +1,66 @@
+<section class="tool" id="tool">
+  <div class="row"><label>地点 <select id="place"></select></label></div>
+  <div class="row"><label>日付（空なら今日） <input type="date" id="d" min="2026-01-01" max="2032-12-31"></label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p><strong>2027年の初日の出は、東京が6:50、大阪が7:05、札幌が7:06、福岡が7:23、那覇が7:17です</strong>。地点と日付を選ぶと、日の出・南中・日の入りの時刻と、昼の長さ、太陽が出る方角がわかります。</p>
+
+<h2>2027年の初日の出の時刻（都道府県別）</h2>
+<!--gen:hinode-gantan-->
+<p>県庁所在地などの、海面の高さ（標高0m）で見た時刻です。この一覧の中でいちばん早いのは小笠原の父島（6:20）、次いで千葉と水戸（6:49）です。一覧は都道府県の代表の地点だけなので、もっと早く見える岬や島、山の上もあります。</p>
+
+<h2>月ごとの日の出・日の入り（2027年）</h2>
+<p>各欄の上が日の出、下が日の入りです。</p>
+<!--gen:hinode-tsuki-->
+
+<h2>冬至は、日の入りがいちばん早い日ではない</h2>
+<p>昼がいちばん短いのは冬至（2027年は12月22日）のころですが、日の入りがいちばん早い時期と、日の出がいちばん遅い時期はそれからずれます。2027年の東京では、<strong>日の入りがいちばん早いのは11月29日〜12月13日ごろ（16:28）</strong>、<strong>日の出がいちばん遅いのは1月2日〜13日ごろ（6:51）</strong>です。夏も同じで、日の出がいちばん早いのは6月上旬から中旬（4:25）、日の入りがいちばん遅いのは6月下旬から7月上旬（19:01）です。</p>
+
+<h2>時刻の決め方と、実際の見え方</h2>
+<ul>
+  <li>日の出・日の入りは、<strong>太陽の上の端が地平線にかかった瞬間</strong>です（国立天文台と同じ）。太陽の中心が基準ではありません。</li>
+  <li>地平線の近くでは、空気で光が曲がって太陽が浮き上がって見えます。この分（35分8秒角）も計算に入れています。</li>
+  <li>山や建物があると、太陽が見えるのは表の時刻より遅くなり、隠れるのは早くなります。</li>
+  <li>高い所では地平線が下がるので、日の出は早く、日の入りは遅くなります。このページの時刻は標高0mのものです。</li>
+  <li>夜明けの空は、日の出の30分ほど前から明るくなります。初日の出を見に行くときは、時間に余裕を持ってください。</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>住んでいる町が一覧にありません。</dt>
+  <dd>近くの地点の時刻を目安にしてください。同じ緯度なら、東に経度1度（本州の中ほどで約90km）離れると約4分早くなります。南北に離れた場合の差は季節で変わります。</dd>
+  <dt>国立天文台の時刻とは一致しますか？</dt>
+  <dd>2027年の全地点の1月と12月、東京・根室・那覇の2026年と2027年の毎日など、合わせて15,126の時刻を国立天文台の「各地のこよみ」と比べ、15,101が同じ、25が1分違いでした。違うのは、秒の単位がちょうど30秒の境目に当たる場合です。2027年の元日は、全地点の日の出・日の入りが一致しています。</dd>
+  <dt>南中とは何ですか？</dt>
+  <dd>太陽が真南に来て、いちばん高くなる時刻です。日本の標準時は東経135度が基準なので、それより東の東京では12時より早く、西の福岡では12時より遅くなります。</dd>
+  <dt>選んだ地点や日付はどこかに送られますか？</dt>
+  <dd>いいえ。計算はお使いのブラウザの中だけで行います。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>地点の緯度・経度と、時刻の定義・確認：国立天文台暦計算室 <a href="https://eco.mtk.nao.ac.jp/koyomi/dni/" rel="noopener">各地のこよみ</a>（2026年・2027年）</li>
+  <li>2027年の冬至の日：国立天文台 <a href="https://eco.mtk.nao.ac.jp/koyomi/yoko/2027/rekiyou272.html" rel="noopener">暦要項</a></li>
+</ul>
+<p class="small">2026年12月確認。2028年以降の時刻は同じ計算による見込みです。</p>
+
+<script type="module">
+import { sunTimes, hm, minutes, PLACES } from '{{base}}assets/js/lib/hinode.js';
+import { $, showError, todayISO } from '{{base}}assets/js/ui.js';
+const root = $('#tool'), out = $('#out'), place = $('#place');
+place.innerHTML = PLACES.map(([pref, city]) => `<option value="${city}">${pref}（${city}）</option>`).join('');
+place.value = '東京';
+const DIR = ['北', '北北東', '北東', '東北東', '東', '東南東', '南東', '南南東', '南', '南南西', '南西', '西南西', '西', '西北西', '北西', '北北西'];
+const dir = (a) => DIR[Math.round(a / 22.5) % 16];
+const len = (m) => `${Math.floor(m / 60)}時間${m % 60}分`;
+function run() {
+  try {
+    const v = $('#d').value, t = Date.parse(v || todayISO()), p = PLACES.find((q) => q[1] === place.value);
+    const x = sunTimes(t, p[2], p[3]), d = new Date(t);
+    const date = `${d.getUTCFullYear()}年${d.getUTCMonth() + 1}月${d.getUTCDate()}日（${'日月火水木金土'[d.getUTCDay()]}）`;
+    out.innerHTML = `<div>${p[1]}の${v ? '' : '今日、'}${date}</div><div>日の出 <span class="big">${hm(x.rise)}</span></div><div>日の入り <span class="big">${hm(x.set)}</span></div><div class="table-wrap"><table><tbody><tr><th>南中</th><td>${hm(x.noon)}（高さ ${x.noonAlt.toFixed(1)}度）</td></tr><tr><th>昼の長さ</th><td>${len(minutes(x.rise, x.set))}</td></tr><tr><th>日の出の方角</th><td>${dir(x.riseAz)}（${x.riseAz.toFixed(0)}度）</td></tr><tr><th>日の入りの方角</th><td>${dir(x.setAz)}（${x.setAz.toFixed(0)}度）</td></tr></tbody></table></div><p class="small">標高0mの時刻です。方角の度は、北を0度として東回りに数えます。</p>`;
+  } catch (e) { showError(out, e.message); }
+}
+root.addEventListener('input', run); run();
+</script>

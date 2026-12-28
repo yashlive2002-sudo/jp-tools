@@ -359,6 +359,7 @@ const scenarios = {
   'touki#later': async (pg) => { await pg.selectOption('#later', '1'); return '385,000円'; },
   'seikyusho#en': async (pg) => { await pg.fill('#p1', '5万円'); await pg.fill('#p2', '¥4,000'); return '61,600円'; },
   'shutcho#man': async (pg) => { await pg.fill('#items', '新幹線 1万4000円×2'); return '41,000円'; },
+  hinode: async (pg) => { await pg.selectOption('#place', '札幌'); await pg.fill('#d', '2027-01-01'); return '7:06'; },
   sekki: async (pg) => { await pg.fill('#d', '2027-02-04'); return 'この日から立春'; },
   'sekki#year': async (pg) => { await pg.selectOption('#year', '2028'); return '計算による見込み'; },
   higan: async (pg) => { await pg.selectOption('#year', '2027'); return '3月18日〜24日'; },
