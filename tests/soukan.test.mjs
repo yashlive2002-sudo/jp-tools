@@ -58,3 +58,12 @@ test('散布図に NaN が出ない', () => {
   }
   assert.equal(show(1234567.8), '1,234,568');
 });
+
+test('見出しの行は読み飛ばし、桁区切りに読めて1個になる欄は区切り方を知らせる', () => {
+  assert.deepEqual(fromRows('勉強時間\t点数\n1\t40\n2\t45'), { xs: [1, 2], ys: [40, 45] });
+  assert.deepEqual(fromRows('x,y\n1,2\n3,4'), { xs: [1, 3], ys: [2, 4] });
+  assert.throws(() => fromRows('x y\n1 2\n3'), /3行目/);
+  assert.throws(() => fromColumns('100,200,300', '400,500,600'), /空白か改行/);
+  assert.throws(() => fromColumns('100,200,300', '1 2 3'), /空白か改行/);
+  assert.deepEqual(fromColumns('1,000 2,000', '1 2'), { xs: [1000, 2000], ys: [1, 2] });
+});

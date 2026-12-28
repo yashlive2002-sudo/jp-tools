@@ -10,14 +10,23 @@ const LIMIT = 1e9;
 export const show = (v) => fmt(Math.abs(v) >= 1e6 ? Math.round(v) : Number(v.toPrecision(6)));
 
 /** x と y の並び（別々の欄）。 */
-export function fromColumns(x, y) { return pairs(parseNumbers(x), parseNumbers(y)); }
+export function fromColumns(x, y) {
+  const xs = parseNumbers(x), ys = parseNumbers(y);
+  // 「100,200,300」は桁区切りの1つの数（100200300）と読むので、個数が合わないときは区切り方を知らせる
+  const joined = (text, v) => v.length === 1 && /\d,\d{3}/.test(String(text).normalize('NFKC'));
+  if (joined(x, xs) || joined(y, ys)) throw new Error('「100,200」のように3けたをカンマでつなぐと、1つの数（100200）と読みます。数字の間は空白か改行で区切ってください');
+  return pairs(xs, ys);
+}
 
 /** 表計算ソフトから貼り付けた「1行に x と y」。 */
 export function fromRows(text) {
   const lines = String(text).normalize('NFKC').split('\n').map((l) => l.trim()).filter(Boolean);
   if (!lines.length) throw new Error('数字を入れてください');
   if (lines.length > MAX) throw new Error(`一度に計算できるのは${MAX.toLocaleString('ja-JP')}組までです`);
-  const rows = lines.map((line, i) => {
+  // 表計算ソフトから列の見出し（「勉強時間 点数」「x,y」など）ごと貼ったときは、1行目を読み飛ばす
+  const head = lines.length > 1 && !/\d/.test(lines[0]) && lines[0].split(/[\s,、;]+/).filter(Boolean).length === 2 ? 1 : 0;
+  const rows = lines.slice(head).map((line, j) => {
+    const i = j + head;
     let p = line.split(/[\s、;]+/).map((s) => s.replace(/^,+|,+$/g, '')).filter(Boolean);
     if (p.length === 1) {
       // 「1,200」は1200とも「1と200」とも読めるので、決めつけない

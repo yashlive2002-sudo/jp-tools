@@ -8,7 +8,7 @@
     <label>y の数字（x と同じ順番で） <textarea id="y" rows="3" style="min-height:0;height:5.5em">40 45 55 50 65 70 68 80</textarea></label>
   </div>
   <div data-panel="row">
-    <label>1行に「x y」の2つ（表計算ソフトの2列をそのまま貼れます） <textarea id="t" rows="8" style="min-height:0;height:11em" placeholder="1 40&#10;2 45&#10;3 55"></textarea></label>
+    <label>1行に「x y」の2つ（表計算ソフトの2列をそのまま貼れます。見出しの行は読み飛ばします） <textarea id="t" rows="8" style="min-height:0;height:11em" placeholder="1 40&#10;2 45&#10;3 55"></textarea></label>
   </div>
   <div class="result" id="out" aria-live="polite"></div>
 </section>
@@ -71,7 +71,7 @@ function run() {
     const d = mode === 'col' ? fromColumns($('#x').value, $('#y').value) : fromRows($('#t').value), s = soukan(d);
     const r = s.r === null ? null : (Math.round(s.r * 10000) / 10000);
     const detail = s.n > 30 ? '' : `<p><strong>計算の表</strong></p><div class="table-wrap"><table><thead><tr><th>x</th><th>y</th><th>x−平均</th><th>y−平均</th><th>積</th></tr></thead><tbody>${d.xs.map((x, i) => `<tr><td>${show(x)}</td><td>${show(d.ys[i])}</td><td>${show(s.dx[i])}</td><td>${show(s.dy[i])}</td><td>${show(s.prod[i])}</td></tr>`).join('')}</tbody></table></div>`;
-    out.innerHTML = `相関係数 r ＝ <span class="big">${r === null ? '—' : String(r).replace('-', '−')}</span><br><strong>${strength(s.r)}</strong>${scatter(d, s)}<div class="table-wrap text"><table><tbody>${row('組の数', `${s.n}組`)}${row('回帰直線（赤い線）', s.a === null ? 'x がすべて同じなので、決まりません' : lineText(s))}${r === null ? '' : row('決定係数 r²', show(s.r * s.r))}${row('共分散', show(s.cov))}${row('x の平均 ／ y の平均', `${show(s.mx)} ／ ${show(s.my)}`)}${row('x の分散 ／ 標準偏差', `${show(s.vx)} ／ ${show(s.sx)}`)}${row('y の分散 ／ 標準偏差', `${show(s.vy)} ／ ${show(s.sy)}`)}</tbody></table></div>${detail}`;
+    out.innerHTML = `相関係数 r ＝ <span class="big">${r === null ? '—' : String(r).replace('-', '−')}</span><br><strong>${strength(r)}</strong>${scatter(d, s)}<div class="table-wrap text"><table><tbody>${row('組の数', `${s.n}組`)}${row('回帰直線（赤い線）', s.a === null ? 'x がすべて同じなので、決まりません' : lineText(s))}${r === null ? '' : row('決定係数 r²', show(s.r * s.r))}${row('共分散', show(s.cov))}${row('x の平均 ／ y の平均', `${show(s.mx)} ／ ${show(s.my)}`)}${row('x の分散 ／ 標準偏差', `${show(s.vx)} ／ ${show(s.sx)}`)}${row('y の分散 ／ 標準偏差', `${show(s.vy)} ／ ${show(s.sy)}`)}</tbody></table></div>${detail}`;
   } catch (e) { showError(out, e.message); }
 }
 root.addEventListener('input', run);
