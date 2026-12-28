@@ -27,7 +27,7 @@ export function splitOrganizerPaysRest(total, people, unit = 1) {
  */
 export function splitWeighted(total, groups, unit = 1) {
   if (!Array.isArray(groups) || groups.length === 0) throw new Error('グループがありません');
-  if (groups.some((g) => !Number.isInteger(g.count) || g.count < 1)) throw new Error('グループの人数は1以上の整数で入れてください');
+  if (groups.some((g) => !Number.isInteger(g.count) || g.count < 1 || g.count > 100000)) throw new Error('グループの人数は1〜10万の整数で入れてください');
   if (groups.some((g) => !Number.isFinite(g.weight) || g.weight < 0)) throw new Error('比率は0以上の数で入れてください');
   const people = groups.reduce((a, g) => a + g.count, 0);
   check(total, people, unit);
@@ -48,6 +48,6 @@ function ceil(x) {
 
 function check(total, people, unit) {
   if (!Number.isFinite(total) || total < 0) throw new Error('合計の金額を0円以上で入れてください');
-  if (!Number.isInteger(people) || people < 1) throw new Error('人数は1人以上の整数で入れてください');
+  if (!Number.isInteger(people) || people < 1 || people > 100000) throw new Error('人数は1〜10万の整数で入れてください');
   if (!Number.isInteger(unit) || unit < 1) throw new Error('端数の単位が正しくありません');
 }

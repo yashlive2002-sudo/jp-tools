@@ -127,6 +127,7 @@ function listHtml(c, skip) {
 function run() {
   const jt = $('#jo').value;
   try {
+    if ([...document.querySelectorAll('#tool [data-panel]:not([hidden]) input')].some((e) => Math.abs(num(e.value)) > 1e12)) throw new Error('数が大きすぎます（1兆まで）');
     if (tab === 'conv') {
       const v = num($('#val').value), from = $('#from').value;
       if (!Number.isFinite(v)) { out.textContent = '面積を入れると、ここにほかの単位での広さが出ます。'; return; }
