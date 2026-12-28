@@ -73,7 +73,7 @@ import { joto } from '{{base}}assets/js/lib/joto.js';
 import { $, num, yen, showError, todayISO } from '{{base}}assets/js/ui.js';
 const out = $('#out');
 $('#sold').value = todayISO().slice(0, 7);
-const man = (n) => `${(Math.round(n / 1000) / 10).toLocaleString('ja-JP')}万円`;
+const man = (n) => `${(Math.round(n / 1000) / 10 + 0).toLocaleString('ja-JP')}万円`;
 const v = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value) * 10000);
 const ym = (s) => { const m = /^(\d{4})-(\d{2})$/.exec($(s).value); return m && { year: Number(m[1]), month: Number(m[2]) }; };
 function run() {

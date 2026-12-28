@@ -58,7 +58,7 @@
 import { once, yearly, breakeven } from '{{base}}assets/js/lib/point.js';
 import { $, num, yen, showError, tabs } from '{{base}}assets/js/ui.js';
 const out = $('#out'), v = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
-const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`, sign = (x) => (x < 0 ? `−${yen(-x)}` : yen(x));
+const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`, sign = (x) => (Math.round(x) < 0 ? `−${yen(-x)}` : yen(x));
 let mode = 'once';
 function run() {
   try {

@@ -1,7 +1,8 @@
 // ページ共通の小さな部品。
 export const $ = (sel, el = document) => el.querySelector(sel);
 export const num = (v) => (v === '' || v === null ? NaN : Number(String(v).replace(/[,，\s]/g, '')));
-export const yen = (n) => `${Math.round(n).toLocaleString('ja-JP')}円`;
+// 最後に 0 を足すのは、「-0円」と出さないため
+export const yen = (n) => `${(Math.round(n) + 0).toLocaleString('ja-JP')}円`;
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 export function todayISO() {
   const d = new Date();
