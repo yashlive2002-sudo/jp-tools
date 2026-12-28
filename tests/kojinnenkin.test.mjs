@@ -22,5 +22,6 @@ test('個人年金：一括で受け取る場合は一時所得（50万円を引
 test('個人年金：年金で暮らす人。税額は年金の税金の計算とつながる', () => {
   const b = { kind: 'nenkin', income: 2400000, senior: true, shakai: 200000 }, z = nenkinTax({ income: 2400000, senior: true, shakai: 200000 }), y = nenkinTax({ income: 2700000, senior: true, shakai: 200000 }), a = addTax(b, 300000);
   assert.equal(a.full, y.tax - z.tax); assert.equal(a.jumin, y.jumin - z.jumin); assert.equal(a.need, true); assert.equal(addTax(b, 200000).need, false); assert.equal(addTax({ ...b, income: 0 }, 300000).full, 0);
+  assert.equal(addTax({ ...b, income: 1500000 }, 96000).cross, true); assert.equal(addTax({ ...b, income: 1500000 }, 40000).cross, false); assert.equal(a.cross, false); // 所得45万円までは非課税（東京23区など、1人）
   for (const bad of [{ years: 0 }, { years: 41 }, { yearly: 0 }, { paid: NaN }, { yearly: -1 }]) assert.throws(() => kojinnenkin({ paid: 5000000, yearly: 600000, years: 10, base: kyuyo, ...bad }));
 });

@@ -13,7 +13,7 @@ const yen = (v, name, max = 1e8) => { if (!Number.isFinite(v) || v < 0 || v > ma
 /** 必要経費の割合（小数2位まで、第3位以下は切り上げ）。1を超えない。 */
 export const wariai = (paid, total) => Math.min(1, Math.max(0, Math.ceil((paid * 100) / total - 1e-9)) / 100);
 
-/** 所得が extra 増えたときの税金。base は { kind:'kyuyo', pay } か { kind:'nenkin', income, senior, shakai }。 */
+/** 所得が extra 増えたときの税金。cross は、住民税がかからない人が、かかるようになるか。base は { kind:'kyuyo', pay } か { kind:'nenkin', income, senior, shakai }。 */
 export function addTax(base, extra) {
   if (base.kind === 'kyuyo') { const r = fukugyo({ pay: base.pay, sales: extra }); return { tax: r.need ? r.tax : 0, full: r.tax, jumin: r.jumin, need: r.need }; }
   yen(base.income, '公的年金の額'); yen(base.shakai ?? 0, '社会保険料');
@@ -22,7 +22,7 @@ export function addTax(base, extra) {
   const a = at(s), b = at(s + extra), full = b.tax - a.tax;
   // 公的年金が400万円以下で、ほかの所得が20万円以下なら、所得税の申告はいらない
   const need = (extra > LINE || base.income > 4000000) && full > 0;
-  return { tax: need ? full : 0, full, jumin: b.jumin - a.jumin, need };
+  return { tax: need ? full : 0, full, jumin: b.jumin - a.jumin, need, cross: a.jumin === 0 && b.jumin > 0 };
 }
 
 /** paid=払った保険料の総額、yearly=1年の年金額、years=受け取る年数（確定年金）、lump=受け取り始めに一括で受け取る場合の額（0なら比べない）。 */
