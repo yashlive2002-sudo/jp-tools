@@ -34,3 +34,13 @@ test('残りの角', () => {
   assert.equal(missing(parseAngles('60.1 60.2')).x, 59.7);
   for (const s of ['90', '300 300', '90 180', '90 90 あ', '']) assert.throws(() => missing(parseAngles(s)));
 });
+
+test('多角形：丸めた角度に当てはまる正多角形が複数あるときは、1つに決めない', () => {
+  for (const [v, d] of [[178.3, 1], [179.97, 2]]) {
+    const outer = 180 - v, fit = []; for (let n = 3; n < 20000; n++) if (Math.abs(360 / n - outer) <= 0.5 * 10 ** -d) fit.push(n);
+    assert.ok(fit.length > 1);
+  }
+  assert.throws(() => fromAngle('inner', 178.3, 1), /1つに決まりません/);
+  assert.equal(fromAngle('inner', 179.97, 2).n, 12000); // ちょうど割り切れる値
+  assert.equal(fromAngle('inner', 128.57, 2).n, 7);
+});
