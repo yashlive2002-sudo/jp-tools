@@ -453,7 +453,7 @@ const scenarios = {
   'gold#two': async (pg) => { await pg.check('#more'); return '950,000円'; },
   shinkoku: async () => '確定申告はいりません',
   'shinkoku#fukugyo': async (pg) => { await pg.fill('#other', '21'); return '給与以外の所得が20万円を超えているためです。'; },
-  'shinkoku#modoru': async (pg) => { await pg.fill('#other', '10'); await pg.check('#r1'); return '20万円以下のほかの所得も一緒に書きます'; },
+  'shinkoku#modoru': async (pg) => { await pg.fill('#other', '10'); await pg.check('#r1'); if (await pg.$eval('#r1', (e) => e.closest('label').getBoundingClientRect().height) < 36) return 'チェック欄が低くて押しにくい'; return '20万円以下のほかの所得も一緒に書きます'; },
   'shinkoku#kakemochi': async (pg) => { await pg.selectOption('#jobs', '2'); return '確定申告が必要です'; },
   'shinkoku#nenkin': async (pg) => { await pg.click('[data-tab=nenkin]'); return '公的年金が400万円以下で'; },
   'shinkoku#jigyo': async (pg) => { await pg.click('[data-tab=jigyo]'); return '所得税が約28,500円かかる'; },

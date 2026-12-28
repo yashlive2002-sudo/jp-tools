@@ -27,6 +27,8 @@ for (const f of htmlFiles) {
   const title = /<title>([^<]*)<\/title>/.exec(html)?.[1];
   const desc = /<meta name="description" content="([^"]*)"/.exec(html)?.[1];
   if (!title) errors.push(`${rel}: <title> がない`);
+  // iPhone の数字だけのキーボードには「−」がないので、マイナスを入れる欄には inputmode を付けない
+  for (const [tag] of html.matchAll(/<input[^>]*type="number"[^>]*>/g)) if (/min="-/.test(tag) && /inputmode=/.test(tag)) errors.push(`${rel}: マイナスを入れる欄に inputmode がある ${tag}`);
   if (!desc) errors.push(`${rel}: description がない`);
   if (!rel.endsWith('404.html')) {
     if (titles.has(title)) errors.push(`${rel}: title が ${titles.get(title)} と重複`);

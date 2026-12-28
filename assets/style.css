@@ -18,6 +18,9 @@ h3{font-size:1rem;margin:1.4em 0 .3em}
 .tool legend{font-weight:700;margin-bottom:6px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
 label{font-size:.95rem}
+/* チェック欄は小さいので、文字もふくめて押しやすい高さにする */
+.tool label:has(>input[type=checkbox]),.tool label:has(>input[type=radio]){display:inline-block;padding:7px 0}
+input[type=checkbox],input[type=radio]{width:18px;height:18px;vertical-align:-3px}
 input,select,textarea,button{font:inherit;color:inherit}
 input[type=number],input[type=date],input[type=time],input[type=month],input[type=text],select{padding:8px 10px;border:1px solid #c5cfcb;border-radius:8px;background:#fff;min-height:44px}
 input[type=number]{width:8em}

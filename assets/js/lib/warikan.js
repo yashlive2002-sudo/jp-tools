@@ -47,7 +47,7 @@ function ceil(x) {
 }
 
 function check(total, people, unit) {
-  if (!Number.isFinite(total) || total < 0) throw new Error('金額が正しくありません');
-  if (!Number.isInteger(people) || people < 1) throw new Error('人数が正しくありません');
+  if (!Number.isFinite(total) || total < 0) throw new Error('合計の金額を0円以上で入れてください');
+  if (!Number.isInteger(people) || people < 1) throw new Error('人数は1人以上の整数で入れてください');
   if (!Number.isInteger(unit) || unit < 1) throw new Error('端数の単位が正しくありません');
 }

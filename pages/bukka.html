@@ -6,9 +6,9 @@
   </div>
   <div data-panel="price keep">
     <div class="row"><label>金額 <input type="number" id="amt" inputmode="decimal" min="0" step="any" value="100" style="width:7em"> 万円</label></div>
-    <div class="row"><label>物価の上がり方（年） <input type="number" id="r" inputmode="decimal" min="-10" max="50" step="any" value="2" style="width:5em"> %</label></div>
+    <div class="row"><label>物価の上がり方（年） <input type="number" id="r" min="-10" max="50" step="any" value="2" style="width:5em"> %</label></div>
   </div>
-  <div data-panel="keep"><div class="row"><label>預金などの金利（年） <input type="number" id="i" inputmode="decimal" min="-20" max="30" step="any" value="0.5" style="width:5em"> %</label></div></div>
+  <div data-panel="keep"><div class="row"><label>預金などの金利（年） <input type="number" id="i" min="-20" max="30" step="any" value="0.5" style="width:5em"> %</label></div></div>
   <div data-panel="rate"><div class="row"><label>前の値段 <input type="number" id="b" inputmode="decimal" min="0" step="any" value="100" style="width:7em"> 円</label></div><div class="row"><label>今の値段 <input type="number" id="a" inputmode="decimal" min="0" step="any" value="130" style="width:7em"> 円</label></div></div>
   <div class="row"><label>年数 <input type="number" id="y" inputmode="decimal" min="0" max="100" step="any" value="20" style="width:5em"> 年</label></div>
   <div class="result" id="out" aria-live="polite"></div>
