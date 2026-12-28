@@ -14,6 +14,7 @@ import { DOCS, inshi } from '../assets/js/lib/inshi.js';
 import { ACTIVITIES, byKey, burn } from '../assets/js/lib/undo.js';
 import { ichiji as mankiIchiji } from '../assets/js/lib/manki.js';
 import { gain as goldGain, extraTax as goldTax } from '../assets/js/lib/gold.js';
+import { fxTax } from '../assets/js/lib/fx.js';
 import { walk, SPEEDS as WALK_SPEEDS } from '../assets/js/lib/hosu.js';
 import { compare as niniCompare } from '../assets/js/lib/ninikeizoku.js';
 import { shohinouzei } from '../assets/js/lib/shohinouzei.js';
@@ -447,6 +448,7 @@ export const kurashiGenerators = {
   'niji-rei': () => table(['式', '答え'], [[1, -5, 6], [1, 2, -8], [1, -6, 9], [2, 3, -2], [1, 3, 1], [1, -4, -1], [3, -5, 1], [1, 0, -12]].map(([a, b, c]) => [`${a === 1 ? '' : a}x²${b ? ` ${b < 0 ? '−' : '+'} ${Math.abs(b) === 1 ? '' : Math.abs(b)}x` : ''}${c ? ` ${c < 0 ? '−' : '+'} ${Math.abs(c)}` : ''} = 0`, `x = ${solve2(a, b, c).exact.join('、')}`])),
   'sankaku-trig': () => table(['角度', 'sin', 'cos', 'tan'], Array.from({ length: 19 }, (_, i) => i * 5).map((d) => [`${d}度`, sinD(d).toFixed(4), cosD(d).toFixed(4), tanD(d) === null ? 'なし' : tanD(d).toFixed(4)]), '小数第4位まで（四捨五入）。√で書くと、sin 45度 ＝ √2/2、sin 60度 ＝ √3/2、tan 30度 ＝ √3/3、tan 60度 ＝ √3 です。'),
   'manki-table': () => table(['利益', '所得に足す額', '増える税金'], [50, 70, 90, 100, 150, 200, 300, 500, 1000].map((m) => { const x = mankiIchiji({ got: m * 10000, paid: 0 }).taxable, t = goldTax({ pay: 5000000, taxable: x }).total; return [`${n(m)}万円`, x ? `${n(x / 10000)}万円` : '0円', t ? `約${(t / 10000).toFixed(1)}万円` : '0円']; })) + '<p class="small">増える所得税と翌年度の住民税の合計。90万円までの行は、確定申告がいらない人なら所得税の分がかかりません。</p>',
+  'fx-table': () => table(['利益', '税金', '手元に残る額'], [10, 20, 30, 50, 100, 200, 300, 500, 1000].map((m) => { const r = fxTax(m * 10000); return [`${n(m)}万円`, `${n(r.total)}円`, `${n(m * 10000 - r.total)}円`]; })) + '<p class="small">経費と繰り越した損失を引いた後の利益です。給料がある人の目安。20万円以下で所得税の申告がいらない人は、住民税（5%）だけがかかります。</p>',
   'angoshisan-table': () => table(['利益', '年収300万', '年収500万', '年収800万'], [20, 50, 100, 300, 500, 1000].map((m) => [`${n(m)}万円`, ...[300, 500, 800].map((p) => `約${(goldTax({ pay: p * 10000, taxable: m * 10000 }).total / 10000).toFixed(1)}万円`)])) + '<p class="small">増える所得税と翌年度の住民税の合計。39歳以下・東京都の協会けんぽ、扶養なしの場合。20万円の利益は、確定申告がいらない人なら所得税の分がかかりません。</p>',
   'gold-table': () => table(['利益', '5年以内', '5年超'], [50, 100, 200, 300, 500, 1000, 2000].map((m) => [`${n(m)}万円`, ...[false, true].map((long) => { const t = goldTax({ pay: 5000000, taxable: goldGain([{ sell: m * 10000, buy: 0, long }]).taxable }).total; return t ? `約${(t / 10000).toFixed(1)}万円` : '0円'; })])) + '<p class="small">増える所得税と翌年度の住民税の合計。39歳以下・東京都の協会けんぽ、扶養なしの場合。</p>',
   'hosu-speeds': () => WALK_SPEEDS.map(([k, name]) => `<option value="${k}">${name}</option>`).join(''),

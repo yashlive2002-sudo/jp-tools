@@ -1,0 +1,79 @@
+<section class="tool" id="tool">
+  <div class="row"><label>今年の損益（損はマイナス） <input type="number" id="profit" inputmode="text" step="any" value="50" style="width:6em"> 万円</label></div>
+  <div class="row"><label>必要経費 <input type="number" id="expense" inputmode="decimal" min="0" step="any" value="0" style="width:5em"> 万円</label></div>
+  <div class="row"><label>前の3年から繰り越した損失 <input type="number" id="carry" inputmode="decimal" min="0" step="any" value="0" style="width:5em"> 万円</label></div>
+  <div class="row"><label>給与の年収（なければ0） <input type="number" id="pay" inputmode="decimal" min="0" step="any" value="500" style="width:6em"> 万円</label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>国内のFX会社で取引して出た利益には、<strong>20.315%</strong>（所得税と復興特別所得税 15.315% ＋ 住民税 5%）の税金がかかります。給料などとは分けて計算するので（申告分離課税）、年収が高くても率は同じです。2026年分（令和8年分）の計算です。</p>
+
+<h2>利益と税金の早見表</h2>
+<!--gen:fx-table-->
+
+<h2>計算のしかた</h2>
+<ul>
+  <li>利益 ＝ その年に決済して確定した損益の合計 − 必要経費。取引会社が出す年間の取引の報告書で確かめます</li>
+  <li>そこから、繰り越した損失を引きます。残り（1,000円未満切り捨て）に税率をかけます</li>
+  <li>まだ決済していないポジションの含み益は、決済するまで計算に入りません</li>
+  <li>必要経費にできるのは、取引に直接必要だったことがはっきり分けられる分です</li>
+  <li>2027年分からは防衛特別所得税が加わりますが、復興特別所得税が下がるので、<strong>合計の率は変わりません</strong></li>
+</ul>
+
+<h2>損をしたときは（3年間の繰り越し）</h2>
+<ul>
+  <li>同じ「先物取引に係る雑所得等」（ほかのFX口座や、商品先物・日経225先物などの対象の取引）の利益と差し引きできます</li>
+  <li><strong>給料、株の売却益、暗号資産の利益などとは差し引きできません</strong></li>
+  <li>引ききれない損失は、確定申告をすれば<strong>翌年から3年間</strong>繰り越せます。取引がない年も、続けて申告します</li>
+</ul>
+<p><strong>例</strong>：2026年に100万円の損を申告し、2027年に60万円の利益なら税金は0円です（残りの損は40万円）。2028年に70万円の利益なら、40万円を引いた30万円が対象で、税金は60,945円です。</p>
+
+<h2>この計算に入らない取引</h2>
+<ul>
+  <li><strong>海外のFX会社など</strong>、日本の登録を受けていない相手との取引は、一般に雑所得として給料などと合わせて課税されます（税率は所得で変わります）。国内のFXの損益と差し引きできず、3年の繰り越しもできません</li>
+  <li><strong>暗号資産の取引</strong>は別の扱いです。<a href="{{base}}angoshisan/">暗号資産の税金の計算</a>を使ってください</li>
+  <li>会社などの法人の取引</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>利益が20万円以下なら申告しなくていいですか？</dt>
+  <dd>給料を1か所からもらい年末調整が済んでいて、年収が2,000万円以下の人は、給与と退職金以外の所得の合計（FX以外の副業なども足します）が20万円以下なら、原則として所得税の確定申告はいりません。ただし<strong>住民税の申告は必要</strong>です。損失の繰り越しを使うときや、医療費控除などで確定申告をするときは、20万円以下でも書きます。</dd>
+  <dt>学生や専業主婦（主夫）など、給料がない場合は？</dt>
+  <dd>基礎控除などの所得控除をほかで使いきっていなければ、残りを利益から引けるので、この計算より税金が少なくなります。一方、利益は扶養の判定に使う所得に入るので、家族の扶養から外れることがあります。<a href="{{base}}kazokukojo/">扶養などの控除の計算</a>もご覧ください。</dd>
+  <dt>出金していなければ税金はかかりませんか？</dt>
+  <dd>口座に置いたままでも、決済して確定した利益は、その年の所得になります。</dd>
+  <dt>確定申告の期限は？</dt>
+  <dd>2026年分は、2027年3月15日（月）までです。「先物取引に係る雑所得等の金額の計算明細書」を付け、繰り越すときは損失の付表も出します。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1521.htm" rel="noopener">No.1521 外国為替証拠金取引(FX)の課税関係</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1522.htm" rel="noopener">No.1522 先物取引に係る雑所得等の課税の特例</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1523.htm" rel="noopener">No.1523 損失の繰越控除</a></li>
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1900.htm" rel="noopener">No.1900 給与所得者で確定申告が必要な人</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2210.htm" rel="noopener">No.2210 必要経費の知識</a></li>
+</ul>
+<p class="small">2026年（令和8年）12月確認。日本に住む個人向けの目安です。実際の申告では、ほかの所得とまとめた端数の扱いで少し変わります。自営業や無職の人は、国民健康保険料が増えることもあります。取引をすすめるものではありません。</p>
+
+<script type="module">
+import { fx } from '{{base}}assets/js/lib/fx.js';
+import { $, showError, yen } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+const man = (id, name, need) => { const v = $(id).value.trim(); if (v === '') { if (need) throw new Error(`${name}を入れてください`); return 0; } return Math.round(Number(v) * 10000); };
+const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
+function run() {
+  try {
+    const pay = man('#pay', '給与の年収', false);
+    const r = fx({ profit: man('#profit', '今年の損益', true), expense: man('#expense', '必要経費'), carry: man('#carry', '繰り越した損失'), pay });
+    out.innerHTML = `<span class="big">税金 ${pay || !r.total ? '' : '最大 '}${yen(r.total)}</span>` +
+      (r.loss
+        ? `<div>今年は <strong>${yen(r.loss)}の損</strong>です。確定申告をすると、翌年から3年間繰り越せます。</div>`
+        : `<div>税金を引いた利益 <strong>${yen(r.keep)}</strong></div>`) +
+      `<div class="table-wrap" style="margin-top:8px"><table><tbody>${row('経費を引いた損益', r.net < 0 ? `−${yen(-r.net)}` : yen(r.net))}${r.used ? row('引いた繰越損失', yen(r.used)) : ''}${row('税率をかける額', yen(r.taxable))}${row('所得税など（15.315%）', yen(r.shotoku))}${row('住民税（5%）', yen(r.jumin))}${r.leftCarry ? row('残りの繰越損失', yen(r.leftCarry)) : ''}</tbody></table></div>` +
+      (r.leftCarry ? '<div class="small">繰り越せるのは、損が出た年の翌年から3年間です。古い年の損から使います。</div>' : '') +
+      (r.small ? `<p style="margin:8px 0 0">ほかに給与と退職金以外の所得がなく20万円以下なら、<strong>所得税の確定申告は原則いりません</strong>。住民税の申告は必要で、かかるのは住民税の約${yen(r.jumin)}です。</p>` : '') +
+      (!pay && r.total ? '<p class="small" style="margin:8px 0 0">ほかの所得が少なく、基礎控除などが余る人は、これより少なくなります。</p>' : '');
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+run();
+</script>
