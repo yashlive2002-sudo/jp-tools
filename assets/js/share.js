@@ -1,4 +1,5 @@
 // 全ツール共通：入力をURLの # 以降に入れたリンクを作り、開いたときに元に戻す。# 以降はサーバーに送られない。
+// 開いたらすぐ、入力内容を URL から history.state に移す（scripts/build.mjs の hideInput）。読み直しても入力は残る。
 // あわせて「最近使ったツール」のために、開いたツールの名前（slug）だけをこのブラウザに保存する。
 const PREFIX = '#s=';
 const tools = [...document.querySelectorAll('.tool')];
@@ -15,8 +16,9 @@ function capture() {
 }
 const fire = (e) => { for (const type of ['input', 'change']) e.dispatchEvent(new Event(type, { bubbles: true })); };
 function restore() {
-  if (!location.hash.startsWith(PREFIX)) return;
-  const p = new URLSearchParams(location.hash.slice(PREFIX.length)), tabs = p.getAll('tab');
+  const saved = history.state?.s;
+  if (typeof saved !== 'string' || !saved.startsWith(PREFIX)) return;
+  const p = new URLSearchParams(saved.slice(PREFIX.length)), tabs = p.getAll('tab');
   tabButtons().forEach((b) => { if (tabs.includes(b.dataset.tab)) b.click(); });
   // 選ぶと入力欄が増えるツールがあるので、番号や名前で毎回探し直しながら順に入れる
   // 後から入れた値が、先に入れた値を書き換えるツールもあるので、2周して合わせる
@@ -31,12 +33,26 @@ function restore() {
 }
 const button = document.querySelector('#share');
 button?.addEventListener('click', async () => {
-  const url = location.href.split('#')[0] + capture();
-  history.replaceState(null, '', url);
-  try { await navigator.clipboard.writeText(url); button.textContent = 'リンクをコピーしました'; } catch { button.textContent = '上のURLをコピーしてください'; }
+  const page = location.href.split('#')[0], s = capture();
+  try {
+    await navigator.clipboard.writeText(page + s);
+    history.replaceState({ s }, '', page);
+    button.textContent = 'リンクをコピーしました';
+  } catch {
+    history.replaceState({ s }, '', page + s); // コピーできないブラウザでは、アドレス欄から写してもらう
+    button.textContent = '上のURLをコピーしてください';
+  }
   setTimeout(() => { button.textContent = 'この入力のリンクをコピー'; }, 2500);
 });
-if (button) { restore(); addEventListener('hashchange', restore); }
+if (button) {
+  restore();
+  // 同じページを開いたまま、別の共有リンクを開いたとき
+  addEventListener('hashchange', () => {
+    if (!location.hash.startsWith(PREFIX)) return;
+    history.replaceState({ s: location.hash }, '', location.href.split('#')[0]);
+    restore();
+  });
+}
 
 try {
   const slug = document.body.dataset.tool, list = JSON.parse(localStorage.getItem('recent') ?? '[]').filter((s) => typeof s === 'string' && s !== slug);

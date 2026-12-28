@@ -15,8 +15,12 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const abs = (p) => new URL(p.replace(/^\//, ''), base).href;
 const rel = (p) => basePath + p.replace(/^\//, '');
 
+// 共有リンクで開いたとき、入力内容（# より後ろ）をURLから外して履歴の情報に移す。
+// 広告などの外部のプログラムがURLを読む前に終わるように、head の中で ads より先に置く。続きは assets/js/share.js
+const hideInput = "<script>if(location.hash.startsWith('#s='))history.replaceState({s:location.hash},'',location.pathname+location.search)</script>";
+
 // title は検索結果に出る題名。name は画像の説明などに使う短い名前（ツールと場面のページだけ、題名に見出しを使う）
-function layout({ path, title, name = title, description, body, jsonLd = [], scripts = '', ogp = 'top', tool = '' }) {
+function layout({ path, title, name = title, description, body, jsonLd = [], scripts = '', ogp = 'top', tool = '', share = false }) {
   const fullTitle = path === '' ? `${site.name}｜${site.tagline}` : `${title}｜${site.name}`;
   const ads = site.adsenseClient
     ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${esc(site.adsenseClient)}" crossorigin="anonymous"></script>`
@@ -54,6 +58,7 @@ function layout({ path, title, name = title, description, body, jsonLd = [], scr
 <link rel="icon" href="${rel('assets/favicon.svg')}" type="image/svg+xml">
 <link rel="stylesheet" href="${rel('assets/style.css')}">
 ${verify}
+${share ? hideInput : ''}
 ${ads}
 ${ld}
 </head>
@@ -173,6 +178,7 @@ ${body}
 <script type="module" src="${rel('assets/js/paste.js')}"></script>`,
     ogp: t.slug,
     tool: t.slug,
+    share: !noShare.includes(t.slug),
   }));
 }
 

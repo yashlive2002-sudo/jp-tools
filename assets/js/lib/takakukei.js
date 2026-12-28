@@ -30,6 +30,9 @@ export function fromAngle(kind, value, places = 0) {
   if (n > MAX_N) throw new Error('角の数が100万をこえます');
   const tol = places > 0 ? 0.5 * 10 ** -places + EPS : EPS;
   if (n < 3 || Math.abs(360 / n - outer) > tol) throw new Error('その角度の正多角形はありません（360を外角で割ると、整数になりません）');
+  // 丸めた値が、となりの正多角形にも当てはまるときは、1つに決められない
+  const fits = (m) => Math.abs(360 / m - outer) <= tol;
+  if (Math.abs(360 / n - outer) > EPS && (fits(n - 1) || fits(n + 1))) throw new Error('その角度に近い正多角形がいくつもあり、1つに決まりません。小数をもう少し細かく入れてください');
   return polygon(n);
 }
 

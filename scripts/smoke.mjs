@@ -737,13 +737,19 @@ async function shareCheck(pg, slug) {
   const read = (p) => p.evaluate(() => [...document.querySelectorAll('.tool .result')].map((e) => e.innerText).join('\n'));
   if (!(await pg.$('#share'))) return ['「この入力のリンクをコピー」がない'];
   await pg.click('#share');
+  await pg.waitForFunction(() => document.querySelector('#share').textContent !== 'この入力のリンクをコピー');
+  const link = pg.url().split('#')[0] + await pg.evaluate(() => history.state.s);
   const p2 = await ctx.newPage(), errs = [];
+  // head のいちばん後ろに置いた外部のプログラムの代わり。ここで入力内容が URL に残っていたら読まれてしまう
+  await p2.addInitScript(() => { new MutationObserver((_, o) => { if (document.body) { window.seen = location.href; o.disconnect(); } }).observe(document, { childList: true, subtree: true }); });
   p2.on('pageerror', (e) => errs.push(`共有リンク: ${e.message}`));
   p2.on('console', (m) => m.type() === 'error' && errs.push(`共有リンク: ${m.text()}`));
   p2.on('requestfailed', (r) => errs.push(`共有リンク: 読み込めない ${r.url().replace(origin, '')} ${r.failure()?.errorText}`));
-  await p2.goto(pg.url(), { waitUntil: 'load' });
+  await p2.goto(link, { waitUntil: 'load' });
+  if ((await p2.evaluate(() => window.seen)) !== link.split('#')[0] || p2.url().includes('#')) errs.push('共有リンクの入力内容が URL に残っている');
   const [a, b] = [await read(pg), await read(p2)];
   if (!LIVE.includes(slug) && a !== b) errs.push(`共有リンクで結果が変わる: ${a.slice(0, 60).replace(/\n/g, '/')} → ${b.slice(0, 60).replace(/\n/g, '/')}`);
+  if (slug === 'percent') { await p2.reload({ waitUntil: 'load' }); if (await read(p2) !== a) errs.push('読み直すと、共有リンクの入力が消える'); }
   await p2.close();
   return errs;
 }
