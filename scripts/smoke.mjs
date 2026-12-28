@@ -344,7 +344,7 @@ const scenarios = {
   rokuyo: async (pg) => { await pg.fill('#d', '2027-01-01'); return '仏滅'; },
   'rokuyo#next': async (pg) => { await pg.fill('#d', '2025-07-25'); return '旧暦 うるう6月1日'; },
   tsuki: async (pg) => { await pg.fill('#d', '2027-01-01'); return '2027年1月22日（金） 21:17'; },
-  touki: async (pg) => { await pg.selectOption('#kind', 'used'); return '285,000円'; },
+  touki: async (pg) => { await pg.selectOption('#kind', 'used'); await pg.selectOption('#later', '0'); return '285,000円'; },
   'touki#free': async (pg) => { await pg.selectOption('#kind', 'inherit'); await pg.fill('#land', '100'); return '40,000円'; },
   'touki#later': async (pg) => { await pg.selectOption('#later', '1'); return '385,000円'; },
   'seikyusho#en': async (pg) => { await pg.fill('#p1', '5万円'); await pg.fill('#p2', '¥4,000'); return '61,600円'; },
@@ -374,7 +374,7 @@ const scenarios = {
   'madoguchi#base': async (pg) => { await pg.fill('#kazei', '150'); await pg.fill('#base', '200'); return '窓口負担は 2割'; },
   seikyusho: async () => 'ご請求額 61,600円',
   'seikyusho#gensen': async (pg) => { await pg.check('#gensen'); await pg.fill('#to', '株式会社さくら'); return 'ご請求額 55,883円'; },
-  'seikyusho#food': async (pg) => { await pg.fill('#n3', 'お茶'); await pg.fill('#q3', '2'); await pg.fill('#p3', '150'); await pg.check('#f3'); return '税抜56,300円・消費税5,624円'; },
+  'seikyusho#food': async (pg) => { await pg.selectOption('#food', '8'); await pg.fill('#n3', 'お茶'); await pg.fill('#q3', '2'); await pg.fill('#p3', '150'); await pg.check('#f3'); return '税抜56,300円・消費税5,624円'; },
   renritsu: async () => 'x ＝ 3',
   'renritsu#three': async (pg) => { await pg.selectOption('#k', '3'); for (const [k, v] of Object.entries({ a00: '1', a01: '1', a02: '1', a03: '6', a10: '2', a11: '-1', a12: '1', a13: '3', a20: '1', a21: '2', a22: '-1', a23: '2' })) await pg.fill(`#${k}`, v); return 'z ＝ 3'; },
   'renritsu#none': async (pg) => { await pg.fill('#a10', '2'); await pg.fill('#a11', '3'); return '答えはありません'; },
@@ -386,6 +386,16 @@ const scenarios = {
   chokusen: async () => 'y ＝ 2x ＋ 1',
   'chokusen#slope': async (pg) => { await pg.click('[data-tab=slope]'); return 'y ＝ −(1/2)x ＋ 3'; },
   'chokusen#cross': async (pg) => { await pg.click('[data-tab=cross]'); return '（2，5）'; },
+  // 2027年4月に開いたとき、終わった軽減や前の年度が選ばれたままにならないか
+  'touki#april': async () => {
+    const c = await browser.newContext({ timezoneId: 'Asia/Tokyo' }), p = await c.newPage(); // 時計を進めるので、ほかの検査と分ける
+    await p.clock.setFixedTime(new Date('2027-04-01T00:30:00+09:00'));
+    for (const [u, id, v] of [['seikyusho', '#food', '1'], ['kokuho', '#year', '2027'], ['kouki', '#year', '2027'], ['touki', '#later', '1']]) {
+      await p.goto(`${origin}${u}/`);
+      if (await p.inputValue(id) !== v) throw new Error(`${u}: 4月になっても ${id} が前のまま`);
+    }
+    await c.close();
+  },
   yukosuji: async () => '指数表記 1.20 × 10⁻³',
   'yukosuji#round': async (pg) => { await pg.fill('#v', '6.022×10^23'); await pg.fill('#k', '2'); return '6.0 × 10²³'; },
   'yukosuji#mul': async (pg) => { await pg.click('[data-tab=two]'); return '答え 8.6'; },

@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { site, categories, tools, related } from '../site.config.mjs';
 import { guides } from '../guides.config.mjs';
 import { ogpImages, svgHash } from './ogp-svg.mjs';
+import { due } from './yotei.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const out = join(root, '_site');
@@ -76,6 +77,7 @@ const manifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath
 for (const { name, svg } of ogpImages({ site, categories, tools })) {
   if (manifest[name] !== svgHash(svg)) warnings.push(`OGP画像 assets/ogp/${name}.png が古いか、ない → node scripts/ogp.mjs を実行してコミット`);
 }
+for (const y of due(new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10))) console.log(`⏰ ${y.from} から：${y.slugs.join('・')} — ${y.todo}`);
 if (warnings.length) console.warn(warnings.map((w) => `⚠ ${w}`).join('\n'));
 
 if (errors.length) {

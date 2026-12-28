@@ -103,7 +103,7 @@
 
 <script type="module">
 import { kokuho, CITIES, AGES, PARTS } from '{{base}}assets/js/lib/kokuho.js';
-import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+import { $, num, yen, showError, todayISO } from '{{base}}assets/js/ui.js';
 const out = $('#out'), v0 = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value)), box = $('#people'), KEYS = Object.keys(PARTS);
 const field = (id, label, unit, value = '') => `<div class="row"><label>${label} <input type="number" id="${id}" inputmode="decimal" min="0" step="any" placeholder="0" value="${value}" style="width:7em"> ${unit}</label></div>`;
 // 人数を変えても、入れた内容は残す（足りない人の欄だけを足す）
@@ -136,6 +136,7 @@ function run() {
       `<span class="small">${year === 2027 ? '2027年度の率はまだ決まっていないので、2026年度の率と基準で計算した見込みです。' : ''}${city === 'own' ? '' : `${CITIES[city].name}の2026年度の率で計算。`}</span>`;
   } catch (e) { showError(out, e.message); }
 }
+if (todayISO() >= '2027-04-01') $('#year').value = '2027';
 document.querySelector('.tool').addEventListener('input', run);
 run();
 </script>

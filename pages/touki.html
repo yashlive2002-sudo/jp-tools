@@ -76,7 +76,7 @@
 
 <script type="module">
 import { touki } from '{{base}}assets/js/lib/touki.js';
-import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+import { $, num, yen, showError, todayISO } from '{{base}}assets/js/ui.js';
 const root = $('#tool'), out = $('#out'), man = (s) => ($(s).value.trim() === '' ? 0 : Math.round(num($(s).value) * 10000));
 function run() {
   const kind = $('#kind').value, on = (k) => k.split(' ').includes(kind);
@@ -94,6 +94,7 @@ function run() {
     out.innerHTML = `登録免許税 <span class="big">${yen(r.total)}</span><div class="table-wrap" style="margin-top:8px"><table><thead><tr><th>登記</th><th>税率</th><th>税額</th></tr></thead><tbody>${r.free ? '<tr><th>土地</th><td>免税</td><td>0円</td></tr>' : row('土地', r.land, r.rate.land)}${row('建物', r.house, r.rate.house)}${row('抵当権', r.loan, r.rate.loan)}</tbody></table></div>${note ? `<p class="small">${note}</p>` : ''}`;
   } catch (e) { showError(out, e.message); }
 }
+if (todayISO() >= '2027-04-01') $('#later').value = '1'; // 軽減が終わる日を過ぎたら、終わった後を最初に選んでおく
 root.addEventListener('input', run);
 run();
 </script>
