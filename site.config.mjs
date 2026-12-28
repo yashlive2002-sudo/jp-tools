@@ -185,6 +185,7 @@ export const keywords = {
   timer: 'ストップウォッチ カウントダウン 時計 アラーム ポモドーロ',
   kuji: 'くじ ルーレット ランダム 乱数 サイコロ あみだ 席替え グループ分け くじ引き じゃんけん 班分け 抽選 順番 確率 サイコロ2個',
   qr: '二次元コード バーコード wifi url',
+  kunren: '求職者支援制度 職業訓練受講給付金 職業訓練受講手当 月10万円 10万円 給付金 ハローワーク 無料 訓練 失業保険 もらえない フリーランス 廃業 ハロートレーニング 通所手当 パソコン 資格',
   kafu: '寡婦年金 かふ年金 死亡一時金 国民年金 自営業 夫 死亡 遺族 どっちが得 12万円 32万円 60歳 65歳 第1号被保険者',
   fukugyo: '副業 会社員 20万円 住民税 ばれない バレない 自分で納付 普通徴収 ダブルワーク かけもち Wワーク 確定申告 雑所得 メルカリ ウーバー 配達 せどり ブログ アフィリエイト クラウドソーシング',
   tokuji: '特別児童扶養手当 特別障害者手当 障害児福祉手当 特児 障がい 発達障害 自閉症 知的障害 療育手帳 要介護4 要介護5 在宅介護 所得制限 1級 2級',
@@ -226,12 +227,13 @@ export const keywords = {
 };
 
 // 入力をリンクにするボタンを出さないツール。名前やパスワードなど、他人に渡すと困る入力や長い文章が入るもの。
-export const noShare = ['tokuji', 'shien', 'shisetsu', 'kazokukojo', 'gassan', 'kaigoservice', 'okuyami', 'heikinchingin', 'ketsuatsu', 'seikyusho', 'shutcho', 'gyoji', 'rosai', 'jifu', 'kaigohoken', 'jido', 'hikazei', 'ninshin', 'ryoshu', 'taisen', 'touban', 'bingo', 'sekigae', 'amida', 'password', 'qr', 'kuji', 'mojisu', 'romaji', 'seiri', 'sabun', 'speech', 'zenhan'];
+export const noShare = ['kunren', 'tokuji', 'shien', 'shisetsu', 'kazokukojo', 'gassan', 'kaigoservice', 'okuyami', 'heikinchingin', 'ketsuatsu', 'seikyusho', 'shutcho', 'gyoji', 'rosai', 'jifu', 'kaigohoken', 'jido', 'hikazei', 'ninshin', 'ryoshu', 'taisen', 'touban', 'bingo', 'sekigae', 'amida', 'password', 'qr', 'kuji', 'mojisu', 'romaji', 'seiri', 'sabun', 'speech', 'zenhan'];
 
 /** トップページで、分類ごとに先に見せるツール（8個まで表示し、残りは「ほか○個を表示」で開く）。 */
 export const picks = ['tedori', 'nenshu', 'zangyo', 'kabe', 'taishoku', 'jikyu', 'yukyu', 'shoyo', 'shohizei', 'furusato', 'juminzei', 'iryohi', 'shinkoku', 'shotokuzei', 'nencho', 'hokenryokojo', 'zasson', 'sozoku', 'kotei', 'nenkingaku', 'nenkintedori', 'nenkin', 'kaigohoken', 'jido', 'shitsugyo', 'ikuji', 'shobyo', 'kogaku', 'kokuho', 'sankyu', 'jifu', 'loan', 'kariire', 'tsubo', 'chintai', 'jutaku', 'kuriage', 'karikae', 'tsumitate', 'warikan', 'nenpi', 'denki', 'fire', 'kakei', 'tanka', 'risoku', 'age', 'wareki', 'days', 'jikan', 'eigyobi', 'yakudoshi', 'calendar', 'gakureki', 'rokuyo', 'percent', 'hayasa', 'tani', 'menseki', 'heikin', 'hiritsu', 'bunsu', 'ryori', 'kuji', 'sekigae', 'hensachi', 'drill', 'amida', 'taisen', 'calprint', 'bingo'];
 
 export const related = {
+  kunren: ['shitsugyo', 'kyoiku', 'saishushoku', 'taishoku', 'kokunen', 'hikazei'],
   kafu: ['izoku', 'okuyami', 'kokunen', 'nenkingaku', 'nenkin', 'sozoku', 'shien'],
   fukugyo: ['shinkoku', 'jigyo', 'nenshu', 'juminzei', 'gensen', 'baito', 'angoshisan'],
   tokuji: ['shogai', 'jido', 'jifu', 'kazokukojo', 'kaigoservice', 'hikazei'],
@@ -273,7 +275,7 @@ export const related = {
   kaigohoken: ['shisetsu', 'kaigoservice', 'kouki', 'nenkinzei', 'hikazei', 'kokuho', 'kaigo', 'nenkintedori'],
   kotei: ['loan', 'jutaku', 'fudosan', 'tsubo', 'kariire', 'kei', 'touki'],
   jido: ['ikuji', 'tsumitate', 'gakureki', 'ninshin', 'kakei', 'jifu', 'gyoji', 'tokuji'],
-  hikazei: ['shisetsu', 'juminzei', 'kabe', 'kogaku', 'kokuho', 'nenkinzei', 'kaigohoken', 'jifu', 'shien'],
+  hikazei: ['shisetsu', 'juminzei', 'kabe', 'kogaku', 'kokuho', 'nenkinzei', 'kaigohoken', 'jifu', 'shien', 'kunren'],
   kouki: ['gassan', 'kaigoservice', 'kokuho', 'madoguchi', 'nenkinzei', 'kogaku', 'nenkingaku', 'kaigohoken', 'nenkintedori'],
   shohinouzei: ['yoteinozei', 'jigyo', 'shohizei', 'seikyusho', 'gensen', 'shinkoku', 'entai'],
   ideco: ['tsumitate', 'nenshu', 'taishoku', 'nenkingaku', 'nencho', 'furusato'],
@@ -311,7 +313,7 @@ export const related = {
   daiyobi: ['calendar', 'calprint', 'eigyobi', 'days', 'rokuyo'],
   calprint: ['calendar', 'daiyobi', 'drill', 'kami', 'jikanwari', 'mochimono', 'yoshi', 'touban'],
   chintai: ['tsubo', 'tedori', 'kakei', 'loan', 'naiso', 'mochimono', 'suido'],
-  saishushoku: ['shitsugyo', 'kyoiku', 'taishoku', 'tedori', 'koyokeizoku'],
+  saishushoku: ['shitsugyo', 'kyoiku', 'taishoku', 'tedori', 'koyokeizoku', 'kunren'],
   kami: ['aspect', 'tani', 'hiritsu', 'menseki', 'calprint', 'yoshi'],
   hissan: ['drill', 'bunsu', 'yakusu', 'shinsu', 'renritsu'],
   drill: ['bunsu', 'timer', 'yakusu', 'kuji', 'calprint', 'jikanwari', 'yoshi', 'hissan'],
@@ -319,7 +321,7 @@ export const related = {
   baito: ['heikinchingin', 'jikyu', 'jikan', 'zangyo', 'tedori', 'kabe', 'jifu', 'kyuryobi', 'kinrogakusei', 'fukugyo'],
   kabe: ['kazokukojo', 'jikyu', 'baito', 'nenshu', 'juminzei', 'tedori', 'nencho', 'kokuho', 'hikazei', 'kinrogakusei'],
   koyokeizoku: ['zaishoku', 'nenkin', 'tedori', 'shitsugyo', 'saishushoku'],
-  kyoiku: ['shitsugyo', 'taishoku', 'nenshu', 'kinzoku', 'saishushoku'],
+  kyoiku: ['shitsugyo', 'taishoku', 'nenshu', 'kinzoku', 'saishushoku', 'kunren'],
   nenreisa: ['age', 'gakureki', 'wareki', 'days'],
   kenpei: ['tsubo', 'menseki', 'loan', 'fudosan'],
   point: ['tanka', 'percent', 'kakei', 'ribo', 'kawase'],
@@ -393,10 +395,10 @@ export const related = {
   zangyo: ['kekkin', 'shakaihoken', 'tedori', 'jikan', 'jikyu', 'yukyu', 'nenshu'],
   jikyu: ['kekkin', 'tedori', 'nenshu', 'jikan', 'zangyo', 'yukyu', 'baito', 'kabe'],
   yukyu: ['kekkin', 'taishokubi', 'zangyo', 'eigyobi', 'shitsugyo', 'taishoku', 'kinzoku', 'calendar', 'baito', 'kaigo'],
-  taishoku: ['heikinchingin', 'ideco', 'taishokubi', 'shitsugyo', 'ninikeizoku', 'nenkingaku', 'tsumitate', 'sozoku', 'kinzoku', 'kyoiku', 'saishushoku', 'kokuho', 'dattai'],
+  taishoku: ['heikinchingin', 'ideco', 'taishokubi', 'shitsugyo', 'ninikeizoku', 'nenkingaku', 'tsumitate', 'sozoku', 'kinzoku', 'kyoiku', 'saishushoku', 'kokuho', 'dattai', 'kunren'],
   furusato: ['nenshu', 'shinkoku', 'juminzei', 'iryohi', 'tedori', 'taishoku', 'nencho'],
   nenkin: ['nenkingaku', 'zaishoku', 'taishoku', 'kokunen', 'kakyu', 'koyokeizoku', 'nenkintedori', 'kafu'],
-  shitsugyo: ['heikinchingin', 'taishokubi', 'taishoku', 'ninikeizoku', 'shobyo', 'yukyu', 'nenkin', 'kokunen', 'kyoiku', 'saishushoku', 'kokuho', 'rosai'],
+  shitsugyo: ['heikinchingin', 'taishokubi', 'taishoku', 'ninikeizoku', 'shobyo', 'yukyu', 'nenkin', 'kokunen', 'kyoiku', 'saishushoku', 'kokuho', 'rosai', 'kunren'],
   ikuji: ['sankyu', 'tedori', 'shobyo', 'yukyu', 'jitan', 'kaigo', 'ninshin', 'jido'],
   shobyo: ['kekkin', 'kogaku', 'shogai', 'shitsugyo', 'tedori', 'yukyu', 'kaigo', 'rosai'],
   kogaku: ['gassan', 'kaigoservice', 'iryohi', 'shobyo', 'tedori', 'sankyu', 'madoguchi', 'kaigo', 'kouki', 'hikazei', 'rosai'],
@@ -1356,6 +1358,14 @@ export const tools = [
     h1: '教育訓練給付金の計算（資格・講座の費用はいくら戻る？）',
     description: '資格や講座の費用の20〜80%が戻る教育訓練給付金を計算します。一般・特定一般・専門実践の3種類に対応し、資格を取って就職したときの上乗せと上限も反映。費用別の早見表と、もらえる人の条件つき。',
     updated: '2026-12-25',
+  },
+  {
+    slug: 'kunren',
+    category: 'benefit',
+    title: '求職者支援制度の給付金（月10万円）',
+    h1: '職業訓練で月10万円の給付金はもらえる？条件と額の確認',
+    description: '失業保険を受け取れない人が、無料の職業訓練を受けながら月10万円と交通費を受け取れる「求職者支援制度」。収入・世帯・貯金の条件に合うかと、訓練期間の合計額を確かめられます。欠席のルールや申請の流れも説明。',
+    updated: '2026-12-28',
   },
   {
     slug: 'saishushoku',
