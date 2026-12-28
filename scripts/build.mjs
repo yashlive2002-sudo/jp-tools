@@ -63,7 +63,7 @@ ${ld}
 ${body}
 </main>
 <footer class="site-footer">
-<nav class="footer-nav"><div><h2>場面から探す</h2><ul>${guides.map((g) => `<li><a href="${rel(`guide/${g.slug}/`)}">${esc(g.title)}</a></li>`).join('')}</ul></div>${nav}</nav>
+<nav class="footer-nav" aria-label="ほかのツールと場面"><div><h2>場面から探す</h2><ul>${guides.map((g) => `<li><a href="${rel(`guide/${g.slug}/`)}">${esc(g.title)}</a></li>`).join('')}</ul></div>${nav}</nav>
 <p><a href="${rel('about/')}">このサイトについて</a> ・ <a href="${rel('privacy/')}">プライバシーポリシー</a></p>
 <p class="small">計算結果は目安です。大切な手続きでは、必ず公式の情報でご確認ください。</p>
 </footer>
@@ -153,7 +153,7 @@ for (const t of tools) {
     title: t.h1,
     name: t.title,
     description: t.description,
-    body: `<nav class="crumbs"><a href="${rel('')}">トップ</a> › ${esc(cat.name)}</nav>
+    body: `<nav class="crumbs" aria-label="今いる場所"><a href="${rel('')}">トップ</a> › ${esc(cat.name)}</nav>
 <h1>${esc(t.h1)}</h1>
 <p class="lead">${esc(t.description)}</p>
 ${body}
@@ -186,7 +186,7 @@ for (const g of guides) {
   const others = guides.filter((x) => x !== g).map((x) => `<li><a href="${rel(`guide/${x.slug}/`)}">${esc(x.title)}</a></li>`).join('');
   write(path, layout({
     path, title: g.h1, name: g.title, description: g.description,
-    body: `<nav class="crumbs"><a href="${rel('')}">トップ</a> › 場面から探す</nav>
+    body: `<nav class="crumbs" aria-label="今いる場所"><a href="${rel('')}">トップ</a> › 場面から探す</nav>
 <h1>${esc(g.h1)}</h1>
 <p class="lead">${esc(g.lead)}</p>
 ${steps}
