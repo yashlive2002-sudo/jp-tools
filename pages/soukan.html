@@ -1,0 +1,80 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="col">x と y を分けて入れる</button>
+    <button type="button" role="tab" data-tab="row">表を貼り付ける</button>
+  </div>
+  <div data-panel="col">
+    <label>x の数字（空白・改行・カンマで区切る） <textarea id="x" rows="3" style="min-height:0;height:5.5em">1 2 3 4 5 6 7 8</textarea></label>
+    <label>y の数字（x と同じ順番で） <textarea id="y" rows="3" style="min-height:0;height:5.5em">40 45 55 50 65 70 68 80</textarea></label>
+  </div>
+  <div data-panel="row">
+    <label>1行に「x y」の2つ（表計算ソフトの2列をそのまま貼れます） <textarea id="t" rows="8" style="min-height:0;height:11em" placeholder="1 40&#10;2 45&#10;3 55"></textarea></label>
+  </div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>2つの数字の組を入れると、<strong>相関係数・共分散・回帰直線</strong>を計算して、<strong>散布図</strong>をかきます。「勉強時間とテストの点」「気温と売上」のように、2つの量がいっしょに増えたり減ったりするかを調べられます。</p>
+
+<h2>相関係数の求めかた</h2>
+<p>例：x が 1、2、3、4、5、y が 2、4、5、4、5 の5組</p>
+<ol>
+  <li>平均を出す：x の平均は 3、y の平均は 4</li>
+  <li>偏差（値 − 平均）を出す：x は −2、−1、0、1、2。y は −2、0、1、0、1</li>
+  <li><strong>共分散</strong>＝偏差の積の平均：(4 ＋ 0 ＋ 0 ＋ 0 ＋ 2) ÷ 5 ＝ <strong>1.2</strong></li>
+  <li>それぞれの分散＝偏差の2乗の平均：x は 2、y は 1.2</li>
+  <li><strong>相関係数</strong> r ＝ 共分散 ÷（x の標準偏差 × y の標準偏差）＝ 1.2 ÷（√2 × √1.2）≒ <strong>0.775</strong></li>
+</ol>
+
+<h2>相関係数の読みかた</h2>
+<p>相関係数 r は、−1〜1の値になります。1に近いほど「x が大きいと y も大きい」、−1に近いほど「x が大きいと y は小さい」という直線的な関係が強いことを表します。このページでは、次の目安で言葉にしています。</p>
+<div class="table-wrap text"><table>
+  <thead><tr><th>r の大きさ（符号を除く）</th><th>言いかた</th></tr></thead>
+  <tbody><tr><th>0.7以上</th><td>強い相関</td></tr><tr><th>0.4以上0.7未満</th><td>中くらいの相関</td></tr><tr><th>0.2以上0.4未満</th><td>弱い相関</td></tr><tr><th>0.2未満</th><td>相関はほとんどない</td></tr></tbody>
+</table></div>
+<p class="small">この区切りは、よく使われる目安の1つで、決まった基準ではありません。分野や教科書によって違います。</p>
+
+<h2>回帰直線とは</h2>
+<p>散布図の点の真ん中を通る直線です。このページでは、点と直線の縦のずれの2乗を足した値が最も小さくなる直線（<strong>最小二乗法</strong>）を使います。</p>
+<ul>
+  <li>傾き a ＝ 共分散 ÷ x の分散</li>
+  <li>切片 b ＝ y の平均 − a × x の平均</li>
+</ul>
+<p>上の例では a ＝ 1.2 ÷ 2 ＝ 0.6、b ＝ 4 − 0.6 × 3 ＝ 2.2 で、<strong>y ＝ 0.6x ＋ 2.2</strong> です。</p>
+
+<h2>読みまちがえやすいところ</h2>
+<ul>
+  <li><strong>相関があっても、原因と結果とは限りません</strong>。アイスの売上と水の事故がいっしょに増えても、アイスが事故を起こすわけではありません。どちらも暑さに関係しています</li>
+  <li><strong>離れた点（外れ値）が1つあるだけで、r は大きく変わります</strong>。数字だけでなく、散布図の形も見てください</li>
+  <li><strong>曲がった関係は、r では分かりません</strong>。x が −2、−1、0、1、2 で y ＝ x² のとき、はっきりした関係があるのに r は 0 です</li>
+  <li>回帰直線は、調べた x の範囲の中で使います。範囲の外まで伸ばすと、大きく外れることがあります</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>分散は n で割りますか、n−1 で割りますか？</dt>
+  <dd>このページは、高校の「データの分析」と同じく個数 n で割ります。相関係数と回帰直線は、どちらで割っても同じ答えになりますが、共分散と分散の値は変わります。表計算ソフトでは、COVARIANCE.P が n で割る関数です。</dd>
+  <dt>「相関係数は決まりません」と出るのはなぜですか？</dt>
+  <dd>x か y の値がすべて同じだと、標準偏差が 0 になり、0 で割ることになるからです。</dd>
+  <dt>決定係数とは何ですか？</dt>
+  <dd>回帰直線で y のちらばりのどのくらいを説明できるかを表す値で、この直線の場合は r の2乗と同じです。1に近いほど、点が直線の近くに集まっています。</dd>
+  <dt>1つの量だけのちらばりを調べたいときは？</dt>
+  <dd><a href="{{base}}heikin/">平均・中央値・標準偏差の計算</a>や、<a href="{{base}}hakohige/">四分位数・箱ひげ図の作成</a>を使ってください。</dd>
+</dl>
+
+<script type="module">
+import { fromColumns, fromRows, soukan, strength, lineText, scatter, show } from '{{base}}assets/js/lib/soukan.js';
+import { $, showError, tabs } from '{{base}}assets/js/ui.js';
+const root = $('#tool'), out = $('#out'); let mode = 'col'; tabs(root);
+const row = (k, v) => `<tr><th>${k}</th><td>${v}</td></tr>`;
+function run() {
+  try {
+    const d = mode === 'col' ? fromColumns($('#x').value, $('#y').value) : fromRows($('#t').value), s = soukan(d);
+    const r = s.r === null ? null : (Math.round(s.r * 10000) / 10000);
+    const detail = s.n > 30 ? '' : `<p><strong>計算の表</strong></p><div class="table-wrap"><table><thead><tr><th>x</th><th>y</th><th>x−平均</th><th>y−平均</th><th>積</th></tr></thead><tbody>${d.xs.map((x, i) => `<tr><td>${show(x)}</td><td>${show(d.ys[i])}</td><td>${show(s.dx[i])}</td><td>${show(s.dy[i])}</td><td>${show(s.prod[i])}</td></tr>`).join('')}</tbody></table></div>`;
+    out.innerHTML = `相関係数 r ＝ <span class="big">${r === null ? '—' : String(r).replace('-', '−')}</span><br><strong>${strength(s.r)}</strong>${scatter(d, s)}<div class="table-wrap text"><table><tbody>${row('組の数', `${s.n}組`)}${row('回帰直線（赤い線）', s.a === null ? 'x がすべて同じなので、決まりません' : lineText(s))}${r === null ? '' : row('決定係数 r²', show(s.r * s.r))}${row('共分散', show(s.cov))}${row('x の平均 ／ y の平均', `${show(s.mx)} ／ ${show(s.my)}`)}${row('x の分散 ／ 標準偏差', `${show(s.vx)} ／ ${show(s.sx)}`)}${row('y の分散 ／ 標準偏差', `${show(s.vy)} ／ ${show(s.sy)}`)}</tbody></table></div>${detail}`;
+  } catch (e) { showError(out, e.message); }
+}
+root.addEventListener('input', run);
+root.addEventListener('click', (e) => { if (e.target.dataset.tab) { mode = e.target.dataset.tab; run(); } });
+run();
+</script>

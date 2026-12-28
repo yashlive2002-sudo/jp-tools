@@ -347,6 +347,8 @@ const scenarios = {
   'ougi#arc': async (pg) => { await pg.click('[data-tab=arc]'); return '中心角 120度'; },
   'ougi#cone': async (pg) => { await pg.click('[data-tab=cone]'); return '24π ㎠'; },
   hakohige: async () => '四分位範囲 15',
+  soukan: async () => '強い正の相関',
+  'soukan#row': async (pg) => { await pg.click('[data-tab="row"]'); await pg.fill('#t', '1\t2\n2\t4\n3\t5\n4\t4\n5\t5'); return 'y ＝ 0.6x ＋ 2.2'; },
   'hakohige#two': async (pg) => { await pg.fill('#b', '1 2 3 4 5 6 7 30'); return '外れ値の目安に当てはまる値：30'; },
   manki: async () => '所得税の確定申告が必要です',
   'manki#small': async (pg) => { await pg.fill('#got', '480'); return '所得税の確定申告は、原則いりません'; },
