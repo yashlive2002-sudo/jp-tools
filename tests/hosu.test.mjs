@@ -20,3 +20,7 @@ test('早見表：円・整数の直角三角形・累乗', () => {
   const want = []; for (let c = 1; c <= 50; c++) for (let a = 1; a < c; a++) for (let b = a; b < c; b++) if (a * a + b * b === c * c && ![2, 3, 5, 7].some((p) => a % p === 0 && b % p === 0)) want.push([a, b, c, (a * b) / 2]);
   assert.deepEqual(rows, want); assert.match(G['suretsu-ruijo'](), /<th>10<\/th><td>1,024<\/td><td>59,049<\/td><td>9,765,625<\/td>/);
 });
+
+test('文字数の表：1時間を超える読み上げの時間は、分を四捨五入する（20,000字 ÷ 300字 ＝ 66分40秒）', () => {
+  assert.match(G['mojisu-table'](), /20,000字.*約1時間7分/s);
+});
