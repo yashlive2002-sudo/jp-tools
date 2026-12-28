@@ -24,6 +24,11 @@ test('数と時刻の読み取り', () => {
   assert.deepEqual(parseTime('30分15秒'), { sec: 1815, hours: false });
   assert.deepEqual(parseTime('15'), { sec: 15, hours: false });
   assert.equal(parseTime('7:30'), null);
+  assert.equal(parseTime('午後2時15分30秒').sec, 14 * 3600 + 15 * 60 + 30);
+  assert.equal(parseTime('午後12:00:05').sec, 43205);
+  assert.equal(parseTime('午前7時30分10秒').sec, 27010);
+  assert.equal(parseTime('午後13時0分0秒'), null);
+  assert.equal(parseTime('午後15秒'), null);
   assert.equal(parseTime('25時0分0秒'), null);
   assert.equal(timeText(27000, true), '7時30分0秒');
   assert.equal(timeText(75, false), '1分15秒');

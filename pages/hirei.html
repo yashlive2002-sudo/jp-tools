@@ -1,0 +1,97 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="direct">比例 y＝ax</button>
+    <button type="button" role="tab" data-tab="inverse">反比例 y＝a/x</button>
+  </div>
+  <div class="row"><label>わかっていること <select id="given"><option value="pair">1組の x と y</option><option value="a">比例定数 a</option></select></label></div>
+  <div class="row pt" id="pair"><label>x ＝ <input type="text" id="x" value="2" maxlength="14"></label> のとき <label>y ＝ <input type="text" id="y" value="6" maxlength="14"></label></div>
+  <div class="row pt" id="const" hidden><label>比例定数 a ＝ <input type="text" id="a" value="12" maxlength="14"></label></div>
+  <div class="row pt"><label>x がこの値のときの y（任意） <input type="text" id="qx" value="4" maxlength="14"></label></div>
+  <div class="row pt"><label>y がこの値のときの x（任意） <input type="text" id="qy" value="" maxlength="14"></label></div>
+  <p class="small">マイナスの数、小数（0.5）、分数（1/2）も入れられます。</p>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+<style>.pt input{width:5em;text-align:right}</style>
+
+<p><strong>比例 y ＝ ax</strong> と<strong>反比例 y ＝ a/x</strong> の式を、1組の x と y から求めます。途中の式、x と y の対応表、グラフが出ます。中学1年の数学の答え合わせに使えます。</p>
+
+<h2>比例の式の求め方</h2>
+<p>例：y は x に比例し、x ＝ 2 のとき y ＝ 6</p>
+<ol>
+  <li>y ＝ ax と書く</li>
+  <li>x ＝ 2、y ＝ 6 を入れる：6 ＝ a × 2 だから <strong>a ＝ 3</strong></li>
+  <li>答えは <strong>y ＝ 3x</strong>。x ＝ 4 なら、y ＝ 3 × 4 ＝ 12</li>
+</ol>
+
+<h2>反比例の式の求め方</h2>
+<p>例：y は x に反比例し、x ＝ 2 のとき y ＝ 6</p>
+<ol>
+  <li>y ＝ a/x と書く。両辺に x をかけると <strong>a ＝ x × y</strong></li>
+  <li>a ＝ 2 × 6 ＝ <strong>12</strong></li>
+  <li>答えは <strong>y ＝ 12/x</strong>。x ＝ 4 なら、y ＝ 12 ÷ 4 ＝ 3</li>
+</ol>
+
+<h2>比例と反比例の違い</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th></th><th>比例</th><th>反比例</th></tr></thead>
+  <tbody>
+    <tr><th>式</th><td>y ＝ ax</td><td>y ＝ a/x</td></tr>
+    <tr><th>x が2倍、3倍</th><td>y も2倍、3倍</td><td>y は1/2倍、1/3倍</td></tr>
+    <tr><th>いつも同じ値</th><td>y ÷ x（x が0でないとき）</td><td>x × y</td></tr>
+    <tr><th>グラフ</th><td>原点を通る直線</td><td>2本のなめらかな曲線（双曲線）</td></tr>
+    <tr><th>a が正</th><td>右上がり</td><td>右上と左下にできる</td></tr>
+    <tr><th>a が負</th><td>右下がり</td><td>左上と右下にできる</td></tr>
+  </tbody>
+</table></div>
+<p>表を見て見分けるときは、<strong>y ÷ x がいつも同じなら比例、x × y がいつも同じなら反比例</strong>です。「x が増えると y が減る」だけでは、反比例とは限りません（y ＝ −2x や y ＝ 10 − x も減ります）。</p>
+
+<h2>グラフのかき方</h2>
+<ul>
+  <li><strong>比例</strong>：原点（0，0）と、もう1つの点を通る直線を引く。y ＝ 3x なら（1，3）</li>
+  <li><strong>反比例</strong>：x と y がどちらも整数になる点をいくつか取って、なめらかにつなぐ。y ＝ 12/x なら（1，12）（2，6）（3，4）（4，3）（6，2）（12，1）と、符号を両方マイナスにした点。曲線は x 軸や y 軸に近づくだけで、交わりません</li>
+</ul>
+
+<h2>くらしの中の例</h2>
+<ul>
+  <li><strong>比例</strong>：分速80mで歩くときの、時間 x 分と道のり y m（y ＝ 80x）。1個120円の品物の個数と代金</li>
+  <li><strong>反比例</strong>：1,200mの道を進むときの、分速 x m と時間 y 分（y ＝ 1200/x）。面積24cm²の長方形の、横の長さと縦の長さ（y ＝ 24/x）</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>比例定数がマイナスでも比例といえますか？</dt>
+  <dd>いえます。y ＝ −2x も比例です。x が2倍、3倍になると、y も2倍、3倍になります。</dd>
+  <dt>対応表の「×」は何ですか？</dt>
+  <dd>その x に対する y がない、という意味です。反比例では x ＝ 0 のところが「×」になります。</dd>
+  <dt>反比例のグラフが x ＝ 0 で切れるのはなぜですか？</dt>
+  <dd>0で割ることはできないので、x ＝ 0 のときの y はありません。y ＝ 0 になる x もないため、2本の曲線はどちらの軸にも触れません。</dd>
+  <dt>y ＝ 2x ＋ 1 は比例ですか？</dt>
+  <dd>比例ではありません。x が0のとき y が0にならない式は、一次関数です。<a href="{{base}}chokusen/">直線の式の計算</a>で調べられます。</dd>
+</dl>
+<p>比の式（□を求める計算）は<a href="{{base}}hiritsu/">比の計算</a>、道のりと時間は<a href="{{base}}hayasa/">速さの計算</a>も使えます。</p>
+
+<script type="module">
+import { parse, text, decimal } from '{{base}}assets/js/lib/renritsu.js';
+import { constant, check, formula, yAt, xAt, table, plot } from '{{base}}assets/js/lib/hirei.js';
+import { $, showError, tabs } from '{{base}}assets/js/ui.js';
+const root = $('#tool'), out = $('#out'); let kind = 'direct'; tabs(root);
+const read = (id) => ($(`#${id}`).value.trim() === '' ? null : parse($(`#${id}`).value));
+const need = (id, label) => { const v = read(id); if (!v) throw new Error(`${label}を入れてください`); return v; };
+const show = (v) => { const d = decimal(v); return d ? `${text(v)}（${d}）` : text(v); };
+function run() {
+  const byA = $('#given').value === 'a'; $('#const').hidden = !byA; $('#pair').hidden = byA;
+  try {
+    const x = byA ? null : need('x', 'x'), y = byA ? null : need('y', 'y');
+    const r = byA ? { a: check(need('a', '比例定数 a')), steps: [] } : constant(kind, x, y), a = r.a;
+    const asks = [], qx = read('qx'), qy = read('qy');
+    if (qx) { const v = yAt(kind, a, qx); asks.push(v ? `x ＝ ${text(qx)} のとき <strong>y ＝ ${show(v)}</strong>` : '反比例では、x ＝ 0 のときの y はありません'); }
+    if (qy) { const v = xAt(kind, a, qy); asks.push(v ? `y ＝ ${text(qy)} のとき <strong>x ＝ ${show(v)}</strong>` : '反比例では、y ＝ 0 になる x はありません'); }
+    const cols = table(kind, a);
+    out.innerHTML = `<span class="big">${formula(kind, a)}</span><br>比例定数 a ＝ ${show(a)}${asks.length ? `<br>${asks.join('<br>')}` : ''}<div class="table-wrap"><table><tbody><tr><th>x</th>${cols.map(([v]) => `<td>${text(v)}</td>`).join('')}</tr><tr><th>y</th>${cols.map(([, v]) => `<td>${v ? text(v) : '×'}</td>`).join('')}</tr></tbody></table></div>${plot(kind, a, byA ? null : [x, y])}${r.steps.length ? `<ol style="padding-left:1.4em;margin:10px 0">${r.steps.map((s) => `<li>${s}</li>`).join('')}</ol>` : ''}`;
+  } catch (e) { showError(out, e.message); }
+}
+root.addEventListener('input', run);
+root.addEventListener('change', run);
+root.addEventListener('click', (e) => { if (e.target.dataset.tab) { kind = e.target.dataset.tab; run(); } });
+run();
+</script>
