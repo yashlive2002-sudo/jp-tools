@@ -37,6 +37,8 @@ import { factor, divisors } from '../assets/js/lib/yakusu.js';
 import { RATES as TAX_RATES, incomeTax, nenkinTax } from '../assets/js/lib/shotokuzei.js';
 import { risoku } from '../assets/js/lib/risoku.js';
 import { kakyu } from '../assets/js/lib/kakyu.js';
+import { rourei as shienRourei } from '../assets/js/lib/shien.js';
+import { dattai, kokumin, unit } from '../assets/js/lib/dattai.js';
 import { priceFor, fromPrice, discountTimes } from '../assets/js/lib/rieki.js';
 import { password } from '../assets/js/lib/password.js';
 import { parse as iroParse } from '../assets/js/lib/iro.js';
@@ -222,6 +224,10 @@ export const kurashiGenerators = {
   'taiseki-table': () => shapeTable(3),
   'en-table': () => table(['半径', '直径', '面積', '3.14で計算'], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20, 25, 30, 50].map((r) => [`${r}cm`, `${r * 2}cm`, `${shape('circle', [r]).value.toLocaleString('ja-JP', { maximumFractionDigits: 2 })}㎠`, `${((r * r * 314) / 100).toLocaleString('ja-JP')}㎠`])),
   'scale-table': () => table(['縮尺', '図の1cm', '使われるもの'], [[50, '部屋の図面'], [100, '家の間取り図'], [500, '敷地の図'], [2500, '市街地の詳しい地図'], [10000, '街歩きの地図'], [25000, '登山などの地形図'], [50000, '広い範囲の地形図'], [200000, '県くらいの範囲の地図']].map(([s, use]) => { const cm = real(1, s); return [`1：${n(s)}`, cm >= 100000 ? `${cm / 100000}km` : `${cm / 100}m`, use]; })),
+  'shien-table': () => table(['納めた年数', '残りは未納', '残りは全額免除'], [40, 35, 30, 25, 20, 15, 10].map((y) => { const f = (exempt) => `月${n(shienRourei({ born: '1958-05-10', paid: y * 12, exempt, pension: 0 }).monthly)}円`; return [`${y}年`, f(0), f(480 - y * 12)]; })),
+  'shien-hosoku': () => table(['収入と所得の合計', '1か月の額'], [826500, 840000, 860000, 880000, 900000, 920000, 926500].map((pension) => [`${n(pension)}円`, `${n(shienRourei({ born: '1958-05-10', paid: 480, pension }).monthly)}円`])),
+  'dattai-kosei': () => table(['入っていた月数', '月給20万円', '月給25万円', '月給30万円'], [6, 12, 18, 24, 30, 36, 42, 48, 54, 60].map((m) => [m === 60 ? '60か月以上' : `${m}〜${m + 5}か月`, ...[20, 25, 30].map((p) => `${n(dattai({ koseiMonths: m, pay: p * 10000 }).kosei)}円`)])),
+  'dattai-koku': () => table(['納めた月数', '最後が2026年度', '最後が2025年度'], [6, 12, 18, 24, 30, 36, 42, 48, 54, 60].map((m) => [m === 60 ? '60か月以上' : `${unit(m)}〜${m + 5}か月`, `${n(kokumin(m, 2026))}円`, `${n(kokumin(m, 2025))}円`])),
   'kakyu-table': () => table(['年の差', '受け取る期間', '合計'], [1, 2, 3, 5, 7, 10].map((d) => { const r = kakyu({ self: '1961-06-10', spouse: `${1961 + d}-06-10` }); return [`${d}歳下`, `${r.months / 12}年`, `約${n(r.total / 10000)}万円`]; })),
   'madoguchi-table': () => table(['1か月の医療費', '1割', '2割', '増える額'], [5000, 10000, 20000, 30000, 50000, 80000].map((t) => { const a = madoguchiPay(t, 1), b = madoguchiPay(t, 2); return [`${n(t)}円`, `${n(a)}円`, `${n(b)}円`, `＋${n(b - a)}円`]; })),
   'nencho-table': () => table(['増えた控除', '税率5%', '税率10%', '税率20%'], [20000, 40000, 50000, 120000, 276000, 380000, 630000].map((k) => [`${f1(k / 10000)}万円`, ...[5, 10, 20].map((r) => `${n(Math.floor((k * r * 1021) / 10000000) * 100)}円`)])),
