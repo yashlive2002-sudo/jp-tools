@@ -3,7 +3,7 @@ const half = (s) => s.replace(/[０-９Ａ-Ｚａ-ｚ]/g, (c) => String.fromChar
 const PREFIX = { 2: /^0b/i, 8: /^0o/i, 16: /^0x/i };
 
 export function parse(text, base) {
-  let s = half(String(text)).replace(/[\s,_]/g, '');
+  let s = half(String(text)).replace(/[\s,，_]/g, '');
   const minus = s.startsWith('-');
   if (minus) s = s.slice(1);
   if (PREFIX[base]) s = s.replace(PREFIX[base], '');
