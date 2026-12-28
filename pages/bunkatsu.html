@@ -1,0 +1,93 @@
+<section class="tool" id="tool">
+  <div class="row"><label>分け方 <select id="type"><option value="goi">話し合いや裁判で決める（合意分割）</option><option value="san">扶養だった期間だけ（3号分割）</option></select></label></div>
+  <div class="row"><span>年収の多い側（結婚していた間）</span><br><label>平均の年収 <input type="number" id="high" inputmode="decimal" value="500" min="0" step="any" style="width:6em"> 万円</label> <label>会社員だった年数 <input type="number" id="hy" inputmode="decimal" value="20" min="0" max="54" step="any" style="width:5em"> 年</label></div>
+  <div class="row" id="lowRows"><span>年収の少ない側（結婚していた間）</span><br><label>平均の年収 <input type="number" id="low" inputmode="decimal" value="0" min="0" step="any" style="width:6em"> 万円</label> <label>厚生年金に入っていた年数 <input type="number" id="ly" inputmode="decimal" value="0" min="0" max="54" step="any" style="width:5em"> 年</label></div>
+  <div class="row" id="ratioRow"><label>分ける割合（少ない側の持分） <input type="number" id="ratio" inputmode="decimal" value="50" min="0" max="50" step="any" style="width:5em"> %</label></div>
+  <div class="row" id="sanRow" hidden><label>結婚していた間に、会社員の扶養に入っていた年数（2008年4月以後の分） <input type="number" id="san" inputmode="decimal" value="10" min="0" max="54" step="any" style="width:5em"> 年</label></div>
+  <div class="row"><label>離婚した日（入れると期限が出ます） <input type="date" id="date" min="2007-04-01" max="2099-12-31"></label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>離婚したときの年金分割で受け取れるのは、相手の年金の半分ではありません。分けられるのは、<strong>結婚していた間の厚生年金の部分だけ</strong>です。結婚していた20年間の相手の平均年収が500万円で、自分は厚生年金に入っていなかった場合、最大の50%で分けると、増える年金は<strong>月約2万3,000円</strong>が目安です。</p>
+
+<h2>年金分割で増える額の早見表（月）</h2>
+<!--gen:bunkatsu-table-->
+<p class="small">年数は、結婚していた間に相手が会社員だった年数です。受け取る側が結婚中に厚生年金に入っていなかった場合に、50%で分けたときの、1か月あたりの目安です。受け取る側も会社員だった場合は、これより少なくなります。</p>
+
+<h2>分けられるもの・分けられないもの</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th>年金</th><th>分割</th></tr></thead>
+  <tbody>
+    <tr><th>厚生年金（給料に応じた部分）</th><td>結婚していた間の分だけ分ける</td></tr>
+    <tr><th>国民年金（基礎年金）</th><td>分けない。それぞれが自分の分を受け取る</td></tr>
+    <tr><th>結婚の前・離婚の後の厚生年金</th><td>分けない</td></tr>
+  </tbody>
+</table></div>
+<p>相手が結婚していた間ずっと自営業などで国民年金だけだった場合は、分ける厚生年金がないので、年金分割はできません。</p>
+
+<h2>2つの分け方</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th></th><th>合意分割</th><th>3号分割</th></tr></thead>
+  <tbody>
+    <tr><th>相手の合意</th><td>必要。まとまらなければ家庭裁判所で決める</td><td>いらない</td></tr>
+    <tr><th>対象の期間</th><td>結婚していた間の全部</td><td>2008年4月以後に、会社員の扶養に入っていた間だけ</td></tr>
+    <tr><th>割合</th><td>最大50%</td><td>2分の1に決まっている</td></tr>
+  </tbody>
+</table></div>
+<p>合意分割を請求すると、扶養に入っていた期間があれば、3号分割も同時に請求したことになります。</p>
+
+<h2>請求の期限は5年に延びました</h2>
+<ul>
+  <li><strong>2026年4月1日以後に離婚した人</strong>：離婚した日の翌日から5年以内</li>
+  <li><strong>2026年3月31日までに離婚した人</strong>：離婚した日の翌日から<strong>2年以内</strong>のまま</li>
+</ul>
+<p>離婚の話し合いで割合を決めただけでは、年金は分けられません。離婚した後に、<strong>年金事務所で請求の手続き</strong>が必要です。割合を決めた後で手続きの前に相手が亡くなると、期限は亡くなった日から1か月以内になります。</p>
+
+<h2>手続きの流れ</h2>
+<ol>
+  <li>年金事務所で「年金分割のための情報通知書」を請求する。離婚の前でも、1人でもできる。50歳以上なら、分けた後の年金の見込額も出してもらえる</li>
+  <li>話し合いで割合を決める。まとまらなければ、家庭裁判所の調停や審判で決める</li>
+  <li>離婚した後、決めた割合がわかる書類をそろえて、年金事務所に請求する</li>
+</ol>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>分割した年金は、いつから受け取れますか？</dt>
+  <dd>自分が年金を受け取る年齢（原則65歳）になってからです。相手が受け取り始める時期は関係ありません。すでに受け取っている人は、請求した月の次の月の分から額が変わります。</dd>
+  <dt>自分の年金に入った期間が短くても受け取れますか？</dt>
+  <dd>分割を受けても、自分の年金の期間は増えません。納付と免除などの期間が合わせて10年ないと、分割された年金も受け取れません。</dd>
+  <dt>共働きでも分割しますか？</dt>
+  <dd>2人の厚生年金の記録を合わせて、少ない側の持分が最大50%になるように分けます。年収と年数が同じくらいなら、ほとんど変わりません。</dd>
+  <dt>事実婚でもできますか？</dt>
+  <dd>一方が会社員の扶養（国民年金の第3号）に入っていた期間があれば、その期間が対象になります。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>日本年金機構 <a href="https://www.nenkin.go.jp/service/jukyu/seido/kyotsu/rikon/20140421-04.html" rel="noopener">離婚時の年金分割</a>、<a href="https://www.nenkin.go.jp/service/jukyu/seido/kyotsu/rikon/20140421-03.html" rel="noopener">3号分割制度</a>、<a href="https://www.nenkin.go.jp/service/pamphlet/kyufu.files/5-1.pdf" rel="noopener">離婚時の年金分割について（PDF）</a>、<a href="https://www.nenkin.go.jp/tokusetsu/rikonbunkatsukaisei.html" rel="noopener">請求期限が改正されました</a></li>
+</ul>
+<p class="small">2026年（令和8年）12月確認。入れた年収がずっと続いたとした目安です。2003年3月以前の期間は計算のしかたが違い、年収がおよそ780万円を超える人は、上限があるため実際の額は少なくなります。正確な額は「年金分割のための情報通知書」で確かめてください。</p>
+
+<script type="module">
+import { bunkatsu, kigen } from '{{base}}assets/js/lib/bunkatsu.js';
+import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out'), root = $('#tool');
+const v = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
+const row = (k, x, y) => `<tr><th>${k}</th><td>${x}</td><td>${y}</td></tr>`;
+const m = (n) => `約${yen(Math.round(n / 12))}`;
+function run() {
+  const san = $('#type').value === 'san';
+  $('#sanRow').hidden = !san;
+  $('#ratioRow').hidden = $('#lowRows').hidden = san;
+  try {
+    const r = bunkatsu({ high: v('#high') * 10000, highYears: v('#hy'), low: san ? 0 : v('#low') * 10000, lowYears: san ? 0 : v('#ly'), type: san ? 'san' : 'goi', ratio: v('#ratio'), sanYears: v('#san') });
+    let due = '';
+    if ($('#date').value) { const k = kigen($('#date').value), [y, mo, d] = k.last.split('-').map(Number); due = `<div>請求の期限は${y}年${mo}月${d}日（${k.years}年以内）</div>`; }
+    const table = san ? '' : `<div class="table-wrap" style="margin-top:8px"><table><thead><tr><th>1か月の額</th><th>分ける前</th><th>分けた後</th></tr></thead><tbody>${row('多い側', m(r.before[0]), m(r.after[0]))}${row('少ない側', m(r.before[1]), m(r.after[1]))}</tbody></table></div><div class="small">結婚していた間の厚生年金の分だけです。</div>`;
+    out.innerHTML = `<span class="big">増える年金 月 約${yen(r.monthly)}</span><div>受け取る側の目安。1年で 約${yen(r.move)}</div>${due}${table}`;
+  } catch (e) { showError(out, e.message); }
+}
+root.addEventListener('input', run);
+root.addEventListener('change', run);
+run();
+</script>

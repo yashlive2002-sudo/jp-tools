@@ -185,6 +185,7 @@ export const keywords = {
   timer: 'ストップウォッチ カウントダウン 時計 アラーム ポモドーロ',
   kuji: 'くじ ルーレット ランダム 乱数 サイコロ あみだ 席替え グループ分け くじ引き じゃんけん 班分け 抽選 順番 確率 サイコロ2個',
   qr: '二次元コード バーコード wifi url',
+  bunkatsu: '離婚 年金分割 熟年離婚 合意分割 3号分割 三号分割 按分割合 厚生年金 半分 専業主婦 請求期限 2年 5年 情報通知書 財産分与',
   tochu: '途中退職 中途退職 退職した年 会社を辞めた 確定申告 還付 還付申告 所得税 戻る 源泉徴収票 年末調整 受けていない 無職 再就職していない 転職',
   kunren: '求職者支援制度 職業訓練受講給付金 職業訓練受講手当 月10万円 10万円 給付金 ハローワーク 無料 訓練 失業保険 もらえない フリーランス 廃業 ハロートレーニング 通所手当 パソコン 資格',
   kafu: '寡婦年金 かふ年金 死亡一時金 国民年金 自営業 夫 死亡 遺族 どっちが得 12万円 32万円 60歳 65歳 第1号被保険者',
@@ -228,12 +229,13 @@ export const keywords = {
 };
 
 // 入力をリンクにするボタンを出さないツール。名前やパスワードなど、他人に渡すと困る入力や長い文章が入るもの。
-export const noShare = ['kunren', 'tokuji', 'shien', 'shisetsu', 'kazokukojo', 'gassan', 'kaigoservice', 'okuyami', 'heikinchingin', 'ketsuatsu', 'seikyusho', 'shutcho', 'gyoji', 'rosai', 'jifu', 'kaigohoken', 'jido', 'hikazei', 'ninshin', 'ryoshu', 'taisen', 'touban', 'bingo', 'sekigae', 'amida', 'password', 'qr', 'kuji', 'mojisu', 'romaji', 'seiri', 'sabun', 'speech', 'zenhan'];
+export const noShare = ['bunkatsu', 'kunren', 'tokuji', 'shien', 'shisetsu', 'kazokukojo', 'gassan', 'kaigoservice', 'okuyami', 'heikinchingin', 'ketsuatsu', 'seikyusho', 'shutcho', 'gyoji', 'rosai', 'jifu', 'kaigohoken', 'jido', 'hikazei', 'ninshin', 'ryoshu', 'taisen', 'touban', 'bingo', 'sekigae', 'amida', 'password', 'qr', 'kuji', 'mojisu', 'romaji', 'seiri', 'sabun', 'speech', 'zenhan'];
 
 /** トップページで、分類ごとに先に見せるツール（8個まで表示し、残りは「ほか○個を表示」で開く）。 */
 export const picks = ['tedori', 'nenshu', 'zangyo', 'kabe', 'taishoku', 'jikyu', 'yukyu', 'shoyo', 'shohizei', 'furusato', 'juminzei', 'iryohi', 'shinkoku', 'shotokuzei', 'nencho', 'hokenryokojo', 'zasson', 'sozoku', 'kotei', 'nenkingaku', 'nenkintedori', 'nenkin', 'kaigohoken', 'jido', 'shitsugyo', 'ikuji', 'shobyo', 'kogaku', 'kokuho', 'sankyu', 'jifu', 'loan', 'kariire', 'tsubo', 'chintai', 'jutaku', 'kuriage', 'karikae', 'tsumitate', 'warikan', 'nenpi', 'denki', 'fire', 'kakei', 'tanka', 'risoku', 'age', 'wareki', 'days', 'jikan', 'eigyobi', 'yakudoshi', 'calendar', 'gakureki', 'rokuyo', 'percent', 'hayasa', 'tani', 'menseki', 'heikin', 'hiritsu', 'bunsu', 'ryori', 'kuji', 'sekigae', 'hensachi', 'drill', 'amida', 'taisen', 'calprint', 'bingo'];
 
 export const related = {
+  bunkatsu: ['nenkingaku', 'jifu', 'izoku', 'nenkin', 'kazokukojo', 'kakyu', 'nenkintedori'],
   tochu: ['shinkoku', 'nencho', 'taishoku', 'shitsugyo', 'kokunen', 'juminzei', 'hokenryokojo'],
   kunren: ['shitsugyo', 'kyoiku', 'saishushoku', 'taishoku', 'kokunen', 'hikazei'],
   kafu: ['izoku', 'okuyami', 'kokunen', 'nenkingaku', 'nenkin', 'sozoku', 'shien'],
@@ -273,7 +275,7 @@ export const related = {
   shokuensui: ['renritsu', 'hiritsu', 'percent', 'kishaku', 'ohm', 'mitsudo'],
   niji: ['menseki', 'bunsu', 'yakusu', 'heikin', 'junretsu', 'renritsu', 'chokusen', 'sankaku', 'suretsu', 'heihoukon', 'hirei'],
   nenkintedori: ['nenkinzei', 'kaigohoken', 'kouki', 'kokuho', 'nenkingaku', 'kyuryobi', 'shien'],
-  jifu: ['kazokukojo', 'jido', 'hikazei', 'baito', 'juminzei', 'tokuji'],
+  jifu: ['kazokukojo', 'jido', 'hikazei', 'baito', 'juminzei', 'tokuji', 'bunkatsu'],
   kaigohoken: ['shisetsu', 'kaigoservice', 'kouki', 'nenkinzei', 'hikazei', 'kokuho', 'kaigo', 'nenkintedori'],
   kotei: ['loan', 'jutaku', 'fudosan', 'tsubo', 'kariire', 'kei', 'touki'],
   jido: ['ikuji', 'tsumitate', 'gakureki', 'ninshin', 'kakei', 'jifu', 'gyoji', 'tokuji'],
@@ -342,12 +344,12 @@ export const related = {
   sabun: ['seiri', 'mojisu', 'romaji', 'zenhan'],
   zenhan: ['seiri', 'mojisu', 'romaji', 'sabun', 'kanjisu'],
   kinzoku: ['taishokubi', 'taishoku', 'yukyu', 'gakureki', 'days', 'kyoiku'],
-  kakyu: ['nenkingaku', 'nenkin', 'zaishoku', 'izoku'],
+  kakyu: ['nenkingaku', 'nenkin', 'zaishoku', 'izoku', 'bunkatsu'],
   madoguchi: ['gassan', 'kaigoservice', 'kogaku', 'iryohi', 'nenkinzei', 'shobyo', 'kouki'],
   manki: ['okuyami', 'shinkoku', 'gold', 'zoyo', 'sozoku', 'shotokuzei'],
   angoshisan: ['shinkoku', 'kabu', 'gold', 'shotokuzei', 'juminzei', 'entai', 'fukugyo'],
   gold: ['angoshisan', 'manki', 'shinkoku', 'kabu', 'fudosan', 'shotokuzei', 'nenshu'],
-  kazokukojo: ['nencho', 'kabe', 'jifu', 'juminzei', 'shinkoku', 'nenshu', 'kinrogakusei', 'tokuji'],
+  kazokukojo: ['nencho', 'kabe', 'jifu', 'juminzei', 'shinkoku', 'nenshu', 'kinrogakusei', 'tokuji', 'bunkatsu'],
   zasson: ['shinkoku', 'iryohi', 'shotokuzei', 'hokenryokojo', 'juminzei'],
   hokenryokojo: ['nencho', 'shinkoku', 'shotokuzei', 'juminzei', 'iryohi', 'nenshu'],
   shinkoku: ['angoshisan', 'yoteinozei', 'zasson', 'hokenryokojo', 'gold', 'iryohi', 'nencho', 'furusato', 'shotokuzei', 'jigyo', 'nenkinzei', 'entai', 'fukugyo', 'tochu'],
@@ -381,7 +383,7 @@ export const related = {
   gensen: ['shohinouzei', 'genka', 'shohizei', 'iryohi', 'inshi', 'jigyo', 'ryoshu', 'seikyusho', 'fukugyo'],
   genka: ['gensen', 'shohizei', 'nenpi', 'inshi', 'jigyo'],
   fudosan: ['gold', 'inshi', 'sozoku', 'loan', 'tsubo', 'kenpei', 'kotei', 'touki'],
-  nenkingaku: ['ideco', 'nenkin', 'zaishoku', 'nenshu', 'kokunen', 'nenkinzei', 'koyokeizoku', 'kouki', 'nenkintedori', 'bukka', 'fire', 'shien'],
+  nenkingaku: ['ideco', 'nenkin', 'zaishoku', 'nenshu', 'kokunen', 'nenkinzei', 'koyokeizoku', 'kouki', 'nenkintedori', 'bukka', 'fire', 'shien', 'bunkatsu'],
   sozoku: ['okuyami', 'manki', 'gold', 'zoyo', 'izoku', 'taishoku', 'fudosan', 'entai', 'hoyo', 'touki'],
   zoyo: ['sozoku', 'manki', 'tsumitate', 'loan', 'furusato', 'kabu'],
   inshi: ['shohizei', 'loan', 'fudosan', 'sozoku', 'percent', 'kanjisu', 'ryoshu', 'kei', 'touki'],
@@ -399,7 +401,7 @@ export const related = {
   yukyu: ['kekkin', 'taishokubi', 'zangyo', 'eigyobi', 'shitsugyo', 'taishoku', 'kinzoku', 'calendar', 'baito', 'kaigo'],
   taishoku: ['heikinchingin', 'ideco', 'taishokubi', 'shitsugyo', 'ninikeizoku', 'nenkingaku', 'tsumitate', 'sozoku', 'kinzoku', 'kyoiku', 'saishushoku', 'kokuho', 'dattai', 'kunren', 'tochu'],
   furusato: ['nenshu', 'shinkoku', 'juminzei', 'iryohi', 'tedori', 'taishoku', 'nencho'],
-  nenkin: ['nenkingaku', 'zaishoku', 'taishoku', 'kokunen', 'kakyu', 'koyokeizoku', 'nenkintedori', 'kafu'],
+  nenkin: ['nenkingaku', 'zaishoku', 'taishoku', 'kokunen', 'kakyu', 'koyokeizoku', 'nenkintedori', 'kafu', 'bunkatsu'],
   shitsugyo: ['heikinchingin', 'taishokubi', 'taishoku', 'ninikeizoku', 'shobyo', 'yukyu', 'nenkin', 'kokunen', 'kyoiku', 'saishushoku', 'kokuho', 'rosai', 'kunren', 'tochu'],
   ikuji: ['sankyu', 'tedori', 'shobyo', 'yukyu', 'jitan', 'kaigo', 'ninshin', 'jido'],
   shobyo: ['kekkin', 'kogaku', 'shogai', 'shitsugyo', 'tedori', 'yukyu', 'kaigo', 'rosai'],
@@ -959,6 +961,14 @@ export const tools = [
     title: '亡くなった後の手続きの期限と受け取れるお金',
     h1: '家族が亡くなった後の手続きの期限と受け取れるお金の一覧',
     description: '家族が亡くなった日を入れると、死亡届・相続放棄・準確定申告・相続税・相続登記などの期限を日付の早い順に並べます。葬祭費・埋葬料・未支給年金・死亡一時金など、申し込むと受け取れるお金と窓口もわかります。',
+    updated: '2026-12-28',
+  },
+  {
+    slug: 'bunkatsu',
+    category: 'nenkin',
+    title: '離婚の年金分割の計算',
+    h1: '離婚したら年金分割でいくらもらえる？増える額と期限の計算',
+    description: '離婚したときの年金分割で、増える年金（減る年金）の目安を計算します。年収と結婚していた年数別の早見表、合意分割と3号分割の違い、2026年4月に2年から5年へ延びた請求の期限、手続きの流れも説明します。',
     updated: '2026-12-28',
   },
   {
