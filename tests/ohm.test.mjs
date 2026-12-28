@@ -58,3 +58,9 @@ test('ohm：電力量と水の温度', () => {
   assert.equal(energy(100, 3600).Wh, 100);
   assert.equal(fmt(60 / 11), '5.45455');
 });
+
+test('ohm：大文字のK・単位の前の空白', () => {
+  near(parseValue('4.7KΩ', 'R'), 4700);
+  assert.deepEqual(parseList('4.7 kΩ 330 Ω'), [4700, 330]);
+  assert.throws(() => parseValue('5分', 't'), /例：12、0.5）/);
+});

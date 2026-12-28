@@ -1,0 +1,118 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="d">密度</button>
+    <button type="button" role="tab" data-tab="p">圧力</button>
+    <button type="button" role="tab" data-tab="w">仕事・仕事率</button>
+  </div>
+  <div data-panel="d">
+    <p class="small">わかっている<strong>2つ</strong>を入れて、残りは空欄にします。</p>
+    <div class="row"><label>質量 <input type="text" inputmode="decimal" id="m" value="54" maxlength="20" class="n"></label> <select id="mu" aria-label="質量の単位"><option value="g">g</option><option value="kg">kg</option></select></div>
+    <div class="row"><label>体積 <input type="text" id="v" value="20" maxlength="30" class="n"></label> <select id="vu" aria-label="体積の単位"><option value="cm3">cm³（mL）</option><option value="L">L</option><option value="m3">m³</option></select></div>
+    <div class="row"><label>密度 <input type="text" inputmode="decimal" id="d" value="" maxlength="20" class="n"></label> <select id="du" aria-label="密度の単位"><option value="g/cm3">g/cm³</option><option value="kg/m3">kg/m³</option></select></div>
+  </div>
+  <div data-panel="p">
+    <p class="small">わかっている<strong>2つ</strong>を入れて、残りは空欄にします。</p>
+    <div class="row"><label>力（または質量） <input type="text" inputmode="decimal" id="F" value="600g" maxlength="20" class="n"></label> <select id="Fu" aria-label="力の単位"><option value="N">N</option><option value="g">g（質量）</option><option value="kg">kg（質量）</option></select></div>
+    <div class="row"><label>面積 <input type="text" id="a" value="4×5" maxlength="30" class="n"></label> <select id="au" aria-label="面積の単位"><option value="cm2">cm²</option><option value="m2">m²</option></select></div>
+    <div class="row"><label>圧力 <input type="text" inputmode="decimal" id="p" value="" maxlength="20" class="n"></label> <select id="pu" aria-label="圧力の単位"><option value="Pa">Pa</option><option value="hPa">hPa</option><option value="kPa">kPa</option><option value="N/cm2">N/cm²</option></select></div>
+  </div>
+  <div data-panel="w">
+    <div class="row"><label>力（または質量） <input type="text" inputmode="decimal" id="WF" value="3kg" maxlength="20" class="n"></label> <select id="WFu" aria-label="力の単位（仕事）"><option value="N">N</option><option value="g">g（質量）</option><option value="kg">kg（質量）</option></select></div>
+    <div class="row"><label>動かした距離 <input type="text" inputmode="decimal" id="s" value="2" maxlength="20" class="n"></label> <select id="su" aria-label="距離の単位"><option value="m">m</option><option value="cm">cm</option></select></div>
+    <div class="row"><label>かかった時間（任意） <input type="text" inputmode="decimal" id="t" value="5" maxlength="20" class="n"></label> <select id="tu" aria-label="時間の単位"><option value="s">秒</option><option value="分">分</option></select></div>
+  </div>
+  <div class="row" data-panel="p w"><label>質量を力に直すとき <select id="grav"><option value="10">100g ＝ 1N（中学理科）</option><option value="9.8">1kg ＝ 9.8N</option></select></label></div>
+  <div class="row"><button type="button" id="clear">欄を空にする</button></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+<style>.n{width:7em;text-align:right}</style>
+
+<p><strong>密度・圧力・仕事・仕事率</strong>を、公式の式つきで計算します。密度と圧力は、3つの量のうち2つを入れると残りが出ます。単位の換算もまとめて行うので、中学理科の宿題の答え合わせに使えます。</p>
+
+<h2>密度の求め方と公式</h2>
+<p><strong>密度（g/cm³）＝ 質量（g）÷ 体積（cm³）</strong>です。密度は、1cm³あたりの質量を表します。</p>
+<div class="table-wrap text"><table>
+  <thead><tr><th>求めるもの</th><th>式</th><th>例</th></tr></thead>
+  <tbody>
+    <tr><th>密度</th><td>質量 ÷ 体積</td><td>54g ÷ 20cm³ ＝ 2.7g/cm³</td></tr>
+    <tr><th>質量</th><td>密度 × 体積</td><td>2.7 × 20 ＝ 54g</td></tr>
+    <tr><th>体積</th><td>質量 ÷ 密度</td><td>54 ÷ 2.7 ＝ 20cm³</td></tr>
+  </tbody>
+</table></div>
+<p>密度は物質の種類によって決まっているので、密度がわかると、何でできているかの手がかりになります。物質の密度の値は温度で少し変わります。テストでは、問題や教科書の表の値を使ってください。</p>
+<p><strong>水に浮くか沈むか</strong>は、水の密度（約1g/cm³）と比べます。水より密度が小さいものは浮き、大きいものは沈みます。</p>
+<p>水を入れたメスシリンダーに物を沈めると、<strong>増えた目盛りの分</strong>がその物の体積です。50mLの水が70mLになれば、体積は20cm³（1mL ＝ 1cm³）です。</p>
+
+<h2>圧力の求め方と公式</h2>
+<p><strong>圧力（Pa）＝ 面を垂直に押す力（N）÷ 力がはたらく面積（m²）</strong>です。1Pa ＝ 1N/m² です。</p>
+<p>いちばん多い間違いは、面積の単位です。<strong>1m² ＝ 10000cm²</strong> なので、20cm² は 0.002m² です。質量600gの物体（重力6N）を、底面が4cm×5cmの面で置くと、6 ÷ 0.002 ＝ <strong>3000Pa</strong> です。</p>
+<div class="table-wrap text"><table>
+  <thead><tr><th>同じ600gの直方体</th><th>底の面積</th><th>圧力</th></tr></thead>
+  <tbody>
+    <tr><th>5cm×10cmの面を下</th><td>50cm²</td><td>1200Pa</td></tr>
+    <tr><th>4cm×10cmの面を下</th><td>40cm²</td><td>1500Pa</td></tr>
+    <tr><th>4cm×5cmの面を下</th><td>20cm²</td><td>3000Pa</td></tr>
+  </tbody>
+</table></div>
+<p>同じ力なら、<strong>面積が小さいほど圧力は大きく</strong>なります。面積が半分になると、圧力は2倍です。</p>
+<p>天気で使う<strong>hPa（ヘクトパスカル）</strong>は 100Pa のことです。1気圧は 1013.25hPa（101325Pa）です。</p>
+
+<h2>仕事と仕事率の求め方</h2>
+<ul>
+  <li><strong>仕事（J）＝ 力（N）× 力の向きに動いた距離（m）</strong>。3kgの物体（重力30N）を2m持ち上げると 30 × 2 ＝ 60J です</li>
+  <li><strong>仕事率（W）＝ 仕事（J）÷ かかった時間（秒）</strong>。60Jの仕事を5秒ですると 12W です</li>
+  <li>手で持ったまま止まっている、重い荷物を持って水平に歩く（持ち上げる向きには動かない）場合、持ち上げる力がした仕事は<strong>0</strong>です</li>
+  <li><strong>仕事の原理</strong>：動滑車や斜面を使うと力は小さくできますが、そのぶん引く距離が長くなり、仕事の大きさは変わりません（道具の重さや摩擦を考えない場合）。動滑車1個なら、力は半分、引く距離は2倍です</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>100gは何Nですか？</dt>
+  <dd>中学理科では「100gの物体にはたらく重力を約1N」として解くことが多いです。より正確には1kgで約9.8Nです。どちらで計算するかは、問題の指示に合わせて選んでください。</dd>
+  <dt>g/cm³ と kg/m³ はどう換算しますか？</dt>
+  <dd>1g/cm³ ＝ 1000kg/m³ です。2.7g/cm³ は 2700kg/m³ です。</dd>
+  <dt>面積や体積は、長さで入れられますか？</dt>
+  <dd>はい。面積は「4×5」、体積は「2×3×4」のように入れると、掛け算して使います。辺の単位が違うときは「4cm×50mm」のように書けます。</dd>
+  <dt>水圧も計算できますか？</dt>
+  <dd>このページの圧力は、面を押す力と面積から出すものです。水圧は深さに比例し、水の深さ1mでおよそ1万Paです。</dd>
+</dl>
+<p>あわせて使うなら、<a href="{{base}}ohm/">オームの法則・電力量の計算</a>、<a href="{{base}}shokuensui/">食塩水の濃度の計算</a>もどうぞ。</p>
+
+<script type="module">
+import { parseValue, density, pressure, work, fmt } from '{{base}}assets/js/lib/mitsudo.js';
+import { $, showError, tabs } from '{{base}}assets/js/ui.js';
+const root = $('#tool'), out = $('#out'); let mode = 'd'; tabs(root);
+const row = (k, v) => `<tr><th>${k}</th><td>${v}</td></tr>`, table = (r) => `<div class="table-wrap text"><table><tbody>${r.join('')}</tbody></table></div>`;
+function run() {
+  try {
+    const g = Number($('#grav').value);
+    const val = (id, kind) => parseValue($(`#${id}`).value, kind, $(`#${id}u`).value, g);
+    if (mode === 'd') {
+      const r = density({ m: val('m', 'mass'), v: val('v', 'volume'), d: val('d', 'density') });
+      const show = { m: `${fmt(r.m)} g${r.m >= 1000 ? `（${fmt(r.m / 1000)} kg）` : ''}`, v: `${fmt(r.v)} cm³${r.v >= 1000 ? `（${fmt(r.v / 1000)} L）` : ''}`, d: `${fmt(r.d)} g/cm³` };
+      const name = { m: '質量', v: '体積', d: '密度' }, shiki = { m: '質量 ＝ 密度 × 体積', v: '体積 ＝ 質量 ÷ 密度', d: '密度 ＝ 質量 ÷ 体積' };
+      const uki = Math.abs(r.d - 1) < 1e-9 ? '水とほぼ同じ' : r.d < 1 ? '水より小さいので、水に浮きます' : '水より大きいので、水に沈みます';
+      out.innerHTML = `${name[r.found]} <span class="big">${show[r.found]}</span>${table([row('質量', show.m), row('体積', show.v), row('密度', `${show.d}（${fmt(r.d * 1000)} kg/m³）`), row('水と比べると', uki)])}<p>使った式：${shiki[r.found]}</p>`;
+      return;
+    }
+    if (mode === 'p') {
+      const r = pressure({ F: val('F', 'force'), a: val('a', 'area'), p: val('p', 'pressure') });
+      const show = { F: `${fmt(r.F)} N`, a: `${fmt(r.a)} m²（${fmt(r.a * 1e4)} cm²）`, p: `${fmt(r.p)} Pa` };
+      const name = { F: '力', a: '面積', p: '圧力' }, shiki = { F: '力 ＝ 圧力 × 面積', a: '面積 ＝ 力 ÷ 圧力', p: '圧力 ＝ 力 ÷ 面積' };
+      out.innerHTML = `${name[r.found]} <span class="big">${show[r.found]}</span>${table([row('力', show.F), row('面積', show.a), row('圧力', show.p), row('ほかの単位', `${fmt(r.p / 100)} hPa、${fmt(r.p / 1e4)} N/cm²`)])}<p>使った式：${shiki[r.found]}</p>`;
+      return;
+    }
+    const F = val('WF', 'force'), s = val('s', 'distance'), t = val('t', 'time');
+    if (F === null || s === null) throw new Error('力と距離を入れてください');
+    const w = work(F, s, t);
+    out.innerHTML = `仕事 <span class="big">${fmt(w.J)} J</span>${w.W === null ? '' : `<br>仕事率 <span class="big">${fmt(w.W)} W</span>`}${table([row('力', `${fmt(F)} N`), row('距離', `${fmt(s)} m`), ...(t === null ? [] : [row('時間', `${fmt(t)} 秒`)])])}<p>使った式：仕事 ＝ 力 × 距離${w.W === null ? '' : '、仕事率 ＝ 仕事 ÷ 時間'}</p>`;
+  } catch (e) { showError(out, e.message); }
+}
+root.addEventListener('input', run);
+root.addEventListener('change', run);
+root.addEventListener('click', (e) => {
+  if (e.target.id === 'clear') { for (const k of { d: ['m', 'v', 'd'], p: ['F', 'a', 'p'], w: ['WF', 's', 't'] }[mode]) $(`#${k}`).value = ''; run(); }
+  if (e.target.dataset.tab) { mode = e.target.dataset.tab; run(); }
+});
+run();
+</script>
