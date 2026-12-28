@@ -39,6 +39,7 @@ import { risoku } from '../assets/js/lib/risoku.js';
 import { kakyu } from '../assets/js/lib/kakyu.js';
 import { rourei as shienRourei } from '../assets/js/lib/shien.js';
 import { selfLimit, familyLimit, salaryMax } from '../assets/js/lib/tokuji.js';
+import { bunkatsu } from '../assets/js/lib/bunkatsu.js';
 import { tochu, fromMonthly } from '../assets/js/lib/tochu.js';
 import { kafu } from '../assets/js/lib/kafu.js';
 import { fukugyo } from '../assets/js/lib/fukugyo.js';
@@ -230,6 +231,7 @@ export const kurashiGenerators = {
   'scale-table': () => table(['縮尺', '図の1cm', '使われるもの'], [[50, '部屋の図面'], [100, '家の間取り図'], [500, '敷地の図'], [2500, '市街地の詳しい地図'], [10000, '街歩きの地図'], [25000, '登山などの地形図'], [50000, '広い範囲の地形図'], [200000, '県くらいの範囲の地図']].map(([s, use]) => { const cm = real(1, s); return [`1：${n(s)}`, cm >= 100000 ? `${cm / 100000}km` : `${cm / 100}m`, use]; })),
   'tokuji-oya': () => table(['扶養の人数', '受け取る親の年収', '同居の家族の年収'], [0, 1, 2, 3, 4, 5].map((p) => [`${p}人`, ...[selfLimit('tokuji', p), familyLimit(p)].map((l) => `約${n(Math.floor(salaryMax(l, 'tokuji') / 10000))}万円`)])),
   'tokuji-hon': () => table(['扶養の人数', '本人の所得', '家族の所得'], [0, 1, 2, 3, 4, 5].map((p) => [`${p}人`, `${n(selfLimit('tokusho', p))}円まで`, `${n(familyLimit(p))}円未満`])),
+  'bunkatsu-table': () => table(['相手の年収', ...[5, 10, 20, 30].map((y) => `${y}年`)], [300, 400, 500, 600, 700].map((p) => [`${p}万円`, ...[5, 10, 20, 30].map((y) => `${n(bunkatsu({ high: p * 10000, highYears: y }).monthly)}円`)])),
   'tochu-table': () => table(['月給', ...[3, 6, 9, 11].map((m) => `${m}か月`)], [20, 25, 30, 40, 50].map((p) => [`${p}万円`, ...[3, 6, 9, 11].map((m) => `${(Math.round(tochu(fromMonthly(p * 10000, m)).refund / 1000) / 10).toFixed(1)}万円`)])),
   'kafu-table': () => table(['納めた年数', '寡婦年金（1年）', '寡婦年金の5年分', '死亡一時金'], [3, 10, 15, 20, 25, 30, 35, 40].map((y) => { const r = kafu({ paid: y * 12, wifeMonths: 600 }); return [`${y}年`, r.year ? `${n(r.year)}円` : 'なし', r.total ? `約${Math.round(r.total / 10000)}万円` : 'なし', `${r.lump / 10000}万円`]; })),
   'fukugyo-table': () => table(['本業の年収', ...[20, 30, 50, 100].map((g) => `もうけ${g}万`)], [300, 400, 500, 600, 700, 800, 1000].map((p) => [`${n(p)}万円`, ...[20, 30, 50, 100].map((g) => `${(Math.round(fukugyo({ pay: p * 10000, sales: g * 10000 }).total / 1000) / 10).toFixed(1)}万円`)])),
