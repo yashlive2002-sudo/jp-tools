@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { guides } from '../guides.config.mjs';
-import { tools, picks } from '../site.config.mjs';
+import { tools, picks, months } from '../site.config.mjs';
 import { nenkinTax } from '../assets/js/lib/shotokuzei.js';
 import { jido, childSpan } from '../assets/js/lib/jido.js';
 import { SPEED } from '../assets/js/lib/bingo.js';
@@ -56,5 +56,13 @@ test('年金の税金のページ: 「いくらから」の2つの額は計算�
   const [, jumin, tax] = html.match(/住民税は年(\d+)万円、所得税は年(\d+)万円を超えると/).map((x) => Number(x) * 10000);
   for (const [man, key] of [[jumin, 'jumin'], [tax, 'tax']]) {
     assert.equal(nenkinTax({ income: man })[key], 0); assert.ok(nenkinTax({ income: man + 10000 })[key] > 0, key);
+  }
+});
+
+test('月ごとのおすすめは12か月分あり、どれも実際のツールで、同じ月に重ならない', () => {
+  assert.equal(months.length, 12);
+  for (const [i, list] of months.entries()) {
+    assert.equal(list.length, 5, `${i + 1}月`); assert.equal(new Set(list.map(([s]) => s)).size, 5, `${i + 1}月に重なり`);
+    for (const [slug, name] of list) { assert.ok(tools.some((t) => t.slug === slug), `${i + 1}月の ${slug} がない`); assert.ok(name && name.length <= 12, name); }
   }
 });

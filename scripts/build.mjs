@@ -2,7 +2,7 @@
 import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { site, categories, tools, related, keywords, noShare, picks } from '../site.config.mjs';
+import { site, categories, tools, related, keywords, noShare, picks, months } from '../site.config.mjs';
 import { guides } from '../guides.config.mjs';
 import { generators } from './generators.mjs';
 
@@ -105,6 +105,11 @@ const orgLd = { '@context': 'https://schema.org', '@type': 'WebSite', name: site
 
 // トップページ
 // 残りが2個以下なら、折りたたまずに全部出す。
+// 月ごとのおすすめ。JSが動かないときはビルドした月を出し、動くときは表示の前に見る人の月へ替える（あとから動いて画面がずれないように、すぐ下で実行する）。
+// <script> の中の日付は、作る側ではなく見る人の画面の時計なので、世界標準時のずれは関係しない。
+const nowMonth = new Date(Date.now() + 9 * 3600000).getUTCMonth();
+const seasonal = `<div id="season">${months.map((list, i) => `<div data-m="${i}"${i === nowMonth ? '' : ' hidden'}><h2>${i + 1}月に役立つ計算</h2><ul class="jump">${list.map(([slug, name]) => `<li><a href="${rel(`${slug}/`)}">${esc(name)}</a></li>`).join('')}</ul></div>`).join('')}</div>
+<script>(function(){var d=new Date,m=d.getMonth(),l=document.querySelectorAll('#season>div');for(var i=0;i<l.length;i++)l[i].hidden=i!==m})()</script>`;
 const SHOW = 8, rank = (t) => (picks.includes(t.slug) ? picks.indexOf(t.slug) : 999);
 const cards = categories.map((c) => {
   const list = tools.filter((t) => t.category === c.id).sort((a, b) => rank(a) - rank(b));
@@ -121,6 +126,7 @@ write('', layout({
 <div class="find"><input type="search" id="find" placeholder="${tools.length}個から探す（例: 手取り、育休、坪）" aria-label="ツールを探す" autocomplete="off"></div>
 <div id="recent" hidden><h2>最近使ったツール</h2><ul class="jump"></ul><p class="small">このブラウザにだけ保存しています。<button type="button" class="link">消す</button></p></div>
 <ul class="jump" id="cats">${categories.filter((c) => tools.some((t) => t.category === c.id)).map((c) => `<li><a href="#${c.id}">${esc(c.name)}</a></li>`).join('')}</ul>
+${seasonal}
 <div class="scenes"><h2>場面から探す</h2><ul class="jump">${guides.map((g) => `<li><a href="${rel(`guide/${g.slug}/`)}">${esc(g.short)}</a></li>`).join('')}</ul></div>
 <p id="near" role="status" hidden>ぴったり合うものがないので、近いものを出しています。</p>
 <p id="none" role="status" hidden>見つかりませんでした。「残業」「年金」のように、短い言葉でお試しください。</p>
