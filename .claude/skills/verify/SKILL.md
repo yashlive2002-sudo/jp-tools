@@ -13,7 +13,7 @@ description: jp-toolsの変更を検証するときに使う。テスト・ビ�
 npm test
 ```
 
-`node --test tests/*.test.mjs` が走る。計算ロジック（`assets/js/lib/*.js`、DOMに触らない純粋関数）のテストが `tests/` にある。新しいツールや計算の変更には、対応するテストを必ず足す。
+`node --test tests/*.test.mjs` が走る。計算ロジック（`assets/js/lib/*.js`、DOMに触らない純粋関数）のテストが `tests/` にある。新しいツールや計算の変更には、対応するテストを必ず足す。バグ修正では、まず再現ケースの回帰テスト（または smoke の scenario）を書き、修正前に失敗することを確認してから直す。残せない場合は理由をPR本文に書く。
 
 ## 2. ビルドとサイト検査
 
