@@ -142,13 +142,32 @@ function withShare(html, slug) {
   return `${html.slice(0, end)}<p class="share"><button type="button" class="link" id="share">この入力のリンクをコピー</button></p>${html.slice(end)}`;
 }
 
+// 表の中の「1,200円」「約3.5万円」なども、数字と単位の間で折り返さない。
+// 幅360pxの画面で横にはみ出しそうな表は、折り返すほうが読みやすいので、そのままにする。
+const UNIT_CELL = /^\s*約?[−+＋]?[\d,.]+(?:万?円|万|時間|人|日|年|歳|%|kg|km|cm|m)?\s*$/;
+const charWidth = (c) => (/[\d+−%a-z]/.test(c) ? 9 : /[,.\s]/.test(c) ? 4.5 : 14);
+const wordWidth = (t) => [...t.trim()].reduce((a, c) => a + charWidth(c), 0);
+const PHONE = 322, CELL_PADDING = 13;
+const keepCells = (html) => html.replace(/<table[\s\S]*?<\/table>/g, (table) => {
+  if (/colspan|rowspan/.test(table)) return table;
+  const cols = [];
+  for (const [, row] of table.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)) {
+    [...row.matchAll(/<t[dh][^>]*>([\s\S]*?)<\/t[dh]>/g)].forEach(([, cell], i) => {
+      const nowrap = /nowrap/.test(cell);
+      const w = Math.max(28, ...cell.split(/<[^>]+>/).map((t) => (nowrap || UNIT_CELL.test(t) ? wordWidth(t) : Math.max(0, ...(t.match(/[\d,.a-zA-Z]+/g) ?? []).map(wordWidth)))));
+      cols[i] = Math.max(cols[i] ?? 0, w);
+    });
+  }
+  if (cols.reduce((a, w) => a + w + CELL_PADDING, 0) > PHONE) return table;
+  return table.replace(/(>)([^<>]+)(?=<)/g, (m, a, t) => (UNIT_CELL.test(t) && /\d\D+$/.test(t.trim()) ? `${a}<span class="nw">${t}</span>` : m));
+});
 // 「円」「人」「%」などの短い単位だけが次の行に落ちないように、数字の欄と単位をまとめる
 const keepUnits = (html) => html.replace(/(<input type="number"[^>]*>)( ?[^\s<>（，]{1,6})(?=\s*<)/g, '<span class="nw">$1$2</span>');
 
 // ツールページ
 for (const t of tools) {
   const { body: source, scripts } = readPage(t.slug);
-  const raw = keepUnits(source);
+  const raw = keepCells(keepUnits(source));
   const body = noShare.includes(t.slug) ? raw : withShare(raw, t.slug);
   const cat = categories.find((c) => c.id === t.category);
   const picks = related[t.slug]?.map((slug) => tools.find((x) => x.slug === slug))
