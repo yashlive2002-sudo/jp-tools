@@ -38,6 +38,7 @@ import { RATES as TAX_RATES, incomeTax, nenkinTax } from '../assets/js/lib/shoto
 import { risoku } from '../assets/js/lib/risoku.js';
 import { kakyu } from '../assets/js/lib/kakyu.js';
 import { rourei as shienRourei } from '../assets/js/lib/shien.js';
+import { selfLimit, familyLimit, salaryMax } from '../assets/js/lib/tokuji.js';
 import { dattai, kokumin, unit } from '../assets/js/lib/dattai.js';
 import { priceFor, fromPrice, discountTimes } from '../assets/js/lib/rieki.js';
 import { password } from '../assets/js/lib/password.js';
@@ -224,6 +225,8 @@ export const kurashiGenerators = {
   'taiseki-table': () => shapeTable(3),
   'en-table': () => table(['半径', '直径', '面積', '3.14で計算'], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20, 25, 30, 50].map((r) => [`${r}cm`, `${r * 2}cm`, `${shape('circle', [r]).value.toLocaleString('ja-JP', { maximumFractionDigits: 2 })}㎠`, `${((r * r * 314) / 100).toLocaleString('ja-JP')}㎠`])),
   'scale-table': () => table(['縮尺', '図の1cm', '使われるもの'], [[50, '部屋の図面'], [100, '家の間取り図'], [500, '敷地の図'], [2500, '市街地の詳しい地図'], [10000, '街歩きの地図'], [25000, '登山などの地形図'], [50000, '広い範囲の地形図'], [200000, '県くらいの範囲の地図']].map(([s, use]) => { const cm = real(1, s); return [`1：${n(s)}`, cm >= 100000 ? `${cm / 100000}km` : `${cm / 100}m`, use]; })),
+  'tokuji-oya': () => table(['扶養の人数', '受け取る親の年収', '同居の家族の年収'], [0, 1, 2, 3, 4, 5].map((p) => [`${p}人`, ...[selfLimit('tokuji', p), familyLimit(p)].map((l) => `約${n(Math.floor(salaryMax(l, 'tokuji') / 10000))}万円`)])),
+  'tokuji-hon': () => table(['扶養の人数', '本人の所得', '家族の所得'], [0, 1, 2, 3, 4, 5].map((p) => [`${p}人`, `${n(selfLimit('tokusho', p))}円まで`, `${n(familyLimit(p))}円未満`])),
   'shien-table': () => table(['納めた年数', '残りは未納', '残りは全額免除'], [40, 35, 30, 25, 20, 15, 10].map((y) => { const f = (exempt) => `月${n(shienRourei({ born: '1958-05-10', paid: y * 12, exempt, pension: 0 }).monthly)}円`; return [`${y}年`, f(0), f(480 - y * 12)]; })),
   'shien-hosoku': () => table(['収入と所得の合計', '1か月の額'], [826500, 840000, 860000, 880000, 900000, 920000, 926500].map((pension) => [`${n(pension)}円`, `${n(shienRourei({ born: '1958-05-10', paid: 480, pension }).monthly)}円`])),
   'dattai-kosei': () => table(['入っていた月数', '月給20万円', '月給25万円', '月給30万円'], [6, 12, 18, 24, 30, 36, 42, 48, 54, 60].map((m) => [m === 60 ? '60か月以上' : `${m}〜${m + 5}か月`, ...[20, 25, 30].map((p) => `${n(dattai({ koseiMonths: m, pay: p * 10000 }).kosei)}円`)])),

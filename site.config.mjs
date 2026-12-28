@@ -185,6 +185,7 @@ export const keywords = {
   timer: 'ストップウォッチ カウントダウン 時計 アラーム ポモドーロ',
   kuji: 'くじ ルーレット ランダム 乱数 サイコロ あみだ 席替え グループ分け くじ引き じゃんけん 班分け 抽選 順番 確率 サイコロ2個',
   qr: '二次元コード バーコード wifi url',
+  tokuji: '特別児童扶養手当 特別障害者手当 障害児福祉手当 特児 障がい 発達障害 自閉症 知的障害 療育手帳 要介護4 要介護5 在宅介護 所得制限 1級 2級',
   shien: '年金生活者支援給付金 低所得 上乗せ 5620円 はがき 請求書 住民税非課税 老齢基礎年金 障害基礎年金 遺族基礎年金 緑の封筒 補足的老齢',
   dattai: '脱退一時金 外国人 帰国 厚生年金 国民年金 技能実習 特定技能 留学生 納税管理人 還付 出国 lump-sum withdrawal payment pension refund',
   kakyu: '年金 配偶者 年下 家族手当 振替加算',
@@ -223,12 +224,13 @@ export const keywords = {
 };
 
 // 入力をリンクにするボタンを出さないツール。名前やパスワードなど、他人に渡すと困る入力や長い文章が入るもの。
-export const noShare = ['shien', 'shisetsu', 'kazokukojo', 'gassan', 'kaigoservice', 'okuyami', 'heikinchingin', 'ketsuatsu', 'seikyusho', 'shutcho', 'gyoji', 'rosai', 'jifu', 'kaigohoken', 'jido', 'hikazei', 'ninshin', 'ryoshu', 'taisen', 'touban', 'bingo', 'sekigae', 'amida', 'password', 'qr', 'kuji', 'mojisu', 'romaji', 'seiri', 'sabun', 'speech', 'zenhan'];
+export const noShare = ['tokuji', 'shien', 'shisetsu', 'kazokukojo', 'gassan', 'kaigoservice', 'okuyami', 'heikinchingin', 'ketsuatsu', 'seikyusho', 'shutcho', 'gyoji', 'rosai', 'jifu', 'kaigohoken', 'jido', 'hikazei', 'ninshin', 'ryoshu', 'taisen', 'touban', 'bingo', 'sekigae', 'amida', 'password', 'qr', 'kuji', 'mojisu', 'romaji', 'seiri', 'sabun', 'speech', 'zenhan'];
 
 /** トップページで、分類ごとに先に見せるツール（8個まで表示し、残りは「ほか○個を表示」で開く）。 */
 export const picks = ['tedori', 'nenshu', 'zangyo', 'kabe', 'taishoku', 'jikyu', 'yukyu', 'shoyo', 'shohizei', 'furusato', 'juminzei', 'iryohi', 'shinkoku', 'shotokuzei', 'nencho', 'hokenryokojo', 'zasson', 'sozoku', 'kotei', 'nenkingaku', 'nenkintedori', 'nenkin', 'kaigohoken', 'jido', 'shitsugyo', 'ikuji', 'shobyo', 'kogaku', 'kokuho', 'sankyu', 'jifu', 'loan', 'kariire', 'tsubo', 'chintai', 'jutaku', 'kuriage', 'karikae', 'tsumitate', 'warikan', 'nenpi', 'denki', 'fire', 'kakei', 'tanka', 'risoku', 'age', 'wareki', 'days', 'jikan', 'eigyobi', 'yakudoshi', 'calendar', 'gakureki', 'rokuyo', 'percent', 'hayasa', 'tani', 'menseki', 'heikin', 'hiritsu', 'bunsu', 'ryori', 'kuji', 'sekigae', 'hensachi', 'drill', 'amida', 'taisen', 'calprint', 'bingo'];
 
 export const related = {
+  tokuji: ['shogai', 'jido', 'jifu', 'kazokukojo', 'kaigoservice', 'hikazei'],
   shien: ['hikazei', 'nenkintedori', 'nenkingaku', 'shogai', 'izoku', 'kokunen'],
   dattai: ['taishoku', 'nenkingaku', 'kokunen', 'shakaihoken', 'tedori'],
   jishin: ['hayasa', 'jikan', 'mitsudo', 'ohm'],
@@ -263,10 +265,10 @@ export const related = {
   shokuensui: ['renritsu', 'hiritsu', 'percent', 'kishaku', 'ohm', 'mitsudo'],
   niji: ['menseki', 'bunsu', 'yakusu', 'heikin', 'junretsu', 'renritsu', 'chokusen', 'sankaku', 'suretsu', 'heihoukon', 'hirei'],
   nenkintedori: ['nenkinzei', 'kaigohoken', 'kouki', 'kokuho', 'nenkingaku', 'kyuryobi', 'shien'],
-  jifu: ['kazokukojo', 'jido', 'hikazei', 'baito', 'juminzei'],
+  jifu: ['kazokukojo', 'jido', 'hikazei', 'baito', 'juminzei', 'tokuji'],
   kaigohoken: ['shisetsu', 'kaigoservice', 'kouki', 'nenkinzei', 'hikazei', 'kokuho', 'kaigo', 'nenkintedori'],
   kotei: ['loan', 'jutaku', 'fudosan', 'tsubo', 'kariire', 'kei', 'touki'],
-  jido: ['ikuji', 'tsumitate', 'gakureki', 'ninshin', 'kakei', 'jifu', 'gyoji'],
+  jido: ['ikuji', 'tsumitate', 'gakureki', 'ninshin', 'kakei', 'jifu', 'gyoji', 'tokuji'],
   hikazei: ['shisetsu', 'juminzei', 'kabe', 'kogaku', 'kokuho', 'nenkinzei', 'kaigohoken', 'jifu', 'shien'],
   kouki: ['gassan', 'kaigoservice', 'kokuho', 'madoguchi', 'nenkinzei', 'kogaku', 'nenkingaku', 'kaigohoken', 'nenkintedori'],
   shohinouzei: ['yoteinozei', 'jigyo', 'shohizei', 'seikyusho', 'gensen', 'shinkoku', 'entai'],
@@ -274,7 +276,7 @@ export const related = {
   heikinchingin: ['shitsugyo', 'rosai', 'kekkin', 'taishoku', 'shobyo', 'zangyo'],
   okuyami: ['hoyo', 'izoku', 'sozoku', 'manki', 'touki', 'days'],
   shisetsu: ['kaigoservice', 'gassan', 'hikazei', 'kaigohoken', 'madoguchi', 'nenkintedori'],
-  kaigoservice: ['shisetsu', 'gassan', 'kaigohoken', 'kaigo', 'kogaku', 'madoguchi', 'kouki', 'nenkintedori'],
+  kaigoservice: ['shisetsu', 'gassan', 'kaigohoken', 'kaigo', 'kogaku', 'madoguchi', 'kouki', 'nenkintedori', 'tokuji'],
   yoteinozei: ['jigyo', 'shohinouzei', 'entai', 'shinkoku', 'shotokuzei'],
   gassan: ['kogaku', 'shisetsu', 'kaigoservice', 'madoguchi', 'iryohi', 'kouki'],
   kekkin: ['heikinchingin', 'yukyu', 'tedori', 'zangyo', 'shobyo', 'jikyu', 'taishokubi'],
@@ -309,7 +311,7 @@ export const related = {
   kami: ['aspect', 'tani', 'hiritsu', 'menseki', 'calprint', 'yoshi'],
   hissan: ['drill', 'bunsu', 'yakusu', 'shinsu', 'renritsu'],
   drill: ['bunsu', 'timer', 'yakusu', 'kuji', 'calprint', 'jikanwari', 'yoshi', 'hissan'],
-  kaigo: ['kaigoservice', 'ikuji', 'shobyo', 'yukyu', 'kogaku', 'kaigohoken'],
+  kaigo: ['kaigoservice', 'ikuji', 'shobyo', 'yukyu', 'kogaku', 'kaigohoken', 'tokuji'],
   baito: ['heikinchingin', 'jikyu', 'jikan', 'zangyo', 'tedori', 'kabe', 'jifu', 'kyuryobi', 'kinrogakusei'],
   kabe: ['kazokukojo', 'jikyu', 'baito', 'nenshu', 'juminzei', 'tedori', 'nencho', 'kokuho', 'hikazei', 'kinrogakusei'],
   koyokeizoku: ['zaishoku', 'nenkin', 'tedori', 'shitsugyo', 'saishushoku'],
@@ -337,7 +339,7 @@ export const related = {
   manki: ['okuyami', 'shinkoku', 'gold', 'zoyo', 'sozoku', 'shotokuzei'],
   angoshisan: ['shinkoku', 'kabu', 'gold', 'shotokuzei', 'juminzei', 'entai'],
   gold: ['angoshisan', 'manki', 'shinkoku', 'kabu', 'fudosan', 'shotokuzei', 'nenshu'],
-  kazokukojo: ['nencho', 'kabe', 'jifu', 'juminzei', 'shinkoku', 'nenshu', 'kinrogakusei'],
+  kazokukojo: ['nencho', 'kabe', 'jifu', 'juminzei', 'shinkoku', 'nenshu', 'kinrogakusei', 'tokuji'],
   zasson: ['shinkoku', 'iryohi', 'shotokuzei', 'hokenryokojo', 'juminzei'],
   hokenryokojo: ['nencho', 'shinkoku', 'shotokuzei', 'juminzei', 'iryohi', 'nenshu'],
   shinkoku: ['angoshisan', 'yoteinozei', 'zasson', 'hokenryokojo', 'gold', 'iryohi', 'nencho', 'furusato', 'shotokuzei', 'jigyo', 'nenkinzei', 'entai'],
@@ -357,7 +359,7 @@ export const related = {
   jutaku: ['loan', 'kuriage', 'nenshu', 'furusato', 'nencho', 'kariire', 'kotei', 'karikae'],
   zaishoku: ['nenkingaku', 'nenkin', 'tedori', 'nenkinzei', 'kakyu', 'koyokeizoku'],
   izoku: ['okuyami', 'shogai', 'nenkingaku', 'sozoku', 'kokunen', 'nenkinzei', 'kakyu', 'hoyo', 'shien'],
-  shogai: ['shobyo', 'izoku', 'kokunen', 'nenkingaku', 'shien'],
+  shogai: ['shobyo', 'izoku', 'kokunen', 'nenkingaku', 'shien', 'tokuji'],
   gakureki: ['age', 'wareki', 'jikyu', 'kinzoku', 'hensachi', 'seiseki', 'jido', 'gyoji'],
   alcohol: ['undo', 'taisha', 'bmi', 'percent', 'suimin', 'ketsuatsu'],
   hayasa: ['jikan', 'undo', 'hosu', 'nenpi', 'timer', 'jisa', 'tsushin', 'jishin', 'hirei'],
@@ -1630,6 +1632,14 @@ export const tools = [
     h1: '年金の手取り計算（介護保険料・健康保険・税金を引いた額）',
     description: '65歳以上で年金だけの人の手取りを計算します。介護保険料、国民健康保険か後期高齢者医療の保険料、所得税、住民税を引いて、1か月と1年の額、1回の振込額がわかります。夫婦2人の計算と早見表つきです。',
     updated: '2026-12-26',
+  },
+  {
+    slug: 'tokuji',
+    category: 'benefit',
+    title: '特別児童扶養手当・特別障害者手当の計算',
+    h1: '特別児童扶養手当・特別障害者手当はいくら？所得制限の判定',
+    description: '特別児童扶養手当（1級は月58,450円、2級は月38,930円）、特別障害者手当、障害児福祉手当の額と、所得制限にかかるかを年収と扶養の人数から計算します。年収の早見表、要介護4・5の人が対象になる場合も説明します。',
+    updated: '2026-12-28',
   },
   {
     slug: 'jifu',
