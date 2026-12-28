@@ -87,6 +87,17 @@ const scenarios = {
   'romaji#text': async (pg) => { await pg.click('[data-tab="text"]'); await pg.check('#upper'); return 'TOUKYOUTO SHINJUKUKU'; },
   'romaji#err': async (pg) => { await pg.fill('#sei', '佐藤'); return '漢字は変換できません'; },
   tedori: async (pg) => { await pg.fill('#pay', '300000'); await pg.selectOption('#pref', '東京都'); await pg.selectOption('#year', '2026'); return '手取り 249,590円'; },
+  'tedori#unit': async (pg) => { // 「30」と入れたときだけ、直すボタンを出す。打つ途中では出さない
+    await pg.selectOption('#year', '2026');
+    await pg.fill('#pay', '30'); await pg.waitForTimeout(200); await pg.fill('#pay', '310000'); await pg.waitForTimeout(1100);
+    if (await pg.locator('.unit-slip').count()) throw new Error('打つ途中の数で注意が出ている');
+    await pg.fill('#pay', '30'); await pg.waitForSelector('.unit-slip');
+    if (!(await pg.textContent('#out')).includes('月給は円で入れてください')) throw new Error('手取りがマイナスのまま出ている');
+    await pg.click('.unit-slip button'); if (await pg.locator('.unit-slip').count()) throw new Error('注意が消えない');
+    return '額面 300,000円'; },
+  'sozoku#unit': async (pg) => { await pg.fill('#estate', '80000000'); await pg.waitForSelector('.unit-slip'); await pg.click('text=8,000万円に直す'); return '175万円'; },
+  'genka#small': async (pg) => { await pg.fill('#cost', '1'); return '2円以上の整数で'; },
+  'nenkinzei#empty': async (pg) => { await pg.fill('#income', ''); return '年金の額を入れてください'; },
   'tedori#40': async (pg) => { await pg.fill('#pay', '300000'); await pg.selectOption('#age', '40to64'); await pg.selectOption('#year', '2026'); await pg.fill('#jumin', '10000'); return '17,205円'; },
   // 健康保険組合：同じ4.5%でも、本人負担の率なら13,500円、全体の率なら6,750円。取り違えには注意が出る
   'tedori#kumiai': async (pg) => { await pg.selectOption('#hoken', 'kumiai'); await pg.selectOption('#year', '2026'); await pg.fill('#kRate', '4.5'); return '13,500円'; },

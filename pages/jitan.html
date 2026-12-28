@@ -64,6 +64,7 @@ function run() {
     const r = jitan({ basic: v('#basic'), fixed: v('#fixed'), from: v('#from'), to: v('#to') }), child = $('#child').checked, k = r.kyufu;
     const net = (pay) => calcTedori({ pay, pref: $('#pref').value, age: $('#age').value, year: 2027 }).tedori;
     const a = net(r.before), b = net(r.now), add = child ? k.pay : 0;
+    if (b < 0) throw new Error('引かれる額のほうが多くなります。給料は円で入れてください（28万円なら 280000）');
     out.innerHTML = `<span class="big">手取り 約${yen(b + add)}</span><br>${add ? `給料の手取り ${yen(b)} ＋ 給付金 ${yen(add)}。` : ''}時短の前より 約${yen(a - b - add)} 少なくなります。${child && !k.pay ? `<br><span class="small">給付金は出ません：${k.reason}。</span>` : ''}
       <table style="margin-top:8px"><thead><tr><th></th><th>時短前</th><th>時短後</th></tr></thead><tbody><tr><th>給料（額面）</th><td>${yen(r.before)}</td><td>${yen(r.now)}</td></tr><tr><th>給料の手取り</th><td>${yen(a)}</td><td>${yen(b)}</td></tr>${child ? `<tr><th>給付金</th><td>−</td><td>${yen(k.pay)}${k.rate && k.rate < 1000 ? `（${(k.rate / 100).toFixed(2)}%）` : ''}</td></tr>` : ''}<tr><th>合計</th><td>${yen(a)}</td><td>${yen(b + add)}</td></tr></tbody></table>`;
   } catch (e) { showError(out, e.message); }

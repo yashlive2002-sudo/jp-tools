@@ -2,6 +2,7 @@
 // 出典（2026年12月に原文を確認）：協会けんぽ「令和8年度保険料額表」（47支部の全等級と突き合わせ）、
 // 日本年金機構「定時決定（算定基礎届）」「随時改定（月額変更届）」、厚生労働省「令和8年度 雇用保険料率のご案内」。
 import { KENPO_RATES_R8, KAIGO_RATE, SHIENKIN_RATE, KOSEI_NENKIN_RATE, STEPS, kenpoGrade, nenkinGrade } from './tedori.js';
+import { yenText } from './suji.js';
 
 /** 子ども・子育て拠出金率（会社だけが払う。0.01%単位）。 */
 export const KYOSHUTSU_RATE = 36;
@@ -19,7 +20,7 @@ function split(key, base, self, company) {
   return { key, base, rate: self + company, exact: all / 10000, all: Math.floor(all / 10000), self: mine, company: Math.floor(all / 10000) - mine };
 }
 const half = (key, base, rate) => split(key, base, rate / 2, rate / 2);
-function check(v, name, max = 1e8) { if (!Number.isFinite(v) || v < 0 || v > max) throw new Error(`${name}は0円〜${(max / 10000).toLocaleString('ja-JP')}万円で入れてください`); }
+function check(v, name, max = 1e8) { if (!Number.isFinite(v) || v < 0 || v > max) throw new Error(`${name}は0円〜${yenText(max)}で入れてください`); }
 function rows({ kenpo, nenkin, wage, pref, age, koyo }) {
   const rate = KENPO_RATES_R8[pref]; if (!rate) throw new Error('都道府県を選んでください');
   if (!AGES[age]) throw new Error('年齢を選んでください'); if (!KOYO[koyo]) throw new Error('仕事の種類を選んでください');

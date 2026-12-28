@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { readNumber, readMonth } from '../assets/js/lib/suji.js';
+import { readNumber, readMonth, unitSlip, yenText } from '../assets/js/lib/suji.js';
 
 test('貼り付けた文字を数にする', () => {
   for (const [s, v] of [['1234', 1234], ['1,234', 1234], ['１２，３４５円', 12345], ['¥1,234', 1234], ['￥1,234-', 1234], ['¥30,000ー', 30000], ['5万', 50000], ['５万円', 50000], ['1.5万円', 15000], ['3万5千円', 35000],
@@ -18,4 +18,14 @@ test('年月を読む', () => {
 });
 test('古い iPhone（iOS 16.3 まで）で動かなくなる「後読み」を使わない', () => {
   for (const dir of ['assets/js', 'assets/js/lib', 'pages']) for (const f of readdirSync(new URL(`../${dir}/`, import.meta.url)).filter((n) => /\.(js|html)$/.test(n))) assert.doesNotMatch(readFileSync(new URL(`../${dir}/${f}`, import.meta.url), 'utf8'), /\(\?<[=!]/, `${dir}/${f}`);
+});
+test('円と万円の入れまちがいらしい数を見つけて、直した数を返す', () => {
+  assert.deepEqual(unitSlip({ value: 5000000, unit: '万円', usual: 500 }), { now: '500億円', fix: 500, to: '500万円' });
+  assert.deepEqual(unitSlip({ value: 30, unit: '円', usual: 300000 }), { now: '30円', fix: 300000, to: '30万円' });
+  assert.deepEqual(unitSlip({ value: 25.5, unit: '円', usual: 250000 }), { now: '26円', fix: 255000, to: '25万5,000円' });
+  // ふつうの数、少ない額がありえる欄、ほかの単位では知らせない
+  for (const o of [{ value: 99999, unit: '万円', usual: 500 }, { value: 1000, unit: '円', usual: 300000 }, { value: 500, unit: '円', usual: 100000 }, { value: 0, unit: '円', usual: 300000 }, { value: 5000000, unit: '', usual: 5 }, { value: NaN, unit: '円', usual: 300000 }]) assert.equal(unitSlip(o), null, JSON.stringify(o));
+});
+test('円の額を億・万で書く', () => {
+  for (const [n, t] of [[0, '0円'], [30, '30円'], [100000000, '1億円'], [123456789, '1億2,345万6,789円'], [300000, '30万円']]) assert.equal(yenText(n), t);
 });

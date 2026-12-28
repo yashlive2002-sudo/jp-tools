@@ -75,3 +75,8 @@ test('年金：満額・報酬比例・免除・上限・10年', () => {
   assert.equal(pension({ paidYears: 9.9 }).eligible, false); assert.equal(pension({ paidYears: 5, exemptYears: 5 }).eligible, true);
   assert.throws(() => pension({ paidYears: 30, exemptYears: 20 }), /40年/);
 });
+test("減価償却：1円の資産は計算できないので、わかる言葉で断る", async () => {
+  const { schedule } = await import("../assets/js/lib/genka.js");
+  assert.throws(() => schedule({ cost: 1, life: 4, year: 2026, month: 12 }), /2円以上/);
+  assert.equal(schedule({ cost: 2, life: 4, year: 2026, month: 12 })[0].expense, 1);
+});

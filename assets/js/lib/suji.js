@@ -32,3 +32,20 @@ export function readMonth(text) {
   const m = /^(\d{4})(?:年|[-/.])(\d{1,2})月?$/.exec(String(text).normalize('NFKC').replace(/\s/g, ''));
   return m && Number(m[2]) >= 1 && Number(m[2]) <= 12 ? `${m[1]}-${m[2].padStart(2, '0')}` : null;
 }
+
+/** 円の額を「3億5,000万円」「30円」のように書く。 */
+export function yenText(n) {
+  const v = Math.round(n), oku = Math.floor(v / 1e8), man = Math.floor((v % 1e8) / 1e4), rest = v % 1e4, y = (x) => x.toLocaleString('ja-JP');
+  return `${oku ? `${y(oku)}億` : ''}${man ? `${y(man)}万` : ''}${rest || !v ? y(rest) : ''}円`;
+}
+/**
+ * 円と万円の入れまちがいらしい数か。unit は欄の単位（'円' か '万円'）、usual は欄に最初から入っている数。
+ * まちがいらしければ、今の額 now と、直した数 fix・その額 to を返す。
+ * 万円の欄に10万（＝10億円）以上、ふつう20万円以上の円の欄に1,000円未満を入れたときだけ知らせる。
+ */
+export function unitSlip({ value, unit, usual = 0 }) {
+  if (!Number.isFinite(value) || value <= 0) return null;
+  if (unit === '万円' && value >= 1e5) return { now: yenText(value * 1e4), fix: value / 1e4, to: yenText(value) };
+  if (unit === '円' && usual >= 2e5 && value < 1000) return { now: yenText(value), fix: value * 1e4, to: yenText(value * 1e4) };
+  return null;
+}

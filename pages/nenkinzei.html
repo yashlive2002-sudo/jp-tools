@@ -63,6 +63,7 @@ const man = (s) => ($(s).value.trim() === '' ? 0 : Math.round(num($(s).value) * 
 const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
 function run() {
   try {
+    if (!man('#income') && !man('#salary') && !man('#other')) throw new Error('年金の額を入れてください');
     const shakai = man('#shakai'), r = nenkinTax({ income: man('#income'), senior: $('#senior').value === '1', shakai, spouse: $('#spouse').value === 'old' ? 'old' : $('#spouse').value === '1', salary: man('#salary'), other: man('#other') });
     out.innerHTML = `<span class="big">${r.tax + r.jumin ? `税金 約${yen(r.tax + r.jumin)}` : '税金はかかりません'}</span><div>1か月あたりの手取り 約${yen(r.net / 12)}</div>
       <div class="table-wrap" style="margin-top:8px"><table><tbody>${row('年金の所得', yen(r.nenkin))}${r.kyuyo ? row('給料の所得', yen(r.kyuyo)) : ''}${row('所得税', yen(r.tax))}${row('住民税（目安）', yen(r.jumin))}${row('社会保険料', yen(shakai))}${row('1年の手取り', yen(r.net))}</tbody></table></div>`;

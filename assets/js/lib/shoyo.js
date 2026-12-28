@@ -6,6 +6,7 @@
 // - 保険料率は tedori.js（令和8年度）
 import { calcTedori, gensenTax, KENPO_RATES_R8 } from './tedori.js';
 import { bonusPremium, KENPO_BONUS_CAP } from './nenshu.js';
+import { yenText } from './suji.js';
 
 /** 算出率（0.001%単位の整数）。先頭の0%と、各列の下限に対応する20段階。 */
 export const SHOYO_RATES = [0, 2042, 4084, 6126, 8168, 10210, 12252, 14294, 16336, 18378, 20420, 22462, 24504, 26546, 28588, 30630, 32672, 35735, 38798, 41861, 45945];
@@ -59,7 +60,7 @@ export function shoyoTax({ after, prevAfter, dependents = 0, year, over6 = false
   return { method: 'table', rate, months: n, tax: Math.floor((after * rate) / 100000) };
 }
 
-const money = (v, name, max) => { if (!Number.isFinite(v) || v < 0 || v > max) throw new Error(`${name}は0円〜${max / 10000}万円で入れてください`); };
+const money = (v, name, max) => { if (!Number.isFinite(v) || v < 0 || v > max) throw new Error(`${name}は0円〜${yenText(max)}で入れてください`); };
 
 /**
  * @param {number} p.bonus 賞与の額面

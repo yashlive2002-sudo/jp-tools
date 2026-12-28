@@ -44,7 +44,7 @@ export function usedLife(life, usedMonths) {
  * @param {number} p.business 事業で使う割合（%）
  */
 export function schedule({ cost, life, year, month, method = 'straight', business = 100 }) {
-  if (!Number.isInteger(cost) || cost < 1 || cost > 1e11) throw new Error('買った金額を1円以上の整数で入れてください');
+  if (!Number.isInteger(cost) || cost < 2 || cost > 1e11) throw new Error('買った金額を2円以上の整数で入れてください');
   if (!Number.isInteger(life) || life < 2 || life > 50) throw new Error('耐用年数は2〜50年の整数で入れてください');
   if (!Number.isInteger(year) || !Number.isInteger(month) || month < 1 || month > 12 || year > 2100 || year * 12 + month < 2012 * 12 + 4) throw new Error('使い始めた月は2012年4月以後で入れてください');
   if (!Number.isFinite(business) || business <= 0 || business > 100) throw new Error('事業で使う割合は0より大きく100%以下で入れてください');

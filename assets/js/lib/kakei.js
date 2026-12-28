@@ -10,7 +10,7 @@ export function kakei({ income, costs, bonus = 0, goal = 20, saved = 0 }) {
   if (!ok(bonus) || !ok(saved)) throw new Error('ボーナスからの貯金と今の貯金は0円以上で入れてください');
   if (!(goal >= 0 && goal <= 100)) throw new Error('目標は0〜100%で入れてください');
   const spend = Object.values(costs).reduce((a, x) => a + x, 0), rest = income - spend;
-  const target = Math.ceil((income * goal) / 100 - 1e-9);
+  const target = Math.ceil((income * goal) / 100 - 1e-9) || 0; // -0 を 0 にする
   const list = Object.entries(costs).map(([key, x]) => ({ key, yen: x, share: (x / income) * 100 })).sort((a, b) => b.yen - a.yen);
   const year = rest * 12 + bonus, fund = spend * 6;
   return {
