@@ -471,7 +471,15 @@ const hinodeGantan = () => `<div class="table-wrap text"><table><thead><tr><th>�
 const HINODE_CITIES = ['札幌', '東京', '大阪', '那覇'];
 const hinodeTsuki = () => `<div class="table-wrap"><table><thead><tr><th>2027年</th>${HINODE_CITIES.map((c) => `<th>${c}</th>`).join('')}</tr></thead><tbody>${Array.from({ length: 12 }, (_, m) => `<tr><th>${m + 1}月1日</th>${HINODE_CITIES.map((c) => { const [, , lat, lon] = PLACES.find((v) => v[1] === c), x = sunTimes(Date.UTC(2027, m, 1), lat, lon); return `<td>${hm(x.rise)}<br>${hm(x.set)}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>`;
 
+/** 春分・夏至・秋分・冬至（2027年）の昼の長さと南中の高さ。 */
+const hinodeKisetsu = () => {
+  const cities = ['札幌', '東京', '那覇'];
+  const days = sekkiList(2027).filter((s) => ['春分', '夏至', '秋分', '冬至'].includes(s.name));
+  return `<div class="table-wrap"><table><thead><tr><th>2027年</th>${cities.map((c) => `<th>${c}</th>`).join('')}</tr></thead><tbody>${days.map((d) => `<tr><th>${d.name}<br><span class="small">${new Date(d.at).getUTCMonth() + 1}/${new Date(d.at).getUTCDate()}</span></th>${cities.map((c) => { const [, , lat, lon] = PLACES.find((v) => v[1] === c), x = sunTimes(d.at, lat, lon), m = minutes(x.rise, x.set); return `<td>${Math.floor(m / 60)}時間${m % 60}分<br><span class="small">${x.noonAlt.toFixed(1)}度</span></td>`; }).join('')}</tr>`).join('')}</tbody></table></div>`;
+};
+
 export const generators = {
+  'hinode-kisetsu': hinodeKisetsu,
   'hinode-gantan': hinodeGantan,
   'hinode-tsuki': hinodeTsuki,
   'sekki-table': sekkiTable,
