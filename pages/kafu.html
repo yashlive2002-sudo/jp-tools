@@ -1,0 +1,92 @@
+<section class="tool" id="tool">
+  <div class="row"><label>亡くなった人と受け取る人 <select id="who"><option value="wife">夫が亡くなり、妻が受け取る</option><option value="other">それ以外（夫・子・父母などが受け取る）</option></select></label></div>
+  <div class="row"><span>亡くなった人が、自営業などで国民年金を納めた期間</span><br><label><input type="number" id="py" inputmode="numeric" value="25" min="0" max="40" aria-label="納めた期間の年数" style="width:5em"> 年</label> <label><input type="number" id="pm" inputmode="numeric" value="0" min="0" max="11" aria-label="納めた期間の月数" style="width:5em"> か月</label></div>
+  <div id="wifeRows">
+    <div class="row"><span>夫が亡くなったときの妻の年齢</span><br><label><input type="number" id="wy" inputmode="numeric" value="58" min="15" max="110" aria-label="妻の年齢" style="width:5em"> 歳</label> <label><input type="number" id="wm" inputmode="numeric" value="0" min="0" max="11" aria-label="妻の年齢の月数" style="width:5em"> か月</label></div>
+    <div class="row"><label><input type="checkbox" id="married" checked> 結婚して10年以上続いていた（事実婚を含む）</label></div>
+  </div>
+  <div class="row"><label><input type="checkbox" id="kiso"> 遺族基礎年金を受け取れる人がいる（高校生までの子がいるなど）</label></div>
+  <details><summary>免除・猶予の期間や付加保険料を入れる</summary>
+    <div class="row"><label>全額免除 <input type="number" id="full" inputmode="numeric" value="0" min="0" max="480" style="width:5em"> か月</label></div>
+    <div class="row"><label>4分の3免除 <input type="number" id="q3" inputmode="numeric" value="0" min="0" max="480" style="width:5em"> か月</label></div>
+    <div class="row"><label>半額免除 <input type="number" id="half" inputmode="numeric" value="0" min="0" max="480" style="width:5em"> か月</label></div>
+    <div class="row"><label>4分の1免除 <input type="number" id="q1" inputmode="numeric" value="0" min="0" max="480" style="width:5em"> か月</label></div>
+    <div class="row"><label>学生納付特例・納付猶予 <input type="number" id="yuyo" inputmode="numeric" value="0" min="0" max="480" style="width:5em"> か月</label></div>
+    <div class="row"><label><input type="checkbox" id="fuka"> 付加保険料（月400円）を3年以上納めた</label></div>
+  </details>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>自営業などで国民年金を納めていた人が、年金を受け取る前に亡くなったときのお金です。両方の条件に合う妻は、<strong>どちらか一方を選びます</strong>。60歳から65歳まで5年分受け取れるなら、総額は寡婦（かふ）年金のほうが多くなります。夫が25年納めていた場合、寡婦年金は5年で約199万円、死亡一時金は22万円です。</p>
+
+<h2>寡婦年金と死亡一時金の早見表（2026年度）</h2>
+<!--gen:kafu-table-->
+<p class="small">免除の期間がない場合。寡婦年金の5年分は、妻が60歳になる前に夫が亡くなったときの総額です。死亡一時金は、付加保険料を3年以上納めていると8,500円増えます。</p>
+
+<h2>2つのちがい</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th></th><th>寡婦年金</th><th>死亡一時金</th></tr></thead>
+  <tbody>
+    <tr><th>受け取れる人</th><td>妻だけ</td><td>生計が同じだった配偶者、子、父母、孫、祖父母、兄弟姉妹のうち、順番が先の人</td></tr>
+    <tr><th>必要な期間</th><td>納付と免除を合わせて10年以上</td><td>納付が3年以上</td></tr>
+    <tr><th>受け取り方</th><td>60歳から65歳まで、毎年</td><td>1回だけ</td></tr>
+    <tr><th>請求の期限</th><td>5年</td><td>亡くなった日の翌日から<strong>2年</strong></td></tr>
+  </tbody>
+</table></div>
+<p>どちらも、<strong>会社員や、会社員に扶養されていた期間は数えません</strong>。亡くなった人が老齢基礎年金か障害基礎年金を受け取ったことがあると、対象になりません。</p>
+
+<h2>死亡一時金を選んだほうがよいとき</h2>
+<ul>
+  <li><strong>妻がまもなく65歳になる</strong>：寡婦年金を受け取れる月数が少ないと、死亡一時金のほうが多くなります。上の計算で確かめられます</li>
+  <li><strong>妻がほかの年金を受け取る</strong>：遺族厚生年金や自分の年金がある人は、寡婦年金とどちらか一方を選びます。ほかの年金のほうが多いなら、寡婦年金を選んでも受け取れません</li>
+</ul>
+<p>妻が老齢基礎年金を早めに受け取っている（繰上げ受給）と、寡婦年金は受け取れません。60歳からの受け取り方を決める前に、年金事務所で確かめてください。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>妻が亡くなったとき、夫は受け取れますか？</dt>
+  <dd>寡婦年金は妻だけの制度なので、夫は受け取れません。妻が自営業などで3年以上納めていれば、夫は死亡一時金を受け取れることがあります。</dd>
+  <dt>妻が60歳になる前に夫が亡くなったら、いつから受け取れますか？</dt>
+  <dd>60歳になった月の翌月分からです。死亡一時金の期限は2年なので、どちらにするかは早めに決めてください。</dd>
+  <dt>子どもがいる場合は？</dt>
+  <dd>高校を卒業する年度までの子がいて、遺族基礎年金を受け取れるときは、死亡一時金は出ません。額は<a href="{{base}}izoku/">遺族年金の計算</a>で確かめられます。</dd>
+  <dt>税金はかかりますか？</dt>
+  <dd>国民年金法による遺族への年金には、原則として所得税も相続税もかかりません。</dd>
+  <dt>どこで手続きしますか？</dt>
+  <dd>住んでいる市区町村の役所です。年金事務所や街角の年金相談センターでもできます。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>日本年金機構 <a href="https://www.nenkin.go.jp/service/jukyu/seido/sonota-kyufu/1go-dokuji/20140422-02.html" rel="noopener">寡婦年金</a>、<a href="https://www.nenkin.go.jp/service/jukyu/seido/sonota-kyufu/1go-dokuji/20140422-01.html" rel="noopener">死亡一時金</a>、<a href="https://www.nenkin.go.jp/service/pamphlet/kyufu.files/LK03-3.pdf" rel="noopener">遺族年金ガイド 令和8年度版（PDF）</a>、<a href="https://www.nenkin.go.jp/service/jukyu/seido/kyotsu/shikyu/20140421-01.html" rel="noopener">年金の時効</a>、<a href="https://www.nenkin.go.jp/service/jukyu/seido/roureinenkin/jukyu-yoken/20150401-02.html" rel="noopener">老齢基礎年金の年金額</a></li>
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1605.htm" rel="noopener">No.1605 遺族の方に支給される公的年金等</a></li>
+</ul>
+<p class="small">2026年（令和8年）12月確認。2026年度の年金額（満額847,300円）がずっと続くとした目安です。2009年3月までの免除の期間は、計算より少なくなります。妻が夫に生計を支えられていたことも条件です（原則、妻の年収が850万円未満）。</p>
+
+<script type="module">
+import { kafu } from '{{base}}assets/js/lib/kafu.js';
+import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out'), root = $('#tool');
+const v = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
+const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
+const WHY = { period: '納付と免除の期間が合わせて10年に足りないため、寡婦年金は受け取れません。', married: '結婚の期間が10年に足りないため、寡婦年金は受け取れません。', age: '妻が65歳以上のため、寡婦年金は受け取れません。', zero: '学生納付特例・納付猶予の期間だけでは、寡婦年金の額が0円になります。', other: '寡婦年金は、夫を亡くした妻だけが対象です。' };
+const len = (m) => (m >= 12 ? `${Math.floor(m / 12)}年` : '') + (m % 12 ? `${m % 12}か月` : '');
+function run() {
+  const wife = $('#who').value === 'wife';
+  $('#wifeRows').hidden = !wife;
+  try {
+    for (const s of ['#pm', '#wm']) if (v(s) > 11) throw new Error('「か月」は0〜11で入れてください');
+    const r = kafu({ paid: v('#py') * 12 + v('#pm'), full: v('#full'), q3: v('#q3'), half: v('#half'), q1: v('#q1'), yuyo: v('#yuyo'), fuka: $('#fuka').checked, wife, married10: $('#married').checked, wifeMonths: v('#wy') * 12 + v('#wm'), kiso: $('#kiso').checked });
+    const head = r.better === 'none' ? '受け取れるお金はありません' : r.better === 'nenkin' ? `寡婦年金 総額 約${yen(r.total)}` : `死亡一時金 ${yen(r.lump)}`;
+    const notes = [];
+    if (r.total && r.lump) notes.push(r.better === 'nenkin' ? `寡婦年金のほうが約${yen(r.total - r.lump)}多くなります。${r.even}か月分を受け取ると、死亡一時金を超えます。` : `死亡一時金のほうが約${yen(r.lump - r.total)}多くなります。`);
+    if (r.why) notes.push(WHY[r.why]);
+    if (r.wait) notes.push(`寡婦年金が始まるのは、妻が60歳になった月の翌月分からです（${len(r.wait)}後）。`);
+    if (!r.lump) notes.push($('#kiso').checked ? '遺族基礎年金を受け取れる人がいるため、死亡一時金は出ません。' : '納めた期間が3年に足りないため、死亡一時金は受け取れません。');
+    out.innerHTML = `<span class="big">${head}</span><div class="table-wrap" style="margin-top:8px"><table><tbody>${row('寡婦年金', r.total ? `年 約${yen(r.year)}<br>（月 約${yen(r.monthly)}）を${len(r.months)}` : 'なし')}${row('死亡一時金', r.lump ? `${yen(r.lump)}（1回）` : 'なし')}</tbody></table></div><div class="small">${notes.join('<br>')}</div>`;
+  } catch (e) { showError(out, e.message); }
+}
+root.addEventListener('input', run);
+root.addEventListener('change', run);
+run();
+</script>
