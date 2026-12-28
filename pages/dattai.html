@@ -1,0 +1,82 @@
+<section class="tool" id="tool">
+  <div class="row"><label>厚生年金に入っていた月数 <input type="number" id="koseiMonths" inputmode="numeric" value="36" min="0" max="600" style="width:6em"> か月</label></div>
+  <div class="row"><label>平均の月給（額面） <input type="number" id="pay" inputmode="numeric" value="250000" min="0" step="1000"> 円</label></div>
+  <div class="row"><label>1年のボーナスの合計 <input type="number" id="bonus" inputmode="numeric" value="0" min="0" step="10000"> 円</label></div>
+  <div class="row"><label>国民年金を納めた月数 <input type="number" id="kokuMonths" inputmode="numeric" value="0" min="0" max="600" style="width:6em"> か月</label></div>
+  <div class="row"><label>国民年金を最後に納めた月 <select id="year"><option value="2026">2026年4月〜2027年3月</option><option value="2025">2025年4月〜2026年3月</option><option value="2024">2024年4月〜2025年3月</option><option value="2023">2023年4月〜2024年3月</option><option value="2022">2022年4月〜2023年3月</option><option value="2021">2021年4月〜2022年3月</option></select></label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>脱退一時金は、<strong>日本の年金に6か月以上入っていた外国籍の人が、日本を出たあとに受け取れるお金</strong>です。会社で3年働き、平均の月給が25万円・ボーナスなしなら<strong>825,000円</strong>です。20.42%の税金が引かれて656,535円が振り込まれ、引かれた168,465円は、税務署に申告すると全額戻る計算です。</p>
+<p>請求できるのは、<strong>日本に住所がなくなった日から2年以内</strong>です。日本国籍の人は受け取れません。</p>
+
+<h2>厚生年金の早見表（会社で働いた人）</h2>
+<!--gen:dattai-kosei-->
+<p class="small">税金を引く前の額。ボーナスがある人は、1年分を12で割って月給に足した額で見てください。</p>
+
+<h2>国民年金の早見表</h2>
+<!--gen:dattai-koku-->
+<p class="small">国民年金の分には税金がかかりません。未納の月は数えません。</p>
+<p>どちらも<strong>6か月ごと</strong>に額が上がり、<strong>60か月（5年）で頭打ち</strong>です。35か月と36か月では1段階違うので、帰国の日を選べる人は月数を確かめてください。</p>
+
+<h2>引かれた税金を取り戻す方法</h2>
+<ol>
+  <li><strong>帰国する前</strong>に、日本に住んでいる人を「納税管理人」に決めて、税務署に届出書を出します（出さずに帰国したときは、申告書と一緒に出します）</li>
+  <li>お金と一緒に届く「脱退一時金支給決定通知書」の原本を、納税管理人に送ります</li>
+  <li>納税管理人が、最後に住んでいた場所の税務署に「退職所得の選択課税」の申告をします</li>
+</ol>
+<p>退職所得の控除は、働いた年数×40万円（最低80万円）です。厚生年金の脱退一時金がこの額以下なら、引かれた税金は全額戻る計算です。ほかに退職金を受け取った人は、合わせて計算します。</p>
+
+<h2>請求する前に確かめること</h2>
+<ul>
+  <li>受け取ると、<strong>それまでの日本の年金の期間がすべてなくなります</strong>。合わせて10年以上あると将来の年金を受け取れるので、脱退一時金は請求できません</li>
+  <li>母国が日本と<strong>年金の期間を通算する協定</strong>を結んでいる場合は、受け取らずに残すと、両方の国で年金になることがあります</li>
+  <li>市区町村に<strong>転出届</strong>を出してから出国します。再入国許可で出国する人も、転出届を出していれば今は請求できます</li>
+  <li>障害年金などを受ける権利があったことがある人は、請求できません</li>
+</ul>
+
+<h2>これから変わること</h2>
+<p>2025年に成立した年金の改正で、上限が<strong>5年から8年に上がります</strong>。一方で、再入国許可を受けて出国した人は、許可の期間が終わるまで受け取れなくなります。始まる日は、法律の公布から4年以内に決まります（2026年12月の時点では、まだ今のしくみです）。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>日本にいる間に請求できますか？</dt>
+  <dd>転出届を出したうえで、転出（予定）日以降に請求書が日本年金機構に届くように送れば、出国前に送れます。</dd>
+  <dt>請求に必要なものは？</dt>
+  <dd>脱退一時金請求書、パスポートの写し、銀行の口座がわかる書類、基礎年金番号がわかる書類です。請求書は14の外国語のものがあり、日本年金機構のページから取れます。</dd>
+  <dt>会社と国民年金の両方に入っていました。</dt>
+  <dd>それぞれ6か月以上あれば、両方の額を足して受け取れます。どちらかが6か月未満なら、その分は出ません。</dd>
+  <dt>日本に戻って、また働く予定です。</dt>
+  <dd>受け取った期間は消えて、次は0か月から数え直しです。長く日本で働く予定なら、10年に届くかどうかを先に考えてください。</dd>
+</dl>
+
+<h2>In English</h2>
+<p lang="en">This tool estimates Japan's Lump-sum Withdrawal Payment for people who are not Japanese nationals. Enter, from the top: months in Employees' Pension, average monthly pay, total bonus per year, months paid in National Pension, and when you last paid it. You need 6 months or more, and must claim within 2 years after you no longer have an address in Japan. 20.42% tax is withheld from the Employees' Pension part, and you may get it back by filing a tax return in Japan.</p>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>日本年金機構 <a href="https://www.nenkin.go.jp/service/jukyu/seido/sonota-kyufu/dattai-ichiji/20150406.html" rel="noopener">脱退一時金の制度</a>、<a href="https://www.nenkin.go.jp/service/jukyu/seido/sonota-kyufu/dattai-ichiji/20210401_01.html" rel="noopener">国民年金の脱退一時金額</a>、<a href="https://www.nenkin.go.jp/shinsei/jukyu/sonota-kyufu/20150406.html" rel="noopener">脱退一時金請求書（14の外国語）</a></li>
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/shinkoku/kisairei/pdf/taisyokusentaku.pdf" rel="noopener">退職所得の選択課税の記載例</a></li>
+  <li>厚生労働省 <a href="https://www.mhlw.go.jp/content/12500000/001537487.pdf" rel="noopener">年金制度改正法の主な改正内容</a></li>
+</ul>
+<p class="small">2026年（令和8年）12月確認。最後に保険料を納めた月が2021年4月以降の人の目安です。実際は「標準報酬月額」という区切った額の平均で計算するため、少しずれます。月給は65万円、ボーナスは1回150万円（年2回とみなす）を上限にしています。国民年金の一部免除の月は、納めた割合の分だけ数えます。</p>
+
+<script type="module">
+import { dattai } from '{{base}}assets/js/lib/dattai.js';
+import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out'), root = $('#tool');
+const v = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
+const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
+function run() {
+  try {
+    const r = dattai({ koseiMonths: v('#koseiMonths'), pay: v('#pay'), bonus: v('#bonus'), kokuMonths: v('#kokuMonths'), year: Number($('#year').value) });
+    if (!r.ok) { out.innerHTML = `<span class="big">受け取れません</span><div class="small">${r.reason}。</div>`; return; }
+    out.innerHTML = `<span class="big">約${yen(r.total)}</span>${r.tax ? `<div>振り込まれる額 約${yen(r.net)}（税金 ${yen(r.tax)}を引いた額）</div><div>申告すると戻る税金 約${yen(r.refund)}</div>` : '<div>税金はかからず、全額が振り込まれます</div>'}
+      <div class="table-wrap" style="margin-top:8px"><table><tbody>${r.kosei ? row('厚生年金の分', yen(r.kosei)) + row('計算', `平均 ${yen(r.average)} × ${r.rate.toFixed(1)}`) : ''}${r.koku ? row('国民年金の分', yen(r.koku)) : ''}${row('年金の期間の合計', `${r.all}か月（あと${120 - r.all}か月で10年）`)}</tbody></table></div>
+      ${r.over60 ? '<div class="small">60か月を超えた分は、額に入りません。</div>' : ''}${r.capped ? '<div class="small">月給65万円、ボーナス年300万円を上限にして計算しています。</div>' : ''}`;
+  } catch (e) { showError(out, e.message); }
+}
+root.addEventListener('input', run);
+root.addEventListener('change', run);
+run();
+</script>
