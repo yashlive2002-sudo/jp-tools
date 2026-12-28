@@ -53,11 +53,12 @@ const romajiTable = () => {
 
 const pct = (bp) => `${(bp / 100).toFixed(2)}%`;
 
-const buildYear = () => new Date().getFullYear();
 // 年度の切り替え（4月1日）を日本時間で判定する。
 const jstNow = () => Date.now() + 9 * 3600000;
 
 const jstYear = () => new Date(jstNow()).getUTCFullYear();
+// 表に出す「今年」も日本時間で決める（公開の作業は世界標準時で動くので、元日の0〜9時に前の年にならないように）
+const buildYear = jstYear;
 const eraShort = (y) => erasOfYear(y).map((e) => e.label).join('<br>');
 
 // 繰上返済の早見表。items は [見出し, prepay の結果] の配列。
