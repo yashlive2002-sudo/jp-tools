@@ -76,7 +76,7 @@
 
 <script type="module">
 import { kouki, PREFS } from '{{base}}assets/js/lib/kouki.js';
-import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+import { $, num, yen, showError, todayISO } from '{{base}}assets/js/ui.js';
 const out = $('#out'), v0 = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value)), man = (s) => Math.round(v0(s) * 10000);
 function run() {
   const pref = $('#pref').value, who = $('#who').value; $('#own').hidden = pref !== 'own'; $('#fam').hidden = who === 'none'; $('#head-row').hidden = who !== 'head';
@@ -92,6 +92,7 @@ function run() {
       `<span class="small">所得割のもとになる所得 ${yen(r.base)}。それぞれ100円未満は切り捨て。${year === 2027 ? '軽減の基準は2026年度のもので計算した見込みです。' : ''}</span>`;
   } catch (e) { showError(out, e.message); }
 }
+if (todayISO() >= '2027-04-01') $('#year').value = '2027';
 document.querySelector('.tool').addEventListener('input', run);
 run();
 </script>

@@ -122,5 +122,6 @@ function run() {
 }
 $('#more').addEventListener('click', () => { addLine(); run(); });
 $('#print').addEventListener('click', () => window.print());
+if (todayISO() >= '2027-04-01') $('#food').value = '1';
 root.addEventListener('input', run); run();
 </script>
