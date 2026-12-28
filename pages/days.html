@@ -67,6 +67,7 @@ const out = $('#out');
 const fmt = (t) => { const s = formatISO(t); return `${Number(s.slice(0, 4))}年${Number(s.slice(5, 7))}月${Number(s.slice(8))}日（${weekday(t)}）`; };
 $('#a').value = todayISO(); $('#c').value = todayISO();
 const today = parseISODate(todayISO());
+$('#b').value = formatISO(shiftMonths(today, 1)); // 例として1か月後
 const cell = (t) => `${fmt(t).replace('年', '年<br><span style="white-space:nowrap">')}</span>`;
 $('#from-today-base').textContent = `今日 ${fmt(today)} を0日目として数えた日付です。`;
 $('#from-today').innerHTML = `<div class="table-wrap"><table style="font-size:.9em"><thead><tr><th>いつ</th><th>後の日付</th><th>前の日付</th></tr></thead><tbody>` +

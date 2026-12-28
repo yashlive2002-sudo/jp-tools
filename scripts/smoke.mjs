@@ -49,6 +49,13 @@ const scenarios = {
   'days#big': async (pg) => { await pg.click('[data-tab="add"]'); await pg.fill('#n', '99999999999'); return '0〜1,000,000の整数'; },
   wareki: async (pg) => { await pg.fill('#sy', '2019'); await pg.fill('#sm', '5'); await pg.fill('#sd', '1'); return '令和元年5月1日'; },
   'wareki#birth': async (pg) => { await pg.click('[data-tab="birth"]'); await pg.selectOption('#bera', '平成'); await pg.fill('#by', '2'); await pg.fill('#bm', '4'); await pg.fill('#bd', '1'); return '1990年4月1日／平成2年4月1日'; },
+  // 最初は今年の和暦が出る。タブを替えたり年を消したりしたら、前の答えを残さない
+  'wareki#tab': async (pg) => {
+    const text = () => pg.textContent('#out');
+    if (!/^[^\d]+\d+年$/.test(await text())) return `最初に今年の和暦が出ない: ${await text()}`;
+    await pg.click('[data-tab="birth"]'); if (/\d/.test(await text())) return '前のタブの答えが残っている';
+    await pg.click('[data-tab="s2w"]'); await pg.fill('#sy', ''); return '年を入力すると';
+  },
   'wareki#year': async (pg) => { await pg.click('[data-tab="birth"]'); await pg.fill('#by', '2012'); return '4月2日〜12月31日生まれは'; },
   'wareki#grade': async (pg) => { await pg.click('[data-tab="grade"]'); await pg.fill('#fy', '2026'); return '2019年4月2日〜2020年4月1日'; },
   days: async (pg) => {

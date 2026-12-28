@@ -111,9 +111,10 @@ import { fiscalYear, gradeOf, gradesOfBirthYear, agesInYear, gradeTable } from '
 import { $, num, tabs, showError, esc, todayISO } from '{{base}}assets/js/ui.js';
 tabs($('#tool'));
 const out = $('#out');
+const hint = () => { out.textContent = '年を入力すると、ここに結果が出ます。'; };
 function s2w() {
   const y = num($('#sy').value), m = num($('#sm').value), d = num($('#sd').value);
-  if (!Number.isInteger(y)) return;
+  if (!Number.isInteger(y)) return hint();
   if (Number.isInteger(m) && Number.isInteger(d)) {
     const w = toWareki(y, m, d);
     if (!w) return showError(out, '明治より前の日付か、存在しない日付です。');
@@ -127,7 +128,7 @@ function s2w() {
 }
 function w2s() {
   const era = $('#era').value, y = num($('#wy').value), m = num($('#wm').value), d = num($('#wd').value);
-  if (!Number.isInteger(y)) return;
+  if (!Number.isInteger(y)) return hint();
   const hasDate = Number.isInteger(m) && Number.isInteger(d);
   const r = hasDate ? toSeireki(era, y, m, d) : toSeireki(era, y);
   if (!r) return showError(out, `${era}${y === 1 ? '元' : y}年${hasDate ? `${m}月${d}日` : ''}は、${era}の期間にありません。`);
@@ -137,7 +138,7 @@ const today = parseISODate(todayISO());
 const thisYear = new Date(today).getUTCFullYear(), thisFy = fiscalYear(today);
 function birth() {
   const era = $('#bera').value, n = num($('#by').value), m = num($('#bm').value), d = num($('#bd').value);
-  if (!Number.isInteger(n)) return;
+  if (!Number.isInteger(n)) return hint();
   let y = n;
   if (era) {
     const r = toSeireki(era, n);
@@ -176,10 +177,14 @@ function grade() {
     `</tbody></table></div>`;
 }
 $('#fy').value = thisFy;
-document.querySelector('[data-tab="grade"]').addEventListener('click', grade);
-document.querySelector('[data-tab="birth"]').addEventListener('click', () => { if ($('#by').value) birth(); });
+// 最初は今年を例にする
+$('#sy').value = thisYear; $('#wy').value = toWareki(thisYear, 12, 31).year ?? '';
+// 前のタブの答えが残らないように、タブを押すたびに計算しなおす
+const RUN = { s2w, w2s, birth, grade };
+document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => RUN[b.dataset.tab]()));
 ['#bera', '#by', '#bm', '#bd'].forEach((s) => $(s).addEventListener('input', birth));
 $('#fy').addEventListener('input', grade);
 ['#sy', '#sm', '#sd'].forEach((s) => $(s).addEventListener('input', s2w));
 ['#era', '#wy', '#wm', '#wd'].forEach((s) => $(s).addEventListener('input', w2s));
+s2w();
 </script>
