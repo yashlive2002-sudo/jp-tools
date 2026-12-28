@@ -32,8 +32,8 @@ export function range(points) {
   const raw = m / 5, e = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 5, 10].find((k) => k * e >= raw * (1 - 1e-9)) * e; return { max: step * 5, step };
 }
 const C = ['#1f6f5c', '#b3541e'];
-/** lines: { a, b } か { x } の配列、points: [[x, y, 名前]]。縦と横の目盛りは同じ。 */
-export function graph(lines, points) {
+/** lines: { a, b } か { x } の配列、points: [[x, y, 名前]]（名前が空なら範囲を決めるだけ）、curves: max を受け取り点の列の配列を返す関数。縦と横の目盛りは同じ。 */
+export function graph(lines, points, curves) {
   const { max, step } = range(points.map((p) => [p[0], p[1]])), S = 300, sx = (x) => S / 2 + (x / max) * (S / 2 - 12), sy = (y) => S / 2 - (y / max) * (S / 2 - 12), r = (v) => Math.round(v * 100) / 100, lab = (v) => String(Number(v.toPrecision(6))).replace('-', '−'); let g = '';
   for (let i = -5; i <= 5; i++) {
     const v = i * step, w = i ? '#ddd' : '#555'; g += `<path d="M${r(sx(v))} 12V${S - 12}M12 ${r(sy(v))}H${S - 12}" stroke="${w}" stroke-width="${i ? 0.7 : 1.3}"/>`;
@@ -49,6 +49,7 @@ export function graph(lines, points) {
     }
     if (p) g += `<path d="M${p.map(([x, y]) => `${r(sx(x))} ${r(sy(y))}`).join('L')}" stroke="${C[i]}" stroke-width="2.2"/>`;
   });
-  for (const [x, y, t] of points) if (t !== '') g += `<circle cx="${r(sx(x))}" cy="${r(sy(y))}" r="4" fill="#b3261e"/>`;
-  return `<svg viewBox="0 0 ${S} ${S}" role="img" aria-label="直線のグラフ" style="display:block;width:100%;max-width:340px;margin:10px auto;background:#fff" font-size="9" fill="#444">${g}<text x="${S - 8}" y="${S / 2 - 5}" text-anchor="end" font-size="12">x</text><text x="${S / 2 + 6}" y="12" font-size="12">y</text></svg>`;
+  for (const p of curves ? curves(max) : []) g += `<path fill="none" d="M${p.map(([x, y]) => `${r(sx(x))} ${r(sy(y))}`).join('L')}" stroke="${C[0]}" stroke-width="2.2"/>`;
+  for (const [x, y, t] of points) if (t !== '' && Math.abs(x) <= max && Math.abs(y) <= max) g += `<circle cx="${r(sx(x))}" cy="${r(sy(y))}" r="4" fill="#b3261e"/>`;
+  return `<svg viewBox="0 0 ${S} ${S}" role="img" aria-label="${curves ? '反比例' : '直線'}のグラフ" style="display:block;width:100%;max-width:340px;margin:10px auto;background:#fff" font-size="9" fill="#444">${g}<text x="${S - 8}" y="${S / 2 - 5}" text-anchor="end" font-size="12">x</text><text x="${S / 2 + 6}" y="12" font-size="12">y</text></svg>`;
 }

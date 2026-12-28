@@ -39,11 +39,19 @@ export function basic({ vp, vs, d = null, T = null }) {
   return { found, d: dist, T: dist / vs - dist / vp, p: dist / vp, s: dist / vs, k };
 }
 
-/** 「7時30分15秒」「7:30:15」「30分15秒」「15秒」を秒にする。読めなければ null。hours は時の指定があったか。 */
+/** 「7時30分15秒」「7:30:15」「午後2時15分30秒」「30分15秒」「15秒」を秒にする。読めなければ null。hours は時の指定があったか。 */
 export function parseTime(text) {
-  const s = String(text).normalize('NFKC').replace(/\s/g, '').replace(/^午前/, '');
+  let s = String(text).normalize('NFKC').replace(/\s/g, '');
+  const half = /^午[前後]/.exec(s)?.[0];
+  s = s.replace(/^午[前後]/, '');
   let m = /^(\d{1,2}):([0-5]?\d):([0-5]?\d(?:\.\d+)?)$/.exec(s) ?? /^(\d{1,2})時([0-5]?\d)分([0-5]?\d(?:\.\d+)?)秒?$/.exec(s);
-  if (m) return Number(m[1]) < 24 ? { sec: m[1] * 3600 + m[2] * 60 + Number(m[3]), hours: true } : null;
+  if (m) {
+    let h = Number(m[1]);
+    if (half && h > 12) return null;
+    if (half === '午後' && h < 12) h += 12;
+    return h < 24 ? { sec: h * 3600 + m[2] * 60 + Number(m[3]), hours: true } : null;
+  }
+  if (half) return null;
   m = /^(?:([0-5]?\d)分)?([0-5]?\d(?:\.\d+)?)秒$/.exec(s) ?? /^()(\d{1,4}(?:\.\d+)?)$/.exec(s);
   return m ? { sec: Number(m[1] || 0) * 60 + Number(m[2]), hours: false } : null;
 }
