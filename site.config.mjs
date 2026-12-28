@@ -2055,3 +2055,19 @@ export const tools = [
     updated: '2026-12-28',
   },
 ];
+
+/** トップページの「○月に役立つ計算」。1月から順に5個ずつ、[ツール, 短い名前]。見る人の日付で切り替わる。 */
+export const months = [
+  [['shinkoku', '確定申告は必要？'], ['iryohi', '医療費控除'], ['nencho', '年末調整の出し忘れ'], ['jutaku', '住宅ローン控除'], ['yakudoshi', '厄年']],
+  [['shinkoku', '確定申告は必要？'], ['iryohi', '医療費控除'], ['jigyo', '個人事業の税金'], ['fukugyo', '副業の税金'], ['taishokubi', '退職日の選び方']],
+  [['shinkoku', '確定申告は必要？'], ['chintai', '家賃の日割り'], ['taishoku', '退職金の手取り'], ['shitsugyo', '失業手当'], ['higan', 'お彼岸の日にち']],
+  [['tedori', '給料の手取り'], ['shakaihoken', '社会保険料'], ['yukyu', '有給の日数'], ['tsukin', '通勤手当'], ['kokunen', '国民年金の免除・追納']],
+  [['kotei', '固定資産税'], ['kei', '軽自動車税'], ['zangyo', '残業代'], ['eigyobi', '営業日の数'], ['tsumitate', '積立の計算']],
+  [['juminzei', '住民税'], ['shoyo', 'ボーナスの手取り'], ['kokuho', '国民健康保険料'], ['jido', '児童手当'], ['kaigohoken', '介護保険料']],
+  [['shoyo', 'ボーナスの手取り'], ['kokuho', '国民健康保険料'], ['kouki', '75歳からの保険料'], ['denki', '電気代'], ['yoteinozei', '予定納税']],
+  [['denki', '電気代'], ['nenpi', '燃費・ガソリン代'], ['kogaku', '高額療養費'], ['hoyo', '法事の日にち'], ['hosu', '歩数と距離']],
+  [['tsuki', '満月・中秋の名月'], ['higan', 'お彼岸の日にち'], ['furusato', 'ふるさと納税の上限'], ['kabe', '年収の壁'], ['jikyu', '時給と最低賃金']],
+  [['jikyu', '時給と最低賃金'], ['kabe', '年収の壁'], ['furusato', 'ふるさと納税の上限'], ['hokenryokojo', '保険料の控除'], ['ideco', 'iDeCoの節税']],
+  [['nencho', '年末調整の戻り'], ['kabe', '年収の壁'], ['hokenryokojo', '保険料の控除'], ['kazokukojo', '扶養の控除'], ['furusato', 'ふるさと納税の上限']],
+  [['furusato', 'ふるさと納税の上限'], ['shoyo', 'ボーナスの手取り'], ['nencho', '年末調整の戻り'], ['kabe', '年収の壁'], ['shinkoku', '確定申告は必要？']],
+];

@@ -31,7 +31,10 @@ const origin = `http://127.0.0.1:${server.address().port}${basePath}`;
 const scenarios = {
   '': async (pg) => {
     const names = () => pg.$$eval('.card:not([hidden]) strong', (els) => els.map((e) => e.textContent).join('/'));
+    const month = await pg.evaluate(() => new Date().getMonth() + 1), season = await pg.$$eval('#season > div:not([hidden])', (els) => els.map((e) => e.innerText));
+    if (season.length !== 1 || !season[0].startsWith(`${month}月に`)) throw new Error(`今月の案内が出ない: ${season}`);
     await pg.fill('#find', 'ローン　繰上');
+    if (await pg.isVisible('#season')) throw new Error('検索中に月の案内が残る');
     if (!(await names()).startsWith('繰上返済')) throw new Error(`検索の結果が違う: ${await names()}`);
     await pg.fill('#find', '引越し');
     if (!(await names()).includes('持ち物リスト')) throw new Error('「引越し」で見つからない');

@@ -36,6 +36,7 @@ function run() {
   }
   document.body.classList.toggle('searching', words);
   document.querySelector('#cats').hidden = words;
+  document.querySelector('#season').hidden = words;
   recent.hidden = !hasRecent || words;
   document.querySelector('#none').hidden = shown > 0;
   document.querySelector('#near').hidden = !near;
