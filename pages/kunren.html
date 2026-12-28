@@ -1,0 +1,102 @@
+<section class="tool" id="tool">
+  <div class="row"><label>自分の収入（月・税引き前） <input type="number" id="self" inputmode="decimal" value="5" min="0" step="any" style="width:5.5em"> 万円</label></div>
+  <div class="row"><label>同じ世帯の家族の収入の合計（月） <input type="number" id="family" inputmode="decimal" value="0" min="0" step="any" style="width:5.5em"> 万円</label></div>
+  <div class="row"><label>世帯の預貯金・株などの合計 <input type="number" id="assets" inputmode="decimal" value="50" min="0" step="any" style="width:6em"> 万円</label></div>
+  <div class="row"><label><input type="checkbox" id="koyo"> 失業保険を受け取れる、または雇用保険に入って働いている</label></div>
+  <div class="row"><label><input type="checkbox" id="estate"> 今の家のほかに、土地や建物を持っている</label></div>
+  <div class="row"><label><input type="checkbox" id="dup"> 同じ世帯に、この給付金を受けて訓練中の人がいる</label></div>
+  <div class="row"><label><input type="checkbox" id="before"> 過去6年以内に、この給付金を受けたことがある</label></div>
+  <div class="row"><label>訓練の期間 <input type="number" id="months" inputmode="numeric" value="3" min="1" max="24" style="width:5em"> か月</label></div>
+  <div class="row"><label>通うための定期代など（月） <input type="number" id="fare" inputmode="numeric" value="10000" min="0" step="10" style="width:7em"> 円</label></div>
+  <div class="row"><label><input type="checkbox" id="lodging"> 訓練のために家族と離れて住む（ハローワークが必要と認めた場合）</label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>失業保険を受け取れない人が、無料の職業訓練を受けながら<strong>月10万円と交通費</strong>を受け取れる制度です。正式には、求職者支援制度の「職業訓練受講給付金」といいます。主な条件は、<strong>自分の収入が月8万円以下、世帯の収入が月30万円以下、世帯の金融資産が300万円以下</strong>です。</p>
+
+<h2>収入と受け取れるお金の早見表</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>自分の収入（月）</th><th>世帯の収入（月）</th><th>受け取れるもの</th></tr></thead>
+  <tbody>
+    <tr><th>8万円以下</th><td>30万円以下</td><td>10万円＋交通費</td></tr>
+    <tr><th>12万円以下</th><td>34万円以下</td><td>交通費だけ</td></tr>
+    <tr><th>12万円超</th><td>34万円以下</td><td>なし（訓練は無料）</td></tr>
+    <tr><th>いくらでも</th><td>34万円超</td><td>なし（訓練は無料）</td></tr>
+  </tbody>
+</table></div>
+<p class="small">世帯の収入には、自分の収入も入れます。収入のほかの条件は、すべて満たしているとします。</p>
+
+<h2>受け取れるお金（月）</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th>手当</th><th>額</th></tr></thead>
+  <tbody>
+    <tr><th>職業訓練受講手当</th><td>10万円</td></tr>
+    <tr><th>通所手当</th><td>定期代など。上限4万2,500円</td></tr>
+    <tr><th>寄宿手当</th><td>1万700円。訓練のために家族と離れて住む人で、ハローワークが必要と認めた場合</td></tr>
+  </tbody>
+</table></div>
+<p>1か月ごとに区切って支給されます。対象の日数が28日に足りない期間は、別の計算で少なくなります。</p>
+
+<h2>全部の条件</h2>
+<ol>
+  <li>自分の収入が月8万円以下</li>
+  <li>世帯全体の収入が月30万円以下</li>
+  <li>世帯全体の金融資産が300万円以下</li>
+  <li>今住んでいるところ以外に、土地・建物を持っていない</li>
+  <li><strong>訓練の日すべてに出席する</strong>。病気などのやむを得ない理由で休む場合も、8割以上の出席が必要</li>
+  <li>世帯の中に、同時にこの給付金を受けて訓練中の人がいない</li>
+  <li>過去3年以内に、不正な方法で給付金を受けたことがない</li>
+  <li>過去6年以内に、この給付金を受けたことがない</li>
+</ol>
+<p>これとは別に、ハローワークに求職の申し込みをして、訓練が必要だと認められることが必要です。</p>
+
+<h2>収入と世帯の数え方</h2>
+<ul>
+  <li><strong>収入</strong>：手取りではなく、税金などを引く前の額です。給料、賞与、年金、仕送りなども入ります。自営業の人は、経費を引いた後の額です</li>
+  <li><strong>世帯</strong>：自分と、同居の配偶者・子・父母です。別居でも、生活費を一緒にしている配偶者・子・父母は入ります</li>
+  <li><strong>学校に通う20歳未満の子の収入</strong>は、0円として数えます</li>
+  <li><strong>年金</strong>のように2か月分まとめて入るものは、1か月分に直して数えます</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>失業保険を受け取っている間も使えますか？</dt>
+  <dd>使えません。失業保険を受け取れる人は、受け取りながら訓練を受けられる別のしくみがあります。失業保険の期間が終わっても仕事が決まっていない人は、対象になります。額は<a href="{{base}}shitsugyo/">失業保険の計算</a>で確かめられます。</dd>
+  <dt>条件に合わないと、訓練も受けられませんか？</dt>
+  <dd>給付金の条件に合わなくても、ハローワークが必要と認めれば、訓練は無料で受けられます。テキスト代などは自分で払います。</dd>
+  <dt>1日でも休むと、もらえませんか？</dt>
+  <dd>やむを得ない理由がなく休むと、その期間は原則として受け取れません。基礎コースの人や、子育て・介護をしている人は、8割以上出席していれば、休んだ日数に応じて減らした額を受け取れます。</dd>
+  <dt>パートで働きながらでも受けられますか？</dt>
+  <dd>雇用保険に入っていなければ、対象になることがあります。給付金を受けるには、パートの収入を含めて月8万円以下であることが必要です。</dd>
+  <dt>お金はいつ入りますか？</dt>
+  <dd>月に1回、ハローワークで職業相談を受けて申請します。最初の申請は訓練が始まって2か月目なので、それまでの生活費の準備が必要です。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>厚生労働省 <a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/koyou/kyushokusha_shien/index.html" rel="noopener">求職者支援制度のご案内</a>、<a href="https://www.mhlw.go.jp/content/001087198.pdf" rel="noopener">求職者支援制度があります！（PDF）</a>、<a href="https://www.mhlw.go.jp/content/000998532.pdf" rel="noopener">訓練受講のしおり（PDF）</a>、<a href="https://www.mhlw.go.jp/content/000960250.pdf" rel="noopener">よくあるご質問（PDF）</a></li>
+</ul>
+<p class="small">2026年（令和8年）12月確認。受け取れるかどうかは、1か月ごとにハローワークが決めます。この結果は目安なので、申し込む前に住所地のハローワークで確かめてください。</p>
+
+<script type="module">
+import { kunren } from '{{base}}assets/js/lib/kunren.js';
+import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out'), root = $('#tool');
+const v = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
+const man = (s) => Math.round(v(s) * 10000);
+const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
+const NG = { koyo: '失業保険を受け取れる人と、雇用保険に入って働いている人は対象外です。', assets: '世帯の金融資産が300万円を超えています。', estate: '今の家のほかに、土地や建物を持っています。', dup: '同じ世帯に、この給付金を受けて訓練中の人がいます。', before: '過去6年以内に、この給付金を受けています（やむを得ない理由で訓練をやめた場合は、対象になることがあります）。', self: '自分の収入が月8万円を超えています。', house: '世帯の収入が月30万円を超えています。' };
+function run() {
+  try {
+    const months = v('#months');
+    const r = kunren({ self: man('#self'), family: man('#family'), assets: man('#assets'), koyo: $('#koyo').checked, estate: $('#estate').checked, dup: $('#dup').checked, before: $('#before').checked, fare: v('#fare'), lodging: $('#lodging').checked, months });
+    const head = r.kind === 'full' ? `月 約${yen(r.monthly)}` : r.kind === 'fare' ? `交通費だけ 月 約${yen(r.monthly)}` : '給付金は対象外の見込み';
+    const table = r.kind === 'none' ? '' : `<div>${months}か月で 約${yen(r.total)}</div><div class="table-wrap" style="margin-top:8px"><table><tbody>${r.teate ? row('職業訓練受講手当', yen(r.teate)) : ''}${row('通所手当（交通費）', yen(r.tsusho) + (r.cut ? '（上限）' : ''))}${r.kishuku ? row('寄宿手当', yen(r.kishuku)) : ''}</tbody></table></div>`;
+    const ng = r.ng.map((k) => `<li>${NG[k]}</li>`).join('');
+    out.innerHTML = `<span class="big">${head}</span>${table}${ng ? `<ul class="small">${ng}</ul>` : ''}<div class="small">${r.kind === 'full' ? '訓練の日すべてに出席した場合の額です。' : r.kind === 'none' && !$('#koyo').checked ? '給付金がなくても、ハローワークが必要と認めれば訓練は無料で受けられます。' : ''}</div>`;
+  } catch (e) { showError(out, e.message); }
+}
+root.addEventListener('input', run);
+root.addEventListener('change', run);
+run();
+</script>
