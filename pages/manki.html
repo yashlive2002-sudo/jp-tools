@@ -36,7 +36,7 @@
 <p>例：400万円払って500万円受け取ると、利益は100万円。50万円を引いて50万円、その半分の<strong>25万円</strong>が所得に足されます。</p>
 
 <h2>会社員は、利益90万円までなら申告がいらないことが多い</h2>
-<p>勤め先が1か所で、給与の年収が2,000万円以下、ほかに所得がない人は、<strong>2分の1にしたあとの額が20万円以下</strong>なら、所得税の確定申告は原則いりません。利益で見ると 20万円 × 2 ＋ 50万円 ＝ <strong>90万円</strong>までです。医療費控除などで申告するときは、この分も書きます。住民税の申告が必要かは、市区町村に確認してください。</p>
+<p>勤め先が1か所で、給与の年収が2,000万円以下、ほかに所得がない人は、<strong>2分の1にしたあとの額が20万円以下</strong>なら、所得税の確定申告は原則いりません。利益で見ると 20万円 × 2 ＋ 50万円 ＝ <strong>90万円</strong>までです。医療費控除などで申告するときは、この分も書きます。所得税の申告がいらない場合でも、50万円を引いた残りがあれば、市区町村への<strong>住民税の申告は必要</strong>です。</p>
 
 <h2>よくある質問</h2>
 <dl class="faq">
@@ -79,7 +79,7 @@ function run() {
     const pay = v('#pay'), other = v('#other'), r = ichiji({ got, paid, extra: v('#extra') });
     if (r.taxable <= 0) { out.innerHTML = `<span class="big">税金はかかりません</span><p>${r.profit < 0 ? `払った保険料より${yen(-r.profit)}少ないため、利益がありません。` : `利益${yen(r.all)}は、特別控除の50万円以下です。`}</p>`; return; }
     const t = extraTax({ pay, other, taxable: r.taxable }), s = pay > 0 ? kyuyo({ pay, other: other + r.taxable }) : null;
-    const note = s && !s.need ? `<p><strong>所得税の確定申告は、原則いりません</strong>（勤め先が1か所の場合）。申告しなければ、所得税の${yen(t.shotoku)}は納めなくてすみます。住民税の申告は、市区町村に確認してください。</p>` : t.shotoku > 0 ? '<p>所得税の確定申告が必要です。期間は、受け取った年の翌年の2月16日〜3月15日です。</p>' : '<p>所得税は増えません。住民税の申告が必要かは、市区町村に確認してください。</p>';
+    const note = s && !s.need ? `<p><strong>所得税の確定申告は、原則いりません</strong>（勤め先が1か所の場合）。申告しなければ、所得税の${yen(t.shotoku)}は納めなくてすみます。住民税の申告は、市区町村に確認してください。</p>` : t.shotoku > 0 ? '<p>所得税の確定申告が必要です。期間は、受け取った年の翌年の2月16日〜3月15日です。</p>' : '<p>所得税は増えません。市区町村への住民税の申告は必要です。</p>';
     out.innerHTML = `増える税金 <span class="big">約${yen(t.total)}</span>${box([row('利益', yen(r.all)), row('特別控除', `−${yen(r.kojo)}`), row('所得に足す額', `${yen(r.shotoku)} ÷ 2 ＝ ${yen(r.taxable)}`), row('増える所得税', yen(t.shotoku)), row('増える住民税', `約${yen(t.jumin)}（翌年度）`)])}${note}`;
   } catch (e) { showError(out, e.message); }
 }
