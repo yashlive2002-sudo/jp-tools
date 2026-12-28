@@ -1,0 +1,114 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="b">震源距離・時間</button>
+    <button type="button" role="tab" data-tab="o">観測データの表</button>
+    <button type="button" role="tab" data-tab="e">緊急地震速報</button>
+  </div>
+  <div class="row" data-panel="b e"><label>P波の速さ <input type="text" inputmode="decimal" id="vp" value="6" maxlength="12" class="n"> km/s</label><label>S波の速さ <input type="text" inputmode="decimal" id="vs" value="3" maxlength="12" class="n"> km/s</label></div>
+  <div data-panel="b">
+    <p class="small">下の2つは、<strong>わかっている片方</strong>を入れて、もう片方は空欄にします。</p>
+    <div class="row"><label>震源距離 <input type="text" inputmode="decimal" id="d" value="120" maxlength="12" class="n"> km</label></div>
+    <div class="row"><label>初期微動継続時間 <input type="text" inputmode="decimal" id="T" value="" maxlength="12" class="n"> 秒</label></div>
+  </div>
+  <div data-panel="o">
+    <p class="small">時刻は「7時30分10秒」「7:30:10」のように入れます。「10秒」だけでもかまいません。</p>
+    <fieldset><legend>地点A</legend>
+      <div class="row"><label>震源距離 <input type="text" inputmode="decimal" id="ad" value="60" maxlength="12" class="n"> km</label></div>
+      <div class="row"><label>P波の到着 <input type="text" id="ap" value="7時30分10秒" maxlength="20" class="t"></label><label>S波の到着 <input type="text" id="as" value="7時30分20秒" maxlength="20" class="t"></label></div>
+    </fieldset>
+    <fieldset><legend>地点B</legend>
+      <div class="row"><label>震源距離 <input type="text" inputmode="decimal" id="bd" value="120" maxlength="12" class="n"> km</label></div>
+      <div class="row"><label>P波の到着 <input type="text" id="bp" value="7時30分20秒" maxlength="20" class="t"></label><label>S波の到着 <input type="text" id="bs" value="7時30分40秒" maxlength="20" class="t"></label></div>
+    </fieldset>
+    <div class="row"><label>ほかに調べたい地点の震源距離（任意） <input type="text" inputmode="decimal" id="ex" value="180" maxlength="12" class="n"> km</label></div>
+  </div>
+  <div data-panel="e">
+    <div class="row"><label>地震計の震源距離 <input type="text" inputmode="decimal" id="d1" value="30" maxlength="12" class="n"> km</label></div>
+    <div class="row"><label>地震計がP波を感知してから発表まで <input type="text" inputmode="decimal" id="delay" value="5" maxlength="12" class="n"> 秒</label></div>
+    <div class="row"><label>調べたい地点の震源距離 <input type="text" inputmode="decimal" id="d2" value="120" maxlength="12" class="n"> km</label></div>
+  </div>
+  <div class="row"><button type="button" id="clear">欄を空にする</button></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+<style>.n{width:6em;text-align:right}.t{width:9em}fieldset{border:1px solid #8886;border-radius:8px;margin:8px 0;min-width:0}</style>
+
+<p><strong>P波とS波の速さ、震源距離、初期微動継続時間</strong>を、式つきで計算します。2地点の観測データの表から波の速さと地震発生時刻を出す問題や、緊急地震速報の問題にも使えます。中学1年の理科「地震」の答え合わせ向けです。速さは、問題文に書かれた値を入れてください（実際の速さは、地下の岩盤のようすで変わります）。</p>
+
+<h2>P波とS波、初期微動と主要動</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th>波</th><th>伝わる速さ</th><th>起こるゆれ</th></tr></thead>
+  <tbody>
+    <tr><th>P波</th><td>速い</td><td>はじめの小さなゆれ（初期微動）</td></tr>
+    <tr><th>S波</th><td>おそい</td><td>後からくる大きなゆれ（主要動）</td></tr>
+  </tbody>
+</table></div>
+<p>2つの波は、震源で同時に発生します。P波が届いてからS波が届くまでの時間が<strong>初期微動継続時間</strong>です。</p>
+
+<h2>震源距離と初期微動継続時間の求め方</h2>
+<ul>
+  <li><strong>波が届くまでの時間（秒）＝ 震源距離（km）÷ 波の速さ（km/s）</strong></li>
+  <li><strong>初期微動継続時間 ＝ S波が届くまでの時間 − P波が届くまでの時間</strong></li>
+  <li>初期微動継続時間は、<strong>震源距離に比例</strong>します。震源距離が2倍なら、初期微動継続時間も2倍です</li>
+</ul>
+<p>例：P波が6km/s、S波が3km/sで、震源距離が120kmの地点では、P波は 120 ÷ 6 ＝ 20秒後、S波は 120 ÷ 3 ＝ 40秒後に届くので、初期微動継続時間は 40 − 20 ＝ <strong>20秒</strong>です。</p>
+
+<h2>観測データの表の解き方</h2>
+<ol>
+  <li><strong>速さ</strong>：2地点の「震源距離の差」を「到着時刻の差」で割ります。例では (120 − 60) km ÷ 10秒 ＝ 6km/s がP波の速さです</li>
+  <li><strong>地震発生時刻</strong>：ある地点のP波の到着時刻から、「震源距離 ÷ P波の速さ」だけさかのぼります。例では、地点Aの 7時30分10秒の 60 ÷ 6 ＝ 10秒前で、7時30分0秒です</li>
+  <li><strong>ほかの地点</strong>：比例を使います。震源距離が地点Bの1.5倍なら、初期微動継続時間も1.5倍です</li>
+</ol>
+
+<h2>緊急地震速報のしくみと計算</h2>
+<p>緊急地震速報は、<strong>P波がS波より速い</strong>ことを利用して、震源に近い地震計でP波をとらえ、大きなゆれがくる前に知らせるものです。問題では、次の順に時間を足して考えます。</p>
+<ol>
+  <li>地震発生から、地震計にP波が届くまで（地震計の震源距離 ÷ P波の速さ）</li>
+  <li>そこから発表までの時間を足すと、地震発生から速報が出るまでの時間</li>
+  <li>調べたい地点にS波が届くまでの時間（震源距離 ÷ S波の速さ）から、2の時間を引くと、速報からゆれまでの時間</li>
+</ol>
+<p>引いた結果が0以下になる、震源に近い地点では、速報が大きなゆれに間に合いません。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>震源と震央はどう違いますか？</dt>
+  <dd>地下で地震が発生した場所が震源、その真上の地表の点が震央です。このページの「震源距離」は、震源から観測地点までの距離です。</dd>
+  <dt>大森公式とは何ですか？</dt>
+  <dd>「震源距離 ＝ 定数 × 初期微動継続時間」という比例の式です。定数は波の速さで決まり、「P波の速さ × S波の速さ ÷（P波の速さ − S波の速さ）」で求められます。6km/sと3km/sなら定数は6です。</dd>
+  <dt>マグニチュードと震度は何が違いますか？</dt>
+  <dd>マグニチュードは地震そのものの規模、震度はある場所でのゆれの強さです。同じ地震でも、震度は場所によって変わります。</dd>
+</dl>
+<p>速さ・道のり・時間の関係は<a href="{{base}}hayasa/">速さの計算</a>、時刻の足し算・引き算は<a href="{{base}}jikan/">時間の計算</a>も使えます。</p>
+
+<script type="module">
+import { basic, observe, alert, parseNumber, parseTime, timeText, fmt } from '{{base}}assets/js/lib/jishin.js';
+import { $, showError, tabs } from '{{base}}assets/js/ui.js';
+const root = $('#tool'), out = $('#out'); let mode = 'b'; tabs(root);
+const row = (k, v) => `<tr><th>${k}</th><td>${v}</td></tr>`, table = (r) => `<div class="table-wrap text"><table><tbody>${r.join('')}</tbody></table></div>`;
+const n = (id, name) => parseNumber($(`#${id}`).value, name);
+function run() {
+  try {
+    if (mode === 'b') {
+      const r = basic({ vp: n('vp', 'P波の速さ'), vs: n('vs', 'S波の速さ'), d: n('d', '震源距離'), T: n('T', '初期微動継続時間') });
+      const head = r.found === 'd' ? `震源距離 <span class="big">${fmt(r.d)} km</span>` : `初期微動継続時間 <span class="big">${fmt(r.T)} 秒</span>`;
+      out.innerHTML = `${head}${table([row('震源距離', `${fmt(r.d)} km`), row('P波の到着', `地震発生の${fmt(r.p)}秒後`), row('S波の到着', `地震発生の${fmt(r.s)}秒後`), row('初期微動継続時間', `${fmt(r.T)} 秒`)])}<p>この速さでは、震源距離 ＝ ${fmt(r.k)} × 初期微動継続時間</p>`;
+    } else if (mode === 'o') {
+      const pt = (k, name) => ({ d: n(`${k}d`, `${name}の震源距離`), p: parseTime($(`#${k}p`).value), s: parseTime($(`#${k}s`).value) });
+      const r = observe({ a: pt('a', '地点A'), b: pt('b', '地点B'), extra: n('ex', '調べたい地点の震源距離') });
+      const t = (v) => timeText(v, r.hours);
+      const rows = [row('P波の速さ', `${fmt(r.vp)} km/s`), row('S波の速さ', `${fmt(r.vs)} km/s`), row('初期微動継続時間（A）', `${fmt(r.T.a)} 秒`), row('初期微動継続時間（B）', `${fmt(r.T.b)} 秒`)];
+      if (r.extra) rows.push(row(`${fmt(r.extra.d)}kmの地点のP波`, t(r.extra.p)), row('同じ地点のS波', t(r.extra.s)), row('同じ地点の初期微動', `${fmt(r.extra.T)} 秒間`));
+      out.innerHTML = `地震発生時刻 <span class="big">${t(r.origin)}</span>${table(rows)}${r.mismatch ? '<p class="small">P波とS波から出した発生時刻が合いません。問題の数値が四捨五入されているか、入力のまちがいがないか確かめてください（上の時刻はP波から出したものです）。</p>' : ''}<p>使った式：速さ ＝ 震源距離の差 ÷ 到着時刻の差、発生時刻 ＝ P波の到着時刻 − 震源距離 ÷ P波の速さ</p>`;
+    } else {
+      const r = alert({ vp: n('vp', 'P波の速さ'), vs: n('vs', 'S波の速さ'), d1: n('d1', '地震計の震源距離'), delay: n('delay', '発表までの時間'), d2: n('d2', '調べたい地点の震源距離') });
+      const head = r.left > 0 ? `速報から <span class="big">${fmt(r.left)} 秒後</span> にS波が届く` : `<span class="big">間に合わない</span>（${r.left < 0 ? `速報の${fmt(-r.left)}秒前にS波が届いている` : '速報と同時にS波が届く'}）`;
+      out.innerHTML = `${head}${table([row('地震計がP波を感知', `地震発生の${fmt(r.detect)}秒後`), row('速報の発表', `地震発生の${fmt(r.issued)}秒後`), row('調べたい地点にS波', `地震発生の${fmt(r.arrive)}秒後`)])}`;
+    }
+  } catch (e) { showError(out, e.message); }
+}
+root.addEventListener('input', run);
+root.addEventListener('click', (e) => {
+  if (e.target.id === 'clear') { for (const k of { b: ['vp', 'vs', 'd', 'T'], o: ['ad', 'ap', 'as', 'bd', 'bp', 'bs', 'ex'], e: ['vp', 'vs', 'd1', 'delay', 'd2'] }[mode]) $(`#${k}`).value = ''; run(); }
+  if (e.target.dataset.tab) { mode = e.target.dataset.tab; run(); }
+});
+run();
+</script>
