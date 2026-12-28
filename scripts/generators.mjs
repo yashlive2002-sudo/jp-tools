@@ -241,8 +241,8 @@ const mainGenerators = {
   'waribiki-table': () => {
     const prices = [500, 980, 1000, 1500, 1980, 2980, 3000, 5000, 9800, 10000, 19800, 30000];
     const rates = [10, 15, 20, 30, 40, 50];
-    const y = (n) => `${n.toLocaleString('ja-JP')}円`;
-    const head = rates.map((r) => `<th>${r}%引き<br>（${toBuai(r).text}引）</th>`).join('');
+    const y = (n) => n.toLocaleString('ja-JP');
+    const head = rates.map((r) => `<th>${r}%<br>${toBuai(r).text}引</th>`).join('');
     const rows = prices.map((p) => `<tr><td>${y(p)}</td>${rates.map((r) => `<td>${y(discount(p, r).after)}</td>`).join('')}</tr>`).join('\n');
     return `<div class="table-wrap"><table><thead><tr><th>もとの価格</th>${head}</tr></thead><tbody>\n${rows}\n</tbody></table></div>`;
   },
@@ -336,11 +336,11 @@ const mainGenerators = {
   },
   'zangyo-table': () => {
     const hours = [10, 20, 30, 45, 80];
-    const rows = [20, 25, 30, 35, 40, 50].map((man) => {
+    const rows = [18, 20, 22, 25, 28, 30, 35, 40, 45, 50].map((man) => {
       const wage = hourlyFromMonthly(man * 10000, 120, 8);
-      return `<tr><th>${man}万円<br><span class="small">時給${wage.toLocaleString('ja-JP')}円</span></th>${hours.map((over) => `<td>${(zangyoPay({ wage, over }).total / 10000).toFixed(1)}万</td>`).join('')}</tr>`;
+      return `<tr><th>${man}万円<br><span class="small">時給${wage.toLocaleString('ja-JP')}円</span></th>${hours.map((over) => `<td>${(zangyoPay({ wage, over }).total / 10000).toFixed(1)}</td>`).join('')}</tr>`;
     }).join('\n');
-    return `<div class="table-wrap"><table><thead><tr><th>月給</th>${hours.map((h) => `<th>${h}時間</th>`).join('')}</tr></thead><tbody>\n${rows}\n</tbody></table></div>`;
+    return `<div class="table-wrap"><table><thead><tr><th>月給</th>${hours.map((h) => `<th>${h}時間</th>`).join('')}</tr></thead><tbody>\n${rows}\n</tbody></table></div><p class="small">残業代の単位は万円です（四捨五入）。</p>`;
   },
   'taishoku-kojo-table': () => `<div class="table-wrap"><table><thead><tr><th>勤続年数</th><th>退職所得控除額<br><span class="small">ここまでは税金0円</span></th></tr></thead><tbody>\n${[1, 3, 5, 10, 15, 20, 25, 30, 35, 38, 40, 43].map((n) =>
     `<tr><th>${n}年</th><td>${(taishokuKojo(n) / 10000).toLocaleString('ja-JP')}万円</td></tr>`).join('\n')}\n</tbody></table></div>`,
@@ -363,12 +363,12 @@ const mainGenerators = {
     `<tr><th>${r.label}</th>${r.days.map((d) => `<td>${d ?? '―'}${d ? '日' : ''}</td>`).join('')}</tr>`).join('\n')}\n</tbody></table></div>`,
   'yukyu-full-table': () => `<div class="table-wrap"><table><thead><tr><th>継続勤務</th><th>付与日数</th></tr></thead><tbody>\n${YUKYU_SERVICE.map((s, i) => `<tr><th>${s}</th><td>${YUKYU_TYPES.full.days[i]}日</td></tr>`).join('\n')}\n</tbody></table></div>`,
   'yukyu-part-table': () => `<div class="table-wrap"><table><thead><tr><th>継続勤務</th>${['d4', 'd3', 'd2', 'd1'].map((k) => `<th>週${YUKYU_TYPES[k].week}<br><span class="small">年${YUKYU_TYPES[k].year.replace('〜', '〜<wbr>')}</span></th>`).join('')}</tr></thead><tbody>\n${YUKYU_SERVICE.map((s, i) => `<tr><th>${s.replace('年', '年<wbr>')}</th>${['d4', 'd3', 'd2', 'd1'].map((k) => `<td>${YUKYU_TYPES[k].days[i]}日</td>`).join('')}</tr>`).join('\n')}\n</tbody></table></div>`,
-  'ikuji-table': () => `<div class="table-wrap"><table><thead><tr><th>月給</th><th>180日まで<br>67%</th><th>181日目<br>から50%</th><th>13%上乗せ<br>（28日分）</th></tr></thead><tbody>\n${[15, 20, 25, 30, 35, 40, 50, 60].map((man) => {
+  'ikuji-table': () => `<div class="table-wrap"><table><thead><tr><th>月給</th><th>180日まで<br>67%</th><th>181日目<br>から50%</th><th>13%上乗せ<br>（28日分）</th></tr></thead><tbody>\n${[15, 18, 20, 22, 25, 28, 30, 35, 40, 45, 50, 60].map((man) => {
     const d = ikujiDaily(man * 10000);
     const y = (rate, days) => `${ikujiAmount(d, days, rate).toLocaleString('ja-JP')}円`;
     return `<tr><th>${man}万円</th><td>${y(67, 30)}</td><td>${y(50, 30)}</td><td>${y(13, 28)}</td></tr>`;
   }).join('\n')}\n</tbody></table></div>`,
-  'shobyo-table': () => `<div class="table-wrap"><table><thead><tr><th>月給</th><th>標準報酬<br>月額</th><th>1日あたり</th><th>30日分</th></tr></thead><tbody>\n${[15, 20, 25, 30, 35, 40, 50, 60].map((man) => {
+  'shobyo-table': () => `<div class="table-wrap"><table><thead><tr><th>月給</th><th>標準報酬<br>月額</th><th>1日あたり</th><th>30日分</th></tr></thead><tbody>\n${[15, 18, 20, 22, 25, 28, 30, 35, 40, 45, 50, 60].map((man) => {
     const { standard } = kenpoGrade(man * 10000);
     const d = shobyoDaily(standard);
     return `<tr><th>${man}万円</th><td>${standard / 10000}万円</td><td>${d.toLocaleString('ja-JP')}円</td><td>${(d * 30).toLocaleString('ja-JP')}円</td></tr>`;
@@ -379,9 +379,9 @@ const mainGenerators = {
     const rows = [15, 20, 30, 50, 100].map((man) => `<tr><th>${man}万円</th>${incomes.map((inc) => {
       const n = calcNenshu({ income: inc * 10000, pref: '東京都', age: 'under40' });
       const d = iryohiKojo({ paid: man * 10000, shotoku: n.shotoku }).deduction;
-      return `<td>${genzei({ kazei: n.kazei, juminKazei: n.jumin.kazei ?? 0, deduction: d }).total.toLocaleString('ja-JP')}円</td>`;
+      return `<td>${genzei({ kazei: n.kazei, juminKazei: n.jumin.kazei ?? 0, deduction: d }).total.toLocaleString('ja-JP')}</td>`;
     }).join('')}</tr>`);
-    return `<div class="table-wrap"><table><thead><tr><th>医療費</th>${incomes.map((i) => `<th>年収${i.toLocaleString('ja-JP')}万円</th>`).join('')}</tr></thead><tbody>\n${rows.join('\n')}\n</tbody></table></div>`;
+    return `<div class="table-wrap"><table><thead><tr><th>医療費</th>${incomes.map((i) => `<th>年収<br>${i.toLocaleString('ja-JP')}万</th>`).join('')}</tr></thead><tbody>\n${rows.join('\n')}\n</tbody></table></div>`;
   },
   'kogaku-classes': () => {
     const f = (n) => n.toLocaleString('ja-JP');
@@ -393,7 +393,7 @@ const mainGenerators = {
   },
   'kogaku-table': () => `<div class="table-wrap"><table><thead><tr><th>総医療費</th><th>3割</th>${Object.values(CLASSES).map((c) => `<th>${c.name}</th>`).join('')}</tr></thead><tbody>\n${[10, 30, 50, 100, 200, 300].map((man) => {
     const r = Object.keys(CLASSES).map((cls) => kogaku({ total: man * 10000, cls }));
-    const m = (n) => `${(Math.round(n / 1000) / 10).toFixed(1)}万`;
+    const m = (n) => `${(Math.round(n / 1000) / 10).toFixed(1)}`;
     return `<tr><th>${man}万円</th><td>${m(r[0].paid)}</td>${r.map((x) => `<td>${m(x.burden)}</td>`).join('')}</tr>`;
   }).join('\n')}\n</tbody></table></div>`,
   'sankyu-table': () => {
@@ -410,12 +410,12 @@ const mainGenerators = {
   },
   'jikyu-table': () => {
     const h = workHours(8, 20, 'month');
-    const y = (n) => `${Math.round(n).toLocaleString('ja-JP')}円`;
-    const rows = [1000, 1100, 1200, 1300, 1400, 1500, 1600, 1800, 2000, 2500, 3000].map((w) => {
+    const y = (n) => `${Math.round(n).toLocaleString('ja-JP')}`;
+    const rows = [1000, 1050, 1100, 1150, 1200, 1250, 1300, 1350, 1400, 1450, 1500, 1600, 1700, 1800, 2000, 2500, 3000].map((w) => {
       const r = convertPay('hourly', w, h);
       return `<tr><td>${y(w)}</td><td>${y(r.daily)}</td><td>${y(r.monthly)}</td><td>${y(r.annual)}</td></tr>`;
     }).join('\n');
-    return `<div class="table-wrap"><table><thead><tr><th>時給</th><th>日給（8時間）</th><th>月給（160時間）</th><th>年収（賞与なし）</th></tr></thead><tbody>\n${rows}\n</tbody></table></div>`;
+    return `<div class="table-wrap"><table><thead><tr><th>時給</th><th>日給<br>（8時間）</th><th>月給<br>（160時間）</th><th>年収<br>（賞与なし）</th></tr></thead><tbody>\n${rows}\n</tbody></table></div><p class="small">単位は円です。</p>`;
   },
   'nenshu-table': () => {
     const h = workHours(8, 20, 'month');

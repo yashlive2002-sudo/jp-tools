@@ -48,6 +48,7 @@ table{border-collapse:collapse;width:100%;font-size:.95rem;background:#fff}
 th,td{border:1px solid var(--line);padding:6px 8px;text-align:left}
 th{background:var(--accent-soft)}
 .table-wrap{overflow-x:auto}
+@media(max-width:480px){.table-wrap table{font-size:.9rem}.table-wrap th,.table-wrap td{padding:6px}}
 .cards{list-style:none;padding:0;display:grid;gap:10px}
 .card a{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-decoration:none;color:var(--ink)}
 .card a:hover{border-color:var(--accent)}
