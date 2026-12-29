@@ -336,6 +336,8 @@ const scenarios = {
   tsushin: async (pg) => { await pg.fill('#mbps', '100'); return '約1分20秒'; },
   'tsushin#giga': async (pg) => { await pg.click('[data-tab="giga"]'); return '約33.8GB'; },
   niji: async (pg) => { await pg.fill('#b', '－5'); await pg.fill('#c', '６'); return '(x − 2)(x − 3) = 0'; },
+  'niji#eq': async (pg) => { await pg.fill('#eq', '(1) 2x^2 = 3x + 2'); return 'x = −1/2、2'; },
+  'chokusen#comma': async (pg) => { await pg.fill('#x1', '1,3'); return '読めません'; },
   'niji#half': async (pg) => { await pg.fill('#a', '1/2'); await pg.fill('#b', '-5/2'); await pg.fill('#c', '3'); return 'x = 2、3'; },
   'niji#root': async (pg) => { await pg.click('[data-tab="root"]'); return '6√2'; },
   karikae: async (pg) => { await pg.fill('#r2', '1.5'); return '700,000円'; },
