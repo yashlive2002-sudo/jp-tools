@@ -1,4 +1,5 @@
 // 平方根と二次方程式。DOM に触らない純粋関数。
+import { cleanNumber } from './renritsu.js';
 const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
 const M = '−';
 const s = (n) => (n < 0 ? `${M}${Math.abs(n).toLocaleString('ja-JP')}` : n.toLocaleString('ja-JP'));
@@ -41,4 +42,53 @@ export function solve(a0, b0, c0) {
   const q = -(b + (b < 0 ? -1 : 1) * Math.sqrt(D)) / 2, v = [q / a, c === 0 && q === 0 ? 0 : c / q].map((x) => x + 0).sort((x, y) => x - y);
   const exact = root.m === 1 ? [frac(-b - root.k, 2 * a), frac(-b + root.k, 2 * a)] : [form(false)];
   return { ...base, kind: 'two', rational: root.m === 1, exact, values: v };
+}
+
+/** 係数の欄の文字を [分子, 分母] にする。 */
+export function parseCoef(text, name) {
+  const m = /^([+-]?\d+(?:\.\d+)?)(?:\/(\d+))?$/.exec(cleanNumber(text));
+  if (!m || (m[2] !== undefined && Number(m[2]) === 0)) throw new Error(`${name} は、3、-2、0.5、1/2 のように入れてください`);
+  return [Number(m[1]), Number(m[2] ?? 1)];
+}
+
+/**
+ * 「x² − 5x + 6 = 0」のような式を、左辺に集めた係数 [a, b, c]（それぞれ [分子, 分母]）にする。
+ * かっこは展開しない（読み違えるより、読めないと知らせる）。「=」がなければ「= 0」とみなす。
+ */
+export function parseEquation(text) {
+  const example = '（例：x² − 5x + 6 = 0、2x^2 = 3x + 2）';
+  const fail = (why) => new Error(`${why}${example}`);
+  if (String(text).length > 80) throw fail('式は80字までで入れてください');
+  let s = String(text).trim()
+    // 問題番号（①、問1、「(2) 」「3. 」）と、後ろの「を解きなさい」を外す
+    .replace(/^(?:[①-⑳⑴-⒇]|問題?\s*[0-9０-９]{1,3}[.．:：、）)]?(?=\s)|[(（]\s*[0-9０-９]{1,2}\s*[)）](?=\s+[^\s+＋\-−=＝])|[0-9０-９]{1,2}[.．)）](?=\s+[^\s+＋\-−=＝]))\s*/, '')
+    .replace(/[。.．]+$/, '')
+    .replace(/(を)?解(きなさい|け|いてください|きましょう)$/, '');
+  if (/[①-⓿❶-➓³]/.test(s)) throw fail('式が読めません');
+  s = s.replace(/²/g, '^2').normalize('NFKC').replace(/[−‐‑–—―ー]/g, '-').replace(/X/g, 'x').trim();
+  if (/[()]/.test(s)) throw fail('かっこは展開してから入れてください');
+  if (/\d\s+\d/.test(s)) throw fail('数字の間の空白が読めません');
+  s = s.replace(/\s/g, '').replace(/([\d])[*×・](?=x)/g, '$1');
+  if (!s.includes('x^2')) throw fail('x の2乗は、x² か x^2 と書いてください');
+  const sides = s.split('=');
+  if (sides.length > 2 || sides.some((t) => t === '')) throw fail('「=」の左と右に式を入れてください');
+  const sum = [[0, 1], [0, 1], [0, 1]];
+  const term = /([+-]?)(?:(\d{1,6}(?:\.\d{1,3})?)(?:\/(\d{1,4}))?)?(x(?:\^2)?(?:\/(\d{1,4}))?)?/y;
+  sides.forEach((side, i) => {
+    term.lastIndex = 0;
+    let first = true;
+    while (term.lastIndex < side.length) {
+      const m = term.exec(side);
+      if (!m || (!m[2] && !m[4]) || (!first && !m[1])) throw fail('式が読めません');
+      first = false;
+      const [, sign, num = '1', den = '1', x, xden = '1'] = m, dec = (num.split('.')[1] ?? '').length;
+      const p = Math.round(Number(num) * 10 ** dec) * (sign === '-' ? -1 : 1) * (i ? -1 : 1), q = 10 ** dec * Number(den) * Number(xden);
+      if (q === 0) throw fail('分母を0にはできません');
+      const at = !x ? 2 : x.includes('^2') ? 0 : 1, [n, d] = sum[at];
+      const top = n * q + p * d, bottom = d * q, g = gcd(top, bottom) || 1;
+      if (!Number.isSafeInteger(top) || !Number.isSafeInteger(bottom)) throw fail('数が大きすぎます');
+      sum[at] = [top / g, bottom / g];
+    }
+  });
+  return sum;
 }

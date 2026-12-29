@@ -4,7 +4,8 @@
     <button type="button" role="tab" data-tab="root">平方根（√）</button>
   </div>
   <div data-panel="eq">
-    <p style="margin:4px 0">ax² + bx + c = 0</p>
+    <div class="row"><label>式をそのまま入れる（任意） <input type="text" id="eq" autocomplete="off" autocapitalize="off" maxlength="80" placeholder="例：x^2 - 5x + 6 = 0" style="width:15em;max-width:100%"></label></div>
+    <p style="margin:4px 0">または、ax² + bx + c = 0 の a・b・c を入れる</p>
     <div class="row"><label>a <input type="text" id="a" inputmode="text" autocomplete="off" value="1" style="width:4.5em"></label> <label>b <input type="text" id="b" autocomplete="off" value="3" style="width:4.5em"></label> <label>c <input type="text" id="c" autocomplete="off" value="1" style="width:4.5em"></label></div>
     <p class="small">マイナスの数、小数（第3位まで）、1/2 のような分数も入れられます。</p>
   </div>
@@ -36,6 +37,8 @@
 
 <h2>よくある質問</h2>
 <dl class="faq">
+  <dt>式をそのまま入れるときの書き方は？</dt>
+  <dd>x の2乗は「x²」か「x^2」と書きます。「2x^2 = 3x + 2」のように右側に項がある式は、左に集めて解きます。(x − 1)(x − 3) のようなかっこの式は、展開してから入れてください。</dd>
   <dt>x² だけの式（bやcがない式）も解けますか？</dt>
   <dd>ない項は0を入れます。x² − 8 = 0 なら、a に1、b に0、c に −8 です。</dd>
   <dt>答えの i は何ですか？</dt>
@@ -47,15 +50,11 @@
 </dl>
 
 <script type="module">
-import { solve, simplify, rootText } from '{{base}}assets/js/lib/niji.js';
+import { solve, simplify, rootText, parseCoef, parseEquation } from '{{base}}assets/js/lib/niji.js';
 import { $, num, showError, tabs, esc } from '{{base}}assets/js/ui.js';
 const root = $('#tool'), out = $('#out'); let mode = 'eq';
 const f = (x) => (Math.abs(x) >= 1e-4 || x === 0 ? Number(x.toFixed(8)) : Number(x.toPrecision(5))).toLocaleString('ja-JP', { maximumFractionDigits: 10 }).replace('-', '−');
-const read = (s, name) => {
-  const t = $(s).value.normalize('NFKC').replace(/[−‐ー–―]/g, '-').replace(/\s/g, ''), m = /^([+-]?\d+(?:\.\d+)?)(?:\/(\d+))?$/.exec(t);
-  if (!m || m[2] === '0' || (m[2] && Number(m[2]) === 0)) throw new Error(`${name} は、3、-2、0.5、1/2 のように入れてください`);
-  return [Number(m[1]), Number(m[2] ?? 1)];
-};
+const read = (s, name) => parseCoef($(s).value, name);
 const gcd = (a, b) => (b ? gcd(b, a % b) : a);
 const term = (n, x, first) => (n === 0 ? '' : `${n < 0 ? (first ? '−' : ' − ') : first ? '' : ' + '}${Math.abs(n) === 1 && x ? '' : Math.abs(n).toLocaleString('ja-JP')}${x}`);
 const factor = (t) => { const [n, d] = t.replace('−', '-').replace(/,/g, '').split('/').map(Number); return n === 0 ? 'x' : `(${(d ?? 1) === 1 ? '' : d}x${n > 0 ? ` − ${n.toLocaleString('ja-JP')}` : ` + ${(-n).toLocaleString('ja-JP')}`})`; };
@@ -79,7 +78,15 @@ function run() {
   } catch (e) { showError(out, e.message); }
 }
 const solveY = (l) => { const [a, b, c] = l.map(([p, q]) => p / q); return c - (b * b) / (4 * a) + 0; };
-root.addEventListener('input', run);
+root.addEventListener('input', (e) => {
+  const eq = $('#eq');
+  if (e.target !== eq) { if (['a', 'b', 'c'].includes(e.target.id)) eq.value = ''; run(); return; }
+  if (eq.value.trim() === '') { run(); return; }
+  try {
+    parseEquation(eq.value).forEach(([p, q], i) => { $(['#a', '#b', '#c'][i]).value = q === 1 ? String(p) : `${p}/${q}`; });
+    run();
+  } catch (err) { showError(out, err.message); }
+});
 root.addEventListener('click', (e) => { if (e.target.dataset.tab) { mode = e.target.dataset.tab; run(); } });
 run();
 </script>

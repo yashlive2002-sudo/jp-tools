@@ -3,10 +3,26 @@ import { gcd } from './bunsu.js';
 const abs = (n) => (n < 0n ? -n : n), lcm = (a, b) => abs(a / gcd(a, b) * b);
 export const F = (n, d = 1n) => { if (d < 0n) { n = -n; d = -d; } const g = gcd(n, d) || 1n; return { n: n / g, d: d / g }; };
 export const subF = (a, b) => F(a.n * b.d - b.n * a.d, a.d * b.d), mulF = (a, b) => F(a.n * b.n, a.d * b.d), divF = (a, b) => F(a.n * b.d, a.d * b.n);
+/**
+ * 数の欄に入れた文字を、記号をそろえて返す。読み違えると違う答えになる形は、ここで止める。
+ * 「1,3」は13、「1 1/2」は11/2、「3²」は32 と読めてしまうので、桁区切りでないカンマ・数字の間の空白・累乗や丸数字は受けつけない。
+ */
+export function cleanNumber(text) {
+  const raw = String(text).trim();
+  const bad = () => new Error(`「${raw.slice(0, 12)}」が読めません。数を1つだけ、3、-2、0.5、1/2 のように入れてください`);
+  if (/[²³¹⁰⁴-⁹₀-₉①-⓿❶-➓]/.test(raw)) throw bad();
+  let s = raw.normalize('NFKC').replace(/[−‐ー–―]/g, '-').trim();
+  if (/\d\s+\d|,\s|\s,/.test(s)) throw bad();
+  s = s.replace(/\s/g, '');
+  if (s.includes(',')) {
+    if (!/^[+-]?\d{1,3}(,\d{3})+(\.\d+)?(\/\d+)?$/.test(s)) throw bad();
+    s = s.replace(/,/g, '');
+  }
+  return s;
+}
 /** 「-3」「0.5」「1/2」を分数に。空は0。 */
 export function parse(text) {
-  const s = String(text).normalize('NFKC').replace(/[−ー–]/g, '-').replace(/[\s,]/g, '')
-    .replace(/^\(([+-]?[\d./]+)\)$/, '$1'); // 「(−3)」のようにかっこを付けて書いた数
+  const s = cleanNumber(text).replace(/^\(([+-]?[\d./]+)\)$/, '$1'); // 「(−3)」のようにかっこを付けて書いた数
   if (s === '') return F(0n);
   const m = s.match(/^([+-]?)(\d{1,7})(?:\.(\d{1,4})|\/(\d{1,6}))?$/);
   if (!m) throw new Error(`「${s.slice(0, 12)}」が読めません。3、-2、0.5、1/2 のように入れてください（7けたまで）`);

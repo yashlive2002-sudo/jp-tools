@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { byUnit, byRate, safety } from '../assets/js/lib/bunkiten.js';
 import { seconds, speedFor, usage, hoursFor, timeText } from '../assets/js/lib/tsushin.js';
-import { simplify, rootText, solve } from '../assets/js/lib/niji.js';
+import { simplify, rootText, solve, parseCoef, parseEquation } from '../assets/js/lib/niji.js';
+import { parse, text } from '../assets/js/lib/renritsu.js';
 
 test('損益分岐点：1つの売値から', () => {
   const r = byUnit({ fixed: 300000, price: 1000, variable: 400, target: 120000 });
@@ -38,4 +39,30 @@ test('二次方程式：数値の解を式に戻すと0になる。頂点', () =
   for (let a = -6; a <= 6; a++) if (a) for (let b = -9; b <= 9; b++) for (let c = -9; c <= 9; c++) { const r = solve(a, b, c); for (const x of r.values) assert.ok(Math.abs(a * x * x + b * x + c) < 1e-9); assert.equal(r.values.length, b * b > 4 * a * c ? 2 : b * b === 4 * a * c ? 1 : 0); }
   assert.deepEqual(solve(1, -4, 3).vertex, ['2', -1]); assert.deepEqual(solve(-2, 4, 1).vertex, ['1', 3]);
   const x = solve(1, -100000, 1).values; assert.ok(Math.abs(x[0] - 0.0000100000000010) < 1e-15);
+});
+
+test('二次方程式：式をそのまま入れて、左辺に集めた係数にする', () => {
+  const p = (t) => parseEquation(t).map(([n, d]) => (d === 1 ? `${n}` : `${n}/${d}`)).join(',');
+  assert.equal(p('x²−5x+6=0'), '1,-5,6');
+  assert.equal(p('2x^2 = 3x + 2'), '2,-3,-2');
+  assert.equal(p('①ｘ²＋２ｘ－８＝０'), '1,2,-8');
+  assert.equal(p('(2) x² = 9 を解きなさい。'), '1,0,-9');
+  assert.equal(p('問3 -x^2+4x'), '-1,4,0');
+  assert.equal(p('1/2x² - 0.5x = 3'), '1/2,-1/2,-3');
+  assert.equal(p('x^2/2 + x/3 - 1 = 0'), '1/2,1/3,-1');
+  assert.equal(p('x² + 3x + x = -2 - 1'), '1,4,3');
+  assert.equal(p('3*x^2 - 12 = 0'), '3,0,-12');
+  for (const bad of ['(x-1)(x-3)=0', 'x2-5x+6=0', 'x³+x²=0', 'x^2+x^3=0', '5x+6=0', 'x^2==1', 'x^2=', 'x^2 1 0', 'x² + 1 2x', 'x^2 x', 'x^2/0 = 1', 'y=x^2']) assert.throws(() => parseEquation(bad), Error, bad);
+});
+
+test('数の欄：違う値に読める形は、読まずに知らせる', () => {
+  assert.deepEqual(parseCoef('１/２', 'a'), [1, 2]);
+  assert.deepEqual(parseCoef('1,000', 'a'), [1000, 1]);
+  assert.deepEqual(parseCoef('- 3', 'a'), [-3, 1]);
+  assert.equal(text(parse('(−3)')), '−3');
+  assert.equal(text(parse('1 / 2')), '1/2');
+  for (const bad of ['1,3', '(1, 3)', '(2,300)', '1, 000', '1 1/2', '3²', '②5']) {
+    assert.throws(() => parse(bad), /読めません/, bad);
+    assert.throws(() => parseCoef(bad, 'a'), /読めません/, bad);
+  }
 });
