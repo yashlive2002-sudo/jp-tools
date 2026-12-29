@@ -3,7 +3,6 @@
 // slugs は点検するページ、todo はすること。まだ公表されていない数字は作らず、出るまで待つ。
 export const yotei = [
   { from: '2027-01-01', slugs: ['yakudoshi', 'wareki', 'age', 'hoyo', 'kinzoku', 'sankyu'], todo: '年が明けてから1回公開する（表は公開した日の年で作られる）' },
-  { from: '2027-01-01', slugs: ['tochu'], todo: '「2026年分」「2031年12月31日まで」と、2021年に辞めた人の期限を1年進める' },
   { from: '2027-01-02', slugs: ['hinode'], todo: '初日の出の表と description・本文の冒頭を2028年の元日に直す（generators.mjs の hinodeGantan）。月ごとの表は年の後半に2028年へ' },
   { from: '2027-01-05', slugs: ['shien'], todo: '「1月4日までに届けば10月分から」を、過ぎた後の案内に直す（ガイド kigen の先頭も）' },
   { from: '2027-01-05', slugs: ['shinkoku', 'iryohi'], todo: '国税庁の確定申告期のQ&Aが令和8年分に変わったら、還付の期間を見直す' },
@@ -26,6 +25,7 @@ export const yotei = [
   { from: '2027-09-01', slugs: ['jikyu'], todo: '令和9年度の最低賃金（額と発効日）を都道府県ごとに直す' },
   { from: '2027-10-01', slugs: ['kabe', 'shien'], todo: '社会保険に入る会社の人数（36人以上）と、給付金の所得の基準を直す' },
   { from: '2027-12-01', slugs: ['shinkoku', 'jigyo', 'shohinouzei', 'entai', 'yakudoshi'], todo: '2027年分の申告の日程と振替日、2028年の延滞税の率に直す。yakudoshi の画面のテストの決め打ちも直す' },
+  { from: '2027-12-01', slugs: ['tochu', 'iryohi'], todo: '還付申告の例を2027年分（2032年12月31日まで）にし、さかのぼれる年の例（2022年分）を1年進める' },
   { from: '2027-12-01', slugs: ['sekki'], todo: '本文と早見表の2027年（generators.mjs の sekki、page の説明と title）を2028年に直す' },
   { from: '2028-01-01', slugs: ['nenshu', 'shotokuzei', 'juminzei', 'yoteinozei'], todo: '2028年分からの基礎控除と、予定納税の日程を直す' },
   { from: '2028-04-01', slugs: ['izoku', 'kakyu', 'bunkatsu'], todo: '遺族厚生年金と加給年金の見直し。bunkatsu の「2年以内」の説明を短くする' },
