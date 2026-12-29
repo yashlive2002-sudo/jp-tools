@@ -1,12 +1,18 @@
 // ばね（フックの法則）と浮力の計算（中学理科）。DOM に触らない純粋関数。
 const MAX = 1e6;
 
-/** 「２．５N」「300g」「12㎝」を数にする。単位は欄の横の表示に合わせて外すだけ。空欄は null。 */
-export function parseNum(text, name) {
-  const s = String(text).normalize('NFKC').replace(/[\s,]/g, '').toLowerCase().replace(/(g\/cm\^?3|cm\^?3|ml|cm|n|g)$/, '');
+const UNIT = { n: 'N', g: 'g', cm: 'cm', 'cm3': 'cm³', 'cm^3': 'cm³', ml: 'mL', 'g/cm3': 'g/cm³', 'g/cm^3': 'g/cm³' };
+/**
+ * 「２．５N」「12㎝」を数にする。空欄は null。
+ * units はその欄で書いてよい単位（小文字）。「N の欄に 300g」のような違う単位は、黙って数だけ読まずにエラーにする。
+ */
+export function parseNum(text, name, units = []) {
+  const s = String(text).normalize('NFKC').replace(/[\s,]/g, '').toLowerCase();
   if (s === '') return null;
-  if (!/^(\d+(\.\d*)?|\.\d+)$/.test(s)) throw new Error(`${name}の「${String(text).slice(0, 16)}」が読めません。0以上の数字で入れてください`);
-  const v = Number(s);
+  const m = /^(\d+(?:\.\d*)?|\.\d+)(g\/cm\^?3|cm\^?3|ml|cm|n|g)?$/.exec(s);
+  if (!m) throw new Error(`${name}の「${String(text).slice(0, 16)}」が読めません。0以上の数字で入れてください`);
+  if (m[2] && !units.includes(m[2])) throw new Error(`${name}の単位が違います（「${UNIT[m[2]]}」が付いています）。${units.length ? `${UNIT[units[0]]}の数にして入れてください` : '数字だけで入れてください'}`);
+  const v = Number(m[1]);
   if (v > MAX) throw new Error(`${name}が大きすぎます`);
   return v;
 }

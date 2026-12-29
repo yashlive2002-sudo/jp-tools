@@ -80,30 +80,31 @@ import { parseNum, spring, naturalLength, buoyancyByScale, buoyancyByVolume } fr
 import { $, showError, tabs } from '{{base}}assets/js/ui.js';
 const root = $('#tool'), out = $('#out'); let mode = 's'; tabs(root);
 const f = (v) => v.toLocaleString('ja-JP', { maximumFractionDigits: 3 });
-const n = (id, name) => parseNum($(id).value, name);
+const CM = ['cm'], CM3 = ['cm3', 'cm^3', 'ml'], RHO = ['g/cm3', 'g/cm^3'], NEWTON = ['n'];
+const n = (id, name, units) => parseNum($(id).value, name, units);
 function run() {
-  const unit = $('#unit').value;
+  const unit = $('#unit').value, F = [unit.toLowerCase()];
   root.querySelectorAll('.fu').forEach((e) => { e.textContent = unit; });
   const vol = $('#how').value === 'vol'; $('#scale').hidden = vol; $('#vol').hidden = !vol;
   try {
     if (mode === 's') {
-      const r = spring({ f0: n('#f0', '基準の力'), x0: n('#x0', '基準の伸び'), f: n('#f', '力'), x: n('#x', '伸び') });
+      const r = spring({ f0: n('#f0', '基準の力', F), x0: n('#x0', '基準の伸び', CM), f: n('#f', '力', F), x: n('#x', '伸び', CM) });
       out.innerHTML = r.found === 'x'
         ? `ばねの伸び <span class="big">${f(r.x)} cm</span><p>式：${f(r.x0)} × ${f(r.f)} ÷ ${f(r.f0)}</p>`
         : `ばねを引く力 <span class="big">${f(r.f)} ${unit}</span><p>式：${f(r.f0)} × ${f(r.x)} ÷ ${f(r.x0)}</p>`;
       return;
     }
     if (mode === 'l') {
-      const r = naturalLength({ f1: n('#f1', '1回目の力'), l1: n('#l1', '1回目の長さ'), f2: n('#f2', '2回目の力'), l2: n('#l2', '2回目の長さ'), f: n('#lf', '力'), length: n('#ll', '長さ') });
+      const r = naturalLength({ f1: n('#f1', '1回目の力', F), l1: n('#l1', '1回目の長さ', CM), f2: n('#f2', '2回目の力', F), l2: n('#l2', '2回目の長さ', CM), f: n('#lf', '力', F), length: n('#ll', '長さ', CM) });
       const extra = r.found === 'length' ? `<p>力が ${f(r.f)} ${unit} のときの長さは <strong>${f(r.length)} cm</strong></p>` : r.found === 'f' ? `<p>長さが ${f(r.length)} cm になる力は <strong>${f(r.f)} ${unit}</strong></p>` : '';
       out.innerHTML = `自然の長さ <span class="big">${f(r.natural)} cm</span><p class="small">力が1${unit}増えるごとに ${Number(r.per.toPrecision(3))} cm 伸びます。</p>${extra}`;
       return;
     }
     if (!vol) {
-      const air = n('#air', '空気中の値'), water = n('#water', '水中の値'), r = buoyancyByScale({ air, water });
+      const air = n('#air', '空気中の値', NEWTON), water = n('#water', '水中の値', NEWTON), r = buoyancyByScale({ air, water });
       out.innerHTML = `浮力 <span class="big">${f(r.force)} N</span><p>式：${f(air)} − ${f(water)}</p>`;
     } else {
-      const v = n('#v', '体積'), density = n('#rho', '液体の密度'), air = n('#air2', '空気中の値'), r = buoyancyByVolume({ v, density, air });
+      const v = n('#v', '体積', CM3), density = n('#rho', '液体の密度', RHO), air = n('#air2', '空気中の値', NEWTON), r = buoyancyByVolume({ v, density, air });
       const more = air === null ? '' : r.floats ? `<p>浮力が空気中の値（${f(air)}N）より大きいので、手をはなすと<strong>浮き上がります</strong>。</p>` : `<p>液体の中でのばねばかりの値は <strong>${f(r.water)} N</strong></p>`;
       out.innerHTML = `浮力 <span class="big">${f(r.force)} N</span><p>式：${f(density)} × ${f(v)} ÷ 100</p>${more}`;
     }
