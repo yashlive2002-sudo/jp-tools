@@ -1,0 +1,109 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="r">振り子・斜面の比</button>
+    <button type="button" role="tab" data-tab="b">木片の実験</button>
+  </div>
+  <div data-panel="r">
+    <div class="row"><label>手を離す高さ <input type="text" inputmode="decimal" id="s" value="20" maxlength="20" class="n"></label> <select id="su" aria-label="高さの単位"><option value="cm">cm</option><option value="m">m</option></select></div>
+    <div class="row"><label>調べる点の高さ<br><input type="text" id="pts" value="B=15、C=10、D=5、E=0" maxlength="120" style="width:100%"></label></div>
+    <p class="small">高さは、いちばん低い所（基準面）から測ります。点はいくつでも「、」で区切って書けます（12個まで）。</p>
+    <div class="row"><label>物体の重さ（任意） <input type="text" inputmode="decimal" id="w" value="" maxlength="20" class="n"></label> <select id="wu" aria-label="重さの単位"><option value="N">N</option><option value="g">g（質量）</option><option value="kg">kg（質量）</option></select></div>
+    <div class="row"><label>質量を力に直すとき <select id="grav"><option value="10">100g ＝ 1N（中学理科）</option><option value="9.8">1kg ＝ 9.8N（速さも出す）</option></select></label></div>
+  </div>
+  <div data-panel="b">
+    <p><strong>1回目の結果</strong></p>
+    <div class="row"><label>小球の質量 <input type="text" inputmode="decimal" id="m1" value="20" maxlength="20" class="n" aria-label="1回目の質量"></label> g</div>
+    <div class="row"><label>転がし始める高さ <input type="text" inputmode="decimal" id="h1" value="10" maxlength="20" class="n" aria-label="1回目の高さ"></label> cm</div>
+    <div class="row"><label>木片が動いた距離 <input type="text" inputmode="decimal" id="d1" value="4" maxlength="20" class="n" aria-label="1回目の距離"></label> cm</div>
+    <p><strong>調べたい条件</strong>（2つ入れて、求めたい欄は空にします）</p>
+    <div class="row"><label>小球の質量 <input type="text" inputmode="decimal" id="m2" value="60" maxlength="20" class="n" aria-label="2回目の質量"></label> g</div>
+    <div class="row"><label>転がし始める高さ <input type="text" inputmode="decimal" id="h2" value="15" maxlength="20" class="n" aria-label="2回目の高さ"></label> cm</div>
+    <div class="row"><label>木片が動いた距離 <input type="text" inputmode="decimal" id="d2" value="" maxlength="20" class="n" aria-label="2回目の距離"></label> cm</div>
+  </div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+<style>.n{width:6em;text-align:right}.bar{display:flex;width:100%;min-width:5em;height:10px;background:#d5dcd9;border-radius:3px;overflow:hidden}.bar i{display:block;background:#1f5f99}.bar b{display:block;background:#a8321e}#out td,#out th{padding-left:4px;padding-right:4px}</style>
+
+<p><strong>力学的エネルギー</strong>は、<strong>位置エネルギー</strong>と<strong>運動エネルギー</strong>の和です。摩擦や空気の抵抗がなければ、この和は一定に保たれます（<strong>力学的エネルギーの保存</strong>）。このページでは、振り子や斜面の各点での2つのエネルギーの比と、小球を木片に当てる実験の移動距離を計算します。中学3年の理科の答え合わせに使えます。</p>
+
+<h2>位置エネルギーと運動エネルギーの比の求め方</h2>
+<ol>
+  <li>手を離した点では、速さが0なので運動エネルギーは0。力学的エネルギーは<strong>すべて位置エネルギー</strong>です</li>
+  <li>位置エネルギーは<strong>高さに比例</strong>します（同じ物体なら）</li>
+  <li>ある点の運動エネルギーは、<strong>下がった高さの分</strong>にあたります</li>
+  <li>したがって、<strong>位置エネルギー：運動エネルギー ＝ その点の高さ：下がった高さ</strong></li>
+</ol>
+<h3>高さ20cmで手を離したとき</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>点の高さ</th><th>20cm</th><th>15cm</th><th>10cm</th><th>5cm</th><th>0cm</th></tr></thead>
+  <tbody><tr><th>位置：運動</th><td>1：0</td><td>3：1</td><td>1：1</td><td>1：3</td><td>0：1</td></tr></tbody>
+</table></div>
+<p>いちばん低い点では運動エネルギーが最大になり、<strong>速さがいちばん速く</strong>なります。振り子は、反対側でも手を離したのと同じ高さまで上がります。糸の途中にくぎがあって振れ方が変わっても、同じ高さまで上がります（くぎの位置が高さより上の場合）。</p>
+
+<h2>小球と木片の実験</h2>
+<p>斜面で小球を転がして木片に当てると、木片が動く距離は<strong>小球の高さに比例</strong>し、<strong>小球の質量にも比例</strong>します。</p>
+<p><strong>移動距離 ＝ 1回目の距離 ×（質量が何倍か）×（高さが何倍か）</strong></p>
+<p>例：20gの小球を10cmの高さから転がすと木片が4cm動いたとき、60gの小球を15cmから転がすと、4 × 3 × 1.5 ＝ <strong>18cm</strong> 動きます。斜面の角度を変えても、高さが同じなら、木片の動く距離は同じです。</p>
+
+<h2>速さの求め方（高校の物理）</h2>
+<p>中学では比例の関係までですが、高校では、位置エネルギー ＝ mgh、運動エネルギー ＝ ½mv² の式を使います。静かに手を離してから高さが h（m）下がった点の速さは <strong>v ＝ √(2gh)</strong> で、質量には関係しません（g ＝ 9.8 m/s²）。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>下がった高さ</th><th>1m</th><th>5m</th><th>10m</th><th>20m</th></tr></thead>
+  <tbody><tr><th>速さ</th><td>4.427m/s</td><td>9.899m/s</td><td>14m/s</td><td>19.8m/s</td></tr></tbody>
+</table></div>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>斜面の角度が急なほうが、下での速さは速くなりますか？</dt>
+  <dd>摩擦がなければ、同じ高さから転がした場合、下に着いたときの速さは同じです。急なほうが短い時間で着くだけです。</dd>
+  <dt>速さが2倍になると、運動エネルギーは何倍ですか？</dt>
+  <dd>高校で習う式では、運動エネルギーは速さの2乗に比例するので4倍です。中学では「速いほど大きい」と習います。</dd>
+  <dt>力学的エネルギーが保存されないのはどんなときですか？</dt>
+  <dd>摩擦や空気の抵抗があると、一部が熱や音に変わって、力学的エネルギーは減ります。熱や音まで含めたエネルギー全体の量は変わりません。</dd>
+</dl>
+<p>あわせて、<a href="{{base}}teko/">てこ・滑車・斜面の計算（仕事の原理）</a>、<a href="{{base}}chikara/">力の合成と分解の計算</a>、<a href="{{base}}mitsudo/">密度・圧力・仕事の計算</a>もどうぞ。</p>
+
+<script type="module">
+import { parsePoints, ratio, atHeight, potential, speed, block, fmt } from '{{base}}assets/js/lib/rikigaku.js';
+import { parseValue } from '{{base}}assets/js/lib/mitsudo.js';
+import { $, esc, showError, tabs } from '{{base}}assets/js/ui.js';
+const root = $('#tool'), out = $('#out'); let mode = 'r'; tabs(root);
+const need = (v, name) => { if (v === null) throw new Error(`${name}を入れてください`); return v; };
+function run() {
+  try {
+    if (mode === 'b') {
+      // この欄の単位は g と cm にそろえる（kg や m と書いた場合は直す）
+      const mass = (id) => parseValue($(`#${id}`).value, 'mass', 'g');
+      const len = (id) => { const v = parseValue($(`#${id}`).value, 'distance', 'cm'); return v === null ? null : v * 100; };
+      const base = { m: need(mass('m1'), '1回目の質量'), h: need(len('h1'), '1回目の高さ'), d: need(len('d1'), '1回目の距離') };
+      const r = block(base, { m: mass('m2'), h: len('h2'), d: len('d2') });
+      const name = { m: '小球の質量', h: '転がし始める高さ', d: '木片が動く距離' };
+      const unit = { m: 'g', h: 'cm', d: 'cm' };
+      out.innerHTML = `${name[r.found]} <span class="big">${fmt(r[r.found])} ${unit[r.found]}</span><p>1回目とくらべて、質量は${fmt(r.m / base.m)}倍、高さは${fmt(r.h / base.h)}倍、距離は${fmt(r.d / base.d)}倍です。<br>（距離の倍率 ＝ 質量の倍率 × 高さの倍率）</p>`;
+      return;
+    }
+    const unit = $('#su').value, g = Number($('#grav').value);
+    const start = need(parseValue($('#s').value, 'distance', unit), '手を離す高さ');
+    const points = parsePoints($('#pts').value, unit);
+    if (!points.length) throw new Error('調べる点の高さを入れてください');
+    const w = parseValue($('#w').value, 'force', $('#wu').value, g);
+    const total = w === null ? null : potential(w, start);
+    const rows = points.map((p) => {
+      let a;
+      try { a = atHeight(start, p.h); } catch { throw new Error(`${p.name}は、手を離した高さより高いので、とどきません`); }
+      const U = a.share, K = 1 - a.share, r = ratio(U, K);
+      const text = r ? `${r[0]}：${r[1]}` : `${fmt(U)}：${fmt(K)}`;
+      const h = unit === 'cm' ? `${fmt(p.h * 100)}cm` : `${fmt(p.h)}m`;
+      const extra = total === null ? '' : `<br><span class="small">位置${fmt(total * U)}J・運動${fmt(total * K)}J${g === 9.8 ? `・${fmt(speed(a.drop))}m/s` : ''}</span>`;
+      const extraSpeed = total === null && g === 9.8 ? `<br><span class="small">${fmt(speed(a.drop))}m/s</span>` : '';
+      return { name: p.name, text, html: `<tr><th>${esc(p.name)}<br><span class="small">${h}</span></th><td><strong>${text}</strong>${extra}${extraSpeed}</td><td><span class="bar"><i style="width:${U * 100}%"></i><b style="width:${K * 100}%"></b></span></td></tr>` };
+    });
+    const first = rows[0];
+    out.innerHTML = `${esc(first.name)}の比（位置：運動） <span class="big">${first.text}</span><div class="table-wrap text"><table><thead><tr><th>点</th><th>位置：運動</th><th>内わけ</th></tr></thead><tbody>${rows.map((r) => r.html).join('')}</tbody></table></div><p class="small">棒の<span style="color:#1f5f99">青が位置エネルギー</span>、<span style="color:#a8321e">赤が運動エネルギー</span>です。合計はどの点でも同じです${total === null ? '' : `（${fmt(total)}J）`}。</p>`;
+  } catch (e) { showError(out, e.message); }
+}
+root.addEventListener('input', run);
+root.addEventListener('change', run);
+root.addEventListener('click', (e) => { if (e.target.dataset.tab) { mode = e.target.dataset.tab; run(); } });
+run();
+</script>
