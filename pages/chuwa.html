@@ -1,0 +1,85 @@
+<section class="tool" id="tool">
+  <p><strong>ちょうど中和する組</strong>（問題文から）</p>
+  <div class="row"><label>塩酸 <input type="text" inputmode="decimal" id="a" value="10" maxlength="12" class="n" aria-label="ちょうど中和する塩酸の体積"></label> cm³</div>
+  <div class="row"><label>水酸化ナトリウム水溶液<br><input type="text" inputmode="decimal" id="b" value="8" maxlength="12" class="n" aria-label="ちょうど中和する水酸化ナトリウム水溶液の体積"></label> cm³</div>
+  <div class="row"><label>そのときできる塩化ナトリウム（任意）<br><input type="text" inputmode="decimal" id="salt" value="" maxlength="12" class="n"></label> g</div>
+  <p><strong>実際に混ぜる量</strong></p>
+  <div class="row"><label>塩酸 <input type="text" inputmode="decimal" id="x" value="15" maxlength="12" class="n" aria-label="混ぜる塩酸の体積"></label> cm³</div>
+  <div class="row"><label>水酸化ナトリウム水溶液<br><input type="text" inputmode="decimal" id="y" value="8" maxlength="12" class="n" aria-label="混ぜる水酸化ナトリウム水溶液の体積"></label> cm³</div>
+  <p class="small">濃さを変えた液を使う問題だけ、もとの液の何倍かを入れます（半分にうすめた液は0.5）。</p>
+  <div class="row"><label>塩酸の濃さ（任意） <input type="text" inputmode="decimal" id="ka" value="" maxlength="12" class="s"></label> 倍</div>
+  <div class="row"><label>水酸化ナトリウム水溶液の濃さ（任意）<br><input type="text" inputmode="decimal" id="kb" value="" maxlength="12" class="s"></label> 倍</div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+<style>.n{width:6em;text-align:right}.s{width:4em;text-align:right}</style>
+
+<p><strong>中和</strong>の体積の計算です。「塩酸10cm³と水酸化ナトリウム水溶液8cm³でちょうど中和する」という組を入れると、ほかの量を混ぜた液が<strong>酸性・中性・アルカリ性のどれか</strong>、どちらの液があと何cm³必要か、液の中のイオンの数を計算します。中学3年の理科の答え合わせに使えます。</p>
+
+<h2>中和の体積の計算のしかた</h2>
+<p>同じ濃さの液どうしなら、<strong>ちょうど中和する体積の比はいつも同じ</strong>です。塩酸の体積を2倍にすると、必要な水酸化ナトリウム水溶液の体積も2倍になります。</p>
+<p>例：塩酸10cm³と水酸化ナトリウム水溶液8cm³でちょうど中和する。塩酸15cm³に、この水酸化ナトリウム水溶液を8cm³加えるとどうなるか。</p>
+<ol>
+  <li>塩酸15cm³をちょうど中和する水酸化ナトリウム水溶液は、8 × 15 ÷ 10 ＝ <strong>12cm³</strong></li>
+  <li>8cm³しか加えていないので、塩酸が残り、液は<strong>酸性</strong></li>
+  <li>中性にするには、あと 12 − 8 ＝ <strong>4cm³</strong> 加える</li>
+</ol>
+<h3>早見表（塩酸10cm³と8cm³で中和する液）</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>塩酸</th><th>5cm³</th><th>10cm³</th><th>15cm³</th><th>20cm³</th><th>25cm³</th></tr></thead>
+  <tbody><tr><th>水酸化Na</th><td>4cm³</td><td>8cm³</td><td>12cm³</td><td>16cm³</td><td>20cm³</td></tr></tbody>
+</table></div>
+
+<h2>酸性・中性・アルカリ性の見分け方</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th></th><th>酸性</th><th>中性</th><th>アルカリ性</th></tr></thead>
+  <tbody>
+    <tr><th>BTB溶液</th><td>黄色</td><td>緑色</td><td>青色</td></tr>
+    <tr><th>フェノールフタレイン溶液</th><td>無色</td><td>無色</td><td>赤色</td></tr>
+    <tr><th>マグネシウムを入れる</th><td>水素が出る</td><td>反応しない</td><td>反応しない</td></tr>
+  </tbody>
+</table></div>
+
+<h2>中和とイオンの数</h2>
+<p>塩酸と水酸化ナトリウム水溶液の中和は、<strong>HCl ＋ NaOH → NaCl ＋ H₂O</strong> です。水素イオン H⁺ と水酸化物イオン OH⁻ が結びついて水になります（H⁺ ＋ OH⁻ → H₂O）。</p>
+<ul>
+  <li><strong>塩化物イオン Cl⁻</strong> は、加えた塩酸の分だけあり、水酸化ナトリウム水溶液を加えても数は変わりません</li>
+  <li><strong>ナトリウムイオン Na⁺</strong> は、加えた水酸化ナトリウム水溶液の分だけ増えます</li>
+  <li><strong>水素イオン H⁺</strong> は、中和で減り、中性になると0個になります</li>
+  <li><strong>水酸化物イオン OH⁻</strong> は、中性になるまでは0個で、そのあと増えていきます</li>
+</ul>
+<p>上の計算では、もとの塩酸（ちょうど中和する量）の中の H⁺ の数を <strong>n個</strong> として表します。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>中和していれば、いつも中性ですか？</dt>
+  <dd>いいえ。酸性の液にアルカリ性の液を少し加えると、中和は起こりますが、酸が残っていれば液は酸性のままです。水溶液が中性になるのは、H⁺ と OH⁻ がちょうど結びついたときです。</dd>
+  <dt>水を蒸発させると、何が残りますか？</dt>
+  <dd>中性や酸性の液では塩化ナトリウムが残ります（塩化水素は気体なので、水と一緒に出ていきます）。アルカリ性の液では、塩化ナトリウムのほかに水酸化ナトリウムも残ります。</dd>
+  <dt>硫酸と水酸化バリウム水溶液の問題にも使えますか？</dt>
+  <dd>ちょうど中和する体積の比と、残る液の体積は同じ考え方で出せます。ただし、できる塩（硫酸バリウム）は白い沈殿になり、イオンの数の表示は当てはまりません。</dd>
+</dl>
+<p>あわせて、<a href="{{base}}kagaku/">化学変化と質量の計算</a>、<a href="{{base}}shokuensui/">食塩水の濃度の計算</a>、<a href="{{base}}hirei/">比例と反比例の計算</a>もどうぞ。</p>
+
+<script type="module">
+import { parseVolume, neutralize, fmt } from '{{base}}assets/js/lib/chuwa.js';
+import { $, showError } from '{{base}}assets/js/ui.js';
+const root = $('#tool'), out = $('#out');
+const row = (k, v) => `<tr><th>${k}</th><td>${v}</td></tr>`;
+const count = (k) => (k === 0 ? '0個' : `${k === 1 ? '' : fmt(k)}n個`);
+function run() {
+  try {
+    const get = (id, label) => parseVolume($(`#${id}`).value, label);
+    const r = neutralize({ a: get('a', '塩酸'), b: get('b', '水酸化ナトリウム水溶液'), salt: get('salt', '塩化ナトリウム') }, get('x', '混ぜる塩酸'), get('y', '混ぜる水酸化ナトリウム水溶液'), get('ka', '塩酸の濃さ'), get('kb', '水酸化ナトリウム水溶液の濃さ'));
+    const name = { acid: '酸性', neutral: '中性', alkali: 'アルカリ性' }[r.nature];
+    const rows = [];
+    if (r.nature === 'acid') rows.push(row('残っている塩酸', `${fmt(r.restAcid)} cm³ 分`), row('中性にするには', `水酸化ナトリウム水溶液をあと ${fmt(r.moreAlkali)} cm³`));
+    if (r.nature === 'alkali') rows.push(row('残っている水酸化ナトリウム水溶液', `${fmt(r.restAlkali)} cm³ 分`), row('中性にするには', `塩酸をあと ${fmt(r.moreAcid)} cm³`));
+    rows.push(row('BTB溶液の色', { acid: '黄色', neutral: '緑色', alkali: '青色' }[r.nature]));
+    if (r.salt !== null) rows.push(row('できた塩化ナトリウム', `${fmt(r.salt)} g`));
+    const ions = [['H⁺', r.ions.H], ['Cl⁻', r.ions.Cl], ['Na⁺', r.ions.Na], ['OH⁻', r.ions.OH]];
+    out.innerHTML = `混ぜた液は <span class="big">${name}</span><div class="table-wrap text"><table><tbody>${rows.join('')}</tbody></table></div><div class="table-wrap"><table><thead><tr>${ions.map(([k]) => `<th>${k}</th>`).join('')}</tr></thead><tbody><tr>${ions.map(([, v]) => `<td>${count(v)}</td>`).join('')}</tr></tbody></table></div><p class="small">イオンの数は、ちょうど中和する組の塩酸の中の H⁺ を n個としたものです。</p>`;
+  } catch (e) { showError(out, e.message); }
+}
+root.addEventListener('input', run);
+run();
+</script>
