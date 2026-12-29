@@ -1,0 +1,118 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="t">てこ</button>
+    <button type="button" role="tab" data-tab="p">滑車</button>
+    <button type="button" role="tab" data-tab="s">斜面</button>
+  </div>
+  <div data-panel="t">
+    <div class="row"><label>力の表し方 <select id="unit"><option value="N">N（ニュートン）</option><option value="g">g（おもりの質量）</option></select></label></div>
+    <p class="small">4つのうち<strong>3つ</strong>を入れて、求めたい欄は空にします。距離は、支点からの距離です。</p>
+    <p><strong>力点（手で押す側）</strong></p>
+    <div class="row"><label>力 <input type="text" inputmode="decimal" id="f1" value="" maxlength="20" class="n" aria-label="力点の力"></label> <span class="fu">N</span></div>
+    <div class="row"><label>支点からの距離 <input type="text" inputmode="decimal" id="a1" value="60" maxlength="20" class="n" aria-label="支点から力点までの距離"></label> cm</div>
+    <p><strong>作用点（物がある側）</strong></p>
+    <div class="row"><label>重さ <input type="text" inputmode="decimal" id="f2" value="30" maxlength="20" class="n" aria-label="作用点の重さ"></label> <span class="fu">N</span></div>
+    <div class="row"><label>支点からの距離 <input type="text" inputmode="decimal" id="a2" value="20" maxlength="20" class="n" aria-label="支点から作用点までの距離"></label> cm</div>
+    <div class="row"><label>上げる高さ（任意） <input type="text" inputmode="decimal" id="th" value="10" maxlength="20" class="n"></label> cm</div>
+  </div>
+  <div data-panel="p s">
+    <div class="row"><label>荷物の重さ（質量でも可） <input type="text" inputmode="decimal" id="w" value="30" maxlength="20" class="n"></label> <select id="wu" aria-label="荷物の重さの単位"><option value="N">N</option><option value="g">g（質量）</option><option value="kg">kg（質量）</option></select></div>
+    <div class="row"><label>持ち上げる高さ <input type="text" inputmode="decimal" id="h" value="1" maxlength="20" class="n"></label> <select id="hu" aria-label="高さの単位"><option value="m">m</option><option value="cm">cm</option></select></div>
+  </div>
+  <div data-panel="p">
+    <div class="row"><label>滑車の組み方 <select id="ropes"><option value="1">定滑車だけ（ひも1本）</option><option value="2" selected>動滑車1個（ひも2本で支える）</option><option value="3">ひも3本で支える</option><option value="4">ひも4本で支える</option><option value="5">ひも5本で支える</option><option value="6">ひも6本で支える</option></select></label></div>
+    <div class="row"><label>動滑車の重さ（任意） <input type="text" inputmode="decimal" id="pw" value="" maxlength="20" class="n"></label> <select id="pwu" aria-label="動滑車の重さの単位"><option value="N">N</option><option value="g">g（質量）</option><option value="kg">kg（質量）</option></select></div>
+  </div>
+  <div data-panel="s">
+    <div class="row"><label>斜面の長さ（引く距離） <input type="text" inputmode="decimal" id="len" value="2" maxlength="20" class="n"></label> <select id="lenu" aria-label="斜面の長さの単位"><option value="m">m</option><option value="cm">cm</option></select></div>
+  </div>
+  <div class="row"><label>時間（任意） <input type="text" inputmode="decimal" id="time" value="" maxlength="20" class="n"></label> <select id="timeu" aria-label="時間の単位"><option value="s">秒</option><option value="分">分</option></select></div>
+  <div class="row"><label>質量を力に直すとき <select id="grav"><option value="10">100g ＝ 1N（中学理科）</option><option value="9.8">1kg ＝ 9.8N</option></select></label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+<style>.n{width:6em;text-align:right}</style>
+
+<p><strong>てこ・滑車・斜面</strong>を使うと、小さい力で物を持ち上げられます。このページでは、必要な<strong>力</strong>、手で動かす<strong>距離</strong>、<strong>仕事</strong>と仕事率を計算します。小学6年の「てこのつり合い」から、中学3年の「仕事の原理」まで使えます。</p>
+
+<h2>てこのつり合いの公式</h2>
+<p><strong>力点の力 × 支点からの距離 ＝ 作用点の重さ × 支点からの距離</strong></p>
+<p>例：支点から20cmの所に30Nの物を置き、支点の反対側60cmの所を押すと、30 × 20 ÷ 60 ＝ <strong>10N</strong> でつり合います。力は3分の1ですが、物を10cm持ち上げるには、手を30cm下げる必要があります。</p>
+<p>小学校の「てこ」では、左右それぞれの<strong>「おもりの重さ × 支点からのきょり」が同じならつり合う</strong>と習います。重さをgのまま使うときは、「力の表し方」で g を選びます。</p>
+
+<h2>仕事の原理：道具を使っても仕事は変わらない</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th>道具（30Nを1m持ち上げる）</th><th>必要な力</th><th>手で動かす距離</th><th>仕事</th></tr></thead>
+  <tbody>
+    <tr><th>直接持ち上げる</th><td>30N</td><td>1m</td><td>30J</td></tr>
+    <tr><th>定滑車</th><td>30N</td><td>1m</td><td>30J</td></tr>
+    <tr><th>動滑車1個</th><td>15N</td><td>2m</td><td>30J</td></tr>
+    <tr><th>てこ（距離の比 3：1）</th><td>10N</td><td>3m</td><td>30J</td></tr>
+    <tr><th>斜面（長さ2m）</th><td>15N</td><td>2m</td><td>30J</td></tr>
+  </tbody>
+</table></div>
+<p>道具の重さや摩擦を考えないとき、<strong>力が小さくなった分だけ、動かす距離が長く</strong>なります。これが<strong>仕事の原理</strong>です。仕事（J）＝ 力（N）× 力の向きに動いた距離（m）で求めます。</p>
+
+<h2>滑車の問題の解き方</h2>
+<ul>
+  <li><strong>定滑車</strong>：力の向きを変えるだけで、力の大きさも引く距離も変わりません</li>
+  <li><strong>動滑車</strong>：2本のひもで支えるので、力は半分、引く距離は2倍です</li>
+  <li><strong>動滑車に重さがある</strong>とき：（荷物の重さ ＋ 動滑車の重さ）を、支えるひもの本数で割ります。例：30Nの荷物と2Nの動滑車1個なら (30＋2)÷2 ＝ <strong>16N</strong>。1m持ち上げる仕事は16×2 ＝ 32Jで、荷物にした仕事30Jより、滑車を持ち上げた分だけ大きくなります</li>
+  <li><strong>ひもの本数</strong>は、荷物と一緒に動く部分を上に引いているひもを数えます。天井の定滑車を通って手に向かうひもは、数えません</li>
+  <li>動滑車を2個、<strong>別々のひも</strong>で順につなぐ形では、1個ごとに力が半分になります。滑車の重さを考えなければ、力は4分の1、引く距離は4倍です（上の欄では「ひも4本」を選びます）</li>
+</ul>
+
+<h2>斜面の問題の解き方</h2>
+<p>なめらかな斜面では、<strong>力 × 斜面の長さ ＝ 重さ × 高さ</strong>です。高さ0.6m、長さ1mの斜面で50Nの物を引き上げると、50 × 0.6 ÷ 1 ＝ <strong>30N</strong> の力が必要です。斜面がゆるい（長い）ほど、力は小さくなります。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>支点・力点・作用点の並び方が違う道具は？</dt>
+  <dd>はさみは支点が真ん中、栓抜きは作用点が真ん中、ピンセットは力点が真ん中です。どの並びでも、「支点からの距離」を使えば同じ式で計算できます。</dd>
+  <dt>てこの棒の重さは考えますか？</dt>
+  <dd>このページでは考えません。棒の重さがある問題は、重さが棒の中心にかかるおもりとして、式に足して考えます。</dd>
+  <dt>道具を使うと、仕事率は変わりますか？</dt>
+  <dd>仕事率（W）＝ 仕事（J）÷ 時間（秒）です。同じ仕事でも、時間が長くかかると仕事率は小さくなります。</dd>
+</dl>
+<p>あわせて、<a href="{{base}}mitsudo/">密度・圧力・仕事の計算</a>、<a href="{{base}}bane/">ばねと浮力の計算</a>、<a href="{{base}}hirei/">比例と反比例の計算</a>もどうぞ。</p>
+
+<script type="module">
+import { lever, leverWork, pulley, slope } from '{{base}}assets/js/lib/teko.js';
+import { parseValue, fmt } from '{{base}}assets/js/lib/mitsudo.js';
+import { $, showError, tabs } from '{{base}}assets/js/ui.js';
+const root = $('#tool'), out = $('#out'); let mode = 't'; tabs(root);
+const row = (k, v) => `<tr><th>${k}</th><td>${v}</td></tr>`, table = (r) => `<div class="table-wrap text"><table><tbody>${r.join('')}</tbody></table></div>`;
+function run() {
+  const unit = $('#unit').value, g = Number($('#grav').value);
+  root.querySelectorAll('.fu').forEach((e) => { e.textContent = unit; });
+  const val = (id, kind, u = $(`#${id}u`).value) => parseValue($(`#${id}`).value, kind, u, g);
+  const need = (v, name) => { if (v === null) throw new Error(`${name}を入れてください`); return v; };
+  // 仕事率の行は、時間を入れたときだけ出す
+  const power = (J) => { const t = val('time', 'time'); return t === null ? [] : [row('仕事率', `${fmt(J / t)} W`)]; };
+  try {
+    if (mode === 't') {
+      const r = lever({ f1: val('f1', 'force', unit), a1: val('a1', 'distance', 'cm'), f2: val('f2', 'force', unit), a2: val('a2', 'distance', 'cm') });
+      // 力は N で持っているので、g を選んだときは質量に戻して表示する
+      const force = (n) => (unit === 'g' ? `${fmt(n * 1000 / g)} g` : `${fmt(n)} N`), cm = (m) => `${fmt(m * 100)} cm`;
+      const show = { f1: force(r.f1), a1: cm(r.a1), f2: force(r.f2), a2: cm(r.a2) };
+      const name = { f1: '力点に加える力', a1: '支点から力点まで', f2: '作用点の重さ', a2: '支点から作用点まで' };
+      const h = val('th', 'distance', 'cm');
+      const w = h === null ? null : leverWork(r, h);
+      out.innerHTML = `${name[r.found]} <span class="big">${show[r.found]}</span>${table([row('力点', `${show.f1}（支点から ${show.a1}）`), row('作用点', `${show.f2}（支点から ${show.a2}）`), ...(w ? [row('手を下げる高さ', cm(w.d)), row('仕事', `${fmt(w.J)} J`), ...power(w.J)] : [])])}<p>式：力点の力 × ${show.a1} ＝ ${show.f2} × ${show.a2}</p>`;
+      return;
+    }
+    const weight = need(val('w', 'force'), '荷物の重さ'), h = need(val('h', 'distance'), '持ち上げる高さ');
+    if (mode === 'p') {
+      const ropes = Number($('#ropes').value), own = val('pw', 'force') ?? 0;
+      const r = pulley({ weight, ropes, pulley: own, h });
+      out.innerHTML = `ひもを引く力 <span class="big">${fmt(r.force)} N</span><br>ひもを引く長さ <span class="big">${fmt(r.pull)} m</span>${table([row('手がする仕事', `${fmt(r.J)} J`), ...(own > 0 ? [row('荷物にした仕事', `${fmt(r.load)} J`)] : []), ...power(r.J)])}<p>式：力 ＝ ${own > 0 ? `（${fmt(weight)} ＋ ${fmt(own)}）` : fmt(weight)} ÷ ${ropes}、引く長さ ＝ ${fmt(h)} × ${ropes}</p>`;
+      return;
+    }
+    const r = slope({ weight, h, length: need(val('len', 'distance'), '斜面の長さ') });
+    out.innerHTML = `斜面にそって引く力 <span class="big">${fmt(r.force)} N</span>${table([row('引く距離', `${fmt(r.pull)} m`), row('仕事', `${fmt(r.J)} J`), ...power(r.J)])}<p>式：力 ＝ ${fmt(weight)} × ${fmt(h)} ÷ ${fmt(r.pull)}</p>`;
+  } catch (e) { showError(out, e.message); }
+}
+root.addEventListener('input', run);
+root.addEventListener('change', run);
+root.addEventListener('click', (e) => { if (e.target.dataset.tab) { mode = e.target.dataset.tab; run(); } });
+run();
+</script>
