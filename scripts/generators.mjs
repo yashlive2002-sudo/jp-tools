@@ -63,6 +63,11 @@ const jstYear = () => new Date(jstNow()).getUTCFullYear();
 const buildYear = jstYear;
 const eraShort = (y) => erasOfYear(y).map((e) => e.label).join('<br>');
 
+/** wareki の見出しにある「○年の年齢早見表」の年。site.config.mjs の h1・description と合わせる（tests で確認）。 */
+export const NENREI_YEAR = 2027;
+// 公開が見出しの年より前（年末）でも見出しと同じ年の表にする。見出しの年を過ぎたら公開した年に進む
+const nenreiYear = () => Math.max(buildYear(), NENREI_YEAR);
+
 // 繰上返済の早見表。items は [見出し, prepay の結果] の配列。
 const prepayTable = (head, items) => {
   const y = (n) => `約${(Math.round(n / 1000) / 10).toFixed(1)}万円`;
@@ -248,10 +253,11 @@ const mainGenerators = {
     const rows = prices.map((p) => `<tr><td>${y(p)}</td>${rates.map((r) => `<td>${y(discount(p, r).after)}</td>`).join('')}</tr>`).join('\n');
     return `<div class="table-wrap"><table><thead><tr><th>もとの価格</th>${head}</tr></thead><tbody>\n${rows}\n</tbody></table></div>`;
   },
+  'nenrei-year': () => String(nenreiYear()),
   'wareki-table': () => {
-    const cur = buildYear();
+    const cur = nenreiYear();
     let rows = '';
-    for (let y = cur + 1; y >= 1926; y--) {
+    for (let y = Math.min(cur + 1, buildYear() + 1); y >= 1926; y--) {
       const w = erasOfYear(y).map((e) => e.label).join(' / ');
       const e = eto(y);
       const a = (n) => (n >= 0 ? `${n}歳` : '—');

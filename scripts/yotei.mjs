@@ -26,6 +26,7 @@ export const yotei = [
   { from: '2027-10-01', slugs: ['kabe', 'shien'], todo: '社会保険に入る会社の人数（36人以上）と、給付金の所得の基準を直す' },
   { from: '2027-12-01', slugs: ['shinkoku', 'jigyo', 'shohinouzei', 'entai', 'yakudoshi'], todo: '2027年分の申告の日程と振替日、2028年の延滞税の率に直す。yakudoshi の画面のテストの決め打ちも直す' },
   { from: '2027-12-01', slugs: ['tochu', 'iryohi'], todo: '還付申告の例を2027年分（2032年12月31日まで）にし、さかのぼれる年の例（2022年分）を1年進める' },
+  { from: '2027-12-01', slugs: ['wareki'], todo: '「2027年の年齢早見表」の h1・description・FAQの例と NENREI_YEAR（generators.mjs）を2028年にする' },
   { from: '2027-12-01', slugs: ['sekki'], todo: '本文と早見表の2027年（generators.mjs の sekki、page の説明と title）を2028年に直す' },
   { from: '2028-01-01', slugs: ['nenshu', 'shotokuzei', 'juminzei', 'yoteinozei'], todo: '2028年分からの基礎控除と、予定納税の日程を直す' },
   { from: '2028-04-01', slugs: ['izoku', 'kakyu', 'bunkatsu'], todo: '遺族厚生年金と加給年金の見直し。bunkatsu の「2年以内」の説明を短くする' },
