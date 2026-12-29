@@ -5,7 +5,9 @@ export const F = (n, d = 1n) => { if (d < 0n) { n = -n; d = -d; } const g = gcd(
 export const subF = (a, b) => F(a.n * b.d - b.n * a.d, a.d * b.d), mulF = (a, b) => F(a.n * b.n, a.d * b.d), divF = (a, b) => F(a.n * b.d, a.d * b.n);
 /** 「-3」「0.5」「1/2」を分数に。空は0。 */
 export function parse(text) {
-  const s = String(text).normalize('NFKC').replace(/[−ー–]/g, '-').replace(/[\s,]/g, ''); if (s === '') return F(0n);
+  const s = String(text).normalize('NFKC').replace(/[−ー–]/g, '-').replace(/[\s,]/g, '')
+    .replace(/^\(([+-]?[\d./]+)\)$/, '$1'); // 「(−3)」のようにかっこを付けて書いた数
+  if (s === '') return F(0n);
   const m = s.match(/^([+-]?)(\d{1,7})(?:\.(\d{1,4})|\/(\d{1,6}))?$/);
   if (!m) throw new Error(`「${s.slice(0, 12)}」が読めません。3、-2、0.5、1/2 のように入れてください（7けたまで）`);
   if (m[4] && BigInt(m[4]) === 0n) throw new Error('分母を0にはできません');

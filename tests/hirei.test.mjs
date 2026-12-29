@@ -43,3 +43,10 @@ test('曲線は範囲の中に収まり、原点について対称', () => {
   for (const a of ['1/1000', '12', '-9999999']) assert.ok(!/NaN|Infinity/.test(plot('inverse', parse(a), null)));
   assert.ok(!/NaN|Infinity/.test(plot('direct', parse('-1000'), null)));
 });
+
+test('renritsu：かっこを付けた数を読む', async () => {
+  const { parse, text } = await import('../assets/js/lib/renritsu.js');
+  assert.equal(text(parse('(−3)')), '−3');
+  assert.equal(text(parse('（1/2）')), '1/2');
+  assert.throws(() => parse('(2)(3)'), /読めません/);
+});

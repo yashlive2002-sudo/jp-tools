@@ -97,13 +97,28 @@ export function decimal(x) {
   return Number(v.toPrecision(10)).toLocaleString('ja-JP', { maximumSignificantDigits: 10 }).replace('-', '−');
 }
 
+/**
+ * 問題を写したときの番号（①、問1、(2) など）と、後ろの「を計算しなさい」などを外す。
+ * 番号を残すと「②√50」が 2×√50 になって、違う答えになる。
+ */
+function question(text) {
+  // 「(2)√3」のように空けずに書いたものは、番号とは決めずに、かけ算として読む
+  const s = String(text).trim()
+    .replace(/^(?:[①-⑳⑴-⒇]|問題?\s*[0-9０-９]{1,3}[.．:：、）)]?(?=\s|[√(（ル])|[(（]\s*[0-9０-９]{1,2}\s*[)）](?=\s+[^\s×÷+＋\-−/／^)）]))\s*/, '')
+    .replace(/[。.．]+$/, '')
+    .replace(/(を)?(簡単にし|計算し|求め)(なさい|てください|て下さい|ましょう|よ)$|(を)?(簡単に|計算)(せよ|しろ)$/, '')
+    .replace(/[=＝]\s*[□?？]?\s*$/, '');
+  if (/[①-⓿❶-➓]/.test(s)) throw new Error('式の中の丸数字は読めません。問題番号は先頭だけにするか、消してください');
+  return s;
+}
+
 function tokenize(text) {
-  let s = String(text);
+  let s = question(text);
   if (/[³∛]\s*√|∛|3乗根/.test(s)) throw new Error('3乗根（³√）には対応していません');
   // NFKC は ² をふつうの 2 にしてしまうので、先に置きかえる
   s = s.replace(/²/g, '^2').replace(/³/g, '^3').normalize('NFKC')
     .replace(/sqrt|ルート/gi, '√').replace(/[×✕・*x]/gi, '×').replace(/÷/g, '÷').replace(/[−‐‑–—―ー-]/g, '-')
-    .replace(/\d{1,3}(,\d{3})+(?!\d)/g, (m) => m.replace(/,/g, '')).replace(/=\s*[?]?\s*$/, '').trim();
+    .replace(/\d{1,3}(,\d{3})+(?!\d)/g, (m) => m.replace(/,/g, '')).trim();
   if (s === '') throw new Error('式を入れてください（例：√12＋√27、6÷√3）');
   if (s.length > MAX_LEN) throw new Error(`式は${MAX_LEN}字までで入れてください`);
   const out = [];
