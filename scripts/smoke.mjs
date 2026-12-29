@@ -452,6 +452,8 @@ const scenarios = {
   'kagaku#t': async (pg) => { await pg.click('[data-tab=t]'); return '約4：1'; },
   'kagaku#own': async (pg) => { await pg.selectOption('#kind', 'own'); await pg.fill('#ra', '3'); await pg.fill('#rb', '2'); return '0.8 g'; },
   'kagaku#over': async (pg) => { await pg.click('[data-tab=p]'); await pg.fill('#after', '3'); return '増えすぎです'; },
+  'kagaku#g': async (pg) => { await pg.click('[data-tab=g]'); return '固体が残る 1 g'; },
+  'kagaku#gt': async (pg) => { await pg.click('[data-tab=g]'); await pg.selectOption('#gway', 'table'); return '約2 g'; },
   shitsudo: async () => '54.3%',
   'shitsudo#w': async (pg) => { await pg.fill('#w', ''); await pg.fill('#h', '60'); return '10.38 g/m³'; },
   'shitsudo#c': async (pg) => { await pg.click('[data-tab=c]'); return '170 g'; },

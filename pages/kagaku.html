@@ -3,6 +3,7 @@
     <button type="button" role="tab" data-tab="r">比で計算</button>
     <button type="button" role="tab" data-tab="p">反応しなかった分</button>
     <button type="button" role="tab" data-tab="t">表から比</button>
+    <button type="button" role="tab" data-tab="g">気体の過不足</button>
   </div>
   <div data-panel="r p">
     <div class="row"><label>反応 <select id="kind"><option value="cu">銅の酸化（4：1）</option><option value="mg">マグネシウムの酸化（3：2）</option><option value="own">比を自分で入れる</option></select></label></div>
@@ -20,11 +21,31 @@
 0.80 1.00
 1.20 1.50</textarea></label></div>
   </div>
+  <div data-panel="g">
+    <div class="row"><label>調べ方 <select id="gway"><option value="q">ちょうど反応する量がわかる</option><option value="table">実験の表から</option></select></label></div>
+    <div id="gq">
+      <p><strong>ちょうど反応する組</strong>（問題文から）</p>
+      <div class="row"><label>固体 <input type="text" inputmode="decimal" id="gs" value="2.0" maxlength="12" class="n"> g</label></div>
+      <div class="row"><label>液体 <input type="text" inputmode="decimal" id="gl" value="20" maxlength="12" class="n"> cm³</label></div>
+      <div class="row"><label>できる気体 <input type="text" inputmode="decimal" id="gg" value="0.88" maxlength="12" class="n" aria-label="できる気体の量"></label> <select id="gunit" aria-label="気体の単位"><option value="g">g</option><option value="cm³">cm³</option></select></div>
+      <p><strong>実際に混ぜる量</strong></p>
+      <div class="row"><label>固体 <input type="text" inputmode="decimal" id="gx" value="3.0" maxlength="12" class="n"> g</label></div>
+      <div class="row"><label>液体（同じ濃さ） <input type="text" inputmode="decimal" id="gy" value="20" maxlength="12" class="n"> cm³</label></div>
+    </div>
+    <div id="gt" hidden>
+      <div class="row"><label>1行に「固体の質量　できた気体の量」（液体の量は同じ）<br><textarea id="gtable" rows="7" maxlength="3000" style="width:100%">0.5 0.22
+1.0 0.44
+1.5 0.66
+2.0 0.88
+2.5 0.88
+3.0 0.88</textarea></label></div>
+    </div>
+  </div>
   <div class="result" id="out" aria-live="polite"></div>
 </section>
 <style>.n{width:6em;text-align:right}.s{width:4em;text-align:right}</style>
 
-<p>中学2年の理科の<strong>化学変化と質量</strong>の計算です。銅やマグネシウムを加熱したときの、金属・酸素・酸化物の質量を比から出します。<strong>一部が反応しなかった</strong>問題と、実験の表から比を出す問題にも使えます。</p>
+<p>中学2年の理科の<strong>化学変化と質量</strong>の計算です。銅やマグネシウムを加熱したときの、金属・酸素・酸化物の質量を比から出します。<strong>一部が反応しなかった</strong>問題、実験の表から比を出す問題、石灰石と塩酸のような<strong>気体が出る反応の過不足</strong>にも使えます。</p>
 
 <h2>銅とマグネシウムの質量の比</h2>
 <div class="table-wrap text"><table>
@@ -61,6 +82,16 @@
 </ol>
 <p>まず<strong>増えた分＝酸素</strong>を出すのがポイントです。加熱後の2.3gは、酸化銅1.5gと、残った銅0.8gを合わせた質量です。</p>
 
+<h2>気体が出る反応の過不足</h2>
+<p>石灰石にうすい塩酸を加えると二酸化炭素が、マグネシウムにうすい塩酸を加えると水素が発生します。一方の量を決めて、もう一方を増やしていくと、気体は<strong>はじめは比例して増え、途中から増えなくなります</strong>。増えなくなるのは、先に一方がなくなるからです。グラフの折れ曲がる点が、<strong>ちょうど反応する量</strong>です。</p>
+<p>例：石灰石2.0gと塩酸20cm³がちょうど反応して、二酸化炭素が0.88gできる。石灰石3.0gに同じ塩酸20cm³を加えるとどうなるか。</p>
+<ol>
+  <li>塩酸20cm³がとかせる石灰石は2.0gまで。3.0gあるので、<strong>石灰石が3.0 − 2.0 ＝ 1.0g 残る</strong></li>
+  <li>二酸化炭素は、反応した2.0gの分だけなので <strong>0.88g</strong></li>
+  <li>残った1.0gをとかすには、塩酸があと 20 × 1.0 ÷ 2.0 ＝ <strong>10cm³</strong> 必要</li>
+</ol>
+<p>発生した気体の質量は、<strong>反応前の全体の質量（容器＋塩酸＋石灰石）−反応後の全体の質量</strong>で出します。ふたのない容器では、気体が出ていった分だけ軽くなるためです。</p>
+
 <h2>よくある質問</h2>
 <dl class="faq">
   <dt>酸化銅2gの中の銅は何gですか？</dt>
@@ -73,7 +104,7 @@
 <p>あわせて使うなら、<a href="{{base}}hiritsu/">比の計算</a>、<a href="{{base}}mitsudo/">密度・圧力・仕事の計算</a>、<a href="{{base}}shokuensui/">食塩水の濃度の計算</a>もどうぞ。</p>
 
 <script type="module">
-import { PRESETS, parseNumber, byRatio, partial, fromTable, fmt } from '{{base}}assets/js/lib/kagaku.js';
+import { PRESETS, parseNumber, byRatio, partial, fromTable, excess, gasTable, fmt } from '{{base}}assets/js/lib/kagaku.js';
 import { $, showError, tabs } from '{{base}}assets/js/ui.js';
 const root = $('#tool'), out = $('#out'); let mode = 'r'; tabs(root);
 const row = (k, v) => `<tr><th>${k}</th><td>${v}</td></tr>`, table = (r) => `<div class="table-wrap text"><table><tbody>${r.join('')}</tbody></table></div>`;
@@ -82,9 +113,27 @@ function ratio() {
   if (k !== 'own') return PRESETS[k];
   return { metal: '金属', oxide: '酸化物', ratio: [parseNumber($('#ra').value, '金属の比'), parseNumber($('#rb').value, '酸素の比')] };
 }
+function gasRun() {
+  const unit = $('#gunit').value;
+  if ($('#gway').value === 'table') {
+    const r = gasTable($('#gtable').value);
+    const rows = `<div class="table-wrap"><table><thead><tr><th>固体</th><th>気体</th><th>気体÷固体</th></tr></thead><tbody>${r.list.map((x) => `<tr><td>${fmt(x.solid)}g</td><td>${fmt(x.gas)}</td><td>${fmt(x.gas / x.solid)}</td></tr>`).join('')}</tbody></table></div>`;
+    if (r.turn === null) out.innerHTML = `固体1gあたりの気体 <span class="big">${fmt(r.k)}</span><p>どの組も比例しています。気体が<strong>増えなくなった組がない</strong>ので、ちょうど反応する量は、この表だけではわかりません。</p>${rows}`;
+    else out.innerHTML = `ちょうど反応する固体 <span class="big">約${fmt(r.turn)} g</span>${table([row('そのときの気体（頭打ちの値）', fmt(r.max)), row('固体1gあたりの気体', fmt(r.k))])}<p>これより少ないと液体が残り、多いと固体が残ります。</p>${r.flat === 1 ? '<p class="note">頭打ちの組が1つだけなので、その値で増えなくなっているとして計算しています。</p>' : ''}${rows}`;
+    return;
+  }
+  const get = (id, label) => parseNumber($(id).value.normalize('NFKC').replace(/cm\^?3\s*$/i, ''), label);
+  const x = get('#gx', '混ぜる固体'), y = get('#gy', '混ぜる液体');
+  const r = excess({ solid: get('#gs', '固体'), liquid: get('#gl', '液体'), gas: get('#gg', '気体') }, x, y);
+  const head = { solid: `固体が残る <span class="big">${fmt(r.restSolid)} g</span>`, liquid: `液体が残る <span class="big">${fmt(r.restLiquid)} cm³</span>`, none: '<span class="big">ちょうど反応する</span>' }[r.left];
+  const more = r.left === 'solid' ? [row('残りをとかすのに必要な液体', `あと ${fmt(r.moreLiquid)} cm³`)] : r.left === 'liquid' ? [row('残った液体でとかせる固体', `あと ${fmt(r.moreSolid)} g`)] : [];
+  out.innerHTML = `できる気体 <span class="big">${fmt(r.gas)} ${unit}</span><br>${head}${table([row('反応した固体', `${fmt(r.reacted)} g`), row('使われた液体', `${fmt(r.usedLiquid)} cm³`), ...more])}`;
+}
 function run() {
   $('#own').hidden = $('#kind').value !== 'own';
+  $('#gq').hidden = $('#gway').value !== 'q'; $('#gt').hidden = !$('#gq').hidden;
   try {
+    if (mode === 'g') { gasRun(); return; }
     if (mode === 't') {
       const r = fromTable($('#table').value);
       const name = r.simple ? `${r.simple[0]}：${r.simple[1]}` : `${fmt(r.k)}：1`;

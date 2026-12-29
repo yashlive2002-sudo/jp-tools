@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PRESETS, parseNumber, byRatio, partial, simpleRatio, fromTable } from '../assets/js/lib/kagaku.js';
+import { PRESETS, parseNumber, byRatio, partial, simpleRatio, fromTable, excess, gasTable } from '../assets/js/lib/kagaku.js';
 
 const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} と ${b}`);
 const cu = PRESETS.cu.ratio, mg = PRESETS.mg.ratio;
@@ -32,4 +32,26 @@ test('化学変化：数の読み取りと整数の比', () => {
   assert.equal(parseNumber('１．２ｇ', '質量'), 1.2); assert.equal(parseNumber(' ', '質量'), null); assert.equal(parseNumber('2グラム', '質量'), 2);
   for (const bad of ['0', '-1', 'abc', '1e9', '2000000', '1,2']) assert.throws(() => parseNumber(bad, '質量'), bad);
   assert.deepEqual(simpleRatio(4), [4, 1]); assert.deepEqual(simpleRatio(1.5), [3, 2]); assert.equal(simpleRatio(0.001), null);
+});
+
+test('化学変化：気体が出る反応の過不足', () => {
+  const p = { solid: 2, liquid: 20, gas: 0.88 };
+  const a = excess(p, 3, 20); assert.equal(a.left, 'solid'); near(a.gas, 0.88); near(a.restSolid, 1); near(a.moreLiquid, 10); assert.equal(a.restLiquid, 0);
+  const b = excess(p, 1, 20); assert.equal(b.left, 'liquid'); near(b.gas, 0.44); near(b.restLiquid, 10); near(b.moreSolid, 1); assert.equal(b.restSolid, 0);
+  const c = excess(p, 3, 30); assert.equal(c.left, 'none'); near(c.gas, 1.32); assert.equal(c.restSolid, 0); assert.equal(c.restLiquid, 0);
+  assert.equal(excess({ solid: 0.3, liquid: 0.3, gas: 1 }, 0.1 + 0.2, 0.3).left, 'none');
+  assert.throws(() => excess(p, null, 20)); assert.throws(() => excess({ ...p, gas: null }, 1, 1)); assert.throws(() => excess(p, 0, 1));
+});
+test('化学変化：気体の表から、ちょうど反応する量を出す', () => {
+  const a = gasTable('石灰石の質量[g] 0 0.5 1.0 1.5 2.0 2.5 3.0\n気体[g] 0 0.22 0.44 0.66 0.88 0.88 0.88');
+  near(a.turn, 2); near(a.max, 0.88); near(a.k, 0.44); assert.equal(a.flat, 2); assert.equal(a.list.length, 6);
+  // 折れ曲がる点が表の値の間にある。cm³ の 3 は数字として読まない
+  const b = gasTable('Mg(g) 水素 cm3\n0.1 100\n0.2 200\n0.3 250\n0.4 250'); near(b.turn, 0.25); near(b.max, 250);
+  assert.equal(gasTable('1 100 cm³\n2 200 cm³').turn, null);
+  assert.equal(gasTable('0.5 0.22\n3 0.88').flat, 1);
+  assert.throws(() => gasTable('1 0.44'), /2組以上/); assert.throws(() => gasTable('1 0.44\n2 0.88\n3 0.5'), /打ちまちがい/); assert.throws(() => gasTable('1 0\n2 1'));
+});
+test('化学変化：気体の表は、測定の小さなずれがあっても読める', () => {
+  const r = gasTable('0.5 0.21\n1.0 0.44\n1.5 0.66\n2.0 0.87\n2.5 0.88\n3.0 0.88');
+  assert.ok(Math.abs(r.turn - 2) < 0.05, `${r.turn}`); assert.equal(r.flat, 2);
 });
