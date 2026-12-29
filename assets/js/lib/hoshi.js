@@ -5,20 +5,31 @@
 export function parseHour(text, label) {
   const s = String(text).normalize('NFKC').replace(/\s/g, '').replace(/ごろ|頃/g, '');
   if (s === '') return null;
+  if (s === '正午') return 12;
+  if (s === '真夜中') return 0;
   const bad = () => new Error(`${label}の「${s.slice(0, 12)}」が読めません。20、午後8時、20:30 のように入れてください`);
-  const m = s.match(/^(午前|午後)?(\d{1,2})(?:(?::|時)(半|\d{1,2})?分?)?$/);
+  // 「夜の8時」「夕方6時」「明け方4時」など、問題文の言い方も読む
+  const m = s.match(/^(午前|午後|真夜中|夜中|深夜|夜|夕方|明け方|朝)?の?(\d{1,2})(?:(?::|時)(半|\d{1,2})?分?)?$/);
   if (!m || (m[0].includes(':') && !/^\d{2}$/.test(m[3] ?? ''))) throw bad();
+  const word = m[1];
   let h = Number(m[2]);
   const min = m[3] === '半' ? 30 : Number(m[3] ?? 0);
-  if (min > 59 || h > 24 || (h === 24 && min > 0) || (m[1] && h > 12)) throw bad();
-  if (m[1] === '午後') h = (h % 12) + 12;
-  else if (m[1] === '午前') h %= 12;
+  if (min > 59 || h > 24 || (h === 24 && min > 0) || (word && h > 12)) throw bad();
+  if (word === '午後') h = (h % 12) + 12;
+  else if (word === '午前') h %= 12;
+  else if (word === '朝' || word === '明け方') { if (h > 11) throw bad(); }
+  else if (word === '夕方') { if (h < 4 || h > 7) throw bad(); h += 12; }
+  else if (word) { // 夜・夜中・深夜：12時と0時は真夜中、1〜4時は日付が変わったあと、5〜11時は午後
+    h %= 12;
+    if (h >= 5) h += 12;
+  }
   return (h + min / 60) % 24;
 }
 
 /** 「30」「30°」「30度」を数にする。空欄は null。 */
 export function parseAngle(text) {
-  const s = String(text).normalize('NFKC').replace(/\s/g, '').replace(/(°|度)$/, '');
+  // º や ゜ は、NFKC で別の文字になるので、先に ° にそろえる
+  const s = String(text).replace(/[º˚゜]/g, '°').normalize('NFKC').replace(/\s/g, '').replace(/^約/, '').replace(/(°|度)$/, '');
   if (s === '') return null;
   if (!/^\d+(\.\d+)?$/.test(s) || Number(s) > 360) throw new Error(`角度の「${s.slice(0, 12)}」が読めません。0から360までの数で入れてください`);
   return Number(s);

@@ -38,3 +38,12 @@ test('中和: 読み取りと入力の誤り', () => {
   assert.throws(() => neutralize(base, 0, 0), /両方0/);
   assert.throws(() => neutralize(base, null, 1), /体積を入れて/);
 });
+
+test('中和: カタカナの単位と、分数の濃さを読む', () => {
+  assert.equal(parseVolume('10立方センチメートル', 'x'), 10);
+  assert.equal(parseVolume('10ミリリットル', 'x'), 10);
+  assert.equal(parseVolume('1.17グラム', 'x', 'gram'), 1.17);
+  assert.equal(parseVolume('1/2倍', 'x', 'times'), 0.5);
+  assert.throws(() => parseVolume('1/0', 'x', 'times'), /読めません/);
+  assert.throws(() => parseVolume('1/2', 'x'), /読めません/);
+});

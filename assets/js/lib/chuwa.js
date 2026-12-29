@@ -7,8 +7,11 @@ export const fmt = (v) => v.toLocaleString('ja-JP', { maximumSignificantDigits: 
 /** 「10」「１０cm³」「10mL」を数にする。空欄は null。 */
 export function parseVolume(text, label, unit = 'volume') {
   // 欄の単位と違う単位（体積の欄の「10g」など）は読まずに知らせる
-  const tail = { volume: /(cm\^?3|ml|cc)$/i, gram: /g$/i, times: /倍$/ }[unit];
-  const s = String(text).normalize('NFKC').replace(/\s/g, '').replace(tail, '');
+  const tail = { volume: /(cm\^?3|ml|cc|立方センチメートル|ミリリットル)$/i, gram: /(g|グラム)$/i, times: /倍$/ }[unit];
+  let s = String(text).normalize('NFKC').replace(/\s/g, '').replace(tail, '');
+  // 濃さは「1/2倍」のような分数でも書く（分母が0のときは、読めないままにする）
+  const frac = unit === 'times' && s.match(/^(\d+)\/(\d+)$/);
+  if (frac && Number(frac[2]) > 0) s = String(Number(frac[1]) / Number(frac[2]));
   if (s === '') return null;
   if (!/^(\d+(\.\d*)?|\.\d+)$/.test(s)) throw new Error(`${label}の「${s.slice(0, 16)}」が読めません。数字で入れてください（例：10）`);
   const v = Number(s);

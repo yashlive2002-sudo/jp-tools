@@ -7,14 +7,21 @@ const MUL = { '': 1, k: 1e3, K: 1e3, M: 1e6, m: 1e-3 };
 /** 有効数字6けたまで。 */
 export const fmt = (v) => v.toLocaleString('ja-JP', { maximumSignificantDigits: 6 });
 
+/** 全角を半角にし、空白を取り、「ボルト」などのカタカナの単位を記号にする。 */
+const readable = (text) => String(text).normalize('NFKC').replace(/\s/g, '')
+  .replace(/ミリ(?=アンペア)/, 'm').replace(/キロ(?=ワット|ボルト|オーム|グラム|Ω)/, 'k')
+  .replace(/ボルト/g, 'V').replace(/アンペア/g, 'A').replace(/ワット/g, 'W').replace(/グラム/g, 'g');
+
 /**
  * 「4.7kΩ」「200mA」「1,200」「１２Ｖ」を基本の単位の数にする。空欄は null。
  * 単位が書いてなければ、選んだ単位の倍率 base をかける。m はミリ、M はメガ。
  */
 export function parseValue(text, kind, base = 1) {
-  const s = String(text).normalize('NFKC').replace(/\s/g, '');
+  let s = readable(text);
+  // 水の量は「100cm³」「100mL」とも書く（水は1cm³が1g）
+  if (kind === 'g') s = s.replace(/(cm\^?3|mL|ml|cc)$/, 'g');
   if (s === '') return null;
-  const unit = UNIT[kind], tail = unit ? `([kKMm]?)(${unit === 'Ω' ? 'Ω|オーム' : unit})?` : '()()';
+  const unit = UNIT[kind], tail = kind === 'rise' ? '()(℃)?' : unit ? `([kKMm]?)(${unit === 'Ω' ? 'Ω|オーム' : unit})?` : '()()';
   const m = s.match(new RegExp(`^(\\d{1,3}(?:,\\d{3})+|\\d+)?(\\.\\d*)?${tail}$`));
   if (!m || !/\d/.test((m[1] || '') + (m[2] || ''))) throw new Error(`${NAMES[kind]}の「${s.slice(0, 12)}」が読めません。数字で入れてください（例：12、0.5${kind === 't' ? '' : '、4.7k'}）`);
   const v = Number((m[1] || '0').replace(/,/g, '') + (m[2] || '')) * (m[3] || m[4] ? MUL[m[3]] : base);
@@ -71,8 +78,8 @@ export function energy(P, sec, g = null) {
 
 /** 電力の欄。「6」「6W」のほか、「6V 1.5A」「100V×200mA」（電圧×電流）、「6V9W」（電熱線の表示）も W にする。 */
 export function parsePower(text) {
-  const s = String(text).normalize('NFKC').replace(/\s/g, '');
-  const vi = s.match(/^(\d+(?:\.\d+)?)V[×*xX・]?(\d+(?:\.\d+)?)(m?)A$/);
+  const s = readable(text).replace(/(電圧|電流)(が|は|:)?/g, '');
+  const vi = s.match(/^(\d+(?:\.\d+)?)V[×*xX・,、]?(\d+(?:\.\d+)?)(m?)A$/);
   if (vi) return parseValue(String(Number(vi[1]) * Number(vi[2]) * (vi[3] ? 0.001 : 1)), 'P');
   const rated = s.match(/^\d+(?:\.\d+)?V[-‐−ー]?(\d+(?:\.\d+)?)W$/);
   return parseValue(rated ? rated[1] : s, 'P');
@@ -81,13 +88,15 @@ export function parsePower(text) {
 /** 時間の欄を分にする。「5」「5分」「300秒」。空欄は null。 */
 export function parseMinutes(text) {
   const s = String(text).normalize('NFKC').replace(/\s/g, '');
+  const both = s.match(/^(\d+)分(間)?(\d+)秒(間)?$/);
+  if (both) return parseValue(String(Number(both[1]) + Number(both[3]) / 60), 't');
   const sec = /秒(間)?$/.test(s);
   const v = parseValue(s.replace(/(分|秒)間?$/, ''), 't');
   return v === null ? null : sec ? v / 60 : v;
 }
 
 /** 上昇温度の欄。「4」「4.2℃」。 */
-export const parseRise = (text) => parseValue(String(text).normalize('NFKC').replace(/\s/g, '').replace(/(°C|度)$/, ''), 'rise');
+export const parseRise = (text) => parseValue(String(text).replace(/[º˚゜]/g, '°').normalize('NFKC').replace(/\s/g, '').replace(/(°C|゚C|度)$/, ''), 'rise');
 
 /**
  * 電熱線で水を温める実験。水の上昇温度は、電力と時間に比例し、水の量に反比例する（熱のにげ方は同じとする）。
