@@ -86,3 +86,17 @@ test('ohm：発熱の実験は、比例と反比例で1つの値を出す', () =
   assert.throws(() => scale(base, { P: null, t: null, g: 100, rise: 4 }), /1つだけ/);
   assert.throws(() => scale({ ...base, rise: null }, base), /4つとも/);
 });
+
+test('ohm：カタカナの単位や、問題文の書き方を読む', () => {
+  assert.equal(parseValue('6ボルト', 'V'), 6);
+  near(parseValue('500ミリアンペア', 'I'), 0.5);
+  assert.equal(parseValue('2キロオーム', 'R'), 2000);
+  assert.equal(parseValue('100cm³', 'g'), 100);
+  assert.equal(parseValue('100mL', 'g'), 100);
+  assert.equal(parseValue('100グラム', 'g'), 100);
+  for (const s of ['6ワット', '6V、1.5A', '6.0V,1.5A', '電圧6V 電流1.5A']) near(parsePower(s), s === '6ワット' ? 6 : 9);
+  assert.equal(parseMinutes('1分30秒'), 1.5);
+  assert.equal(parseRise('4.2゜C'), 4.2);
+  assert.throws(() => parseRise('4K'), /読めません/);
+  assert.throws(() => parseValue('6アンペア', 'V'), /読めません/);
+});

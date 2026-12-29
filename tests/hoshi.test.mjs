@@ -40,3 +40,9 @@ test('星の動き: 時刻と角度の読み取り', () => {
   assert.equal(isDaytime(8), true);
   assert.equal(isDaytime(18), false);
 });
+
+test('星の動き: 問題文の言い方の時刻を読む', () => {
+  for (const [s, h] of [['夜8時', 20], ['夜の8時30分', 20.5], ['夕方6時', 18], ['明け方4時', 4], ['夜12時', 0], ['夜中の2時', 2], ['深夜0時', 0], ['夜11時', 23], ['真夜中', 0], ['正午', 12]]) assert.equal(parseHour(s, 'x'), h, s);
+  for (const s of ['夕方11時', '明け方13時', '夜20時', '夜']) assert.throws(() => parseHour(s, 'x'), /読めません/, s);
+  for (const s of ['30゜', '30º', '約30°', '３０度']) assert.equal(parseAngle(s), 30, s);
+});
