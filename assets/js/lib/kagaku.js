@@ -1,4 +1,4 @@
-// 化学変化と質量（金属の酸化）の計算。中学2年の理科。DOM に触らない純粋関数。質量は g。
+// 化学変化と質量（金属の酸化と、気体が出る反応の過不足）の計算。中学2年の理科。DOM に触らない純粋関数。質量は g。
 // ratio は [金属, 酸素] の質量の比。酸化物は、その和（質量保存の法則）。
 
 /** 中学の問題でよく使う比。実際の値は、問題の表やグラフを優先する。 */
@@ -57,20 +57,21 @@ export function simpleRatio(k) {
   return null;
 }
 
+/** 表を [左, 右] の組にする。1行に1組（縦の表）か、2行に3つ以上ずつ（横の表）。数字のない行と、かっこの中の単位は読み飛ばす。 */
+function readPairs(text, label) {
+  const rows = normalize(text).split('\n')
+    .map((line) => (line.replace(/[（(\[][^）)\]]*[）)\]]|cm\^?3/g, ' ').match(/\d*\.?\d+/g) || []).map(Number))
+    .filter((r) => r.length);
+  if (rows.length === 2 && rows[0].length >= 3 && rows[0].length === rows[1].length) return rows[0].map((v, i) => [v, rows[1][i]]);
+  if (rows.some((r) => r.length !== 2)) throw new Error(`1行に「${label}」の2つを入れてください`);
+  return rows;
+}
+
 /**
- * 「金属の質量 加熱後の質量」の表から、金属：酸素の比を出す。
- * 1行に1組（縦の表）か、2行に3つ以上ずつ（横の表）。数字のない行と、行の頭の見出しは読み飛ばす。
+ * 「金属の質量 加熱後の質量」の表から、金属：酸素の比を出す。表の書き方は readPairs。
  */
 export function fromTable(text) {
-  const rows = normalize(text).split('\n')
-    .map((line) => (line.replace(/[（(][^）)]*[）)]/g, ' ').match(/\d*\.?\d+/g) || []).map(Number))
-    .filter((r) => r.length);
-  let pairs;
-  if (rows.length === 2 && rows[0].length >= 3 && rows[0].length === rows[1].length) pairs = rows[0].map((v, i) => [v, rows[1][i]]);
-  else {
-    if (rows.some((r) => r.length !== 2)) throw new Error('1行に「金属の質量　加熱後の質量」の2つを入れてください');
-    pairs = rows;
-  }
+  const pairs = readPairs(text, '金属の質量　加熱後の質量');
   if (!pairs.length) throw new Error('表の数字を入れてください');
   if (pairs.length > 100) throw new Error('100組までにしてください');
   const list = pairs.map(([before, after]) => {
@@ -83,4 +84,49 @@ export function fromTable(text) {
   const sorted = list.map((r) => r.k).sort((x, y) => x - y), mid = sorted[Math.floor((sorted.length - 1) / 2)];
   const odd = list.filter((r) => Math.abs(r.k - mid) / mid > 0.1);
   return { list, k, simple: simpleRatio(k), odd };
+}
+
+/**
+ * 過不足のある反応（石灰石と塩酸、マグネシウムと塩酸など）。
+ * 「固体 solid g と 液体 liquid cm³ がちょうど反応して、気体が gas できる」組から、固体 x g と液体 y cm³ を混ぜたときを出す。
+ * 液体は同じ濃さのもの。gas の単位（g か cm³）は、そのまま結果の単位になる。
+ */
+export function excess({ solid, liquid, gas }, x, y) {
+  if ([solid, liquid, gas].some((v) => v === null)) throw new Error('ちょうど反応する組の3つの量を入れてください');
+  if (x === null || y === null) throw new Error('使う固体と液体の量を入れてください');
+  if (![solid, liquid, gas, x, y].every((v) => v > 0 && v <= MAX)) throw new Error('量は、0より大きく100万までの数で入れてください');
+  const capacity = solid * y / liquid; // この液体がとかせる固体
+  const just = Math.abs(x - capacity) <= capacity * EPS;
+  const reacted = just ? x : Math.min(x, capacity);
+  const usedLiquid = just || x > capacity ? y : reacted * liquid / solid;
+  const restSolid = x - reacted, restLiquid = y - usedLiquid;
+  return {
+    left: just ? 'none' : x > capacity ? 'solid' : 'liquid',
+    gas: reacted * gas / solid, reacted, usedLiquid, restSolid, restLiquid,
+    moreLiquid: restSolid * liquid / solid, moreSolid: restLiquid * solid / liquid,
+  };
+}
+
+/**
+ * 「固体の質量 できた気体の量」の表（液体の量は一定）から、ちょうど反応する固体の量を出す。
+ * 比例している組（気体÷固体がいちばん大きい値との差が5%以内）の合計から比を出し、
+ * 比例からはずれた組の気体が頭打ちの値。はずれた組がなければ turn は null。
+ */
+export function gasTable(text) {
+  const pairs = readPairs(text, '固体の質量　できた気体の量').filter(([a, b]) => !(a === 0 && b === 0));
+  if (pairs.length < 2) throw new Error('2組以上の数字を入れてください');
+  if (pairs.length > 100) throw new Error('100組までにしてください');
+  const list = pairs.map(([solid, gas]) => {
+    if (!(solid > 0 && gas > 0 && solid <= MAX && gas <= MAX)) throw new Error('量は、0より大きく100万までの数で入れてください（両方0の組はそのままで大丈夫です）');
+    return { solid, gas };
+  }).sort((a, b) => a.solid - b.solid);
+  const best = Math.max(...list.map((r) => r.gas / r.solid));
+  const on = list.filter((r) => r.gas / r.solid >= best * 0.95), off = list.filter((r) => r.gas / r.solid < best * 0.95);
+  const k = on.reduce((s, r) => s + r.gas, 0) / on.reduce((s, r) => s + r.solid, 0);
+  if (!off.length) return { list, k, max: null, turn: null, flat: 0 };
+  const max = Math.max(...list.map((r) => r.gas));
+  if (off.some((r) => r.gas < max * 0.95)) throw new Error('気体の量が、比例も頭打ちもしていない組があります。数字の打ちまちがいがないか確かめてください（左が固体、右が気体）');
+  const flat = list.filter((r) => off.includes(r));
+  const top = flat.reduce((s, r) => s + r.gas, 0) / flat.length;
+  return { list, k, max: top, turn: top / k, flat: flat.length };
 }
