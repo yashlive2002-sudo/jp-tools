@@ -1,0 +1,110 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="r">比で計算</button>
+    <button type="button" role="tab" data-tab="p">反応しなかった分</button>
+    <button type="button" role="tab" data-tab="t">表から比</button>
+  </div>
+  <div data-panel="r p">
+    <div class="row"><label>反応 <select id="kind"><option value="cu">銅の酸化（4：1）</option><option value="mg">マグネシウムの酸化（3：2）</option><option value="own">比を自分で入れる</option></select></label></div>
+    <div class="row" id="own" hidden><label>金属：酸素 ＝ <input type="text" inputmode="decimal" id="ra" value="4" maxlength="10" class="s" aria-label="金属の比"></label> ： <input type="text" inputmode="decimal" id="rb" value="1" maxlength="10" class="s" aria-label="酸素の比"></div>
+  </div>
+  <div data-panel="r">
+    <div class="row"><label>わかっている質量 <select id="known"><option value="metal">金属</option><option value="oxygen">結びつく酸素</option><option value="oxide">できる酸化物</option></select></label> <label><input type="text" inputmode="decimal" id="x" value="1.2" maxlength="12" class="n" aria-label="わかっている質量（g）"> g</label></div>
+  </div>
+  <div data-panel="p">
+    <div class="row"><label>加熱前の金属 <input type="text" inputmode="decimal" id="before" value="2.0" maxlength="12" class="n"> g</label></div>
+    <div class="row"><label>加熱後の全体 <input type="text" inputmode="decimal" id="after" value="2.3" maxlength="12" class="n"> g</label></div>
+  </div>
+  <div data-panel="t">
+    <div class="row"><label>1行に「金属の質量　加熱後の質量」<br><textarea id="table" rows="5" maxlength="3000" style="width:100%">0.40 0.50
+0.80 1.00
+1.20 1.50</textarea></label></div>
+  </div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+<style>.n{width:6em;text-align:right}.s{width:4em;text-align:right}</style>
+
+<p>中学2年の理科の<strong>化学変化と質量</strong>の計算です。銅やマグネシウムを加熱したときの、金属・酸素・酸化物の質量を比から出します。<strong>一部が反応しなかった</strong>問題と、実験の表から比を出す問題にも使えます。</p>
+
+<h2>銅とマグネシウムの質量の比</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th>反応</th><th>金属：酸素：酸化物</th><th>化学反応式</th></tr></thead>
+  <tbody>
+    <tr><th>銅の酸化</th><td>4：1：5</td><td>2Cu ＋ O₂ → 2CuO</td></tr>
+    <tr><th>マグネシウムの酸化</th><td>3：2：5</td><td>2Mg ＋ O₂ → 2MgO</td></tr>
+  </tbody>
+</table></div>
+<p>たとえば銅0.8gは酸素0.2gと結びついて、酸化銅が1.0gできます。この比は、中学の問題でよく使う値です。<strong>問題に表やグラフがあるときは、そこから読み取った比を使ってください</strong>（「比を自分で入れる」で計算できます）。</p>
+<h3>早見表</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>金属</th><th>銅→酸化銅</th><th>Mg→酸化Mg</th></tr></thead>
+  <tbody>
+    <tr><th>0.3g</th><td>0.375g</td><td>0.5g</td></tr>
+    <tr><th>0.6g</th><td>0.75g</td><td>1.0g</td></tr>
+    <tr><th>1.2g</th><td>1.5g</td><td>2.0g</td></tr>
+    <tr><th>2.4g</th><td>3.0g</td><td>4.0g</td></tr>
+  </tbody>
+</table></div>
+
+<h2>質量保存の法則と定比例の法則</h2>
+<ul>
+  <li><strong>質量保存の法則</strong>：化学変化の前と後で、全体の質量は変わりません。金属を加熱すると重くなるのは、空気中の酸素が結びついた分です。<strong>酸化物 ＝ 金属 ＋ 酸素</strong>です</li>
+  <li><strong>決まった割合で結びつく</strong>：2つの物質が結びつくときの質量の比は、いつも同じです。金属の質量を2倍にすると、結びつく酸素も2倍になります（比例）</li>
+</ul>
+
+<h2>一部が反応しなかった問題の解き方</h2>
+<p>例：銅2.0gを加熱したら、2.3gになった。反応していない銅は何gか。</p>
+<ol>
+  <li>結びついた酸素 ＝ 2.3 − 2.0 ＝ <strong>0.3g</strong></li>
+  <li>反応した銅 ＝ 0.3 × 4 ＝ <strong>1.2g</strong>（銅：酸素 ＝ 4：1）</li>
+  <li>反応していない銅 ＝ 2.0 − 1.2 ＝ <strong>0.8g</strong></li>
+</ol>
+<p>まず<strong>増えた分＝酸素</strong>を出すのがポイントです。加熱後の2.3gは、酸化銅1.5gと、残った銅0.8gを合わせた質量です。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>酸化銅2gの中の銅は何gですか？</dt>
+  <dd>銅：酸化銅 ＝ 4：5 なので、2 × 4 ÷ 5 ＝ 1.6gです。酸素は0.4gです。</dd>
+  <dt>実験の値が、4：1ちょうどになりません。</dt>
+  <dd>加熱が足りずに金属が残ったり、粉が飛び散ったりすると、ずれます。くり返し加熱して、質量が変わらなくなった値を使います。「表から比」では、ほかと大きくちがう組を知らせます。</dd>
+  <dt>酸化銅を炭素で還元する問題も計算できますか？</dt>
+  <dd>銅と酸素の比は同じなので、酸化銅の中の銅と酸素は「比で計算」で出せます。炭素や二酸化炭素の質量は、このページでは計算できません。</dd>
+</dl>
+<p>あわせて使うなら、<a href="{{base}}hiritsu/">比の計算</a>、<a href="{{base}}mitsudo/">密度・圧力・仕事の計算</a>、<a href="{{base}}shokuensui/">食塩水の濃度の計算</a>もどうぞ。</p>
+
+<script type="module">
+import { PRESETS, parseNumber, byRatio, partial, fromTable, fmt } from '{{base}}assets/js/lib/kagaku.js';
+import { $, showError, tabs } from '{{base}}assets/js/ui.js';
+const root = $('#tool'), out = $('#out'); let mode = 'r'; tabs(root);
+const row = (k, v) => `<tr><th>${k}</th><td>${v}</td></tr>`, table = (r) => `<div class="table-wrap text"><table><tbody>${r.join('')}</tbody></table></div>`;
+function ratio() {
+  const k = $('#kind').value;
+  if (k !== 'own') return PRESETS[k];
+  return { metal: '金属', oxide: '酸化物', ratio: [parseNumber($('#ra').value, '金属の比'), parseNumber($('#rb').value, '酸素の比')] };
+}
+function run() {
+  $('#own').hidden = $('#kind').value !== 'own';
+  try {
+    if (mode === 't') {
+      const r = fromTable($('#table').value);
+      const name = r.simple ? `${r.simple[0]}：${r.simple[1]}` : `${fmt(r.k)}：1`;
+      out.innerHTML = `金属：酸素 ＝ <span class="big">約${name}</span><br>金属：酸素：酸化物 ＝ ${r.simple ? `${r.simple[0]}：${r.simple[1]}：${r.simple[0] + r.simple[1]}` : `${fmt(r.k)}：1：${fmt(r.k + 1)}`}<div class="table-wrap"><table><thead><tr><th>金属</th><th>加熱後</th><th>酸素</th><th>金属÷酸素</th></tr></thead><tbody>${r.list.map((x) => `<tr><td>${fmt(x.before)}g</td><td>${fmt(x.after)}g</td><td>${fmt(x.oxygen)}g</td><td>${fmt(x.k)}</td></tr>`).join('')}</tbody></table></div>${r.odd.length ? `<p><strong>ほかと1割以上ちがう組があります</strong>（金属 ${r.odd.slice(0, 5).map((x) => `${fmt(x.before)}g`).join('、')}）。加熱が足りないか、入力の誤りがないか確かめてください。比は、全部の組の合計から出しています。</p>` : ''}`;
+      return;
+    }
+    const p = ratio(), [a, b] = p.ratio;
+    if (a === null || b === null) throw new Error('金属と酸素の比を入れてください');
+    if (mode === 'r') {
+      const known = $('#known').value, r = byRatio(p.ratio, known, parseNumber($('#x').value, '質量'));
+      const name = { metal: p.metal, oxygen: '酸素', oxide: p.oxide };
+      out.innerHTML = `${Object.keys(name).filter((k) => k !== known).map((k) => `${name[k]} <span class="big">${fmt(r[k])} g</span>`).join('<br>')}${table([row(p.metal, `${fmt(r.metal)} g`), row('酸素', `${fmt(r.oxygen)} g`), row(p.oxide, `${fmt(r.oxide)} g`)])}<p>比：${p.metal}：酸素：${p.oxide} ＝ ${fmt(a)}：${fmt(b)}：${fmt(a + b)}</p>`;
+      return;
+    }
+    const r = partial(p.ratio, parseNumber($('#before').value, '加熱前'), parseNumber($('#after').value, '加熱後'));
+    out.innerHTML = `反応していない${p.metal} <span class="big">${fmt(r.rest)} g</span>${table([row('結びついた酸素', `${fmt(r.oxygen)} g`), row(`反応した${p.metal}`, `${fmt(r.reacted)} g`), row(`できた${p.oxide}`, `${fmt(r.oxide)} g`), row('反応した割合', `${fmt(r.rate * 100)}%`), row('すべて反応した場合', `${fmt(r.full)} g になる`)])}`;
+  } catch (e) { showError(out, e.message); }
+}
+root.addEventListener('input', run);
+root.addEventListener('change', run);
+root.addEventListener('click', (e) => { if (e.target.dataset.tab) { mode = e.target.dataset.tab; run(); } });
+run();
+</script>
