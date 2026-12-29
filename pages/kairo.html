@@ -1,0 +1,89 @@
+<section class="tool" id="tool">
+  <div class="row"><label>つなぎ方 <select id="kind"><option value="series">直列回路</option><option value="parallel">並列回路</option></select></label></div>
+  <div id="fig"></div>
+  <p class="small">問題に書いてある値だけを入れます。「200mA」「4.7k」のように、単位を付けても読めます。</p>
+  <table class="grid">
+    <thead><tr><th></th><th>電圧 V</th><th>電流 A</th><th>抵抗 Ω</th></tr></thead>
+    <tbody>
+      <tr><th>抵抗1</th><td><input type="text" id="V1" maxlength="12" aria-label="抵抗1の電圧"></td><td><input type="text" id="I1" maxlength="12" aria-label="抵抗1の電流"></td><td><input type="text" inputmode="decimal" id="R1" value="10" maxlength="12" aria-label="抵抗1の抵抗"></td></tr>
+      <tr><th>抵抗2</th><td><input type="text" id="V2" maxlength="12" aria-label="抵抗2の電圧"></td><td><input type="text" id="I2" maxlength="12" aria-label="抵抗2の電流"></td><td><input type="text" inputmode="decimal" id="R2" value="20" maxlength="12" aria-label="抵抗2の抵抗"></td></tr>
+      <tr><th>全体</th><td><input type="text" inputmode="decimal" id="V" value="6" maxlength="12" aria-label="全体の電圧"></td><td><input type="text" id="I" maxlength="12" aria-label="全体の電流"></td><td><input type="text" id="R" maxlength="12" aria-label="全体の抵抗"></td></tr>
+    </tbody>
+  </table>
+  <div class="row"><button type="button" id="clear">欄を空にする</button></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+<style>.grid{width:100%;border-collapse:collapse}.grid th{font-size:.9rem;white-space:nowrap}.grid td{padding:2px}.grid input{width:100%;min-width:0;box-sizing:border-box;text-align:right;font-size:16px}#fig svg{display:block;width:100%;max-width:320px;height:auto;margin:0 auto}</style>
+
+<p>抵抗が2つの<strong>直列回路・並列回路</strong>の問題を、穴うめの形で解きます。わかっている値を入れると、<strong>電圧・電流・抵抗</strong>の残りを、計算する順番と式つきで出します。中学2年の理科の答え合わせに使えます。</p>
+
+<h2>直列回路と並列回路のきまり</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th></th><th>直列回路</th><th>並列回路</th></tr></thead>
+  <tbody>
+    <tr><th>電流</th><td>どこも同じ（I ＝ I1 ＝ I2）</td><td>分かれた電流の和（I ＝ I1 ＋ I2）</td></tr>
+    <tr><th>電圧</th><td>各抵抗の和（V ＝ V1 ＋ V2）</td><td>どこも同じ（V ＝ V1 ＝ V2）</td></tr>
+    <tr><th>全体の抵抗</th><td>R ＝ R1 ＋ R2</td><td>1/R ＝ 1/R1 ＋ 1/R2</td></tr>
+  </tbody>
+</table></div>
+<p>どちらの回路でも、<strong>1つの抵抗ごと</strong>と<strong>全体</strong>のそれぞれで、オームの法則（電圧 ＝ 抵抗 × 電流）が使えます。</p>
+
+<h2>解く順番のコツ</h2>
+<ol>
+  <li>回路図に、問題の値を書きこむ</li>
+  <li>直列なら<strong>電流</strong>、並列なら<strong>電圧</strong>が同じなので、わかった値はすぐほかの場所にも写す</li>
+  <li>「電圧・電流・抵抗のうち2つ」がそろった場所で、オームの法則を使う</li>
+  <li>和のきまりで、残りを足すか引くかする</li>
+</ol>
+<h3>直列回路の例</h3>
+<p>10Ωと20Ωを直列にして、6Vをかける。全体の抵抗は 10＋20＝30Ω、電流は 6÷30＝<strong>0.2A</strong>。抵抗1の電圧は 10×0.2＝<strong>2V</strong>、抵抗2は 20×0.2＝<strong>4V</strong> で、足すと6Vになります。</p>
+<h3>並列回路の例</h3>
+<p>20Ωと30Ωを並列にして、6Vをかける。どちらの抵抗にも6Vがかかるので、電流は 6÷20＝<strong>0.3A</strong> と 6÷30＝<strong>0.2A</strong>。全体の電流は足して <strong>0.5A</strong>、全体の抵抗は 6÷0.5＝<strong>12Ω</strong> です。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>並列の全体の抵抗が、それぞれより小さくなるのはなぜですか？</dt>
+  <dd>電流の通り道が増えるので、同じ電圧でも流れる電流の合計が大きくなるためです。全体の抵抗は、小さいほうの抵抗よりもさらに小さくなります。</dd>
+  <dt>抵抗が3つ以上ある回路は？</dt>
+  <dd>このページは2つまでです。全体の抵抗だけなら、<a href="{{base}}ohm/">オームの法則・合成抵抗の計算</a>の「合成抵抗」で3つ以上を計算できます。</dd>
+  <dt>「つじつまが合いません」と出るのは？</dt>
+  <dd>入れた値が、回路のきまりやオームの法則を同時に満たしていないときです。直列と並列の選びまちがい、mA と A の取りちがいがないか確かめてください。四捨五入した値に合わせるため、0.5%までのずれは認めています。</dd>
+</dl>
+<p>あわせて、<a href="{{base}}ohm/">オームの法則・電力量の計算</a>、<a href="{{base}}totsu/">凸レンズの像の計算</a>、<a href="{{base}}hiritsu/">比の計算</a>もどうぞ。</p>
+
+<script type="module">
+import { fill, KEYS, label, fmt } from '{{base}}assets/js/lib/kairo.js';
+import { parseValue } from '{{base}}assets/js/lib/ohm.js';
+import { $, showError } from '{{base}}assets/js/ui.js';
+const root = $('#tool'), out = $('#out');
+const UNIT = { V: 'V', I: 'A', R: 'Ω' };
+const show = (k, v) => `${fmt(v)}${UNIT[k[0]]}${k[0] === 'I' && v < 1 ? `（${fmt(v * 1000)}mA）` : ''}`;
+function draw(kind) {
+  const box = (x, y, t) => `<rect x="${x}" y="${y - 11}" width="56" height="22" fill="#fff" stroke="#1d2321" stroke-width="1.5"/><text x="${x + 28}" y="${y + 5}" text-anchor="middle">${t}</text>`;
+  const wire = (d) => `<path d="${d}" fill="none" stroke="#1d2321" stroke-width="1.5"/>`;
+  const battery = (y) => `${wire(`M154 ${y - 12}v24`)}<path d="M166 ${y - 6}v12" stroke="#1d2321" stroke-width="4"/><text x="160" y="${y - 16}" text-anchor="middle">電源（全体）</text>`;
+  const series = `${wire('M154 100H20V30H60M116 30H204M260 30H300V100H166')}${box(60, 30, '抵抗1')}${box(204, 30, '抵抗2')}${battery(100)}`;
+  const parallel = `${wire('M154 135H20V55H70V25H132M188 25H250V55H300V135H166M70 55V85H132M188 85H250V55')}${box(132, 25, '抵抗1')}${box(132, 85, '抵抗2')}<circle cx="70" cy="55" r="3"/><circle cx="250" cy="55" r="3"/>${battery(135)}`;
+  $('#fig').innerHTML = `<svg viewBox="0 0 320 ${kind === 'series' ? 118 : 153}" font-size="12" role="img" aria-label="${kind === 'series' ? '抵抗2つの直列回路の図' : '抵抗2つの並列回路の図'}">${kind === 'series' ? series : parallel}</svg>`;
+}
+function run() {
+  const kind = $('#kind').value;
+  draw(kind);
+  try {
+    const given = {};
+    for (const k of KEYS) {
+      try { given[k] = parseValue($(`#${k}`).value, k[0]); } catch (e) { throw new Error(`${label(k)}：${e.message}`); }
+    }
+    const r = fill(kind, given);
+    const cell = (k) => (r.values[k] === undefined ? '？' : given[k] === null ? `<strong>${show(k, r.values[k])}</strong>` : show(k, r.values[k]));
+    const tr = (n, name) => `<tr><th>${name}</th><td>${cell(`V${n}`)}</td><td>${cell(`I${n}`)}</td><td>${cell(`R${n}`)}</td></tr>`;
+    const all = (n) => ['V', 'I', 'R'].map((q) => (r.values[q + n] === undefined ? '？' : `${fmt(r.values[q + n])}${UNIT[q]}`)).join('・');
+    const head = r.unknown.length ? `${r.steps.length ? `${r.steps.length}つ出ました` : 'まだ決まりません'} <span class="big">あと${r.unknown.length}つ</span><p>残りを決めるには、わかっている値がもう1つ以上必要です。</p>` : `全体 <span class="big">${all('')}</span>`;
+    out.innerHTML = `${head}<div class="table-wrap"><table><thead><tr><th></th><th>電圧</th><th>電流</th><th>抵抗</th></tr></thead><tbody>${tr('1', '抵抗1')}${tr('2', '抵抗2')}${tr('', '全体')}</tbody></table></div>${r.steps.length ? `<p>計算の順番（太字が、計算で出した値です）</p><ol>${r.steps.map(([k, f, v]) => `<li>${label(k)}：${f.includes('と同じ') ? f.replace(/ [^ ]+$/, '') : f} ＝ ${show(k, v)}</li>`).join('')}</ol>` : ''}`;
+  } catch (e) { showError(out, e.message); }
+}
+root.addEventListener('input', run);
+root.addEventListener('change', run);
+$('#clear').addEventListener('click', () => { for (const k of KEYS) $(`#${k}`).value = ''; run(); });
+run();
+</script>
