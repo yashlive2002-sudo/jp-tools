@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseValue, solve, parseList, combine, energy, fmt } from '../assets/js/lib/ohm.js';
+import { parseValue, solve, parseList, combine, energy, fmt, parsePower, parseMinutes, parseRise, scale } from '../assets/js/lib/ohm.js';
 
 const near = (a, b) => assert.ok(Math.abs(a - b) <= Math.abs(b) * 1e-9, `${a} != ${b}`);
 
@@ -63,4 +63,26 @@ test('ohm：大文字のK・単位の前の空白', () => {
   near(parseValue('4.7KΩ', 'R'), 4700);
   assert.deepEqual(parseList('4.7 kΩ 330 Ω'), [4700, 330]);
   assert.throws(() => parseValue('5分', 't'), /例：12、0.5）/);
+});
+
+test('ohm：電力の欄は「電圧と電流」「電熱線の表示」でも読める', () => {
+  assert.equal(parsePower('6V 1.5A'), 9);
+  assert.equal(parsePower('１００V×２００mA'), 20);
+  assert.equal(parsePower('6V-9W'), 9);
+  assert.equal(parsePower('1.5kW'), 1500);
+  assert.throws(() => parsePower('6V'), /読めません/);
+  assert.equal(parseMinutes('300秒'), 5);
+  assert.equal(parseMinutes('5分間'), 5);
+  assert.equal(parseRise('4.2℃'), 4.2);
+  assert.throws(() => parseRise('4W'), /読めません/);
+});
+
+test('ohm：発熱の実験は、比例と反比例で1つの値を出す', () => {
+  const base = { P: 6, t: 5, g: 100, rise: 4 };
+  assert.deepEqual(scale(base, { P: 12, t: 10, g: 200, rise: null }), { key: 'rise', value: 8 });
+  assert.equal(scale(base, { P: 6, t: null, g: 100, rise: 10 }).value, 12.5);
+  assert.equal(scale(base, { P: null, t: 5, g: 100, rise: 6 }).value, 9);
+  assert.equal(scale(base, { P: 6, t: 10, g: null, rise: 4 }).value, 200);
+  assert.throws(() => scale(base, { P: null, t: null, g: 100, rise: 4 }), /1つだけ/);
+  assert.throws(() => scale({ ...base, rise: null }, base), /4つとも/);
 });
