@@ -296,7 +296,7 @@ const mainGenerators = {
     // スマホで折り返しすぎないように2列にし、和暦は西暦の下に小さく添える
     const table = (head, list) => `<div class="table-wrap"><table><thead><tr><th>${head}</th><th>生まれた日</th></tr></thead><tbody>\n${list.map((g) =>
       `<tr><td>${g.label}</td><td>${g.from.y}年4月2日〜<br>${g.to.y}年4月1日<br><span class="small">${wa(g.from)}〜<br>${wa(g.to)}</span></td></tr>`).join('\n')}\n</tbody></table></div>`;
-    return `<h2>${year}年（${erasOfYear(year)[0].label}）春に入学・卒業する人の生まれ年</h2>\n` +
+    return `<h2 id="nyugaku">${year}年（${erasOfYear(year)[0].label}）春に入学・卒業する人の生まれ年</h2>\n` +
       `<h3>${year}年4月の入学</h3>\n${table('入学する学校', entry)}\n<h3>${year}年3月の卒業</h3>\n${table('卒業する学校', graduation)}`;
   },
   'holiday-table': () => {
