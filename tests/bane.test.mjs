@@ -33,8 +33,14 @@ test('bane：浮力', () => {
   assert.equal(buoyancyByVolume({ v: 150, air: 1.5 }).water, 0);
   assert.throws(() => buoyancyByScale({ air: 1, water: 2 }), /以下/);
   assert.throws(() => buoyancyByVolume({ v: 1, density: 0 }), /密度/);
-  assert.equal(parseNum('１．５Ｎ', 'x'), 1.5);
-  assert.equal(parseNum('40cm³', 'x'), 40);
+  assert.equal(parseNum('１．５Ｎ', 'x', ['n']), 1.5);
+  assert.equal(parseNum('40cm³', 'x', ['cm3']), 40);
+  assert.equal(parseNum('１２㎝', 'x', ['cm']), 12);
+  assert.equal(parseNum('300', 'x', ['n']), 300);
+  assert.throws(() => parseNum('300g', '力', ['n']), /単位が違います（「g」/);
+  assert.throws(() => parseNum('1.5N', '力', ['g']), /gの数にして/);
+  assert.throws(() => parseNum('12N', '伸び', ['cm']), /cmの数にして/);
+  assert.throws(() => parseNum('20mm', '伸び', ['cm']), /読めません/);
   assert.equal(parseNum('', 'x'), null);
   assert.throws(() => parseNum('-1', 'x'), /読めません/);
 });

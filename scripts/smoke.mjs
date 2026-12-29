@@ -354,6 +354,7 @@ const scenarios = {
   rokuyo: async (pg) => { await pg.fill('#d', '2027-01-01'); return '仏滅'; },
   'rokuyo#next': async (pg) => { await pg.fill('#d', '2025-07-25'); return '旧暦 うるう6月1日'; },
   tsuki: async (pg) => { await pg.fill('#d', '2027-01-01'); return '2027年1月22日（金） 21:17'; },
+  'tsuki#moon': async (pg) => { await pg.fill('#d', '2027-09-15'); await pg.selectOption('#place', '大阪'); return '17:34'; },
   touki: async (pg) => { await pg.selectOption('#kind', 'used'); await pg.selectOption('#later', '0'); return '285,000円'; },
   'touki#free': async (pg) => { await pg.selectOption('#kind', 'inherit'); await pg.fill('#land', '100'); return '40,000円'; },
   'touki#later': async (pg) => { await pg.selectOption('#later', '1'); return '385,000円'; },

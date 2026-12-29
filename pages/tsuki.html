@@ -1,12 +1,27 @@
 <section class="tool" id="tool">
   <div class="row"><label>日付 <input type="date" id="d" min="2024-01-01" max="2032-12-31"></label></div>
+  <div class="row"><label>月の出を調べる地点 <select id="place"></select></label></div>
   <div class="result" id="out" aria-live="polite"></div>
 </section>
 
-<p>日付を選ぶと、その日の<strong>月齢</strong>と月の形、<strong>次の満月と新月</strong>の日時、その年の満月・新月の一覧を表示します。2024年から2032年まで対応しています。</p>
+<p>日付を選ぶと、その日の<strong>月齢</strong>と月の形、<strong>月の出・南中・月の入りの時刻</strong>、<strong>次の満月と新月</strong>の日時、その年の満月・新月の一覧を表示します。2024年から2032年まで対応しています。</p>
 
 <h2>2027年の満月と新月</h2>
 <!--gen:tsuki-2027-->
+
+<h2>月の出の時刻は毎日遅くなる</h2>
+<p>月は地球のまわりを回っているため、月の出は1日に<strong>平均で約50分</strong>ずつ遅くなります。月の形（月齢）によって、出る時刻はおおよそ次のように変わります。</p>
+<div class="table-wrap text"><table>
+  <thead><tr><th>形</th><th>月の出</th><th>南中</th><th>月の入り</th></tr></thead>
+  <tbody>
+    <tr><th>新月</th><td>日の出のころ</td><td>正午ごろ</td><td>日の入りのころ</td></tr>
+    <tr><th>上弦</th><td>正午ごろ</td><td>夕方</td><td>真夜中</td></tr>
+    <tr><th>満月</th><td>日の入りのころ</td><td>真夜中</td><td>日の出のころ</td></tr>
+    <tr><th>下弦</th><td>真夜中</td><td>朝</td><td>正午ごろ</td></tr>
+  </tbody>
+</table></div>
+<p>毎日遅くなるので、<strong>月の出（または南中・月の入り）がない日</strong>が、それぞれ月に1回ほどあります。たとえば東京では、2027年1月29日は月の出がありません。前の日の23時37分の次が、30日の0時40分になるためです。</p>
+<p>2027年の中秋の名月（9月15日）の月の出は、東京が17:17、大阪が17:34、札幌が17:13、福岡が17:54です。</p>
 
 <h2>中秋の名月（十五夜）はいつ？</h2>
 <!--gen:tsuki-meigetsu-->
@@ -36,32 +51,48 @@
   <dt>満月の月齢が15ちょうどでないのはなぜですか？</dt>
   <dd>月が地球を回る速さが一定ではないためです。満月の日の月齢は、およそ13〜16の間で変わります。</dd>
   <dt>時刻はどのくらい正確ですか？</dt>
-  <dd>国立天文台が発表した2004〜2027年の594回の満月・新月と比べて、日付はすべて一致し、時刻の差は1分以内でした。</dd>
+  <dd>国立天文台が発表した2004〜2027年の594回の満月・新月と比べて、日付はすべて一致し、時刻の差は1分以内でした。月の出・南中・月の入りは、根室・東京・鹿児島・那覇の2026・2027年の値と比べて、差は1分以内でした。</dd>
+  <dt>月の出の時刻になっても月が見えないのはなぜですか？</dt>
+  <dd>時刻は、海面の高さで、地平線までさえぎるものがない場合のものです。山や建物があると、見えるのは遅くなります。高い場所では、少し早く見えます。</dd>
   <dt>1か月に満月が2回あることはありますか？</dt>
   <dd>あります。満月から満月までは約29.5日なので、月の初めに満月があると、同じ月の終わりにもう1回来ることがあります。「ブルームーン」と呼ばれることがありますが、青く見えるわけではありません。</dd>
 </dl>
 
 <h2>出典</h2>
 <ul class="small">
-  <li>国立天文台 <a href="https://eco.mtk.nao.ac.jp/koyomi/yoko/" rel="noopener">暦要項</a>、<a href="https://eco.mtk.nao.ac.jp/koyomi/wiki/C3E6BDA9A4CECCBEB7EEA4C8A4CF.html" rel="noopener">中秋の名月とは</a>（計算結果の確認に使用）</li>
+  <li>国立天文台 <a href="https://eco.mtk.nao.ac.jp/koyomi/yoko/" rel="noopener">暦要項</a>、<a href="https://eco.mtk.nao.ac.jp/koyomi/dni/" rel="noopener">各地のこよみ</a>、<a href="https://eco.mtk.nao.ac.jp/koyomi/wiki/C3E6BDA9A4CECCBEB7EEA4C8A4CF.html" rel="noopener">中秋の名月とは</a>（計算結果の確認に使用）</li>
 </ul>
 
 <script type="module">
 import { phases, moonAge, YEAR_FROM, YEAR_TO } from '{{base}}assets/js/lib/tsuki.js';
+import { moonTimes, direction } from '{{base}}assets/js/lib/tsukide.js';
+import { hm, PLACES } from '{{base}}assets/js/lib/hinode.js';
 import { $, showError, todayISO } from '{{base}}assets/js/ui.js';
 const root = $('#tool'), out = $('#out'), W = '日月火水木金土', p2 = (n) => String(n).padStart(2, '0');
 const at = (t, short) => { const d = new Date(Math.round(t / 6e4) * 6e4); return `${short ? '' : `${d.getUTCFullYear()}年`}${d.getUTCMonth() + 1}月${d.getUTCDate()}日（${W[d.getUTCDay()]}）${short ? '<br>' : ' '}${d.getUTCHours()}:${p2(d.getUTCMinutes())}`; };
 const SHAPE = [['🌑', '新月のころ'], ['🌒', '三日月のころ'], ['🌓', '上弦（右半分）のころ'], ['🌔', '満月に近づく月'], ['🌕', '満月のころ'], ['🌖', '満月を過ぎた月'], ['🌗', '下弦（左半分）のころ'], ['🌘', '新月に近づく細い月']];
+const place = $('#place');
+place.innerHTML = PLACES.map(([pref, city]) => `<option value="${city}">${pref}（${city}）</option>`).join('');
+place.value = '東京';
 if (!$('#d').value) $('#d').value = todayISO();
+const time = (v) => (v === null ? 'なし' : hm(v));
+function moonBlock(t) {
+  const [, city, lat, lon] = PLACES.find((p) => p[1] === place.value), x = moonTimes(t, lat, lon);
+  const D = new Date(t), y = D.getUTCFullYear(), m = D.getUTCMonth();
+  const days = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+  const month = Array.from({ length: days }, (_, i) => { const v = moonTimes(Date.UTC(y, m, i + 1), lat, lon); return `<tr><th>${i + 1}日</th><td>${time(v.rise)}</td><td>${time(v.south)}</td><td>${time(v.set)}</td></tr>`; }).join('');
+  return `<div class="table-wrap"><table><tbody><tr><th>月の出</th><td>${time(x.rise)}${x.rise === null ? '' : `（${direction(x.riseAz)}）`}</td></tr><tr><th>南中</th><td>${time(x.south)}${x.south === null ? '' : `（高さ ${Math.round(x.altitude)}度）`}</td></tr><tr><th>月の入り</th><td>${time(x.set)}${x.set === null ? '' : `（${direction(x.setAz)}）`}</td></tr></tbody></table></div><p class="small">${city}の時刻（標高0m）。「なし」は、その日には起こらないことを表します。</p><details><summary>${city}の${y}年${m + 1}月の月の出・月の入り</summary><div class="table-wrap"><table><thead><tr><th>日</th><th>月の出</th><th>南中</th><th>月の入り</th></tr></thead><tbody>${month}</tbody></table></div></details>`;
+}
 function run() {
   try {
     const t = Date.parse($('#d').value); if (!Number.isFinite(t)) throw new Error('日付を入れてください');
     const D = new Date(t), y = D.getUTCFullYear(); if (y < YEAR_FROM || y > YEAR_TO) throw new Error(`${YEAR_FROM}〜${YEAR_TO}年の日付を入れてください`);
     const age = moonAge(t), s = SHAPE[Math.round((age / 29.530589) * 8) % 8], list = phases(y), all = [...list, ...phases(y + 1)], f = all.find((p) => p.full && p.at >= t), n = all.find((p) => !p.full && p.at >= t);
     const F = list.filter((p) => p.full), N = list.filter((p) => !p.full), rows = Array.from({ length: Math.max(F.length, N.length) }, (_, i) => `<tr><td>${F[i] ? at(F[i].at, true) : ''}</td><td>${N[i] ? at(N[i].at, true) : ''}</td></tr>`);
-    out.innerHTML = `${y}年${D.getUTCMonth() + 1}月${D.getUTCDate()}日の月齢 <span class="big">${(Math.round(age * 10) / 10).toFixed(1)}</span><br><span style="font-size:1.6rem" aria-hidden="true">${s[0]}</span> ${s[1]}<br>次の満月 <strong>${at(f.at)}</strong><br>次の新月 <strong>${at(n.at)}</strong><details style="margin-top:8px"><summary>${y}年の満月と新月</summary><div class="table-wrap"><table><thead><tr><th>満月</th><th>新月</th></tr></thead><tbody>${rows.join('')}</tbody></table></div></details>`;
+    out.innerHTML = `${y}年${D.getUTCMonth() + 1}月${D.getUTCDate()}日の月齢 <span class="big">${(Math.round(age * 10) / 10).toFixed(1)}</span><br><span style="font-size:1.6rem" aria-hidden="true">${s[0]}</span> ${s[1]}<br>次の満月 <strong>${at(f.at)}</strong><br>次の新月 <strong>${at(n.at)}</strong>${moonBlock(t)}<details style="margin-top:8px"><summary>${y}年の満月と新月</summary><div class="table-wrap"><table><thead><tr><th>満月</th><th>新月</th></tr></thead><tbody>${rows.join('')}</tbody></table></div></details>`;
   } catch (e) { showError(out, e.message); }
 }
 root.addEventListener('input', run);
+root.addEventListener('change', run);
 run();
 </script>
