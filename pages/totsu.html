@@ -1,0 +1,119 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="i">像をしらべる</button>
+    <button type="button" role="tab" data-tab="f">焦点距離を出す</button>
+    <button type="button" role="tab" data-tab="o">物体の位置を出す</button>
+  </div>
+  <div data-panel="i o">
+    <div class="row"><label>焦点距離 <input type="text" inputmode="decimal" id="f" value="10" maxlength="12" class="n"> cm</label></div>
+  </div>
+  <div data-panel="i f">
+    <div class="row"><label>レンズから物体まで <input type="text" inputmode="decimal" id="a" value="30" maxlength="12" class="n"> cm</label></div>
+  </div>
+  <div data-panel="i">
+    <div class="row"><label>物体の大きさ（空欄でもよい） <input type="text" inputmode="decimal" id="h" value="4" maxlength="12" class="n"> cm</label></div>
+  </div>
+  <div data-panel="f o">
+    <div class="row"><label>レンズからスクリーンまで <input type="text" inputmode="decimal" id="b" value="15" maxlength="12" class="n"> cm</label></div>
+  </div>
+  <div class="result" id="out" aria-live="polite"></div>
+  <div id="fig"></div>
+</section>
+<style>.n{width:6em;text-align:right}#fig svg{display:block;width:100%;height:auto;margin-top:8px;background:#fff;border:1px solid var(--line);border-radius:8px}</style>
+
+<p><strong>凸レンズがつくる像</strong>の位置・大きさ・向きを、焦点距離と物体の距離から調べます。作図の図も出るので、中学1年の理科の「光の性質」の答え合わせに使えます。スクリーンに像がうつる位置から焦点距離を出すこともできます。</p>
+
+<h2>物体の位置と像の関係（早見表）</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th>物体の位置</th><th>像ができる位置</th><th>大きさ・向き</th></tr></thead>
+  <tbody>
+    <tr><th>焦点距離の2倍より遠い</th><td>反対側の、焦点と焦点距離の2倍の間</td><td>実物より小さい、上下左右が逆の実像</td></tr>
+    <tr><th>焦点距離の2倍</th><td>反対側の、焦点距離の2倍</td><td>実物と同じ大きさ、上下左右が逆の実像</td></tr>
+    <tr><th>焦点距離の2倍と焦点の間</th><td>反対側の、焦点距離の2倍より遠く</td><td>実物より大きい、上下左右が逆の実像</td></tr>
+    <tr><th>焦点の上</th><td>できない</td><td>レンズを通った光が平行になる</td></tr>
+    <tr><th>焦点より内側</th><td>（スクリーンにはうつらない）</td><td>実物より大きい、同じ向きの虚像</td></tr>
+  </tbody>
+</table></div>
+<p>物体を焦点に向かって近づけるほど、実像はレンズから遠くなり、大きくなります。虚像は、物体と反対側からレンズをのぞくと見えます（虫眼鏡で大きく見えるのがこれです）。</p>
+
+<h2>作図のしかた（3本の光）</h2>
+<ol>
+  <li><strong>軸に平行な光</strong>は、レンズを通ったあと、反対側の焦点を通る</li>
+  <li><strong>レンズの中心を通る光</strong>は、そのまま直進する</li>
+  <li><strong>手前の焦点を通る光</strong>は、レンズを通ったあと、軸に平行に進む</li>
+</ol>
+<p>物体の先端から2本引いて、交わった所が像の先端です。交わらず広がっていくときは、光を<strong>反対向きに点線でのばして</strong>、交わった所に虚像をかきます。</p>
+
+<h2>焦点距離の求め方</h2>
+<p><strong>物体とスクリーンの像が同じ大きさ</strong>になったとき、レンズから物体までの距離も、スクリーンまでの距離も、焦点距離の2倍です。たとえば両方が20cmなら、焦点距離は10cmです。</p>
+<p>ほかの位置でも、次の式で出せます（高校の物理で習う<strong>レンズの式</strong>です）。</p>
+<p>1／（物体までの距離 a）＋ 1／（像までの距離 b）＝ 1／（焦点距離 f）</p>
+<p>a＝30cm、b＝15cm なら、1／30 ＋ 1／15 ＝ 1／10 なので、焦点距離は10cmです。像の大きさは実物の b÷a 倍（この例では半分）です。虚像のときは b がマイナスになります。</p>
+<p>この式は、厚みを考えないレンズのものです。実験の値は、少しずれることがあります。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>レンズの半分を黒い紙でかくすと、像はどうなりますか？</dt>
+  <dd>像の形は欠けずに、全体がうつります。通る光の量が減るので、像は暗くなります。</dd>
+  <dt>実像と虚像のちがいは何ですか？</dt>
+  <dd>実像は、実際に光が集まってできるので、スクリーンにうつせます。虚像は、光が集まっていないのにそこから来たように見えるもので、スクリーンにはうつりません。</dd>
+  <dt>上下左右が逆とは、どう見えますか？</dt>
+  <dd>スクリーンを、レンズの側から見たときに、物体を180度回した向きになります。</dd>
+</dl>
+<p>あわせて使うなら、<a href="{{base}}hiritsu/">比の計算</a>、<a href="{{base}}sankaku/">三角形の計算</a>、<a href="{{base}}mitsudo/">密度・圧力・仕事の計算</a>もどうぞ。</p>
+
+<script type="module">
+import { parseLength, image, focalLength, objectDistance, diagram, fmt } from '{{base}}assets/js/lib/totsu.js';
+import { $, showError, tabs } from '{{base}}assets/js/ui.js';
+const root = $('#tool'), out = $('#out'), fig = $('#fig'); let mode = 'i'; tabs(root);
+const row = (k, v) => `<tr><th>${k}</th><td>${v}</td></tr>`, table = (r) => `<div class="table-wrap text"><table><tbody>${r.join('')}</tbody></table></div>`;
+const get = (id, label) => parseLength($(id).value, label);
+const ZONE = { far: '焦点距離の2倍より遠い', twice: 'ちょうど焦点距離の2倍', between: '焦点距離の2倍と焦点の間', inside: '焦点より内側' };
+function draw(f, a) {
+  const d = diagram(f, a);
+  if (!d) return '';
+  const W = 360, H = 220, mid = H / 2, unit = 80 / Math.max(1, Math.abs(d.tip));
+  const X = (x) => (10 + (x - d.left) / (d.right - d.left) * (W - 20)).toFixed(1), Y = (y) => (mid - y * unit).toFixed(1);
+  const line = (pts, color, dash) => `<polyline fill="none" stroke="${color}" stroke-width="1.3"${dash ? ' stroke-dasharray="4 3"' : ''} points="${pts.map(([x, y]) => `${X(x)},${Y(y)}`).join(' ')}"/>`;
+  const arrow = (x, y, color, label, dash) => {
+    const up = y > 0 ? 1 : -1, px = Number(X(x)), py = Number(Y(y));
+    return `${line([[x, 0], [x, y]], color, dash).replace('1.3', '3')}<path fill="${color}" d="M${px} ${py}l-4 ${7 * up}h8z"/><text x="${px}" y="${py + (up > 0 ? -5 : 13)}" fill="${color}">${label}</text>`;
+  };
+  const dot = (x) => `<circle cx="${X(x)}" cy="${mid}" r="2.5" fill="#1d2321"/><text x="${X(x)}" y="${mid + 13}" fill="#5d6764">F</text>`;
+  const rays = d.rays.map((r, i) => {
+    const color = ['#c0392b', '#1f6f5c', '#2f5fb3'][i];
+    return line(r.solid, color) + (r.lead ? line(r.lead, color, true) : '') + (r.dashed ? line(r.dashed, color, true) : '');
+  }).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="凸レンズの作図。物体の先端から3本の光を引いています" font-size="11" text-anchor="middle">${line([[d.left, 0], [d.right, 0]], '#9aa5a1')}<ellipse cx="${X(0)}" cy="${mid}" rx="6" ry="${H / 2 - 14}" fill="#dcecf7" fill-opacity=".6" stroke="#5b8bb5"/><text x="${X(0)}" y="11" fill="#1d2321">凸レンズ</text>${dot(-f)}${dot(f)}${rays}${arrow(-a, 1, '#1d2321', '物体')}${arrow(d.b, d.tip, '#9a4b00', d.b > 0 ? '実像' : '虚像', d.b < 0)}</svg><p class="note">F は焦点。縦と横の縮尺は同じではありません。</p>`;
+}
+function run() {
+  fig.innerHTML = '';
+  try {
+    if (mode === 'f') {
+      const a = get('#a', '物体までの距離'), b = get('#b', 'スクリーンまでの距離'), f = focalLength(a, b);
+      out.innerHTML = `焦点距離 <span class="big">${fmt(f)} cm</span>${table([row('焦点距離の2倍', `${fmt(2 * f)} cm`), row('像の大きさ', `実物の ${fmt(b / a)} 倍`)])}<p>1／${fmt(a)} ＋ 1／${fmt(b)} ＝ 1／${fmt(f)}</p>`;
+      fig.innerHTML = draw(f, a);
+      return;
+    }
+    const f = get('#f', '焦点距離');
+    if (mode === 'o') {
+      const b = get('#b', 'スクリーンまでの距離'), a = objectDistance(f, b);
+      out.innerHTML = `レンズから物体まで <span class="big">${fmt(a)} cm</span>${table([row('像の大きさ', `実物の ${fmt(b / a)} 倍`)])}`;
+      fig.innerHTML = draw(f, a);
+      return;
+    }
+    const a = get('#a', '物体までの距離'), r = image(f, a), h = get('#h', '物体の大きさ');
+    if (r.kind === 'none') {
+      out.innerHTML = '<span class="big">像はできません</span><p>物体が焦点の上にあるので、レンズを通った光は平行に進みます。</p>';
+      return;
+    }
+    const real = r.kind === 'real';
+    const size = r.zone === 'twice' ? '実物と同じ大きさ' : r.m > 1 ? '実物より大きい' : '実物より小さい';
+    out.innerHTML = `<span class="big">${size}${real ? '実像' : '虚像'}</span><br>${real ? '反対側' : '物体と同じ側'}にできる<br>レンズから <span class="big">${fmt(Math.abs(r.b))} cm</span>${table([row('向き', real ? '上下左右が逆' : '物体と同じ向き'), row('倍率', `${fmt(r.m)} 倍`), ...(h === null ? [] : [row('像の大きさ', `${fmt(h * r.m)} cm`)]), row('スクリーン', real ? 'うつる' : 'うつらない'), row('物体の位置', ZONE[r.zone])])}`;
+    fig.innerHTML = draw(f, a) || '<p class="note">距離の差が大きすぎるため、図は省いています。</p>';
+  } catch (e) { showError(out, e.message); }
+}
+root.addEventListener('input', run);
+root.addEventListener('click', (e) => { if (e.target.dataset.tab) { mode = e.target.dataset.tab; run(); } });
+run();
+</script>
