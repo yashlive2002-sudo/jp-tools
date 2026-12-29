@@ -3,6 +3,7 @@
     <button type="button" role="tab" data-tab="ohm">オームの法則・電力</button>
     <button type="button" role="tab" data-tab="gosei">合成抵抗</button>
     <button type="button" role="tab" data-tab="energy">電力量・発熱量</button>
+    <button type="button" role="tab" data-tab="jikken">発熱の実験</button>
   </div>
   <div data-panel="ohm">
     <p class="small">わかっている<strong>2つ</strong>を入れて、残りは空欄にします。</p>
@@ -18,9 +19,22 @@
     <div class="row"><label>全体の電圧（任意） <input type="text" inputmode="decimal" id="GV" value="6" maxlength="14" class="n"> V</label></div>
   </div>
   <div data-panel="energy">
-    <div class="row"><label>電力 <input type="text" inputmode="decimal" id="EP" value="6" maxlength="14" class="n"> W</label></div>
+    <div class="row"><label>電力 <input type="text" id="EP" value="6" maxlength="20" class="n"> W</label></div>
+    <p class="small">「6V 1.5A」のように、電圧と電流で入れることもできます。</p>
     <div class="row"><label>時間 <input type="text" inputmode="decimal" id="t" value="5" maxlength="14" class="n"></label> <select id="tu" aria-label="時間の単位"><option value="1">秒</option><option value="60" selected>分</option><option value="3600">時間</option></select></div>
     <div class="row"><label>温める水（任意） <input type="text" inputmode="decimal" id="g" value="100" maxlength="14" class="n"> g</label></div>
+  </div>
+  <div data-panel="jikken">
+    <p><strong>実験の結果</strong>（問題文から）</p>
+    <div class="row"><label>電力 <input type="text" inputmode="text" id="bP" value="6" maxlength="20" class="n" aria-label="実験の電力"> W</label></div>
+    <div class="row"><label>時間 <input type="text" inputmode="decimal" id="bt" value="5" maxlength="20" class="n" aria-label="実験の時間"> 分</label></div>
+    <div class="row"><label>水の量 <input type="text" inputmode="decimal" id="bg" value="100" maxlength="20" class="n" aria-label="実験の水の量"> g</label></div>
+    <div class="row"><label>上昇温度 <input type="text" inputmode="decimal" id="brise" value="4" maxlength="20" class="n" aria-label="実験の上昇温度"> ℃</label></div>
+    <p><strong>調べる条件</strong>（求めたい欄を1つだけ空にします）</p>
+    <div class="row"><label>電力 <input type="text" inputmode="text" id="nP" value="12" maxlength="20" class="n" aria-label="調べる条件の電力"> W</label></div>
+    <div class="row"><label>時間 <input type="text" inputmode="decimal" id="nt" value="5" maxlength="20" class="n" aria-label="調べる条件の時間"> 分</label></div>
+    <div class="row"><label>水の量 <input type="text" inputmode="decimal" id="ng" value="100" maxlength="20" class="n" aria-label="調べる条件の水の量"> g</label></div>
+    <div class="row"><label>上昇温度 <input type="text" inputmode="decimal" id="nrise" value="" maxlength="20" class="n" aria-label="調べる条件の上昇温度"> ℃</label></div>
   </div>
   <div class="result" id="out" aria-live="polite"></div>
 </section>
@@ -63,6 +77,18 @@
   <li><strong>Wh</strong> は「W × 時間」です。1Wh ＝ 3600J</li>
   <li><strong>水の温度</strong>：水1gを1℃上げるのに約4.2Jかかります。1800Jの熱がすべて100gの水に伝わると、約4.3℃上がります。実際の実験では熱がにげるので、これより小さくなります</li>
 </ul>
+<h3>早見表：6Wの電熱線で水100gを温める</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>時間</th><th>1分</th><th>2分</th><th>3分</th><th>4分</th><th>5分</th></tr></thead>
+  <tbody><tr><th>熱量</th><td>360J</td><td>720J</td><td>1080J</td><td>1440J</td><td>1800J</td></tr><tr><th>上昇温度</th><td>約0.9℃</td><td>約1.7℃</td><td>約2.6℃</td><td>約3.4℃</td><td>約4.3℃</td></tr></tbody>
+</table></div>
+<p class="small">熱がすべて水に伝わり、水1gを1℃上げるのに4.2Jかかるとして計算した値です。</p>
+
+<h2>発熱の実験の問題の解き方（比例で考える）</h2>
+<p>理科のテストでは、実験で測った値をもとに、条件を変えたときの温度を答える問題がよく出ます。実験では熱がにげるので、4.2Jの式ではなく<strong>実験の結果との比</strong>で考えます。水の上昇温度は、<strong>電力に比例、時間に比例、水の量に反比例</strong>します。</p>
+<p>例：6Wの電熱線で水100gを5分温めると4℃上がった。12Wの電熱線で、水200gを10分温めると何℃上がるか。</p>
+<p>電力が2倍、時間が2倍、水の量が2倍なので、4 × 2 × 2 ÷ 2 ＝ <strong>8℃</strong> です。</p>
+<p>直列や並列につないだ電熱線では、先に<a href="{{base}}kairo/">それぞれの電熱線の電力</a>を出してから比べます。</p>
 <p>家の電気代を出したいときは<a href="{{base}}denki/">電気代の計算</a>が使えます。</p>
 
 <h2>家の100Vでは、何A流れる？</h2>
@@ -79,6 +105,8 @@
   <dd>「V ＝ R × I」の1つを覚えて、求めたいものが左に来るように割り算します。電流なら I ＝ V ÷ R、抵抗なら R ＝ V ÷ I です。</dd>
   <dt>「4.7k」のように入れられますか？</dt>
   <dd>はい。数字のあとに k、M、m（ミリ）を書くと、選んだ単位より、書いた単位を優先します。「200mA」のように単位ごと入れても読めます。</dd>
+  <dt>熱量（J）と電力量（J）は違いますか？</dt>
+  <dd>式は同じ「電力（W）× 時間（秒）」です。電熱線が使った電気の量を電力量、そのとき発生する熱の量を熱量（発熱量）と呼びます。</dd>
   <dt>交流の回路にも使えますか？</dt>
   <dd>ヒーターや電球のような抵抗だけの回路なら、実効値（100Vなど）で同じ式が使えます。コイルやコンデンサーのある回路は、この計算の対象外です。</dd>
   <dt>答えがわり切れないときは？</dt>
@@ -86,7 +114,7 @@
 </dl>
 
 <script type="module">
-import { parseValue, solve, parseList, combine, energy, fmt } from '{{base}}assets/js/lib/ohm.js';
+import { parseValue, solve, parseList, combine, energy, fmt, parsePower, parseMinutes, parseRise, scale } from '{{base}}assets/js/lib/ohm.js';
 import { $, showError, tabs } from '{{base}}assets/js/ui.js';
 const root = $('#tool'), out = $('#out'); let mode = 'ohm'; tabs(root);
 const NAME = { V: '電圧', I: '電流', R: '抵抗', P: '電力' };
@@ -113,7 +141,16 @@ function run() {
       out.innerHTML = `合成抵抗 <span class="big">${unit('R', c.R)}</span><p>${shiki}</p>${parts}`;
       return;
     }
-    const P = parseValue($('#EP').value, 'P'), t = parseValue($('#t').value, 't'), g = parseValue($('#g').value, 'g');
+    if (mode === 'jikken') {
+      const get = (p) => ({ P: parsePower($(`#${p}P`).value), t: parseMinutes($(`#${p}t`).value), g: parseValue($(`#${p}g`).value, 'g'), rise: parseRise($(`#${p}rise`).value) });
+      const b = get('b'), next = get('n'), r = scale(b, next), all = { ...next, [r.key]: r.value };
+      const label = { P: '必要な電力', t: '必要な時間', g: '水の量', rise: '水の上昇温度' }[r.key], u = { P: 'W', t: '分', g: 'g', rise: '℃' };
+      const short = (v) => fmt(Number(v.toPrecision(3)));
+      const ratio = (k) => [({ P: '電力', t: '時間', g: '水の量', rise: '上昇温度' })[k], `実験の ${short(all[k] / b[k])}倍`];
+      out.innerHTML = `${label} <span class="big">${short(r.value)} ${u[r.key]}</span>${table(['P', 't', 'g', 'rise'].filter((k) => k !== r.key).map((k) => row(ratio(k)[0], ratio(k)[1])))}<p>上昇温度は<strong>電力と時間に比例し、水の量に反比例</strong>します。答えは実験の ${short(r.value / b[r.key])}倍です。</p>${all.rise > 80 ? '<p class="small">上昇温度が大きいので、実際には水が沸とうして、この通りにならないことがあります。</p>' : ''}`;
+      return;
+    }
+    const P = parsePower($('#EP').value), t = parseValue($('#t').value, 't'), g = parseValue($('#g').value, 'g');
     if (P === null || t === null) throw new Error('電力と時間を入れてください');
     const e = energy(P, t * Number($('#tu').value), g);
     out.innerHTML = `電力量 <span class="big">${fmt(e.J)} J</span>${table([row('Wh で', `${fmt(e.Wh)} Wh`), row('kWh で', `${fmt(e.Wh / 1000)} kWh`), ...(e.rise === null ? [] : [row('水の温度の上昇', e.rise > 100 ? '熱量が多く、水が沸とうする量です（水の量を増やすと計算できます）' : `約${fmt(Number(e.rise.toPrecision(3)))} ℃（熱がすべて水に伝わるとき）`)])])}`;

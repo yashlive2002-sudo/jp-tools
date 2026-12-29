@@ -1,0 +1,89 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="time">何時に見える？</button>
+    <button type="button" role="tab" data-tab="pos">どこに見える？</button>
+  </div>
+  <p><strong>最初の観察</strong>（問題文から）</p>
+  <div class="row"><label>月 <select id="m1"><option value="1" selected>1月</option><option value="2">2月</option><option value="3">3月</option><option value="4">4月</option><option value="5">5月</option><option value="6">6月</option><option value="7">7月</option><option value="8">8月</option><option value="9">9月</option><option value="10">10月</option><option value="11">11月</option><option value="12">12月</option></select></label> <label>時刻 <input type="text" id="h1" value="20時" maxlength="10" class="t" aria-label="最初に観察した時刻"></label></div>
+  <p><strong>調べる日</strong>（最初の観察と同じ日付）</p>
+  <div class="row"><label>月 <select id="m2"><option value="1">1月</option><option value="2" selected>2月</option><option value="3">3月</option><option value="4">4月</option><option value="5">5月</option><option value="6">6月</option><option value="7">7月</option><option value="8">8月</option><option value="9">9月</option><option value="10">10月</option><option value="11">11月</option><option value="12">12月</option></select></label></div>
+  <div data-panel="pos">
+    <div class="row"><label>時刻 <input type="text" id="h2" value="20時" maxlength="10" class="t" aria-label="調べる時刻"></label></div>
+  </div>
+  <div data-panel="time">
+    <div class="row"><label>見たい位置は、最初の位置から <input type="text" inputmode="decimal" id="ang" value="0" maxlength="6" class="t"> °</label></div>
+    <p class="small">向きは「南の空は西、北の空は反時計回り」が日周運動で動く先です。同じ位置なら角度は0のままにします。</p>
+    <div class="row"><label>ずれの向き <select id="dir"><option value="1">西・反時計回り（動く先）</option><option value="-1">東・時計回り（手前）</option></select></label></div>
+  </div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+<style>.t{width:6em}#dir{max-width:100%}</style>
+
+<p><strong>星の日周運動・年周運動</strong>の問題の答え合わせができます。「1月15日の午後8時に南中した星は、2月15日には何時に南中するか」「同じ時刻に見ると、どれだけ動いた位置にあるか」を、途中の計算つきで出します。中学3年の理科（地球と宇宙）向けです。</p>
+
+<h2>覚えることは2つ</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th>動き</th><th>動く角度</th><th>原因</th></tr></thead>
+  <tbody>
+    <tr><th>日周運動</th><td>1時間に約15°（1日で1周）</td><td>地球の自転</td></tr>
+    <tr><th>年周運動</th><td>同じ時刻に見ると1か月に約30°（1年で1周）</td><td>地球の公転</td></tr>
+  </tbody>
+</table></div>
+<p>どちらも<strong>同じ向き</strong>です。南の空では<strong>東から西へ</strong>、北の空では北極星を中心に<strong>反時計回り</strong>に動きます。</p>
+
+<h2>解き方の例</h2>
+<p>例1：1月15日の午後8時に南中した星は、2月15日には何時に南中するか。</p>
+<p>1か月で同じ時刻の位置が30°進みます。30°は日周運動の2時間分なので、<strong>2時間早く</strong>、午後6時に南中します。</p>
+<p>例2：北の空で、ある星がAの位置に午後8時に見えた。2か月後の午後10時には、Aから何°の位置にあるか。</p>
+<p>2か月で 30 × 2 ＝ 60°、2時間で 15 × 2 ＝ 30° なので、反時計回りに <strong>90°</strong> の位置です。</p>
+
+<h2>同じ位置に見える時刻の早見表（最初の観察が午後8時）</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>何か月後</th><th>2か月前</th><th>1か月前</th><th>同じ月</th><th>1か月後</th><th>2か月後</th></tr></thead>
+  <tbody><tr><th>時刻</th><td>午前0時</td><td>午後10時</td><td>午後8時</td><td>午後6時</td><td>午後4時</td></tr></tbody>
+</table></div>
+<p>2か月後の午後4時のように、計算上の時刻がまだ明るい時間のときは、実際には星は見えません。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>15°や30°は正確な値ですか？</dt>
+  <dd>学習で使うおおよその値です。実際には、同じ星が南中する時刻は1日に約4分ずつ早くなります。実際の観察の予定を立てるときは、国立天文台などの星空の情報を確かめてください。</dd>
+  <dt>月や惑星にも使えますか？</dt>
+  <dd>使えません。月や惑星は星座の星の間を移っていくので、この計算は星座の星（恒星）だけが対象です。月の出の時刻は<a href="{{base}}tsuki/">満月と月齢のページ</a>で調べられます。</dd>
+  <dt>太陽の南中高度の問題は？</dt>
+  <dd>求め方と早見表を<a href="{{base}}hinode/">日の出・日の入りのページ</a>にまとめています。</dd>
+  <dt>半月（15日）後の問題は？</dt>
+  <dd>15日で約15°進むので、同じ位置に見える時刻は約1時間早くなります。この計算は1か月単位なので、月を合わせて出した時刻から1時間引いてください。</dd>
+</dl>
+
+<script type="module">
+import { parseHour, parseAngle, monthsAfter, movedAngle, hourAt, hourText, isDaytime } from '{{base}}assets/js/lib/hoshi.js';
+import { $, showError, tabs } from '{{base}}assets/js/ui.js';
+const root = $('#tool'), out = $('#out'); let mode = 'time'; tabs(root);
+const turn = (a) => (a === 0 ? '最初と同じ位置' : a === 180 ? '最初の位置から180°（反対側）' : `最初の位置から${a > 0 ? '日周運動の向き' : '逆の向き'}に ${Math.abs(a)}°`);
+const round = (v) => Number(v.toFixed(2));
+function run() {
+  try {
+    const h1 = parseHour($('#h1').value, '最初の時刻');
+    if (h1 === null) throw new Error('最初に観察した時刻を入れてください');
+    const m = monthsAfter(Number($('#m1').value), Number($('#m2').value));
+    const when = m === 0 ? '同じ月' : `${m}か月後`;
+    if (mode === 'pos') {
+      const h2 = parseHour($('#h2').value, '調べる時刻');
+      if (h2 === null) throw new Error('調べる時刻を入れてください');
+      const a = round(movedAngle(m, h1, h2));
+      const dh = round(((h2 - h1 + 36) % 24) - 12);
+      const dir = a === 0 || a === 180 ? '' : `<p>南の空では${a > 0 ? '西' : '東'}へ、北の空では北極星を中心に${a > 0 ? '反時計回り' : '時計回り'}の位置です。</p>`;
+      out.innerHTML = `<span class="big">${turn(a)}</span>${dir}<p>年周運動：30° × ${m}か月（${when}）＝ ${30 * m}°<br>日周運動：15° × ${dh}時間 ＝ ${round(15 * dh)}°<br>合計 ${round(30 * m + 15 * dh)}°（360°で1周）</p>${isDaytime(h2) ? '<p class="small">調べる時刻は明るい時間なので、実際には星は見えません。</p>' : ''}`;
+      return;
+    }
+    const raw = parseAngle($('#ang').value);
+    if (raw === null) throw new Error('ずれの角度を入れてください（同じ位置なら0）');
+    const angle = raw * Number($('#dir').value), h = hourAt(m, h1, angle);
+    out.innerHTML = `<span class="big">${hourText(h)}</span><p>年周運動で ${when}は 30° × ${m} ＝ ${30 * m}° 進みます。${turn(angle)}に見るには、日周運動の分が ${angle}° − ${30 * m}° ＝ ${angle - 30 * m}°、時間にすると ${round((angle - 30 * m) / 15)}時間です（24時間で1周）。</p>${isDaytime(h) ? '<p class="small">明るい時間なので、実際には星は見えません。</p>' : ''}`;
+  } catch (e) { showError(out, e.message); }
+}
+root.addEventListener('input', run);
+root.addEventListener('click', (e) => { if (e.target.dataset.tab) { mode = e.target.dataset.tab; run(); } });
+run();
+</script>

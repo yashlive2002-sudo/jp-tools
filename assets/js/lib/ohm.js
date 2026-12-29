@@ -1,7 +1,7 @@
 // オームの法則・合成抵抗・電力量の計算。DOM に触らない純粋関数。
 const MIN = 1e-9, MAX = 1e12, MAX_R = 20;
-const NAMES = { V: '電圧', I: '電流', R: '抵抗', P: '電力', t: '時間', g: '水の量' };
-const UNIT = { V: 'V', I: 'A', R: 'Ω', P: 'W', t: '', g: 'g' };
+const NAMES = { V: '電圧', I: '電流', R: '抵抗', P: '電力', t: '時間', g: '水の量', rise: '上昇温度' };
+const UNIT = { V: 'V', I: 'A', R: 'Ω', P: 'W', t: '', g: 'g', rise: '℃' };
 const MUL = { '': 1, k: 1e3, K: 1e3, M: 1e6, m: 1e-3 };
 
 /** 有効数字6けたまで。 */
@@ -67,4 +67,39 @@ export function combine(list, kind, V = null) {
 export function energy(P, sec, g = null) {
   const J = P * sec;
   return { J, Wh: J / 3600, rise: g === null ? null : J / (4.2 * g) };
+}
+
+/** 電力の欄。「6」「6W」のほか、「6V 1.5A」「100V×200mA」（電圧×電流）、「6V9W」（電熱線の表示）も W にする。 */
+export function parsePower(text) {
+  const s = String(text).normalize('NFKC').replace(/\s/g, '');
+  const vi = s.match(/^(\d+(?:\.\d+)?)V[×*xX・]?(\d+(?:\.\d+)?)(m?)A$/);
+  if (vi) return parseValue(String(Number(vi[1]) * Number(vi[2]) * (vi[3] ? 0.001 : 1)), 'P');
+  const rated = s.match(/^\d+(?:\.\d+)?V[-‐−ー]?(\d+(?:\.\d+)?)W$/);
+  return parseValue(rated ? rated[1] : s, 'P');
+}
+
+/** 時間の欄を分にする。「5」「5分」「300秒」。空欄は null。 */
+export function parseMinutes(text) {
+  const s = String(text).normalize('NFKC').replace(/\s/g, '');
+  const sec = /秒(間)?$/.test(s);
+  const v = parseValue(s.replace(/(分|秒)間?$/, ''), 't');
+  return v === null ? null : sec ? v / 60 : v;
+}
+
+/** 上昇温度の欄。「4」「4.2℃」。 */
+export const parseRise = (text) => parseValue(String(text).normalize('NFKC').replace(/\s/g, '').replace(/(°C|度)$/, ''), 'rise');
+
+/**
+ * 電熱線で水を温める実験。水の上昇温度は、電力と時間に比例し、水の量に反比例する（熱のにげ方は同じとする）。
+ * base は実験の結果 { P, t, g, rise }、next は調べる条件で、4つのうち1つだけを null にすると、その値を出す。
+ */
+export function scale(base, next) {
+  const keys = ['P', 't', 'g', 'rise'];
+  if (keys.some((k) => base[k] === null)) throw new Error('実験の結果は、4つとも入れてください');
+  const blank = keys.filter((k) => next[k] === null);
+  if (blank.length !== 1) throw new Error('調べる条件は、求めたい欄を1つだけ空にしてください');
+  const c = base.rise * base.g / (base.P * base.t); // 上昇温度 × 水の量 ÷（電力 × 時間）はいつも同じ
+  const { P, t, g, rise } = next, key = blank[0];
+  const value = key === 'rise' ? c * P * t / g : key === 'g' ? c * P * t / rise : key === 'P' ? rise * g / (c * t) : rise * g / (c * P);
+  return { key, value };
 }

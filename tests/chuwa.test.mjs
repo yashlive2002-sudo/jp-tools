@@ -29,6 +29,10 @@ test('中和: 読み取りと入力の誤り', () => {
   assert.equal(parseVolume('１２．５cm³', 'x'), 12.5);
   assert.equal(parseVolume('10 mL', 'x'), 10);
   assert.equal(parseVolume('', 'x'), null);
+  assert.equal(parseVolume('0.5g', 'x', 'gram'), 0.5);
+  assert.equal(parseVolume('2倍', 'x', 'times'), 2);
+  assert.throws(() => parseVolume('10g', 'x'), /読めません/);
+  assert.throws(() => parseVolume('10cm³', 'x', 'gram'), /読めません/);
   assert.throws(() => parseVolume('-1', 'x'), /読めません/);
   assert.throws(() => neutralize({ a: 0, b: 8 }, 1, 1), /0より大きい/);
   assert.throws(() => neutralize(base, 0, 0), /両方0/);

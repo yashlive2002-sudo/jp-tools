@@ -68,8 +68,8 @@ const row = (k, v) => `<tr><th>${k}</th><td>${v}</td></tr>`;
 const count = (k) => (k === 0 ? '0個' : `${k === 1 ? '' : fmt(k)}n個`);
 function run() {
   try {
-    const get = (id, label) => parseVolume($(`#${id}`).value, label);
-    const r = neutralize({ a: get('a', '塩酸'), b: get('b', '水酸化ナトリウム水溶液'), salt: get('salt', '塩化ナトリウム') }, get('x', '混ぜる塩酸'), get('y', '混ぜる水酸化ナトリウム水溶液'), get('ka', '塩酸の濃さ'), get('kb', '水酸化ナトリウム水溶液の濃さ'));
+    const get = (id, label, unit) => parseVolume($(`#${id}`).value, label, unit);
+    const r = neutralize({ a: get('a', '塩酸'), b: get('b', '水酸化ナトリウム水溶液'), salt: get('salt', '塩化ナトリウム', 'gram') }, get('x', '混ぜる塩酸'), get('y', '混ぜる水酸化ナトリウム水溶液'), get('ka', '塩酸の濃さ', 'times'), get('kb', '水酸化ナトリウム水溶液の濃さ', 'times'));
     const name = { acid: '酸性', neutral: '中性', alkali: 'アルカリ性' }[r.nature];
     const rows = [];
     if (r.nature === 'acid') rows.push(row('残っている塩酸', `${fmt(r.restAcid)} cm³ 分`), row('中性にするには', `水酸化ナトリウム水溶液をあと ${fmt(r.moreAlkali)} cm³`));
