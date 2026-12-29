@@ -1,0 +1,154 @@
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="c">合成</button>
+    <button type="button" role="tab" data-tab="s">斜面の分解</button>
+    <button type="button" role="tab" data-tab="h">2本の糸</button>
+  </div>
+  <div data-panel="c">
+    <div class="row"><label>力F1 <input type="text" inputmode="decimal" id="f1" value="3" maxlength="20" class="n"></label> N</div>
+    <div class="row"><label>力F2 <input type="text" inputmode="decimal" id="f2" value="4" maxlength="20" class="n"></label> N</div>
+    <div class="row"><label>2つの力の間の角 <input type="text" inputmode="decimal" id="ang" value="90" maxlength="10" class="n"></label> 度</div>
+    <p class="small">同じ向きは0度、反対向きは180度です。</p>
+  </div>
+  <div data-panel="s h">
+    <div class="row"><label>物体の重さ（質量でも可） <input type="text" inputmode="decimal" id="w" value="10" maxlength="20" class="n"></label> <select id="wu" aria-label="物体の重さの単位"><option value="N">N</option><option value="g">g（質量）</option><option value="kg">kg（質量）</option></select></div>
+    <div class="row"><label>質量を力に直すとき <select id="grav"><option value="10">100g ＝ 1N（中学理科）</option><option value="9.8">1kg ＝ 9.8N</option></select></label></div>
+  </div>
+  <div data-panel="s">
+    <div class="row"><label>斜面の形 <select id="shape"><option value="length">高さと斜面の長さで入れる</option><option value="base">高さと底辺で入れる</option><option value="angle">角度で入れる</option></select></label></div>
+    <div id="sides">
+      <div class="row"><label>高さ <input type="text" inputmode="decimal" id="sh" value="3" maxlength="20" class="n"></label></div>
+      <div class="row"><label><span id="otherName">斜面の長さ</span> <input type="text" inputmode="decimal" id="so" value="5" maxlength="20" class="n"></label></div>
+      <p class="small">高さと長さは、同じ単位の数字で入れます（3:5 のような比でもかまいません）。</p>
+    </div>
+    <div class="row" id="angRow" hidden><label>斜面の角度 <input type="text" inputmode="decimal" id="sa" value="30" maxlength="10" class="n"></label> 度</div>
+  </div>
+  <div data-panel="h">
+    <div class="row"><label>左の糸の角度 <input type="text" inputmode="decimal" id="ha" value="60" maxlength="10" class="n"></label> 度</div>
+    <div class="row"><label>右の糸の角度 <input type="text" inputmode="decimal" id="hb" value="60" maxlength="10" class="n"></label> 度</div>
+    <p class="small">角度は、糸と<strong>真上の向き</strong>（鉛直線）との間の角です。水平な糸は90度です。</p>
+  </div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+<style>.n{width:6em;text-align:right}#out svg{display:block;width:100%;max-width:360px;height:auto;margin:.5em auto;background:#fff;border-radius:8px}</style>
+
+<p><strong>力の合成と分解</strong>を計算して、矢印の図（作図）と一緒に出します。2つの力の<strong>合力</strong>、斜面に置いた物体にはたらく<strong>重力の分力</strong>、おもりを2本の糸でつるしたときの<strong>糸が引く力</strong>がわかります。中学3年の理科の答え合わせに使えます。</p>
+
+<h2>力の合成：作図のしかた</h2>
+<ul>
+  <li><strong>一直線上で同じ向き</strong>：合力は2つの力の<strong>和</strong>。向きは同じです</li>
+  <li><strong>一直線上で反対向き</strong>：合力は2つの力の<strong>差</strong>。向きは大きいほうの力と同じです。大きさが等しければ合力は0で、つり合っています</li>
+  <li><strong>角度がある</strong>：2つの力の矢印を2辺とする<strong>平行四辺形</strong>をかくと、その<strong>対角線</strong>が合力です（力の平行四辺形の法則）</li>
+</ul>
+<h3>2つの力が10Nのとき、間の角と合力</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>間の角</th><th>0度</th><th>60度</th><th>90度</th><th>120度</th><th>180度</th></tr></thead>
+  <tbody><tr><th>合力</th><td>20N</td><td>17.32N</td><td>14.14N</td><td>10N</td><td>0N</td></tr></tbody>
+</table></div>
+<p>2つの力の大きさが同じでも、<strong>間の角が大きいほど合力は小さく</strong>なります。120度のとき、合力はもとの1つの力と同じ大きさです。</p>
+
+<h2>力の分解：斜面に置いた物体</h2>
+<p>斜面上の物体にはたらく重力は、<strong>斜面に平行な分力</strong>と<strong>斜面に垂直な分力</strong>に分けて考えます。斜面の「高さ・底辺・斜面の長さ」がつくる直角三角形と、力の三角形は同じ形（相似）になるので、次の式で求められます。</p>
+<ul>
+  <li>斜面に平行な分力 ＝ 重力 × 高さ ÷ 斜面の長さ</li>
+  <li>斜面に垂直な分力 ＝ 重力 × 底辺 ÷ 斜面の長さ</li>
+</ul>
+<p>例：高さ3・底辺4・斜面の長さ5の斜面に、重力10Nの物体を置くと、平行な分力は 10×3÷5＝<strong>6N</strong>、垂直な分力は 10×4÷5＝<strong>8N</strong> です。垂直抗力は、垂直な分力とつり合うので8Nになります。</p>
+<h3>重力10Nの分力（角度ごと）</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>斜面の角度</th><th>30度</th><th>45度</th><th>60度</th></tr></thead>
+  <tbody><tr><th>平行な分力</th><td>5N</td><td>7.071N</td><td>8.66N</td></tr><tr><th>垂直な分力</th><td>8.66N</td><td>7.071N</td><td>5N</td></tr></tbody>
+</table></div>
+<p>斜面が<strong>急になるほど、平行な分力は大きく</strong>、垂直な分力は小さくなります。重力そのものの大きさは変わりません。</p>
+
+<h2>2本の糸でおもりをつるす</h2>
+<p>2本の糸が引く力の合力は、重力と<strong>大きさが同じで向きが反対</strong>（上向き）になります。作図では、まず重力と逆向きの矢印をかき、それを対角線にして、2本の糸の向きに平行四辺形をつくります。</p>
+<h3>左右が同じ角度で、おもりが10Nのとき</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>糸の角度（片方）</th><th>30度</th><th>45度</th><th>60度</th><th>75度</th></tr></thead>
+  <tbody><tr><th>1本が引く力</th><td>5.774N</td><td>7.071N</td><td>10N</td><td>19.32N</td></tr></tbody>
+</table></div>
+<p>糸を水平に近づけるほど、1本にかかる力は大きくなります。60度（糸どうしの角が120度）で、おもりの重さと同じになります。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>合力と分力は、どうちがいますか？</dt>
+  <dd>2つ以上の力を、同じはたらきをする1つの力にしたものが合力です。逆に、1つの力を、同じはたらきをする2つの力に分けたものが分力です。</dd>
+  <dt>角度の計算は中学で習いますか？</dt>
+  <dd>中学理科では、ふつうは方眼に作図して長さを読むか、3:4:5 や 1:2:√3 の三角形の比を使います。このページは、ほかの角度でも大きさを計算するので、作図の答え合わせに使えます。</dd>
+  <dt>斜面の力と仕事の関係は？</dt>
+  <dd>斜面にそって物体を引き上げる力（摩擦がないとき）は、平行な分力と同じ大きさです。仕事は<a href="{{base}}teko/">てこ・滑車・斜面の計算</a>で確かめられます。</dd>
+</dl>
+<p>あわせて、<a href="{{base}}bane/">ばねと浮力の計算</a>、<a href="{{base}}sankaku/">三角形の計算（三平方の定理）</a>、<a href="{{base}}mitsudo/">密度・圧力・仕事の計算</a>もどうぞ。</p>
+
+<script type="module">
+import { compose, slopeSplit, strings, figure, parseAngle, fmt } from '{{base}}assets/js/lib/chikara.js';
+import { sin, cos } from '{{base}}assets/js/lib/sankaku.js';
+import { parseValue } from '{{base}}assets/js/lib/mitsudo.js';
+import { $, showError, tabs } from '{{base}}assets/js/ui.js';
+const root = $('#tool'), out = $('#out'); let mode = 'c'; tabs(root);
+const BLACK = '#1d2321', BLUE = '#1f5f99', RED = '#a8321e';
+const row = (k, v) => `<tr><th>${k}</th><td>${v}</td></tr>`, table = (r) => `<div class="table-wrap text"><table><tbody>${r.join('')}</tbody></table></div>`;
+const need = (v, name) => { if (v === null) throw new Error(`${name}を入れてください`); return v; };
+const force = (id, unit, name) => need(parseValue($(`#${id}`).value, 'force', unit, Number($('#grav').value)), name);
+const angle = (id, name) => need(parseAngle($(`#${id}`).value), name);
+function run() {
+  const shape = $('#shape').value;
+  $('#sides').hidden = shape === 'angle'; $('#angRow').hidden = shape !== 'angle';
+  $('#otherName').textContent = shape === 'base' ? '底辺' : '斜面の長さ';
+  try {
+    if (mode === 'c') {
+      // 合成の欄は N。「300g」と書いたときは 100g＝1N で直す
+      const f = (id, name) => need(parseValue($(`#${id}`).value, 'force', 'N', 10), name);
+      const f1 = f('f1', '力F1'), f2 = f('f2', '力F2'), a = angle('ang', '2つの力の間の角'), r = compose(f1, f2, a);
+      const O = [0, 0], A = [f1, 0], B = [f2 * cos(a), f2 * sin(a)], C = [r.x, r.y];
+      const flat = a === 0 || a === 180;
+      // 一直線上の力は矢印が重なるので、上下にずらしてかく
+      const gap = (f1 + f2) * 0.09, up = (p, n) => [p[0], p[1] + gap * n];
+      const fig = figure({
+        title: `力F1（${fmt(f1)}N）とF2（${fmt(f2)}N）の合力の作図`,
+        lines: flat ? [] : [{ pts: [A, C, B], dash: true }],
+        arrows: flat ? [{ from: up(O, 1), to: up(A, 1), color: BLUE, label: 'F1' }, { from: O, to: B, color: BLACK, label: 'F2' }, { from: up(O, -1), to: up(C, -1), color: RED, label: '合力' }]
+          : [{ from: O, to: A, color: BLUE, label: 'F1' }, { from: O, to: B, color: BLACK, label: 'F2' }, { from: O, to: C, color: RED, label: '合力' }],
+      });
+      const way = r.direction === null ? '2つの力はつり合っています' : flat ? `向きは${f1 > f2 || a === 0 ? 'F1' : 'F2'}と同じ` : `向きは、F1からF2のほうへ ${fmt(r.direction)}度`;
+      const how = a === 0 ? `${fmt(f1)} ＋ ${fmt(f2)}` : a === 180 ? `${fmt(Math.max(f1, f2))} − ${fmt(Math.min(f1, f2))}` : a === 90 ? `√（${fmt(f1)}² ＋ ${fmt(f2)}²）` : '平行四辺形の対角線の長さ';
+      out.innerHTML = `合力 <span class="big">${fmt(r.force)} N</span><p>${way}<br>式：${how}</p>${fig}`;
+      return;
+    }
+    const unit = $('#wu').value, w = force('w', unit, '物体の重さ');
+    if (mode === 's') {
+      let s;
+      if (shape === 'angle') s = { angle: angle('sa', '斜面の角度') };
+      else {
+        const len = (id, name) => need(parseValue($(`#${id}`).value, 'distance', 'm'), name);
+        s = { height: len('sh', '高さ'), [shape]: len('so', shape === 'base' ? '底辺' : '斜面の長さ') };
+      }
+      const r = slopeSplit(w, s), t = r.angle;
+      const u = [cos(t), sin(t)], n = [sin(t), -cos(t)];
+      const O = [0, 0], G = [0, -w], along = [-u[0] * r.along, -u[1] * r.along], normal = [n[0] * r.normal, n[1] * r.normal];
+      // 斜面の線は、物体（原点）のすぐ下を通る
+      const L = w * 0.7;
+      const fig = figure({
+        title: '斜面の上の物体にはたらく重力と、その2つの分力の図',
+        lines: [{ pts: [[-u[0] * L, -u[1] * L], [u[0] * L, u[1] * L]], color: BLACK }, { pts: [along, G, normal], dash: true }],
+        arrows: [{ from: O, to: G, color: BLACK, label: '重力' }, { from: O, to: along, color: BLUE, label: '平行' }, { from: O, to: normal, color: RED, label: '垂直' }],
+      });
+      out.innerHTML = `斜面に平行な分力 <span class="big">${fmt(r.along)} N</span><br>斜面に垂直な分力 <span class="big">${fmt(r.normal)} N</span>${table([row('重力', `${fmt(w)} N`), row('垂直抗力', `${fmt(r.normal)} N`), row('斜面の角度', `${shape === 'angle' ? '' : '約'}${fmt(t)}度`)])}${fig}`;
+      return;
+    }
+    const a = angle('ha', '左の糸の角度'), b = angle('hb', '右の糸の角度'), r = strings(w, a, b);
+    const O = [0, 0], A = [-sin(a) * r.left, cos(a) * r.left], B = [sin(b) * r.right, cos(b) * r.right], up = [0, w];
+    const fig = figure({
+      title: '2本の糸がおもりを引く力と、重力の図',
+      lines: [{ pts: [A, up, B], dash: true }],
+      arrows: [{ from: O, to: up, color: '#6b7672', label: '合力', dash: true }, { from: O, to: A, color: BLUE, label: '左' }, { from: O, to: B, color: RED, label: '右' }, { from: O, to: [0, -w], color: BLACK, label: '重力' }],
+    });
+    out.innerHTML = `左の糸が引く力 <span class="big">${fmt(r.left)} N</span><br>右の糸が引く力 <span class="big">${fmt(r.right)} N</span>${table([row('重力', `${fmt(w)} N（下向き）`), row('2本の糸の合力', `${fmt(w)} N（上向き）`), row('糸どうしの角', `${fmt(a + b)}度`)])}${fig}`;
+  } catch (e) { showError(out, e.message); }
+}
+root.addEventListener('input', run);
+root.addEventListener('change', run);
+root.addEventListener('click', (e) => { if (e.target.dataset.tab) { mode = e.target.dataset.tab; run(); } });
+run();
+</script>
