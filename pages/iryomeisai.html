@@ -1,0 +1,120 @@
+<style>#list{min-height:190px;width:100%}#out td:not(.n){white-space:normal;overflow-wrap:anywhere}#out td.n,#out th.n{white-space:nowrap;text-align:right}#out .bad{color:#b3261e}@media print{.no-print{display:none}}</style>
+<section class="tool" id="tool">
+  <label for="list">領収書の一覧（1行に1枚。<strong>受けた人 支払先 払った額 戻った額</strong>の順）</label>
+  <textarea id="list" spellcheck="false" autocomplete="off">太郎 さくら病院 6500
+太郎 さくら病院 5500
+太郎 JR・バス 1560
+花子 みどり総合病院 180000 80000
+花子 あおば薬局 2400
+花子 あおば薬局 1800</textarea>
+  <p class="small">「戻った額」（保険金・高額療養費など）は、ないときは書きません。前に日付（2/18 など）があっても読めます。表計算ソフトからの貼り付けもできます。</p>
+  <div class="row"><button type="button" id="clear">例を消して書き始める</button></div>
+  <details><summary>健康保険の「医療費のお知らせ」（医療費通知）を付ける人</summary>
+    <div class="row"><label>お知らせの分で、その年に実際に払った額 <input type="number" id="npaid" inputmode="numeric" placeholder="0" min="0" step="any" style="width:8em"> 円</label></div>
+    <div class="row"><label>そのうち戻った額 <input type="number" id="nback" inputmode="numeric" placeholder="0" min="0" step="any" style="width:8em"> 円</label></div>
+    <p class="small">お知らせにのっている分は、上の一覧には書きません（二重になります）。</p>
+  </details>
+  <div class="row"><label>所得の合計額（わかる人だけ。給与だけなら源泉徴収票の「給与所得控除後の金額」） <input type="number" id="shotoku" inputmode="numeric" placeholder="例 3560000" min="0" step="any" style="width:8em"> 円</label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+  <div class="row"><button type="button" id="copy">明細の表をコピー</button> <button type="button" id="copylist">領収書の一覧をコピー</button></div>
+  <p class="small">入れた名前や金額は、<strong>どこにも送らず、保存もしません</strong>。ページを閉じると消えるので、続きをする人は一覧をコピーして、メモなどに残してください。</p>
+</section>
+
+<p>医療費控除の申告では、領収書の代わりに<strong>「医療費控除の明細書」</strong>を付けます。明細書は、領収書1枚ごとに書かなくてよく、<strong>「医療を受けた人」と「病院・薬局など」ごとにまとめて</strong>書けます。このページは、領収書を順に打ちこむだけで、そのまとめと合計を作ります。</p>
+
+<h2>明細書の書き方</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th>欄</th><th>書くこと</th></tr></thead>
+  <tbody>
+    <tr><th>医療を受けた方の氏名</th><td>自分か、生計を一にする配偶者・親族の名前。払った人ではありません</td></tr>
+    <tr><th>病院・薬局などの支払先の名称</th><td>診療を受けた病院や、薬を買った薬局の名前</td></tr>
+    <tr><th>医療費の区分</th><td>「診療・治療」「医薬品購入」「介護保険サービス」「その他の医療費」のうち、<strong>当てはまるもの全部</strong>にチェック。通院費や、治療に必要な器具は「その他の医療費」です</td></tr>
+    <tr><th>支払った医療費の額</th><td>控除の対象になる金額だけの合計</td></tr>
+    <tr><th>補てんされる金額</th><td>生命保険の給付金や高額療養費など、戻った額</td></tr>
+  </tbody>
+</table></div>
+<p>例：太郎さんが、さくら病院に2回かかって6,500円と5,500円を払い、電車とバスの通院費が往復780円ずつかかったとき、明細書は2行で足ります。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>受けた人</th><th>支払先</th><th>区分</th><th>額</th></tr></thead>
+  <tbody>
+    <tr><td>太郎</td><td>さくら病院</td><td>診療・治療</td><td>12,000円</td></tr>
+    <tr><td>太郎</td><td>JR・バス</td><td>その他</td><td>1,560円</td></tr>
+  </tbody>
+</table></div>
+
+<h2>一覧の書き方のこつ</h2>
+<ul>
+  <li>1人分は同じ書き方にします。「太郎」と「国税太郎」は、別の人としてまとめられます。<strong>名字と名前の間は空けません</strong></li>
+  <li>区分は支払先の名前から見分けます（「薬局」「ドラッグ」は医薬品、「バス」「タクシー」「通院」はその他、「介護」は介護保険サービス）。ちがうときは、<strong>金額の前</strong>に「診療」「薬」「介護」「その他」と書きます。例：<code>花子 ○○ストア 薬 1200</code></li>
+  <li>表計算ソフトの表は、「受けた人・支払先・払った額・戻った額」の順に並べて、そのまま貼れます</li>
+  <li>健康診断の費用や、予防のための薬など、対象にならないものは書きません（<a href="{{base}}iryohi/">対象になるもの・ならないもの</a>）</li>
+</ul>
+
+<h2>戻った額は、その医療費からだけ引く</h2>
+<p>保険金や高額療養費は、<strong>その給付の目的になった医療費まで</strong>しか引きません。引ききれずに余っても、ほかの医療費からは引きません。たとえば入院費8万円に保険金が10万円出たら、引くのは8万円までです。このページは、人と支払先が同じ分の合計までで止めます。同じ病院で、入院と関係のない通院もした人は、支払先を「みどり総合病院（入院）」「みどり総合病院（通院）」のように分けて書いてください。</p>
+<p>申告するときに額が決まっていない分は、見込みの額を書きます。あとで違っていたら、申告を直します。</p>
+
+<h2>「医療費のお知らせ」があると楽になる</h2>
+<ul>
+  <li>健康保険から届く「医療費のお知らせ」を申告書に付けると、のっている分は<strong>合計だけ</strong>を書けばすみます</li>
+  <li>前の年に払った分がのっていることがあります。合計のうち、<strong>その年の1月1日〜12月31日に実際に払った額</strong>を使います</li>
+  <li>お知らせにのっていない月や、市販の薬、通院費は、領収書から書きます</li>
+  <li>付けるときは、保険者番号と、記号・番号を読めないように塗りつぶします</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>領収書は出しますか？</dt>
+  <dd>出しません。申告の期限などから<strong>5年間</strong>、税務署に見せるように言われることがあるので、家で保管します。「医療費のお知らせ」を付けた分の領収書は、保管しなくてもかまいません。</dd>
+  <dt>このページの表を、そのまま申告書に付けられますか？</dt>
+  <dd>付けるのは、国税庁の「医療費控除の明細書」の用紙か、確定申告書等作成コーナーで作ったものです。この表は、そこに写すための下書きに使ってください。</dd>
+  <dt>12月に受けて、年が明けてから払った分は？</dt>
+  <dd>実際に<strong>払った年</strong>の医療費です。2026年12月の治療でも、2027年1月に払ったら2027年分です。</dd>
+  <dt>いくら戻りますか？</dt>
+  <dd>合計を出したら、結果の下のリンクから<a href="{{base}}iryohi/">医療費控除の計算</a>へ進むと、戻る税金の目安がわかります。2026年分は、税金が戻るだけの人なら2027年1月1日から申告できます。</dd>
+  <dt>市販の薬だけで申告する「セルフメディケーション税制」にも使えますか？</dt>
+  <dd>使えません。そちらは別の明細書です。ふつうの医療費控除と、どちらか一方だけを選びます。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>国税庁 令和8年分 確定申告の手引き <a href="https://www.nta.go.jp/taxes/shiraberu/shinkoku/tebiki/2026/06/6_01.htm" rel="noopener">医療費控除の明細書</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/shinkoku/tebiki/2026/03/order3/3-3_24.htm" rel="noopener">医療費控除</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/shinkoku/tebiki/2026/pdf/008.pdf" rel="noopener">医療費控除を受けられる方へ（PDF）</a></li>
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1120.htm" rel="noopener">No.1120 医療費控除</a></li>
+</ul>
+<p class="small">2026年12月確認。</p>
+
+<script type="module">
+import { summarize, kojoCalc, toTsv, KUBUN } from '{{base}}assets/js/lib/iryomeisai.js';
+import { $, num, yen, esc, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out'), v = (s) => ($(s).value.trim() === '' ? null : num($(s).value));
+let tsv = '';
+function run() {
+  tsv = '';
+  try {
+    const r = summarize($('#list').value), notice = { paid: v('#npaid') ?? 0, back: v('#nback') ?? 0 };
+    const bad = r.errors.length ? `<div class="bad">読めない行が${r.errors.length}行あります（合計に入っていません）。<ul>${r.errors.slice(0, 5).map((e) => `<li>${e.line}行目「${esc(e.text.slice(0, 30))}」：${esc(e.error)}</li>`).join('')}</ul></div>` : '';
+    if (!r.groups.length && !notice.paid) { out.innerHTML = bad || '<span>領収書を1行に1枚ずつ書くと、ここに明細の表が出ます。</span>'; return; }
+    const k = kojoCalc({ paid: r.paid, back: r.back, notice, shotoku: v('#shotoku') });
+    tsv = toTsv(r.groups);
+    const row = (t, x) => `<tr><th>${t}</th><td class="n">${x}</td></tr>`;
+    const over = r.groups.filter((g) => g.over);
+    out.innerHTML = `<span class="big">医療費の合計 ${yen(k.a)}</span><div>領収書${r.count.toLocaleString('ja-JP')}枚 → 明細書は${r.groups.length.toLocaleString('ja-JP')}行</div>${bad}
+      ${r.groups.length ? `<div class="table-wrap" style="margin-top:8px"><table><thead><tr><th>支払先と区分</th><th class="n">払った額</th><th class="n">戻った額</th></tr></thead><tbody>${r.groups.map((g) => `<tr><td><strong>${esc(g.person)}</strong><br>${esc(g.payee)}<br><span class="small">${g.kubun.map((i) => KUBUN[i]).join('、')}</span></td><td class="n">${yen(g.paid)}</td><td class="n">${g.back ? yen(g.back) : '−'}</td></tr>`).join('')}</tbody></table></div>` : ''}
+      ${over.map((g) => `<p>${esc(g.person)}・${esc(g.payee)}：戻った額が払った額より${yen(g.over)}多いので、払った額までにしました。余りは、ほかの医療費から引きません。</p>`).join('')}
+      ${r.years.length > 1 ? `<p class="bad">${r.years.join('年・')}年の日付がまざっています。明細書は、払った年ごとに分けて作ります。</p>` : ''}
+      <div class="table-wrap" style="margin-top:8px"><table><tbody>${r.byPerson.length > 1 ? r.byPerson.map((p) => row(`${esc(p.person)}の分`, yen(p.paid))).join('') : ''}${notice.paid ? row('お知らせの分', yen(notice.paid)) : ''}${row('A 支払った医療費', yen(k.a))}${row('B 補てんされる金額', yen(k.b))}${row('C 差引（A−B）', yen(k.c))}${k.g === undefined ? '' : row('D 所得の合計額', yen(k.d)) + row('E D×5%', yen(k.e)) + row('F Eと10万円の少ないほう', yen(k.f)) + row('<strong>G 医療費控除の額</strong>', `<strong>${yen(k.g)}</strong>`)}</tbody></table></div>
+      ${k.g === 0 ? '<p>差し引く金額（F）以下なので、医療費控除は受けられません。</p>' : ''}
+      <p><a href="{{base}}iryohi/#s=_paid=${k.a}&amp;_back=${k.b}">この合計で、戻る税金を計算する</a></p>`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+$('#clear').addEventListener('click', () => { $('#list').value = ''; $('#list').focus(); run(); });
+async function copy(b, text) {
+  const label = b.textContent;
+  try { if (!text) throw 0; await navigator.clipboard.writeText(text); b.textContent = 'コピーしました'; } catch { b.textContent = text ? 'コピーできませんでした' : '先に一覧を書いてください'; }
+  b.disabled = true; setTimeout(() => { b.textContent = label; b.disabled = false; }, 1500);
+}
+$('#copy').addEventListener('click', (e) => copy(e.currentTarget, tsv));
+$('#copylist').addEventListener('click', (e) => copy(e.currentTarget, $('#list').value));
+run();
+</script>
