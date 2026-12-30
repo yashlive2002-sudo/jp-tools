@@ -20,6 +20,8 @@ function readLine(line) {
   const year = d?.[1] ? Number(d[1]) : d?.[2] ? 2018 + Number(d[2]) : null;
   const kubun = new Set(), nums = [];
   const kindOf = (p) => KUBUN_WORDS.findIndex((re) => re.test(p));
+  // 表計算の「¥-」のように、戻った額がないことを示す横線は読みとばす
+  if (parts.length > 3 && /^[¥\\]?\s*[-−–—―ー]$/.test(parts.at(-1)) && amount(parts.at(-2)) !== null) parts.pop();
   while (parts.length > 2) { // 金額と、そのあとに書かれた区分を、後ろから取る
     const last = parts.at(-1), a = amount(last), k = kindOf(last);
     if (a !== null) nums.unshift(a); else if (k >= 0 && !nums.length && amount(parts.at(-2)) !== null) kubun.add(k); else break;
@@ -32,6 +34,8 @@ function readLine(line) {
   const [person, ...rest] = parts;
   for (let i = rest.length - 1; i >= 1; i--) if (kindOf(rest[i]) >= 0) kubun.add(kindOf(rest.splice(i, 1)[0]));
   const payee = rest.join(' ');
+  // 「6500 戻り 3000」のような行は、後ろの3000を払った額と読み違えるので止める
+  if (payee.split(' ').some((p) => /^[¥\\]?(\d{3,}|\d+円)$/.test(p))) return { error: '金額の間に言葉があります。「払った額 戻った額」は数字だけを続けて書いてください' };
   if (!kubun.size) kubun.add(guessKubun(payee));
   return { year, person, payee, kubun: [...kubun], paid: nums[0], back: nums[1] ?? 0 };
 }

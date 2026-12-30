@@ -82,3 +82,16 @@ test('明細書の集計：戻った額は同じ人・支払先の合計まで�
   assert.equal(toTsv(r.groups).split('\n')[1], '花子\t病院\t診療・治療\t80000\t80000');
   assert.match(toTsv(summarize('=1+1 病院 100').groups), /\n'=1\+1\t/);
 });
+
+test('金額の間に言葉がある行は、読み違えずに知らせる。横線は0円', () => {
+  for (const s of ['太郎 さくら病院 6500 保険 1000', '太郎 さくら病院 6500円 戻り 3000']) {
+    const r = summarize(s);
+    assert.equal(r.count, 0, s);
+    assert.match(r.errors[0].error, /金額の間に言葉/, s);
+  }
+  for (const s of ['太郎 さくら病院 6500 -', '太郎\tさくら病院\t¥6,500\t¥-', '太郎,さくら病院,6500,－']) {
+    const r = summarize(s);
+    assert.deepEqual([r.errors.length, r.paid, r.back], [0, 6500, 0], s);
+  }
+  assert.equal(summarize('太郎 クリニック 第2 3000').paid, 3000);
+});
