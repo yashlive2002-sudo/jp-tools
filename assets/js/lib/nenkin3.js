@@ -27,6 +27,7 @@ export function zaishoku({ kosei, pay, bonus = 0 }) {
 /** 報酬比例部分の年額。300月（25年）未満は300月とみなす。 */
 export function hirei({ years, pay, bonus = 0 }) {
   if (!Number.isFinite(years) || years < 0 || years > 54) throw new Error('会社員の年数は0〜54年で入れてください');
+  if (!(pay > 0)) throw new Error('平均の月給を入れてください');
   return pension({ paidYears: 40, koseiYears: Math.max(25, years), pay, bonus }).kosei;
 }
 

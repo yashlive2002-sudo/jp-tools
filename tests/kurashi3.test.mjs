@@ -70,3 +70,9 @@ test('速さ・時間・距離', () => {
   assert.equal(hms(time(120000, 60 / 3.6)), '2時間'); assert.ok(Math.abs(distance(4 / 3.6, 1800) - 2000) < 1e-9); assert.equal(hms(3661), '1時間1分1秒'); assert.equal(hms(0), '0秒');
   assert.throws(() => speed(0, 10)); assert.throws(() => speed(10, 0));
 });
+
+test('遺族年金・障害年金：会社員の月給が空（0円）なら、0円で計算せずに入力を促す', () => {
+  assert.throws(() => izoku({ type: 'kosei', who: 'wife', age: 40, years: 10 }), /月給/);
+  assert.throws(() => shogai({ type: 'kosei', grade: 2, years: 10, pay: 0 }), /月給/);
+  assert.equal(shogai({ type: 'kokunen', grade: 2 }).total, 847300);
+});
