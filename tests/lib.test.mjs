@@ -772,6 +772,13 @@ test('BMI: 体重の範囲・表示・判定が食い違わない', () => {
 
 import { furusatoLimit, furusatoCost, taxRate, tokureiRate } from '../assets/js/lib/furusato.js';
 
+test('ふるさと納税：ページの「控除されたか」の例（年収500万円・独身で5万円）', () => {
+  const c = furusatoCost(50000, furusatoLimit({ pref: '東京都', age: 'under40', income: 5000000 }));
+  assert.equal(c.back, 48000); // ワンストップ特例なら全額が住民税から
+  assert.equal(c.shotokuzei, 2450);
+  assert.equal(c.kihon + c.tokurei, 45550);
+});
+
 test('ふるさと納税: 計算例と特例分の割合', () => {
   const o = { pref: '東京都', age: 'under40' };
   const f = furusatoLimit({ ...o, income: 5000000 });
