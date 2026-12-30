@@ -144,7 +144,7 @@ function run() {
   document.querySelectorAll('.kyu').forEach((x) => { x.hidden = nen; });
   $('#nen').hidden = !nen;
   // 切り替えたとき、例の数字のままなら、もう一方の例に入れ替える
-  if (who !== last) { const ex = [['5000000', '91600'], ['2600000', '13273']], [o, n] = nen ? ex : [ex[1], ex[0]]; if ($('#shiharai').value === o[0] && $('#gensen').value === o[1]) { $('#shiharai').value = n[0]; $('#gensen').value = n[1]; } last = who; }
+  if (who !== last) { const ex = [['5000000', '91600', '50000'], ['2600000', '13273', '15000']], [o, n] = nen ? ex : [ex[1], ex[0]]; if ($('#shiharai').value === o[0] && $('#gensen').value === o[1]) { $('#shiharai').value = n[0]; $('#gensen').value = n[1]; if ($('#furusato').value === o[2]) $('#furusato').value = n[2]; } last = who; }
   try {
     const gensen = v('#gensen');
     const slip = nen ? { pension: { senior: $('#senior').value === '1', shakai: v('#nshakai'), spouse: spouse('#nspouse'), student: v('#nstudent'), elder: v('#nelder'), general: v('#ngeneral'), shogai: v('#nshogai') } } : { ato: blank('#ato'), kojo: blank('#kojo') };
