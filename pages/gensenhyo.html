@@ -6,6 +6,8 @@
   <div class="row"><label>源泉徴収税額 <input type="text" inputmode="numeric" id="gensen" value="88,300" style="width:8em"> 円</label></div>
   <div class="row"><label>社会保険料等の金額 <input type="text" inputmode="numeric" id="shakai" value="750,000" style="width:8em"> 円</label></div>
   <div class="row"><label>住宅借入金等特別控除の額（なければ空欄） <input type="text" inputmode="numeric" id="loan" value="" style="width:8em"> 円</label></div>
+  <div class="row"><label>住民税の年税額（手取りも知りたいとき） <input type="text" inputmode="numeric" id="jumin" value="" style="width:8em"> 円</label></div>
+  <p class="small">住民税は源泉徴収票に載っていません。住民税の決定通知書の「特別徴収税額」などの1年分の額を入れます。</p>
   <div class="result" id="out" aria-live="polite"></div>
 </section>
 
@@ -24,6 +26,16 @@
   </tbody>
 </table></div>
 <p>住民税の額は源泉徴収票に載りません。毎年5〜6月ごろに配られる住民税の決定通知書か、給与明細で確かめます。だいたいの額は<a href="{{base}}juminzei/">住民税の計算</a>で出せます。</p>
+
+<h2 id="tedori">源泉徴収票から手取りを計算する</h2>
+<p>手取りは、次の引き算で出せます。</p>
+<p><strong>手取り ＝ 支払金額 − 社会保険料等の金額 − 源泉徴収税額 − 住民税の年税額</strong></p>
+<p>例：支払金額500万円、社会保険料等の金額75万円、源泉徴収税額8万8,300円で、住民税が年24万円なら、手取りは<strong>3,921,700円</strong>です。</p>
+<ul>
+  <li>住民税は、前の年の所得にかかる税金が、6月から翌年5月に引かれます。今手元にある通知書は<strong>1年前の年収</strong>に対する額なので、年収が大きく変わった年は、実際に引かれた額（給与明細の合計）とずれます。2026年の年収にかかる住民税の通知書が届くのは、2027年5〜6月ごろです。</li>
+  <li>組合費、財形貯蓄、社宅の家賃など、会社ごとに引かれるお金は入っていません。非課税の通勤手当は、支払金額に含まれないので、この計算にも入りません。</li>
+  <li>「社会保険料等の金額」には、自分で払って年末調整で申告した国民年金などや、iDeCoの掛金が含まれることがあります。給与から引かれていない分も、払ったお金として引いています。</li>
+</ul>
 
 <h2>各欄の意味</h2>
 <div class="table-wrap"><table>
@@ -83,8 +95,11 @@ const row = (k, v) => `<tr><th>${k}</th><td>${v}</td></tr>`;
 function run() {
   try {
     const shiharai = read('#shiharai'), gensen = read('#gensen') ?? 0, shakai = read('#shakai') ?? 0;
-    const r = readGensenhyo({ shiharai: shiharai ?? 0, ato: read('#ato'), kojo: read('#kojo'), gensen, shakai, loan: read('#loan') ?? 0 });
-    let html = `<span class="big">年収 ${yen(shiharai)}</span><div>社会保険料と所得税を引くと <strong>${r.nokori < 0 ? '−' : ''}${yen(Math.abs(r.nokori))}</strong>（ここから住民税も引かれます）</div>`;
+    const r = readGensenhyo({ shiharai: shiharai ?? 0, ato: read('#ato'), kojo: read('#kojo'), gensen, shakai, loan: read('#loan') ?? 0, jumin: read('#jumin') });
+    const signed = (v) => `${v < 0 ? '−' : ''}${yen(Math.abs(v))}`;
+    let html = `<span class="big">年収 ${yen(shiharai)}</span>`;
+    html += r.tedori === null ? `<div>社会保険料と所得税を引くと <strong>${signed(r.nokori)}</strong>（ここから住民税も引かれます）</div>`
+      : `<div>社会保険料・所得税・住民税を引いた手取りは <strong>${signed(r.tedori)}</strong>（12で割ると ${signed(Math.trunc(r.tedori / 12))}）</div>`;
     if (r.adjusted) {
       html += `<div class="table-wrap" style="margin-top:8px"><table><tbody>${row('給与の所得', yen(shiharai - r.hikareta))}${row('給与所得控除など', yen(r.hikareta))}${row('課税される所得', yen(r.kazei))}${row('所得税の率', `${r.rate}%`)}${row('計算した1年分の税額', yen(r.tax))}</tbody></table></div>`;
       html += r.diff === 0 ? '<p>源泉徴収税額は、計算した税額と<strong>一致</strong>します。</p>'
