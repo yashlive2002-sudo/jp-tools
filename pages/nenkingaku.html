@@ -63,7 +63,7 @@ function run() {
   try {
     const r = pension({ paidYears: v('#paid'), exemptYears: v('#exempt'), koseiYears: v('#kosei'), pay: v('#pay') * 10000, bonus: v('#bonus') * 10000, oldYears: v('#old'), oldPay: v('#oldPay') * 10000 });
     if (!r.eligible) { out.innerHTML = '<span class="error">年金を受け取るには、納めた期間と免除の期間などが合わせて10年以上必要です。</span>'; return; }
-    out.innerHTML = `<span class="big">1か月 約${yen(Math.round(r.monthly / 100) * 100)}</span><br>1年で ${yen(r.annual)}<div class="table-wrap" style="margin-top:8px"><table><thead><tr><th></th><th>1か月</th><th>1年</th></tr></thead><tbody>` +
+    out.innerHTML = `<span class="big">1か月 約${yen(Math.round(r.monthly / 100) * 100)}</span><br>1年で ${yen(r.annual)}<div class="table-wrap" style="margin-top:8px"><table><thead><tr><td></td><th>1か月</th><th>1年</th></tr></thead><tbody>` +
       `<tr><th>基礎年金</th><td>${yen(r.kiso / 12)}</td><td>${yen(r.kiso)}</td></tr><tr><th>厚生年金</th><td>${yen(r.kosei / 12)}</td><td>${yen(r.kosei)}</td></tr></tbody></table></div>` +
       (r.capped ? '<p class="small">月給65万円・ボーナス1回150万円（年2回）の上限で計算しています。</p>' : '');
   } catch (e) { showError(out, e.message); }

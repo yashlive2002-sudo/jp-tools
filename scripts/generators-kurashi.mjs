@@ -144,8 +144,8 @@ const shapeTable = (dim) => table(['図形', '公式'], Object.values(SHAPES).fi
 /** 小数第1位まで（切り捨て）。上限の額を、四捨五入で大きく見せないため。 */
 const dec1 = (v) => (Math.floor(v * 10 + 1e-6) / 10).toLocaleString('ja-JP');
 const shioFmt = (g) => shioExact(Math.round(g * 10) / 10);
-export const table = (head, rows) => `<div class="table-wrap"><table><thead><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>\n${rows
-  .map(([h, ...c]) => `<tr><th>${h}</th>${c.map((x) => `<td>${x}</td>`).join('')}</tr>`).join('\n')}\n</tbody></table></div>`;
+export const table = (head, rows) => `<div class="table-wrap"><table><thead><tr>${head.map((h) => (h ? `<th>${h}</th>` : '<td></td>')).join('')}</tr></thead><tbody>\n${rows
+  .map(([h, ...c]) => `<tr>${h ? `<th>${h}</th>` : '<td></td>'}${c.map((x) => `<td>${x}</td>`).join('')}</tr>`).join('\n')}\n</tbody></table></div>`;
 
 const tsumitateTable = (rate) => table(['毎月', '10年', '20年', '30年'], [10000, 30000, 50000, 100000].map((monthly) => [`${monthly / 10000}万円`,
   ...[10, 20, 30].map((years) => { const r = tsumitate({ monthly, rate, years }); return `${n(r.value / 10000)}万円<br><span class="small">元本${n(r.paid / 10000)}万円</span>`; })]));

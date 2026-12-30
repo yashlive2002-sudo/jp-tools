@@ -65,8 +65,8 @@ function run() {
     out.innerHTML = `四十九日は <span class="big">${ymd(d49)}</span>` +
       (next ? `<br>次の法要：<strong>${next.name}</strong> ${ymd(next.date)}${next.date === today ? '（今日）' : `（あと${daysBetween(today, next.date).toLocaleString()}日）`}` : '') +
       `<br>初盆：${new Date(r.bon8).getUTCFullYear()}年8月13日から（7月にお盆を行う地域は${new Date(r.bon7).getUTCFullYear()}年7月13日から）` +
-      `<h3>四十九日・百か日まで</h3><div class="table-wrap"><table><tbody>${r.days.map((x) => row(x, `<br><span class="small">${x.n}日目</span>`)).join('')}</tbody></table></div>` +
-      `<h3>年忌法要</h3><div class="table-wrap"><table><tbody>${r.years.map((x) => row(x, `<br><span class="small">${era(x.date)}</span>`)).join('')}</tbody></table></div>`;
+      `<h3 aria-level="2">四十九日・百か日まで</h3><div class="table-wrap"><table><tbody>${r.days.map((x) => row(x, `<br><span class="small">${x.n}日目</span>`)).join('')}</tbody></table></div>` +
+      `<h3 aria-level="2">年忌法要</h3><div class="table-wrap"><table><tbody>${r.years.map((x) => row(x, `<br><span class="small">${era(x.date)}</span>`)).join('')}</tbody></table></div>`;
   } catch (e) { showError(out, e.message); }
 }
 ['#d', '#eve'].forEach((s) => $(s).addEventListener('input', run));

@@ -34,7 +34,7 @@
 
 <h2>地震保険料控除</h2>
 <div class="table-wrap text"><table>
-  <thead><tr><th></th><th>所得税</th><th>住民税</th></tr></thead>
+  <thead><tr><td></td><th>所得税</th><th>住民税</th></tr></thead>
   <tbody>
     <tr><th>地震保険料</th><td>払った額（最高5万円）</td><td>払った額の半分（最高2万5千円）</td></tr>
     <tr><th>旧長期損害保険料</th><td>最高1万5千円</td><td>最高1万円</td></tr>
@@ -76,7 +76,7 @@ function run() {
   try {
     const r = hokenryoKojo({ life: Object.fromEntries(['general', 'care', 'pension', 'oldGeneral', 'oldPension'].map((k) => [k, v(`#${k}`)])), under23: $('#under23').checked, jishin: v('#jishin'), choki: v('#choki'), rate: Number($('#rate').value) });
     out.innerHTML = `控除額（所得税） <span class="big">${yen(r.total[0])}</span><div>住民税の控除額は <strong>${yen(r.total[1])}</strong></div>
-      <div class="table-wrap" style="margin-top:8px"><table><thead><tr><th></th><th>所得税</th><th>住民税</th></tr></thead><tbody>${row('一般の生命', r.kubun.general)}${row('介護医療', r.kubun.care)}${row('個人年金', r.kubun.pension)}${row('生命保険料控除', r.seimei)}${row('地震保険料控除', r.jishin)}</tbody></table></div>
+      <div class="table-wrap" style="margin-top:8px"><table><thead><tr><td></td><th>所得税</th><th>住民税</th></tr></thead><tbody>${row('一般の生命', r.kubun.general)}${row('介護医療', r.kubun.care)}${row('個人年金', r.kubun.pension)}${row('生命保険料控除', r.seimei)}${row('地震保険料控除', r.jishin)}</tbody></table></div>
       <p style="margin:8px 0 0">この控除で減る税金：約<strong>${yen(r.saved)}</strong>（所得税 約${yen(r.shotokuzei)}、住民税 約${yen(r.juminzei)}）</p>`;
   } catch (e) { showError(out, e.message); }
 }

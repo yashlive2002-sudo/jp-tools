@@ -1,6 +1,6 @@
 <style>
 #sheet{background:#fff;color:#000;border:1px solid #c5cfcb;border-radius:8px;padding:8px;overflow-x:auto}#sheet h3{margin:0 0 6px;text-align:center;font-size:1.05rem}#sheet svg{display:block;width:100%;min-width:var(--sw);height:auto}
-#sheet table{background:#fff;font-size:.78rem;width:100%}#sheet .lg{min-width:var(--mw);table-layout:fixed}#sheet .lg td,#sheet .lg th{text-align:center;padding:6px 2px;overflow-wrap:anywhere;line-height:1.2}#sheet .lg th:first-child{width:22%}#sheet .x{background:#ddd}
+#sheet table{background:#fff;font-size:.78rem;width:100%}#sheet .lg{min-width:var(--mw);table-layout:fixed}#sheet .lg td,#sheet .lg th{text-align:center;padding:6px 2px;overflow-wrap:anywhere;line-height:1.2}#sheet .lg tr>:first-child{width:22%}#sheet .x{background:#ddd}
 #sheet ol{margin:8px 0 0;padding-left:1.6em;font-size:.85rem}#sheet .g{display:inline-block;margin-right:1em}
 @media print{
   body>:not(main),main>:not(#tool),#tool>:not(#out),#out>:not(#sheet){display:none!important}
@@ -67,11 +67,11 @@ function run() {
   const league = $('[data-tab][aria-selected="true"]').dataset.tab === 'league', mode = $('#mode').value;
   $('#redo').hidden = league || mode !== 'random';
   try {
-    const names = parseTeams($('#names').value, league ? 12 : 32), t = $('#title').value.trim(), head = t ? `<h3>${esc(t)}</h3>` : '';
+    const names = parseTeams($('#names').value, league ? 12 : 32), t = $('#title').value.trim(), head = t ? `<h3 aria-level="2">${esc(t)}</h3>` : '';
     if (league) {
       const rr = roundRobin(names), n = names.length;
       const rows = names.map((x, i) => `<tr><th>${i + 1} ${esc(x)}</th>${names.map((_, j) => (i === j ? '<td class="x"></td>' : '<td></td>')).join('')}<td></td><td></td><td></td><td></td></tr>`).join('');
-      out.innerHTML = `<p style="margin:0 0 8px">${n * (n - 1) / 2}試合、${rr.length}節</p><div id="sheet">${head}<table class="lg" style="--mw:${140 + (n + 4) * 30}px"><thead><tr><th></th>${names.map((_, i) => `<th>${i + 1}</th>`).join('')}<th>勝</th><th>分</th><th>負</th><th>順位</th></tr></thead><tbody>${rows}</tbody></table><ol>${rr.map((r) => `<li>${r.games.map(([a, b]) => `<span class="g">${esc(a)} − ${esc(b)}</span>`).join('')}${r.rest ? `<span class="g">（休み：${esc(r.rest)}）</span>` : ''}</li>`).join('')}</ol></div>`;
+      out.innerHTML = `<p style="margin:0 0 8px">${n * (n - 1) / 2}試合、${rr.length}節</p><div id="sheet">${head}<table class="lg" style="--mw:${140 + (n + 4) * 30}px"><thead><tr><td></td>${names.map((_, i) => `<th>${i + 1}</th>`).join('')}<th>勝</th><th>分</th><th>負</th><th>順位</th></tr></thead><tbody>${rows}</tbody></table><ol>${rr.map((r) => `<li>${r.games.map(([a, b]) => `<span class="g">${esc(a)} − ${esc(b)}</span>`).join('')}${r.rest ? `<span class="g">（休み：${esc(r.rest)}）</span>` : ''}</li>`).join('')}</ol></div>`;
       return;
     }
     if (mode === 'random') { if (!order || order.length !== names.length || order.some((x) => !names.includes(x))) order = shuffle(names); }

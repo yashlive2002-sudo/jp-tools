@@ -200,7 +200,8 @@ ${body}
     ],
     scripts: `${scripts}\n<script type="module" src="${rel('assets/js/share.js')}"></script>
 <script type="module" src="${rel('assets/js/peek.js')}"></script>
-<script type="module" src="${rel('assets/js/paste.js')}"></script>`,
+<script type="module" src="${rel('assets/js/paste.js')}"></script>
+<script type="module" src="${rel('assets/js/scroll.js')}"></script>`,
     ogp: t.slug,
     tool: t.slug,
     share: !noShare.includes(t.slug),

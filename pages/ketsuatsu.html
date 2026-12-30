@@ -1,5 +1,5 @@
 <style>
-.bp{width:100%;border-collapse:collapse;table-layout:fixed;margin:4px 0}.bp th,.bp td{padding:2px;border:0;background:none;text-align:center;font-size:.8rem}.bp th:first-child{width:3.4em}.bp input{width:100%;padding:8px 2px;text-align:center;box-sizing:border-box}
+.bp{width:100%;border-collapse:collapse;table-layout:fixed;margin:4px 0}.bp th,.bp td{padding:2px;border:0;background:none;text-align:center;font-size:.8rem}.bp tr>:first-child{width:3.4em}.bp input{width:100%;padding:8px 2px;text-align:center;box-sizing:border-box}
 #sheet{display:none;color:#000}
 @media print{
   body>:not(main),main>:not(#tool),#tool>:not(#sheet){display:none!important}
@@ -72,7 +72,7 @@ import { pair, average, level, HIGH, NORMAL } from '{{base}}assets/js/lib/ketsua
 import { $, num, showError, todayISO } from '{{base}}assets/js/ui.js';
 const root = $('#tool'), out = $('#out'), page = document.createElement('style'), DAYS = 7, W = '日月火水木金土'; page.textContent = '@page{size:A4 portrait;margin:12mm}'; document.head.append(page);
 const KEYS = [['mu', '朝の上', 128], ['md', '朝の下', 82], ['eu', '夜の上', 124], ['ed', '夜の下', 78]];
-$('#grid').innerHTML = `<thead><tr><th></th><th colspan="2">朝</th><th colspan="2">夜</th></tr><tr><th></th><th>上</th><th>下</th><th>上</th><th>下</th></tr></thead><tbody>${Array.from({ length: DAYS }, (_, i) => `<tr><th>${i + 1}日目</th>${KEYS.map(([k, n, ex]) => `<td><input type="number" id="${k}${i}" inputmode="numeric" min="0" max="300" aria-label="${i + 1}日目の${n}"${i ? '' : ` placeholder="${ex}"`}></td>`).join('')}</tr>`).join('')}</tbody>`;
+$('#grid').innerHTML = `<thead><tr><td></td><th colspan="2">朝</th><th colspan="2">夜</th></tr><tr><td></td><th>上</th><th>下</th><th>上</th><th>下</th></tr></thead><tbody>${Array.from({ length: DAYS }, (_, i) => `<tr><th>${i + 1}日目</th>${KEYS.map(([k, n, ex]) => `<td><input type="number" id="${k}${i}" inputmode="numeric" min="0" max="300" aria-label="${i + 1}日目の${n}"${i ? '' : ` placeholder="${ex}"`}></td>`).join('')}</tr>`).join('')}</tbody>`;
 $('#month').value = todayISO().slice(0, 7);
 const v = (id) => { const t = $(`#${id}`).value.trim(); return t === '' ? null : num(t); };
 const f = (a) => `${a.up}／${a.down}`;
@@ -89,7 +89,7 @@ function run() {
 }
 function sheet() {
   const t = /^(\d{4})-(\d{2})$/.exec($('#month').value), y = t ? Number(t[1]) : 0, mo = t ? Number(t[2]) : 0, days = t ? new Date(Date.UTC(y, mo, 0)).getUTCDate() : 31;
-  $('#sheet').innerHTML = `<h3>血圧の記録${t ? `　${y}年${mo}月` : ''}<span>名前：　　　　　　　　　　　　</span></h3><table><thead><tr><th class="d" rowspan="2">日</th><th colspan="3">朝</th><th colspan="3">夜</th><th class="m" rowspan="2">メモ（薬・体調など）</th></tr><tr><th>上</th><th>下</th><th>脈拍</th><th>上</th><th>下</th><th>脈拍</th></tr></thead><tbody>${Array.from({ length: days }, (_, i) => `<tr><th>${i + 1}${t ? `（${W[new Date(Date.UTC(y, mo - 1, i + 1)).getUTCDay()]}）` : ''}</th>${'<td></td>'.repeat(7)}</tr>`).join('')}</tbody></table><p>朝：起きて1時間以内、トイレのあと、朝食と薬の前　夜：寝る前　どちらも座って休んでから測る</p>`;
+  $('#sheet').innerHTML = `<h3 aria-level="2">血圧の記録${t ? `　${y}年${mo}月` : ''}<span>名前：　　　　　　　　　　　　</span></h3><table><thead><tr><th class="d" rowspan="2">日</th><th colspan="3">朝</th><th colspan="3">夜</th><th class="m" rowspan="2">メモ（薬・体調など）</th></tr><tr><th>上</th><th>下</th><th>脈拍</th><th>上</th><th>下</th><th>脈拍</th></tr></thead><tbody>${Array.from({ length: days }, (_, i) => `<tr><th>${i + 1}${t ? `（${W[new Date(Date.UTC(y, mo - 1, i + 1)).getUTCDay()]}）` : ''}</th>${'<td></td>'.repeat(7)}</tr>`).join('')}</tbody></table><p>朝：起きて1時間以内、トイレのあと、朝食と薬の前　夜：寝る前　どちらも座って休んでから測る</p>`;
 }
 $('#clear').addEventListener('click', () => { root.querySelectorAll('#grid input').forEach((e) => { e.value = ''; }); run(); });
 $('#print').addEventListener('click', () => { sheet(); window.print(); });

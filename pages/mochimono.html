@@ -61,7 +61,7 @@ function render() {
   try {
     let k = 0;
     const g = parse($('#list').value);
-    out.innerHTML = `<div id="sheet"><h3>${esc($('#title').value)}</h3><div class="cols">${g.map((x) => `<section>${x.title ? `<h4>${esc(x.title)}</h4>` : ''}${x.items.map((s) => `<label><input type="checkbox" id="c${k++}"><span>${esc(s)}</span></label>`).join('')}</section>`).join('')}</div></div><p class="small" id="left"></p>`;
+    out.innerHTML = `<div id="sheet"><h3 aria-level="2">${esc($('#title').value)}</h3><div class="cols">${g.map((x) => `<section>${x.title ? `<h4 aria-level="3">${esc(x.title)}</h4>` : ''}${x.items.map((s) => `<label><input type="checkbox" id="c${k++}"><span>${esc(s)}</span></label>`).join('')}</section>`).join('')}</div></div><p class="small" id="left"></p>`;
     count();
   } catch (e) { showError(out, e.message); }
 }

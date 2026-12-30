@@ -1,6 +1,6 @@
 <style>
 .jw{border-collapse:collapse;width:100%;table-layout:fixed;background:#fff}.jw th,.jw td{border:1px solid #888;text-align:center;padding:2px;overflow-wrap:anywhere}
-.jw th{background:#f2f2f2;font-size:.85rem}.jw td{height:2.6em;font-size:.85rem;font-weight:700}.jw .n{width:3.4em}.jw i{display:block;font-style:normal;font-weight:400;font-size:.62rem;line-height:1.25}
+.jw th,.jw thead td{background:#f2f2f2;font-size:.85rem}.jw td{height:2.6em;font-size:.85rem;font-weight:700}.jw thead td{height:auto}.jw .n{width:3.4em}.jw i{display:block;font-style:normal;font-weight:400;font-size:.62rem;line-height:1.25}
 #sheet{color:#000}#sheet h3{margin:.2em 0 .5em;text-align:center}
 .days label{display:flex;gap:6px;align-items:center;width:100%}.days input{flex:1;min-width:0}
 @media print{
@@ -81,7 +81,7 @@ function run() {
     const t = time ? periods({ start: $('#start').value, len: num($('#len').value), gap: num($('#gap').value), mid: num($('#mid').value), lunch: num($('#lunch').value), count }) : [];
     const names = [...new Set(days.flat().filter(Boolean))], bg = (s) => (s && $('#color').checked ? ` style="background:${C[names.indexOf(s) % C.length]}"` : '');
     const sum = totals(days);
-    out.innerHTML = `<div id="sheet"><h3>${esc($('#title').value)}</h3><table class="jw p${count}"><thead><tr><th class="n"></th>${days.map((_, i) => `<th>${DAYS[i]}</th>`).join('')}</tr></thead><tbody>${Array.from({ length: count }, (_, k) => `<tr><th class="n">${k + 1}${t[k] ? `<i>${t[k].from}<br>〜${t[k].to}</i>` : ''}</th>${days.map((d) => `<td${bg(d[k])}>${esc(d[k])}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="small">1週間の時間数：${sum.length ? sum.map(([s, c]) => `${esc(s)}${c}`).join('、') : 'まだ入っていません'}（合計${sum.reduce((a, x) => a + x[1], 0)}時間）</p>`;
+    out.innerHTML = `<div id="sheet"><h3 aria-level="2">${esc($('#title').value)}</h3><table class="jw p${count}"><thead><tr><td class="n"></td>${days.map((_, i) => `<th>${DAYS[i]}</th>`).join('')}</tr></thead><tbody>${Array.from({ length: count }, (_, k) => `<tr><th class="n">${k + 1}${t[k] ? `<i>${t[k].from}<br>〜${t[k].to}</i>` : ''}</th>${days.map((d) => `<td${bg(d[k])}>${esc(d[k])}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="small">1週間の時間数：${sum.length ? sum.map(([s, c]) => `${esc(s)}${c}`).join('、') : 'まだ入っていません'}（合計${sum.reduce((a, x) => a + x[1], 0)}時間）</p>`;
   } catch (e) { showError(out, e.message); }
 }
 $('#print').addEventListener('click', () => window.print());

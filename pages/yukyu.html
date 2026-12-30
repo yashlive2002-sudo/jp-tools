@@ -91,7 +91,7 @@ function run() {
       (r.latest ? row('持てる日数の上限<br><span class="small">1日も使っていない場合</span>', `${r.maxDays}日`) : '') +
       (five ? row('年5日の取得', `${ymd(r.latest.fiveBy)}まで`) : '') +
       `</tbody></table></div>` +
-      `<h3>付与の予定</h3><div class="table-wrap"><table><thead><tr><th>付与日</th><th>勤続</th><th>日数</th></tr></thead><tbody>` +
+      `<h3 aria-level="2">付与の予定</h3><div class="table-wrap"><table><thead><tr><th>付与日</th><th>勤続</th><th>日数</th></tr></thead><tbody>` +
       r.schedule.map((g) => `<tr${g.n === r.count ? ' style="font-weight:bold"' : ''}><td>${slash(g.date)}</td><td>${g.service.replace('以上', '')}</td><td>${g.days}日</td></tr>`).join('') +
       '</tbody></table></div>';
   } catch (e) { showError(out, e.message); }

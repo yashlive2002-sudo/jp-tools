@@ -50,7 +50,7 @@ button.link{background:none;color:var(--accent);padding:8px 4px;text-decoration:
 .stats b{display:block;font-size:1.35rem}
 table{border-collapse:collapse;width:100%;font-size:.95rem;background:#fff}
 th,td{border:1px solid var(--line);padding:6px 8px;text-align:left}
-th{background:var(--accent-soft)}
+th,thead td{background:var(--accent-soft)}
 .table-wrap{overflow-x:auto}
 @media(max-width:480px){.table-wrap table{font-size:.9rem}.table-wrap th,.table-wrap td{padding:6px 5px}}
 .cards{list-style:none;padding:0;display:grid;gap:10px}
