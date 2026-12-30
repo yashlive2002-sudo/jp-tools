@@ -190,7 +190,7 @@ const scenarios = {
   'kanpu#check': async (pg) => { await pg.fill('#gensen', '191600'); return '写し間違いがないか'; },
   'kanpu#blank': async (pg) => { await pg.fill('#ato', ''); return '両方入れるか'; },
   'kanpu#family': async (pg) => { await pg.evaluate(() => document.querySelectorAll('.tool details').forEach((d) => { d.open = true; })); await pg.selectOption('#spouse', '1'); await pg.fill('#npo', '30000'); return '税額控除'; },
-  'kanpu#nenkin': async (pg) => { await pg.selectOption('#who', 'nenkin'); return '年金の所得'; },
+  'kanpu#nenkin': async (pg) => { await pg.selectOption('#who', 'nenkin'); if ((await pg.innerText('#out')).includes('上限を超えて')) throw new Error('年金の例で、ふるさと納税が上限をこえている'); return '年金の所得'; },
   'kanpu#nenkin-due': async (pg) => { await pg.selectOption('#who', 'nenkin'); await pg.fill('#gensen', '0'); await pg.fill('#paid', '0'); await pg.fill('#furusato', '0'); return '申告しなくてかまいません'; },
   yachin: async () => '増える税金 約',
   'yachin#loss': async (pg) => { await pg.fill('#interest', '100'); await pg.fill('#land', '30'); return '安くなる税金 約'; },
