@@ -66,3 +66,16 @@ test('月ごとのおすすめは12か月分あり、どれも実際のツール
     for (const [slug, name] of list) { assert.ok(tools.some((t) => t.slug === slug), `${i + 1}月の ${slug} がない`); assert.ok(name && name.length <= 12, name); }
   }
 });
+
+test('給料と年金の両方がある人：例の数字と、引かれた所得税との差（nenkinzei の本文）', () => {
+  const x = { income: 2000000, salary: 2400000, shakai: 400000 };
+  const r = nenkinTax({ ...x, withheld: 11700 });
+  assert.deepEqual([r.nenkin, r.kyuyo, r.chosei, r.shotoku, r.kazei, r.settle], [900000, 1500000, 100000, 2400000, 960000, 37300]);
+  // 戻るときは1円まで、空欄なら出さない
+  assert.equal(nenkinTax({ ...x, withheld: 60000 }).settle, -10992);
+  assert.equal(nenkinTax(x).settle, null);
+  // 給料だけの年末調整の額（本文の 11,700円）
+  assert.equal(nenkinTax({ income: 0, salary: 2400000, shakai: 330000 }).tax, 11700);
+  assert.throws(() => nenkinTax({ ...x, withheld: -1 }));
+  assert.throws(() => nenkinTax({ ...x, withheld: 5000000 }), /円で/);
+});

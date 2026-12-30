@@ -7,6 +7,8 @@
   <p class="small">配偶者控除は、配偶者の所得が1年に62万円以下のときに使えます。</p>
   <div class="row"><label>そのほかの控除（1年） <input type="number" id="other" inputmode="decimal" value="0" min="0" step="any" style="width:5em"> 万円</label></div>
   <p class="small">社会保険料は、介護保険料・健康保険料と、給料から引かれる厚生年金・雇用保険料の合計です。15万円は仮の額なので、「年金振込通知書」や給与明細の額を1年分に直して入れてください。</p>
+  <div class="row"><label>引かれた所得税（わかる人） <input type="number" id="withheld" inputmode="numeric" min="0" step="any" placeholder="空欄でよい" style="width:7em"> 円</label></div>
+  <p class="small">源泉徴収票の「源泉徴収税額」を足した額です。入れると、確定申告で戻るか、納めるかが出ます。</p>
   <div class="result" id="out" aria-live="polite"></div>
 </section>
 
@@ -32,6 +34,23 @@
 </table></div>
 <p class="small">年金以外の所得が1,000万円以下の人の表です。1,000万円を超える人は、引ける額が10万円（2,000万円を超える人は20万円）少なくなり、その分だけ年金の所得が増えます。上の計算には入っています。</p>
 
+<h2 id="both">給料と年金の両方がある人の確定申告の例</h2>
+<p>年末調整をした会社の給料と、公的年金の両方がある65歳以上の人の例です（2026年分、1人暮らし）。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>源泉徴収票</th><th>支払金額</th><th>社会保険料</th><th>源泉徴収税額</th></tr></thead>
+  <tbody>
+    <tr><th>給料</th><td>240万円</td><td>33万円</td><td>11,700円</td></tr>
+    <tr><th>年金</th><td>200万円</td><td>7万円</td><td>0円</td></tr>
+  </tbody>
+</table></div>
+<ol>
+  <li>上の計算に「年金の額 200」「働いた給料 240」「社会保険料 40」（2枚の合計）「引かれた所得税 11700」を入れます</li>
+  <li>所得は、年金90万円と、給料150万円（160万円から所得金額調整控除10万円を引いた額）で、合わせて240万円です</li>
+  <li>基礎控除104万円と社会保険料40万円を引いた96万円が課税される所得で、所得税は復興特別所得税を入れて49,008円です（上の結果の表では、100円未満を切り捨てて49,000円と出ます）</li>
+  <li>引かれた11,700円との差は37,308円で、100円未満を切り捨てた<strong>37,300円</strong>を確定申告で納めます</li>
+</ol>
+<p>生命保険料控除などがある人は、「そのほかの控除」に足してください。医療費控除やふるさと納税がある人も、控除の額を足すと目安になります。</p>
+
 <p>1月に届く票の読み方は、<a href="{{base}}nenkinhyo/">年金の源泉徴収票の見方</a>にまとめています。</p>
 
 <h2>確定申告は必要？</h2>
@@ -55,7 +74,7 @@
 <ul class="small">
   <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1600.htm" rel="noopener">No.1600 公的年金等の課税関係</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1199.htm" rel="noopener">No.1199 基礎控除</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1191.htm" rel="noopener">No.1191 配偶者控除</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1411.htm" rel="noopener">No.1411 所得金額調整控除</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2260.htm" rel="noopener">No.2260 所得税の税率</a></li>
 </ul>
-<p class="small">2026年（令和8年）12月確認。2026年分の税金の目安です。住民税がかからない基準は東京23区などの額で、地域によって低いことがあります。</p>
+<p class="small">2026年（令和8年）12月確認。2026年分の税金の目安です。確定申告の書類は、国税庁の確定申告書等作成コーナーで作れます。住民税がかからない基準は東京23区などの額で、地域によって低いことがあります。</p>
 
 <script type="module">
 import { nenkinTax } from '{{base}}assets/js/lib/shotokuzei.js';
@@ -66,8 +85,9 @@ const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
 function run() {
   try {
     if (!man('#income') && !man('#salary') && !man('#other')) throw new Error('年金の額を入れてください');
-    const shakai = man('#shakai'), r = nenkinTax({ income: man('#income'), senior: $('#senior').value === '1', shakai, spouse: $('#spouse').value === 'old' ? 'old' : $('#spouse').value === '1', salary: man('#salary'), other: man('#other') });
-    out.innerHTML = `<span class="big">${r.tax + r.jumin ? `税金 約${yen(r.tax + r.jumin)}` : '税金はかかりません'}</span><div>1か月あたりの手取り 約${yen(r.net / 12)}</div>
+    const shakai = man('#shakai'), r = nenkinTax({ income: man('#income'), senior: $('#senior').value === '1', shakai, spouse: $('#spouse').value === 'old' ? 'old' : $('#spouse').value === '1', salary: man('#salary'), other: man('#other'), withheld: $('#withheld').value.trim() === '' ? null : num($('#withheld').value) });
+    const settle = r.settle === null ? '' : `<p><strong>${r.settle > 0 ? `確定申告で納める所得税 約${yen(r.settle)}` : r.settle < 0 ? `確定申告で戻る所得税 約${yen(-r.settle)}` : '引かれた所得税との差はありません'}</strong></p>`;
+    out.innerHTML = `<span class="big">${r.tax + r.jumin ? `税金 約${yen(r.tax + r.jumin)}` : '税金はかかりません'}</span><div>1か月あたりの手取り 約${yen(r.net / 12)}</div>${settle}
       <div class="table-wrap" style="margin-top:8px"><table><tbody>${row('年金の所得', yen(r.nenkin))}${r.kyuyo ? row('給料の所得', yen(r.kyuyo)) : ''}${row('所得税', yen(r.tax))}${row('住民税（目安）', yen(r.jumin))}${row('社会保険料', yen(shakai))}${row('1年の手取り', yen(r.net))}</tbody></table></div>`;
   } catch (e) { showError(out, e.message); }
 }

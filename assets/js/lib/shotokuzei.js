@@ -43,13 +43,16 @@ export function nenkinShotoku(income, senior, other = 0) {
 /** 給料と年金の両方がある人の所得金額調整控除（No.1411）。 */
 export const choseiBoth = (kyuyo, nenkin) => (kyuyo > 0 && nenkin > 0 ? Math.max(0, Math.min(kyuyo, 100000) + Math.min(nenkin, 100000) - 100000) : 0);
 
-/** 年金を受け取る人の税金の目安。salary は給料の年収、shakai は社会保険料の合計。spouse は false / true（70歳未満）/ 'old'（70歳以上）/ { tokubetsu: 配偶者の所得 }（配偶者特別控除）。 */
-export function nenkinTax({ income, salary = 0, senior = true, shakai = 0, spouse = false, other = 0 }) {
+/** 年金を受け取る人の税金の目安。salary は給料の年収、shakai は社会保険料の合計。withheld は先に引かれた所得税の合計（円。入れると settle に、プラスは納める額、マイナスは戻る額）。spouse は false / true（70歳未満）/ 'old'（70歳以上）/ { tokubetsu: 配偶者の所得 }（配偶者特別控除）。 */
+export function nenkinTax({ income, salary = 0, senior = true, shakai = 0, spouse = false, other = 0, withheld = null }) {
+  if (withheld !== null) { yen(withheld, '引かれた所得税'); if (withheld > income + salary) throw new Error('「引かれた所得税」が、年金と給料の合計より大きくなっています。円で入れてください'); }
   yen(shakai, '保険料'); yen(other, 'そのほかの控除'); yen(salary, '給料');
   const nenkin = nenkinShotoku(income, senior, kyuyoShotoku(salary)), chosei = choseiBoth(kyuyoShotoku(salary), nenkin), kyuyo = kyuyoShotoku(salary) - chosei;
   if (nenkin + kyuyo > 24000000) throw new Error('所得の合計が2,400万円を超える人の計算には対応していません');
   const shotoku = nenkin + kyuyo, [hs, hj, hd] = Number.isFinite(spouse?.tokubetsu) ? [...haigushaTokubetsu(shotoku, spouse.tokubetsu), 0] : spouse === 'old' ? rojinHaigusha(shotoku) : spouse ? haigushaKojo(shotoku) : [0, 0, 0];
   const t = fromShotoku(shotoku, shakai + hs + other);
   const jumin = juminzei({ shotoku, kojo: shakai + 430000 + hj + other, diff: 50000 + hd, people: spouse && !spouse.tokubetsu ? 1 : 0 }).total;
-  return { shotoku, nenkin, kyuyo, chosei, kojoNenkin: Math.floor(income) - nenkin, kiso: t.kiso, haigusha: hs, kazei: t.kazei, tax: t.total, jumin, net: income + salary - shakai - t.total - jumin };
+  // 申告書では、復興特別所得税まで足した額から引かれた税を引き、納めるときだけ100円未満を切り捨てる
+  const diff = withheld === null ? null : t.base + t.fukko - Math.floor(withheld), settle = diff === null ? null : diff > 0 ? Math.floor(diff / 100) * 100 : diff;
+  return { settle, shotoku, nenkin, kyuyo, chosei, kojoNenkin: Math.floor(income) - nenkin, kiso: t.kiso, haigusha: hs, kazei: t.kazei, tax: t.total, jumin, net: income + salary - shakai - t.total - jumin };
 }

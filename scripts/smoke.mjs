@@ -242,6 +242,7 @@ const scenarios = {
   shotokuzei: async (pg) => { await pg.click('[data-tab="kazei"]'); await pg.fill('#kazei', '7000000'); return '所得税 994,400円'; },
   'shotokuzei#s': async (pg) => { await pg.fill('#shotoku', '500'); await pg.fill('#kojo', '100'); return '3,330,000円'; },
   nenkinzei: async (pg) => { await pg.fill('#income', '150'); return '税金はかかりません'; },
+  'nenkinzei#both': async (pg) => { await pg.fill('#income', '200'); await pg.fill('#salary', '240'); await pg.fill('#shakai', '40'); await pg.fill('#withheld', '11700'); return '確定申告で納める所得税 約37,300円'; },
   'nenkinzei#350': async (pg) => { await pg.fill('#income', '350'); return '2,350,000円'; },
   risoku: async () => '税引き後の利息 7,969円',
   menseki: async () => '80㎠',
