@@ -14,12 +14,13 @@
 /** 診療した時期。new は2026年8月〜2027年7月、old は2026年7月まで。 */
 export const PERIODS = { new: '2026年8月〜2027年7月', old: '2026年7月まで' };
 
-/** 区分ごとの値。base がある区分は「base＋(総医療費−over)×1%」。annual は年間上限（new のみ）。 */
+/** 区分ごとの値。base がある区分は「base＋(総医療費−over)×1%」。annual は年間上限（new のみ）。
+ * nenshu は年収の目安（厚労省「高額療養費制度の見直しについて」の年収換算）。区分は年収ではなく標準報酬月額で決まる。 */
 export const CLASSES = {
-  a: { name: 'ア', income: '標準報酬月額83万円以上', new: { base: 270300, over: 901000, many: 140100, annual: 1680000 }, old: { base: 252600, over: 842000, many: 140100 } },
-  i: { name: 'イ', income: '標準報酬月額53万〜79万円', new: { base: 179100, over: 597000, many: 93000, annual: 1110000 }, old: { base: 167400, over: 558000, many: 93000 } },
-  u: { name: 'ウ', income: '標準報酬月額28万〜50万円', new: { base: 85800, over: 286000, many: 44400, annual: 530000 }, old: { base: 80100, over: 267000, many: 44400 } },
-  e: { name: 'エ', income: '標準報酬月額26万円以下', new: { base: 61500, many: 44400, annual: 530000 }, old: { base: 57600, many: 44400 } },
+  a: { name: 'ア', income: '標準報酬月額83万円以上', nenshu: '約1,160万円〜', new: { base: 270300, over: 901000, many: 140100, annual: 1680000 }, old: { base: 252600, over: 842000, many: 140100 } },
+  i: { name: 'イ', income: '標準報酬月額53万〜79万円', nenshu: '約770万〜1,160万円', new: { base: 179100, over: 597000, many: 93000, annual: 1110000 }, old: { base: 167400, over: 558000, many: 93000 } },
+  u: { name: 'ウ', income: '標準報酬月額28万〜50万円', nenshu: '約370万〜770万円', new: { base: 85800, over: 286000, many: 44400, annual: 530000 }, old: { base: 80100, over: 267000, many: 44400 } },
+  e: { name: 'エ', income: '標準報酬月額26万円以下', nenshu: '〜約370万円', new: { base: 61500, many: 44400, annual: 530000 }, old: { base: 57600, many: 44400 } },
   o: { name: 'オ', income: '住民税非課税', new: { base: 36900, many: 24600, annual: 290000 }, old: { base: 35400, many: 24600 } },
 };
 

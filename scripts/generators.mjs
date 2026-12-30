@@ -403,7 +403,7 @@ const mainGenerators = {
     return `<div class="table-wrap"><table><thead><tr><th>区分</th><th>1か月の限度額</th><th>多数回該当</th><th>年間の上限</th></tr></thead><tbody>\n${Object.values(CLASSES).map((c) => {
       const v = c.new;
       const cap = v.over ? `${f(v.base)}円＋（総医療費−${f(v.over)}円）×1%` : `${f(v.base)}円`;
-      return `<tr><th>${c.name}<br><span class="small">${c.income}</span></th><td>${cap}</td><td>${f(v.many)}円</td><td>${v.annual / 10000}万円</td></tr>`;
+      return `<tr><th>${c.name}<br><span class="small"${c.nenshu ? ' style="white-space:nowrap"' : ''}>${c.nenshu ? `月給${c.income.replace('標準報酬月額', '').replace('万円', '万')}<br>年収の目安<br>${c.nenshu.replaceAll('約', '').replace('万円', '万')}` : c.income}</span></th><td>${cap}</td><td>${f(v.many)}円</td><td>${v.annual / 10000}万円</td></tr>`;
     }).join('\n')}\n</tbody></table></div>`;
   },
   'kogaku-table': () => `<div class="table-wrap"><table><thead><tr><th>総医療費</th><th>3割</th>${Object.values(CLASSES).map((c) => `<th>${c.name}</th>`).join('')}</tr></thead><tbody>\n${[10, 30, 50, 100, 200, 300].map((man) => {
