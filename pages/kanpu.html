@@ -1,7 +1,7 @@
 <style>#out td.n{white-space:nowrap;text-align:right}</style>
 <section class="tool" id="tool">
   <div class="row"><label>どちらの源泉徴収票ですか？ <select id="who"><option value="">給料（会社員）</option><option value="nenkin">公的年金</option></select></label></div>
-  <p class="small">源泉徴収票の金額を、そのまま写してください（円）。<span class="kyu"><a href="{{base}}gensenhyo/">欄の見方</a></span></p>
+  <p class="small">源泉徴収票の金額を、そのまま写してください（円）。<span class="nenlink" hidden><a href="{{base}}nenkinhyo/">欄の見方</a></span><span class="kyu"><a href="{{base}}gensenhyo/">欄の見方</a></span></p>
   <div class="row"><label>支払金額 <input type="number" id="shiharai" inputmode="numeric" value="5000000" min="0" step="any" style="width:8em"> 円</label></div>
   <div class="kyu">
   <div class="row"><label>給与所得控除後の金額（調整控除後） <input type="number" id="ato" inputmode="numeric" value="3560000" min="0" step="any" style="width:8em"> 円</label></div>
@@ -143,6 +143,7 @@ function run() {
   const who = $('#who').value, nen = who === 'nenkin';
   document.querySelectorAll('.kyu').forEach((x) => { x.hidden = nen; });
   $('#nen').hidden = !nen;
+  $('.nenlink').hidden = !nen;
   // 切り替えたとき、例の数字のままなら、もう一方の例に入れ替える
   if (who !== last) { const ex = [['5000000', '91600', '50000'], ['2600000', '13273', '15000']], [o, n] = nen ? ex : [ex[1], ex[0]]; if ($('#shiharai').value === o[0] && $('#gensen').value === o[1]) { $('#shiharai').value = n[0]; $('#gensen').value = n[1]; if ($('#furusato').value === o[2]) $('#furusato').value = n[2]; } last = who; }
   try {
