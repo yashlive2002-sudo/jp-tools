@@ -725,6 +725,7 @@ const scenarios = {
   'kyotsu#over': async (pg) => { await pg.fill('#s-kokugo', '201'); return '200点までです'; },
   'nenkinzei#high': async (pg) => { await pg.fill('#income', '200'); await pg.fill('#salary', '1300'); return '1,000,000円'; },
   gensenhyo: async (pg) => { await pg.waitForSelector('#out >> text=一致'); return '年収 5,000,000円'; },
+  'gensenhyo#jumin': async (pg) => { await pg.fill('#jumin', '240,000'); return '手取りは 3,921,700円'; },
   'gensenhyo#blank': async (pg) => { await pg.fill('#ato', ''); await pg.fill('#kojo', ''); return '年末調整を受けていない'; },
   'gensenhyo#paste': async (pg) => { await pg.fill('#gensen', '９０，０００円'); return '1,700円多い'; },
   gensen: async () => '振り込まれる額 99,790円',

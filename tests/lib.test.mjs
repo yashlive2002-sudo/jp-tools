@@ -1453,6 +1453,12 @@ test('源泉徴収票の読み解き', () => {
   assert.equal(r.diff, -100);
   assert.equal(r.hikareta, 1440000);
   assert.equal(r.nokori, 4161800);
+  assert.equal(r.tedori, null);
+  assert.equal(readGensenhyo({ ...base, jumin: 240000 }).tedori, 3921800);
+  assert.equal(readGensenhyo({ ...base, jumin: 0 }).tedori, 4161800);
+  assert.equal(readGensenhyo({ shiharai: 2000000, gensen: 30000, jumin: 100000 }).tedori, 1870000);
+  assert.throws(() => readGensenhyo({ ...base, jumin: NaN }), /住民税/);
+  assert.throws(() => readGensenhyo({ ...base, jumin: 6000000 }), /1年分/);
   assert.equal(readGensenhyo({ ...base, loan: 1000000 }).tax, 0);
   assert.equal(readGensenhyo({ ...base, kojo: 5000000, gensen: 0 }).tax, 0);
   assert.equal(readGensenhyo({ shiharai: 2000000, gensen: 30000 }).adjusted, false);

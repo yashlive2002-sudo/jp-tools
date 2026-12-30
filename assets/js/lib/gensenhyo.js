@@ -12,19 +12,23 @@ import { incomeTax } from './shotokuzei.js';
  * @param {number} gensen 源泉徴収税額
  * @param {number} shakai 社会保険料等の金額
  * @param {number} loan 住宅借入金等特別控除の額
+ * @param {number|null} jumin 住民税の年税額（決定通知書の額）。入れなければ手取りは出さない
  */
-export function readGensenhyo({ shiharai, ato = null, kojo = null, gensen, shakai = 0, loan = 0 }) {
+export function readGensenhyo({ shiharai, ato = null, kojo = null, gensen, shakai = 0, loan = 0, jumin = null }) {
   const check = (v, name) => { if (!Number.isInteger(v) || v < 0 || v > 1e10) throw new Error(`「${name}」は、0以上の整数（円）で入れてください`); };
   check(shiharai, '支払金額'); check(gensen, '源泉徴収税額'); check(shakai, '社会保険料等の金額'); check(loan, '住宅借入金等特別控除の額');
   if (shiharai === 0) throw new Error('「支払金額」を入れてください');
   if (gensen > shiharai) throw new Error('「源泉徴収税額」が支払金額より大きくなっています。欄を確かめてください');
   if (shakai > shiharai * 2) throw new Error('「社会保険料等の金額」が大きすぎます。欄を確かめてください');
+  if (jumin !== null) check(jumin, '住民税の年税額');
+  if (jumin !== null && jumin > shiharai) throw new Error('「住民税の年税額」が支払金額より大きくなっています。1年分の額を入れてください');
   const nokori = shiharai - shakai - gensen;
+  const tedori = jumin === null ? null : nokori - jumin;
   if ((ato === null) !== (kojo === null)) throw new Error('「給与所得控除後の金額」と「所得控除の額の合計額」は、両方入れるか、両方空欄にしてください');
-  if (ato === null) return { adjusted: false, nokori };
+  if (ato === null) return { adjusted: false, nokori, tedori };
   check(ato, '給与所得控除後の金額'); check(kojo, '所得控除の額の合計額');
   if (ato > shiharai) throw new Error('「給与所得控除後の金額」が支払金額より大きくなっています。欄の順番を確かめてください');
   const t = incomeTax(Math.max(0, ato - kojo));
   const tax = Math.floor((Math.max(0, t.base - loan) * 1021) / 100000) * 100;
-  return { adjusted: true, nokori, hikareta: shiharai - ato, kazei: t.kazei, rate: t.kazei ? t.rate : 0, base: t.base, tax, diff: gensen - tax };
+  return { adjusted: true, nokori, tedori, hikareta: shiharai - ato, kazei: t.kazei, rate: t.kazei ? t.rate : 0, base: t.base, tax, diff: gensen - tax };
 }
