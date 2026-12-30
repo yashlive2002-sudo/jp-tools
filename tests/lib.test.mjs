@@ -1,3 +1,4 @@
+import { readGensenhyo } from '../assets/js/lib/gensenhyo.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { toWareki, toSeireki, erasOfYear } from '../assets/js/lib/wareki.js';
@@ -1440,4 +1441,23 @@ test('割り勘の傾斜配分：小数の比率でも、割り切れる額は�
   assert.deepEqual(splitWeighted(1001, [{ count: 1, weight: 0.1 }, { count: 3, weight: 0.3 }], 1).rows.map((x) => x.each), [101, 301]);
   assert.throws(() => splitWeighted(3000, [{ count: 1.5, weight: 1 }, { count: 1.5, weight: 1 }]), /整数/);
   assert.throws(() => splitWeighted(3000, [{ count: 2, weight: -1 }, { count: 4, weight: 1 }]), /0以上/);
+});
+
+test('源泉徴収票の読み解き', () => {
+  const base = { shiharai: 5000000, ato: 3560000, kojo: 1830000, gensen: 88200, shakai: 750000 };
+  const r = readGensenhyo(base);
+  // 課税所得173万円 × 5% = 86,500円 → ×102.1% = 88,316.5円 → 100円未満切り捨て 88,300円
+  assert.equal(r.kazei, 1730000);
+  assert.equal(r.rate, 5);
+  assert.equal(r.tax, 88300);
+  assert.equal(r.diff, -100);
+  assert.equal(r.hikareta, 1440000);
+  assert.equal(r.nokori, 4161800);
+  assert.equal(readGensenhyo({ ...base, loan: 1000000 }).tax, 0);
+  assert.equal(readGensenhyo({ ...base, kojo: 5000000, gensen: 0 }).tax, 0);
+  assert.equal(readGensenhyo({ shiharai: 2000000, gensen: 30000 }).adjusted, false);
+  assert.throws(() => readGensenhyo({ ...base, ato: null }), /両方/);
+  assert.throws(() => readGensenhyo({ ...base, ato: 6000000 }), /順番/);
+  assert.throws(() => readGensenhyo({ ...base, shiharai: 0, gensen: 0 }), /支払金額/);
+  assert.throws(() => readGensenhyo({ ...base, gensen: NaN }), /源泉徴収税額/);
 });

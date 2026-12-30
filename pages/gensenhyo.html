@@ -1,0 +1,98 @@
+<section class="tool" id="tool">
+  <p class="small">源泉徴収票の金額を、そのまま写してください（円）。</p>
+  <div class="row"><label>支払金額 <input type="text" inputmode="numeric" id="shiharai" value="5,000,000" style="width:8em"> 円</label></div>
+  <div class="row"><label>給与所得控除後の金額（調整控除後） <input type="text" inputmode="numeric" id="ato" value="3,560,000" style="width:8em"> 円</label></div>
+  <div class="row"><label>所得控除の額の合計額 <input type="text" inputmode="numeric" id="kojo" value="1,830,000" style="width:8em"> 円</label></div>
+  <div class="row"><label>源泉徴収税額 <input type="text" inputmode="numeric" id="gensen" value="88,300" style="width:8em"> 円</label></div>
+  <div class="row"><label>社会保険料等の金額 <input type="text" inputmode="numeric" id="shakai" value="750,000" style="width:8em"> 円</label></div>
+  <div class="row"><label>住宅借入金等特別控除の額（なければ空欄） <input type="text" inputmode="numeric" id="loan" value="" style="width:8em"> 円</label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>源泉徴収票の上のほうに並ぶ4つの金額は、<strong>年収</strong>、<strong>給与の所得</strong>、<strong>控除の合計</strong>、<strong>1年分の所得税</strong>です。手取りの額そのものは書かれていません。</p>
+
+<h2>どれが年収・手取り・所得？</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>知りたいこと</th><th>見る欄</th></tr></thead>
+  <tbody>
+    <tr><th>年収（額面）</th><td>支払金額</td></tr>
+    <tr><th>所得（給料だけの人）</th><td>給与所得控除後の金額</td></tr>
+    <tr><th>所得税（1年分）</th><td>源泉徴収税額</td></tr>
+    <tr><th>手取り</th><td>欄はありません。支払金額から、社会保険料・所得税・住民税などを引いた額です</td></tr>
+  </tbody>
+</table></div>
+<p>住民税の額は源泉徴収票に載りません。毎年5〜6月ごろに配られる住民税の決定通知書か、給与明細で確かめます。だいたいの額は<a href="{{base}}juminzei/">住民税の計算</a>で出せます。</p>
+
+<h2>各欄の意味</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>欄の名前</th><th>書かれている内容</th></tr></thead>
+  <tbody>
+    <tr><th>支払金額</th><td>1年（1〜12月）に支払いが決まった給料とボーナスの合計。非課税の通勤手当は、ふつう含まれません。年の途中で入社し、前の会社の分もまとめて年末調整した人は、前の会社の分も含みます</td></tr>
+    <tr><th>給与所得控除後の金額<br>（調整控除後）</th><td>支払金額から、会社員の経費にあたる「給与所得控除」を引いた額。所得金額調整控除がある人は、それも引いた後の額</td></tr>
+    <tr><th>所得控除の額の合計額</th><td>基礎控除、社会保険料控除、生命保険料控除、配偶者控除、扶養控除などの合計</td></tr>
+    <tr><th>源泉徴収税額</th><td>年末調整をした人は、1年分の所得税と復興特別所得税の合計。住宅ローン控除があれば引いた後の額</td></tr>
+    <tr><th>控除対象扶養親族等の数</th><td>「特定」は19〜22歳、「老人」は70歳以上、「その他」はそれ以外の控除対象、「特親」は特定親族特別控除の対象の人数</td></tr>
+    <tr><th>16歳未満扶養親族の数</th><td>所得税の扶養控除はありませんが、住民税の非課税の判定などに使われます（2026年分は2011年1月2日以後に生まれた人）</td></tr>
+    <tr><th>社会保険料等の金額</th><td>健康保険・厚生年金・雇用保険などの保険料。年末調整で申告した国民年金などや、iDeCoの掛金（内書き）も含みます</td></tr>
+    <tr><th>生命保険料の控除額・地震保険料の控除額</th><td>払った額ではなく、控除される額（<a href="{{base}}hokenryokojo/">控除額の計算</a>）</td></tr>
+    <tr><th>摘要と、その下の欄</th><td>基礎控除の額、前の会社の支払金額、住宅ローン控除の内訳、生命保険料の支払額などが書かれます</td></tr>
+  </tbody>
+</table></div>
+
+<h2>欄が空欄のとき</h2>
+<p>「給与所得控除後の金額」と「所得控除の額の合計額」が空欄なのは、<strong>年末調整を受けていない</strong>源泉徴収票です。年の途中で辞めた人や、2か所目の勤め先の分がこれにあたります。源泉徴収税額は仮に引かれた額なので、確定申告で戻ることがあります（<a href="{{base}}tochu/">途中退職で戻る税金の計算</a>、<a href="{{base}}shinkoku/">確定申告は必要？</a>）。</p>
+
+<h2>いつもらえる？</h2>
+<p>勤め先は、翌年の<strong>1月31日まで</strong>に渡すことになっています（2026年分なら2027年1月末まで）。年の途中で辞めた人には、<strong>退職の日から1か月以内</strong>に渡します。12月の給与明細と一緒に配る会社も多いです。なくしたときは勤め先に再発行を頼みます。</p>
+
+<h2>源泉徴収票を使う場面</h2>
+<ul>
+  <li><strong>ふるさと納税の上限</strong>：支払金額を年収として入れます（<a href="{{base}}furusato/">上限額の計算</a>）</li>
+  <li><strong>医療費控除・住宅ローン控除の1年目などの確定申告</strong>：金額を申告書に写します（<a href="{{base}}iryohi/">医療費控除の計算</a>）</li>
+  <li><strong>出し忘れた控除</strong>：<a href="{{base}}nencho/">年末調整の計算</a>に金額を入れると、戻る額の目安がわかります</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>支払金額が、給料の振込額の合計より多いのはなぜですか？</dt>
+  <dd>振込額は、社会保険料・所得税・住民税などを引いた後の額だからです。支払金額は引く前の額です。</dd>
+  <dt>源泉徴収税額が0円です。</dt>
+  <dd>控除の合計が給与の所得以上だった人や、住宅ローン控除で税額がなくなった人は0円になります。確定申告をしても、引かれた所得税より多くは戻りません。</dd>
+  <dt>12月の給与で戻ったお金はどこに書いてありますか？</dt>
+  <dd>源泉徴収税額は、年末調整で精算した後の1年分の税額です。戻った額（還付額）の欄はありません。12月や1月の給与明細の「年末調整」の欄を見てください。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>国税庁 <a href="https://www.nta.go.jp/publication/pamph/hotei/tebiki2026/index.htm" rel="noopener">令和8年分 給与所得の源泉徴収票等の法定調書の作成と提出の手引</a>（各欄に書く内容）、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/hotei/7411.htm" rel="noopener">No.7411 源泉徴収票の提出範囲</a>（渡す期限）</li>
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2260.htm" rel="noopener">No.2260 所得税の税率</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/gensen/2662.htm" rel="noopener">No.2662 年末調整</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/gensen/2582.htm" rel="noopener">No.2582 電車・バス通勤者の通勤手当</a></li>
+</ul>
+<p class="small">2026年（令和8年）12月確認。欄の並びや名前は、令和8年分の様式に合わせています。税額の確かめは、定額減税があった2024年分（令和6年分）には使えません。</p>
+
+<script type="module">
+import { readGensenhyo } from '{{base}}assets/js/lib/gensenhyo.js';
+import { $, yen, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+const read = (s) => {
+  const t = $(s).value.normalize('NFKC').replace(/[,、\s¥￥円]/g, '');
+  return t === '' ? null : /^\d+$/.test(t) ? Number(t) : NaN;
+};
+const row = (k, v) => `<tr><th>${k}</th><td>${v}</td></tr>`;
+function run() {
+  try {
+    const shiharai = read('#shiharai'), gensen = read('#gensen') ?? 0, shakai = read('#shakai') ?? 0;
+    const r = readGensenhyo({ shiharai: shiharai ?? 0, ato: read('#ato'), kojo: read('#kojo'), gensen, shakai, loan: read('#loan') ?? 0 });
+    let html = `<span class="big">年収 ${yen(shiharai)}</span><div>社会保険料と所得税を引くと <strong>${r.nokori < 0 ? '−' : ''}${yen(Math.abs(r.nokori))}</strong>（ここから住民税も引かれます）</div>`;
+    if (r.adjusted) {
+      html += `<div class="table-wrap" style="margin-top:8px"><table><tbody>${row('給与の所得', yen(shiharai - r.hikareta))}${row('給与所得控除など', yen(r.hikareta))}${row('課税される所得', yen(r.kazei))}${row('所得税の率', `${r.rate}%`)}${row('計算した1年分の税額', yen(r.tax))}</tbody></table></div>`;
+      html += r.diff === 0 ? '<p>源泉徴収税額は、計算した税額と<strong>一致</strong>します。</p>'
+        : `<p>源泉徴収税額が、計算した税額より <strong>${yen(Math.abs(r.diff))}${r.diff > 0 ? '多い' : '少ない'}</strong>です。写した数字と住宅ローン控除の欄を確かめてください。2024年分（定額減税）や、災害による減免などがある場合は一致しません。</p>`;
+    } else {
+      html += '<p>年末調整を受けていない源泉徴収票です。源泉徴収税額は仮の額なので、<a href="{{base}}tochu/">確定申告で戻ることがあります</a>。</p>';
+    }
+    out.innerHTML = html;
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+run();
+</script>
