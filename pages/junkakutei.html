@@ -1,0 +1,115 @@
+<section class="tool" id="tool">
+  <div class="row"><label>亡くなった日 <input type="date" id="d"></label></div>
+  <div class="row"><label>亡くなったことを知った日（ちがうときだけ） <input type="date" id="k"></label></div>
+  <p style="margin:12px 0 0">亡くなった人の、その年の収入</p>
+  <div class="row"><label>公的年金 <select id="nenkin" style="max-width:100%"></select></label></div>
+  <p class="small">遺族年金と障害年金は数えません。</p>
+  <div class="row"><label>給料 <select id="kyuyo" style="max-width:100%"></select></label></div>
+  <div class="row"><label><input type="checkbox" id="jigyo"> 事業、家賃、副業などの所得があった（年金か給料の人は、20万円を超えるとき）</label></div>
+  <div class="row"><label><input type="checkbox" id="gensen" checked> 年金や給料から、所得税が引かれていた</label></div>
+  <div class="row" id="prow" hidden><label><input type="checkbox" id="unfiled"> <span id="ptext"></span></label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p><strong>準確定申告</strong>は、亡くなった人の所得税を、家族（相続人）が代わりに申告する手続きです。1月1日から亡くなった日までの収入を申告します。期限は、亡くなったことを<strong>知った日の翌日から4か月以内</strong>です。ふつうの確定申告（翌年の2月16日〜3月15日）とは違います。</p>
+
+<h2>必要な人・いらない人</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th>亡くなった人の収入</th><th>申告</th></tr></thead>
+  <tbody>
+    <tr><th>公的年金だけ（400万円以下）</th><td>いらない。税金が引かれていたら、出すと戻ることがある</td></tr>
+    <tr><th>公的年金が400万円を超える</th><td>納める税金があれば必要</td></tr>
+    <tr><th>給料が1か所だけ</th><td>ふつうはいらない。勤め先が、亡くなった時点で年末調整をする</td></tr>
+    <tr><th>給料が2か所以上、年2,000万円を超える</th><td>納める税金があれば、多くの場合に必要</td></tr>
+    <tr><th>事業・家賃などの収入</th><td>納める税金があれば必要</td></tr>
+  </tbody>
+</table></div>
+<p>くわしい条件は、ふつうの確定申告と同じです。<a href="{{base}}shinkoku/">確定申告は必要？</a>で、亡くなった人の収入を入れて確かめられます。</p>
+
+<h2>4か月の数え方</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>知った日</th><th>期限</th></tr></thead>
+  <tbody>
+    <tr><th>2026年8月15日</th><td>2026年12月15日（火）</td></tr>
+    <tr><th>2026年10月31日</th><td>2027年3月1日（月）<br><span class="small">2月28日が日曜のため</span></td></tr>
+    <tr><th>2026年12月30日</th><td>2027年4月30日（金）</td></tr>
+  </tbody>
+</table></div>
+<p><strong>1月1日から3月15日までに亡くなった人</strong>が、前の年の分の確定申告をまだ出していなかったときは、<strong>前の年の分と、その年の分の2つ</strong>を出します。期限はどちらも、知った日の翌日から4か月以内です。</p>
+<p>税金が戻るだけの申告には、この4か月の期限はありません。いつまで出せるかは、税務署に確かめてください。</p>
+
+<h2>控除に入れられるもの・入れられないもの</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th>控除</th><th>決まり</th></tr></thead>
+  <tbody>
+    <tr><th>医療費</th><td>亡くなった日までに、<strong>本人が払った分だけ</strong>。亡くなった後に払った入院費は入らない</td></tr>
+    <tr><th>社会保険料・生命保険料・地震保険料・iDeCo</th><td>亡くなった日までに、本人が払った分だけ</td></tr>
+    <tr><th>寄附・ふるさと納税</th><td>亡くなった日までに、本人が寄附した分だけ</td></tr>
+    <tr><th>配偶者控除・扶養控除</th><td>亡くなった日の状況で決まる。月割りはなく、<strong>1年分を全部引ける</strong></td></tr>
+  </tbody>
+</table></div>
+<p><strong>亡くなった後に家族が払った入院費</strong>は、治療を受けたときに生計が同じだった家族なら、<strong>払った家族の医療費控除</strong>に入れられます（<a href="{{base}}iryohi/">医療費控除の計算</a>）。</p>
+
+<h2>いくら戻る？</h2>
+<p>源泉徴収票が手に入ったら、<a href="{{base}}kanpu/">確定申告の還付金の計算</a>で、戻る所得税の目安が分かります。医療費や保険料は、上の表の決まりで入れてください。「翌年の住民税」の額は使いません。住民税は1月1日に生きている人にかかるので、年の途中で亡くなった人には、その年の所得への住民税がかからないからです。</p>
+<ul>
+  <li><strong>年金の源泉徴収票</strong>：死亡届や未支給年金の手続きのあと、2〜3か月くらいで、準確定申告用のものが送られます。12月の支払日から翌年2月の支払日の間に亡くなったときは、1月に届くふつうの票を使います（<a href="{{base}}nenkinhyo/">年金の源泉徴収票の見方</a>）</li>
+  <li><strong>給料の源泉徴収票</strong>：勤め先に頼みます</li>
+</ul>
+
+<h2>出し方</h2>
+<ol>
+  <li>ふつうの確定申告書に、<strong>「死亡した者の所得税及び復興特別所得税の確定申告書付表」</strong>を付けます。相続人の名前、住所、続柄などを書く紙です</li>
+  <li>相続人が2人以上いるときは、名前を並べて1つの申告書を出します。別々に出すこともできますが、内容をほかの相続人に知らせます</li>
+  <li>出す先は、<strong>亡くなった人の住所の税務署</strong>です。自分の住所の税務署ではありません。e-Taxも使えます</li>
+  <li>戻るお金を代表の1人がまとめて受け取るときは、ほかの相続人の<strong>委任状</strong>も付けます</li>
+</ol>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>年金だけの親が亡くなりました。申告しないといけませんか？</dt>
+  <dd>年金が400万円以下で、ほかの所得が20万円以下なら、いりません。所得税が引かれていて、医療費や口座振替の保険料を払っていたら、申告すると戻ることがあります。</dd>
+  <dt>未支給年金は、亡くなった人の収入に入れますか？</dt>
+  <dd>入れません。受け取った家族の一時所得になります。相続税もかかりません。</dd>
+  <dt>ほかの手続きの期限も知りたいです。</dt>
+  <dd><a href="{{base}}okuyami/">亡くなった後の手続きの期限</a>で、相続放棄（3か月）や相続税（10か月）などをまとめて出せます。</dd>
+  <dt>相続放棄を考えています。</dt>
+  <dd>戻ったお金を受け取ると、放棄できなくなるおそれがあります。申告の前に、家庭裁判所の案内を見るか、弁護士・司法書士に相談してください。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2022.htm" rel="noopener">No.2022 納税者が死亡したときの確定申告（準確定申告）</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1600.htm" rel="noopener">No.1600 公的年金等の課税関係</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/gensen/2665.htm" rel="noopener">No.2665 年末調整の対象となる人</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1605.htm" rel="noopener">No.1605 遺族の方に支給される公的年金等</a></li>
+  <li>国税庁 質疑応答 <a href="https://www.nta.go.jp/law/shitsugi/shotoku/05/57.htm" rel="noopener">死亡した父親の医療費</a>、<a href="https://www.nta.go.jp/law/shitsugi/shotoku/07/15.htm" rel="noopener">相続人が不存在の場合の準確定申告の手続</a></li>
+  <li>日本年金機構 <a href="https://www.nenkin.go.jp/section/faq/jukyu/uketori/tsuchisho/gensen/junkaku.html" rel="noopener">準確定申告用の源泉徴収票の発送</a></li>
+</ul>
+<p class="small">2026年12月確認。ふつうの場合の目安です。土地や株を売った人、青色申告をしていた人などは、税務署か税理士に確かめてください。</p>
+
+<script type="module">
+import { junkakutei, NENKIN, KYUYO } from '{{base}}assets/js/lib/junkakutei.js';
+import { WEEKDAYS, parseISODate } from '{{base}}assets/js/lib/dates.js';
+import { $, todayISO, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out'), opt = (o) => Object.entries(o).map(([k, n]) => `<option value="${k}">${n}</option>`).join('');
+$('#nenkin').innerHTML = opt(NENKIN); $('#nenkin').value = 'low'; $('#kyuyo').innerHTML = opt(KYUYO);
+if (!$('#d').value) $('#d').value = todayISO();
+const s = (t) => { const d = new Date(t); return `${d.getUTCFullYear()}年${d.getUTCMonth() + 1}月${d.getUTCDate()}日（${WEEKDAYS[d.getUTCDay()]}）`; };
+function run() {
+  try {
+    const died = parseISODate($('#d').value), k = $('#k').value ? parseISODate($('#k').value) : died;
+    if (died === null) throw new Error('亡くなった日を入れてください');
+    const r = junkakutei({ died, known: k ?? died, nenkin: $('#nenkin').value, kyuyo: $('#kyuyo').value, jigyo: $('#jigyo').checked, gensen: $('#gensen').checked, unfiled: $('#unfiled').checked });
+    $('#prow').hidden = !r.early; $('#ptext').textContent = `${r.year - 1}年分の確定申告が必要で、まだ出していなかった`;
+    const date = s(r.moved ?? r.limit), why = r.moved ? `<p class="small">${s(r.limit)}は税務署が休みなので、次の平日までになります。</p>` : '';
+    const must = r.need === 'must' || r.both, head = must ? '納める税金があれば、必要です' : r.need === 'check' ? '必要かどうかを確かめます' : 'ふつうは、いりません';
+    const li = [];
+    if (r.both) li.push(`<strong>${r.year - 1}年分と${r.year}年分の2つ</strong>を考えます。期限はどちらも同じ日です`);
+    if (r.need === 'check') li.push('年金と給料の両方があると、必要なことが多いです。<a href="{{base}}shinkoku/">確定申告は必要？</a>で、亡くなった人の収入を入れて確かめてください');
+    if (r.refund) li.push('引かれた所得税があるので、医療費、保険料、配偶者などの控除を入れると<strong>戻ることがあります</strong>。<a href="{{base}}kanpu/">還付金の計算</a>');
+    else if (!must && r.need === 'no') li.push('引かれた所得税がないので、申告しても戻るお金はありません');
+    out.innerHTML = `<span class="big">${head}</span><div>${must || r.need === 'check' ? '必要なときの' : '納める税金があった場合の'}期限は<strong>${date}</strong></div>${why}<ul>${li.map((x) => `<li>${x}</li>`).join('')}</ul>${r.year >= 2028 ? '<p class="small">2028年からの祝日は計算に入れていません。</p>' : ''}`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+$('#tool').addEventListener('change', run);
+run();
+</script>
