@@ -1,0 +1,154 @@
+<section class="tool" id="tool">
+  <div class="row"><label>給料の年収（2026年・額面） <input type="number" id="pay" inputmode="decimal" value="500" min="100" max="2000" step="any" style="width:6em"> 万円</label></div>
+  <div class="row"><label>家賃（月。共益費・駐車場も入れる） <input type="number" id="rent" inputmode="numeric" value="80000" min="0" step="any" style="width:7.5em"> 円</label></div>
+  <div class="row"><label>貸した月数（2026年） <input type="number" id="months" inputmode="numeric" value="12" min="1" max="12" style="width:4.5em"> か月</label></div>
+  <div class="row"><label>礼金・更新料など（返さないお金） <input type="number" id="extra" inputmode="decimal" placeholder="0" min="0" step="any" style="width:6em"> 万円</label></div>
+  <h2 style="font-size:1rem">1年分の経費</h2>
+  <div class="row"><label>管理費・修繕積立金・管理会社の手数料 <input type="number" id="kanri" inputmode="decimal" value="20" min="0" step="any" style="width:6em"> 万円</label></div>
+  <div class="row"><label>固定資産税・都市計画税 <input type="number" id="kotei" inputmode="decimal" value="8" min="0" step="any" style="width:6em"> 万円</label></div>
+  <div class="row"><label>修理・火災保険・そのほか <input type="number" id="misc" inputmode="decimal" value="5" min="0" step="any" style="width:6em"> 万円</label></div>
+  <div class="row"><label>ローンの利息 <input type="number" id="interest" inputmode="decimal" placeholder="0" min="0" step="any" style="width:6em"> 万円</label></div>
+  <div class="row"><label>そのうち土地を買った分 <input type="number" id="land" inputmode="decimal" placeholder="0" min="0" step="any" style="width:6em"> 万円</label></div>
+  <div class="row"><label>返したローンの元本 <input type="number" id="principal" inputmode="decimal" placeholder="0" min="0" step="any" style="width:6em"> 万円</label></div>
+  <h2 style="font-size:1rem">建物の減価償却費</h2>
+  <div class="tabs" role="tablist"><button type="button" role="tab" data-tab="calc">建物から計算</button><button type="button" role="tab" data-tab="direct">額を入れる</button></div>
+  <div data-panel="calc">
+    <div class="row"><label>建物の値段（土地を除く） <input type="number" id="price" inputmode="decimal" value="800" min="0" step="any" style="width:6em"> 万円</label></div>
+    <div class="row"><label>建物の造り <select id="house"></select></label></div>
+    <div class="row"><label>買ったときの築年数 <input type="number" id="age" inputmode="numeric" value="15" min="0" max="100" style="width:4.5em"> 年</label></div>
+  </div>
+  <div data-panel="direct"><div class="row"><label>減価償却費（1年分） <input type="number" id="dep" inputmode="decimal" placeholder="0" min="0" step="any" style="width:6em"> 万円</label></div></div>
+  <details><summary>青色申告・家族・控除を入れる</summary>
+    <div class="row"><label>青色申告特別控除 <select id="aoiro"><option value="0">なし（白色申告）</option><option value="100000">10万円</option><option value="550000">55万円（5棟10室以上など）</option><option value="650000">65万円（5棟10室以上など）</option></select></label></div>
+    <div class="row"><label><input type="checkbox" id="spouse"> 配偶者控除を受けている（70歳未満）</label></div>
+    <div class="row"><label>扶養している16〜18歳・23〜69歳 <input type="number" id="general" inputmode="numeric" value="0" min="0" max="10" style="width:5em"> 人</label></div>
+    <div class="row"><label>扶養している19〜22歳 <input type="number" id="student" inputmode="numeric" value="0" min="0" max="10" style="width:5em"> 人</label></div>
+    <div class="row"><label>社会保険料（源泉徴収票の額） <input type="number" id="shakai" inputmode="decimal" min="0" step="any" placeholder="自動" style="width:6em"> 万円</label></div>
+    <div class="row"><label>iDeCoや医療費などの控除 <input type="number" id="other" inputmode="decimal" placeholder="0" min="0" step="any" style="width:6em"> 万円</label></div>
+  </details>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>会社員が部屋や家、駐車場を貸すと、<strong>家賃から経費を引いたもうけ（不動産所得）</strong>に、所得税と住民税がかかります。家賃の全部にかかるのではありません。このページは、給料と合わせたときに税金がいくら増えるか、手元にいくら残るかを計算します。赤字のときに戻る税金も出ます。</p>
+
+<h2>もうけごとの、増える税金の早見表（2026年分）</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>給料の年収</th><th>もうけ30万円</th><th>50万円</th><th>100万円</th></tr></thead>
+  <tbody>
+    <tr><th>300万円</th><td>45,000円</td><td>76,000円</td><td>151,000円</td></tr>
+    <tr><th>500万円</th><td>53,000円</td><td>93,000円</td><td>194,000円</td></tr>
+    <tr><th>700万円</th><td>91,000円</td><td>152,000円</td><td>304,000円</td></tr>
+    <tr><th>1000万円</th><td>91,000円</td><td>152,000円</td><td>311,000円</td></tr>
+  </tbody>
+</table></div>
+<p class="small">所得税と住民税の合計の目安（1,000円未満を四捨五入）です。1人暮らしで、給料の社会保険料を引いた場合です。</p>
+
+<h2>確定申告が必要なのは、もうけが20万円を超えたとき</h2>
+<ul>
+  <li>給料が1か所で年末調整を受けた人は、給料のほかのもうけが<strong>合計20万円を超える</strong>と、確定申告が必要です。家賃の額ではなく、経費を引いた後で見ます</li>
+  <li>20万円以下でも、<strong>住民税の申告は必要</strong>です。医療費控除などで確定申告をする人は、20万円以下のもうけも一緒に書きます</li>
+  <li>赤字の人は、申告すると給料から引かれた所得税が戻ることがあります</li>
+  <li>2026年分の申告は、2027年3月15日（月）までです。申告書に、<strong>収支内訳書（不動産所得用）</strong>か青色申告決算書を付けます</li>
+</ul>
+
+<h2>経費になるもの・ならないもの</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th>なるもの</th><th>ならないもの</th></tr></thead>
+  <tbody>
+    <tr><td>固定資産税・都市計画税、不動産取得税、登録免許税、印紙税</td><td>所得税、住民税、延滞税</td></tr>
+    <tr><td>ローンの利息</td><td><strong>ローンの元本</strong></td></tr>
+    <tr><td>建物の減価償却費</td><td>土地の値段（土地は減価償却できない）</td></tr>
+    <tr><td>火災保険料、管理会社の手数料、マンションの管理費</td><td>自分が住んでいる部分の費用</td></tr>
+    <tr><td>ふだんの修理。1回20万円未満の工事や、おおむね3年以内ごとの修理</td><td>価値を高める工事や、長持ちさせる工事の全額（減価償却で分ける）</td></tr>
+  </tbody>
+</table></div>
+<p>家賃は、実際に受け取った日ではなく、<strong>契約で決めた支払日</strong>の年の収入に入れます。12月分の家賃を滞納されていても、支払日が12月なら2026年の収入です。敷金は預かっているだけなので、収入に入れません。返さないと決まった分は、決まった年の収入にします。</p>
+
+<h2>建物の減価償却費</h2>
+<p>建物の値段は、買った年に全部は引けません。決まった年数（耐用年数）で分けて引きます。中古で買った建物は、年数を短くできます。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>建物の造り（住宅用）</th><th>新築</th><th>築10年</th><th>築25年</th></tr></thead>
+  <tbody>
+    <tr><th>木造</th><td>22年</td><td>14年</td><td>4年</td></tr>
+    <tr><th>軽量鉄骨（厚さ3mm以下）</th><td>19年</td><td>11年</td><td>3年</td></tr>
+    <tr><th>鉄骨（3mm超〜4mm以下）</th><td>27年</td><td>19年</td><td>7年</td></tr>
+    <tr><th>重量鉄骨（4mm超）</th><td>34年</td><td>26年</td><td>14年</td></tr>
+    <tr><th>鉄筋コンクリート（マンションなど）</th><td>47年</td><td>39年</td><td>27年</td></tr>
+  </tbody>
+</table></div>
+<p class="formula">1年分 ＝ 建物の値段 × 償却率（1 ÷ 耐用年数）× 貸した月数 ÷ 12</p>
+<ul>
+  <li>中古の年数は、（法定の年数 − 築年数）＋ 築年数の20%です。法定の年数を過ぎた建物は、法定の年数の20%です。1年未満は切り捨て、最低2年です</li>
+  <li>このページの計算は、<strong>2007年4月以後に買った建物</strong>の場合です。それより前に買った建物は、計算のしかたが違うので「額を入れる」を使ってください</li>
+  <li>自分が住んでいた家を貸すときも、減価償却費を引けます。住んでいた年の分だけ建物の残りの価値が減っているので、引き終わる年が早くなります</li>
+  <li>年ごとの額を見るには<a href="{{base}}genka/">減価償却の計算</a>を使ってください</li>
+</ul>
+
+<h2>赤字のときは、給料の税金が戻る</h2>
+<p>不動産所得の赤字は、給料などの黒字から引けます（損益通算）。ただし、<strong>赤字のうち、土地を買うためのローンの利息の分は引けません</strong>。</p>
+<ul>
+  <li>例：赤字が100万円、土地の分の利息が90万円 → 給料から引けるのは<strong>10万円</strong></li>
+  <li>例：赤字が10万円、土地の分の利息が90万円 → 引けるのは<strong>0円</strong></li>
+  <li>別荘のように、趣味や保養のための家を貸した赤字も引けません</li>
+</ul>
+<p>減価償却費で赤字になるのは、お金が出ていかない経費だからです。税金が戻っても、ローンの元本を返すと手元のお金が減っていることがあります。結果の<strong>「手元に残るお金」</strong>も見てください。</p>
+
+<h2>「5棟10室」で変わること</h2>
+<p>貸家なら5棟以上、アパートなら10室以上が目安で、「事業として」貸していることになります。</p>
+<ul>
+  <li>青色申告特別控除が、10万円から最大65万円になります（2026年分。複式簿記と、e-Taxなどの条件あり）</li>
+  <li>一緒に働く家族への給与（青色事業専従者給与）を経費にできます</li>
+  <li>5棟10室より少ない人も、青色申告の承認を受けていれば10万円の控除を受けられます</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>会社に知られますか？</dt>
+  <dd>確定申告書で、給料のほかの所得の住民税を「自分で納付」にすると、もうけの分の納付書が自宅に届きます。赤字のときは、給料の分の住民税が下がります。くわしくは<a href="{{base}}fukugyo/">副業の税金</a>を見てください。</dd>
+  <dt>土地と建物の値段が分からないときは？</dt>
+  <dd>まず売買契約書を見ます。建物の消費税が書いてあれば、消費税の額 ÷ 税率で建物の税抜きの値段が分かります。それに消費税を足した額が、建物の値段です（消費税を納めていない人の場合）。書いていないときは、固定資産税の評価額の割合で分ける方法があります。税務署か税理士に確かめてください。</dd>
+  <dt>住宅ローン控除を受けている家を貸したら？</dt>
+  <dd>住宅ローン控除は、自分が住んでいる年だけ受けられます。貸している間は受けられません。ローンの契約でも、住むことが条件になっているのがふつうです。貸す前に銀行に相談してください。</dd>
+  <dt>親や子に貸している場合は？</dt>
+  <dd>生活費を一緒にしている家族から受け取る家賃は、収入に数えません。その代わり、払う側も経費にできません。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1370.htm" rel="noopener">No.1370 不動産収入を受け取ったとき</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1373.htm" rel="noopener">No.1373 事業としての不動産貸付けとの区分</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1376.htm" rel="noopener">No.1376 収入に計上する時期</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1379.htm" rel="noopener">No.1379 修繕費とならないもの</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1391.htm" rel="noopener">No.1391 赤字のときの損益通算</a></li>
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/shinkoku/tebiki/2026/pdf/034.pdf" rel="noopener">収支内訳書の書き方（PDF）</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/pdf/2100_01.pdf" rel="noopener">主な減価償却資産の耐用年数表（PDF）</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/hojin/5404.htm" rel="noopener">No.5404 中古資産の耐用年数</a></li>
+</ul>
+<p class="small">2026年12月確認。2026年分の目安です。社会保険料を空欄にすると、東京都の協会けんぽ・40歳未満として計算します。住宅ローン控除、個人事業税、消費税、住民税の地域による違いは入っていません。</p>
+
+<script type="module">
+import { yachin, shokyaku, HOUSES } from '{{base}}assets/js/lib/yachin.js';
+import { $, num, yen, showError, tabs } from '{{base}}assets/js/ui.js';
+const out = $('#out'), root = $('#tool');
+$('#house').innerHTML = Object.entries(HOUSES).map(([k, [n]]) => `<option value="${k}"${k === 'rc' ? ' selected' : ''}>${n}</option>`).join('');
+let mode = 'calc';
+const v = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
+const man = (s) => Math.round(v(s) * 10000);
+const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
+const sg = (n) => (n < 0 ? `−${yen(-n)}` : yen(n));
+function run() {
+  try {
+    const months = num($('#months').value);
+    if (!Number.isInteger(months) || months < 1 || months > 12) throw new Error('貸した月数は1〜12の整数で入れてください');
+    const d = mode === 'direct' || !v('#price') ? null : shokyaku({ price: man('#price'), house: $('#house').value, age: num($('#age').value), months });
+    const r = yachin({
+      pay: man('#pay'), rent: v('#rent') * months, extra: man('#extra'), costs: man('#kanri') + man('#kotei') + man('#misc'), interest: man('#interest'), landInterest: man('#land'), principal: man('#principal'),
+      depreciation: mode === 'direct' ? man('#dep') : d?.amount ?? 0, aoiro: Number($('#aoiro').value),
+      shakai: $('#shakai').value.trim() === '' ? undefined : man('#shakai'), spouse: $('#spouse').checked, general: v('#general'), student: v('#student'), other: man('#other'),
+    });
+    const note = r.need ? '確定申告が必要です（もうけが20万円を超えるため）。' : r.small ? `もうけが20万円以下なので、給料が1か所で年末調整を受けた人は、所得税の確定申告はいりません。その場合に増えるのは住民税の約${yen(r.jumin)}だけです。<strong>住民税の申告は必要です。</strong>` : r.shotoku < 0 ? '赤字を給料から引くには、確定申告をします。' : r.lost ? '赤字は土地の利息の分なので、給料からは引けません。' : 'もうけがないので、税金は増えません。';
+    out.innerHTML = `<span class="big">${r.total < 0 ? `安くなる税金 約${yen(-r.total)}` : `増える税金 約${yen(r.total)}`}</span><div class="small">${note}</div>
+      <div class="table-wrap" style="margin-top:8px"><table><tbody>${row('収入', yen(r.income))}${row('経費の合計', yen(r.expense))}${d ? row(`うち減価償却費（${d.life}年）`, yen(d.amount)) : ''}${row(r.raw < 0 ? '赤字' : '差し引き', sg(r.raw))}${r.used ? row('青色申告特別控除', `−${yen(r.used)}`) : ''}${r.lost ? row('給料から引けない赤字', yen(r.lost)) : ''}${row(r.shotoku < 0 ? '給料から引ける赤字' : 'もうけ（不動産所得）', yen(Math.abs(r.shotoku)))}${row('所得税の増減', sg(r.tax))}${row('住民税の増減', sg(r.jumin))}${row('手元に残るお金（1年）', r.left < 0 ? `−約${yen(-r.left)}` : `約${yen(r.left)}`)}</tbody></table></div>
+      <p class="small">手元に残るお金は、収入から、減価償却費のほかの経費と、返した元本、増える税金を引いた額です。</p>`;
+  } catch (e) { showError(out, e.message); }
+}
+tabs(root);
+root.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.tab; run(); }));
+root.addEventListener('input', run);
+root.addEventListener('change', run);
+run();
+</script>
