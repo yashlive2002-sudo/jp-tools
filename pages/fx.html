@@ -1,5 +1,5 @@
 <section class="tool" id="tool">
-  <div class="row"><label>今年の損益（損はマイナス） <input type="number" id="profit" inputmode="text" step="any" value="50" style="width:6em"> 万円</label></div>
+  <div class="row"><label>1年の損益（損はマイナス） <input type="number" id="profit" inputmode="text" step="any" value="50" style="width:6em"> 万円</label></div>
   <div class="row"><label>必要経費 <input type="number" id="expense" inputmode="decimal" min="0" step="any" value="0" style="width:5em"> 万円</label></div>
   <div class="row"><label>前の3年から繰り越した損失 <input type="number" id="carry" inputmode="decimal" min="0" step="any" value="0" style="width:5em"> 万円</label></div>
   <div class="row"><label>給与の年収（なければ0） <input type="number" id="pay" inputmode="decimal" min="0" step="any" value="500" style="width:6em"> 万円</label></div>
@@ -63,10 +63,10 @@ const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
 function run() {
   try {
     const pay = man('#pay', '給与の年収', false);
-    const r = fx({ profit: man('#profit', '今年の損益', true), expense: man('#expense', '必要経費'), carry: man('#carry', '繰り越した損失'), pay });
+    const r = fx({ profit: man('#profit', '1年の損益', true), expense: man('#expense', '必要経費'), carry: man('#carry', '繰り越した損失'), pay });
     out.innerHTML = `<span class="big">税金 ${pay || !r.total ? '' : '最大 '}${yen(r.total)}</span>` +
       (r.loss
-        ? `<div>今年は <strong>${yen(r.loss)}の損</strong>です。確定申告をすると、翌年から3年間繰り越せます。</div>`
+        ? `<div>この年は <strong>${yen(r.loss)}の損</strong>です。確定申告をすると、翌年から3年間繰り越せます。</div>`
         : `<div>税金を引いた利益 <strong>${yen(r.keep)}</strong></div>`) +
       `<div class="table-wrap" style="margin-top:8px"><table><tbody>${row('経費を引いた損益', r.net < 0 ? `−${yen(-r.net)}` : yen(r.net))}${r.used ? row('引いた繰越損失', yen(r.used)) : ''}${row('税率をかける額', yen(r.taxable))}${row('所得税など（15.315%）', yen(r.shotoku))}${row('住民税（5%）', yen(r.jumin))}${r.leftCarry ? row('残りの繰越損失', yen(r.leftCarry)) : ''}</tbody></table></div>` +
       (r.leftCarry ? '<div class="small">繰り越せるのは、損が出た年の翌年から3年間です。古い年の損から使います。</div>' : '') +
