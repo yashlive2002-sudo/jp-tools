@@ -1,0 +1,116 @@
+<style>#in td{padding:4px}#in input{width:5.2em;text-align:right;box-sizing:border-box}#in th{text-align:left}.n{width:5.6em;text-align:right}</style>
+<section class="tool" id="tool">
+  <p class="small" style="margin-top:0">受けた科目の得点を入れます。受けていない科目は空欄にします。配点は、志望校の配点がわかるときだけ入れてください。</p>
+  <div class="table-wrap"><table id="in">
+    <thead><tr><th>科目</th><th>得点</th><th>大学の配点</th></tr></thead>
+    <tbody>
+      <tr><th>国語<br><span class="small">200点満点</span></th><td><input type="text" inputmode="decimal" id="s-kokugo" value="140" aria-label="国語の得点"></td><td><input type="text" inputmode="decimal" id="w-kokugo" value="" placeholder="200" aria-label="国語の大学の配点"></td></tr>
+      <tr><th>英語（読む）<br><span class="small">100点満点</span></th><td><input type="text" inputmode="decimal" id="s-reading" value="70" aria-label="英語リーディングの得点"></td><td><input type="text" inputmode="decimal" id="w-reading" value="" placeholder="100" aria-label="英語リーディングの大学の配点"></td></tr>
+      <tr><th>英語（聞く）<br><span class="small">100点満点</span></th><td><input type="text" inputmode="decimal" id="s-listening" value="65" aria-label="英語リスニングの得点"></td><td><input type="text" inputmode="decimal" id="w-listening" value="" placeholder="100" aria-label="英語リスニングの大学の配点"></td></tr>
+      <tr><th>数学①<br><span class="small">100点満点</span></th><td><input type="text" inputmode="decimal" id="s-math1" value="65" aria-label="数学①（Ⅰ・A）の得点"></td><td><input type="text" inputmode="decimal" id="w-math1" value="" placeholder="100" aria-label="数学①（Ⅰ・A）の大学の配点"></td></tr>
+      <tr><th>数学②<br><span class="small">100点満点</span></th><td><input type="text" inputmode="decimal" id="s-math2" value="60" aria-label="数学②（Ⅱ・B・C）の得点"></td><td><input type="text" inputmode="decimal" id="w-math2" value="" placeholder="100" aria-label="数学②（Ⅱ・B・C）の大学の配点"></td></tr>
+      <tr><th>地歴・公民①<br><span class="small">100点満点</span></th><td><input type="text" inputmode="decimal" id="s-shakai1" value="70" aria-label="地歴・公民 1科目めの得点"></td><td><input type="text" inputmode="decimal" id="w-shakai1" value="" placeholder="100" aria-label="地歴・公民 1科目めの大学の配点"></td></tr>
+      <tr><th>地歴・公民②<br><span class="small">100点満点</span></th><td><input type="text" inputmode="decimal" id="s-shakai2" value="" aria-label="地歴・公民 2科目めの得点"></td><td><input type="text" inputmode="decimal" id="w-shakai2" value="" placeholder="100" aria-label="地歴・公民 2科目めの大学の配点"></td></tr>
+      <tr><th>理科①<br><span class="small">100点満点</span></th><td><input type="text" inputmode="decimal" id="s-rika1" value="60" aria-label="理科 1科目めの得点"></td><td><input type="text" inputmode="decimal" id="w-rika1" value="" placeholder="100" aria-label="理科 1科目めの大学の配点"></td></tr>
+      <tr><th>理科②<br><span class="small">100点満点</span></th><td><input type="text" inputmode="decimal" id="s-rika2" value="65" aria-label="理科 2科目めの得点"></td><td><input type="text" inputmode="decimal" id="w-rika2" value="" placeholder="100" aria-label="理科 2科目めの大学の配点"></td></tr>
+      <tr><th>情報<br><span class="small">100点満点</span></th><td><input type="text" inputmode="decimal" id="s-joho" value="75" aria-label="情報の得点"></td><td><input type="text" inputmode="decimal" id="w-joho" value="" placeholder="100" aria-label="情報の大学の配点"></td></tr>
+    </tbody>
+  </table></div>
+  <details><summary>二次試験で必要な点も計算する</summary>
+    <div class="row"><label>共通テストの満点（大学が圧縮する場合） <input class="n" type="text" inputmode="decimal" id="compress" value=""> 点</label></div>
+    <div class="row"><label>二次試験の満点 <input class="n" type="text" inputmode="decimal" id="second" value=""> 点</label></div>
+    <div class="row"><label>目標の総合点 <input class="n" type="text" inputmode="decimal" id="goal" value=""> 点</label></div>
+  </details>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p><strong>大学入学共通テストの合計点と得点率</strong>を計算します。志望校の配点を入れると<strong>傾斜配点</strong>の点に直し、二次試験（個別学力検査）であと何点必要かも出せます。2027年の本試験は<strong>1月16日（土）・17日（日）</strong>です。</p>
+
+<h2>得点率の計算のしかた</h2>
+<p class="formula">得点率（%）＝ 得点の合計 ÷ 満点の合計 × 100</p>
+<p>例：1000点満点で670点なら、670 ÷ 1000 × 100 ＝ <strong>67%</strong> です。</p>
+
+<h2>得点率と点数の早見表</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>得点率</th><th>1000点満点</th><th>900点満点</th></tr></thead>
+  <tbody>
+    <tr><th>90%</th><td>900点</td><td>810点</td></tr>
+    <tr><th>85%</th><td>850点</td><td>765点</td></tr>
+    <tr><th>80%</th><td>800点</td><td>720点</td></tr>
+    <tr><th>75%</th><td>750点</td><td>675点</td></tr>
+    <tr><th>70%</th><td>700点</td><td>630点</td></tr>
+    <tr><th>65%</th><td>650点</td><td>585点</td></tr>
+    <tr><th>60%</th><td>600点</td><td>540点</td></tr>
+    <tr><th>50%</th><td>500点</td><td>450点</td></tr>
+  </tbody>
+</table></div>
+<p>1000点は、国語・数学2科目・英語・情報に、地歴・公民と理科を合わせて3科目受けたときの満点です。900点は、そこから情報を除いたときの満点で、情報が始まる前の年の点数と比べるときの目安になります。</p>
+
+<h2>共通テストの科目と満点（2027年）</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>科目</th><th>満点</th></tr></thead>
+  <tbody>
+    <tr><th>国語</th><td>200点</td></tr>
+    <tr><th>数学①・数学②</th><td>各100点</td></tr>
+    <tr><th>地理歴史・公民、理科</th><td>1科目100点</td></tr>
+    <tr><th>英語</th><td>リーディング100点、リスニング100点</td></tr>
+    <tr><th>情報</th><td>100点</td></tr>
+  </tbody>
+</table></div>
+<p>数学①は数学Ⅰ・A、数学②は数学Ⅱ・B・Cです。地歴・公民と理科の①・②は、受けた順の1科目めと2科目めです。理科の「基礎」は、2つの分野（各50点）を合わせて1科目100点です。2つの合計を、理科①に入れてください。</p>
+
+<h2>傾斜配点の計算のしかた</h2>
+<p>大学は、科目ごとに満点を変えて合計することがあります。これを傾斜配点といいます。</p>
+<p class="formula">傾斜後の点 ＝ 得点 × 大学の配点 ÷ もとの満点</p>
+<p>例：国語（200点満点）で140点を取り、大学の配点が100点なら、140 × 100 ÷ 200 ＝ <strong>70点</strong>です。</p>
+<ul>
+  <li><strong>英語</strong>は、リーディングとリスニングの比が大学で違います。「英語200点、比は4：1」なら、配点の欄にリーディング160、リスニング40と入れます</li>
+  <li><strong>情報</strong>は、ほかの科目より配点を小さくする大学や、別の式で点を直す大学があります。募集要項の式を確かめてください</li>
+  <li>合計に入れない科目は、得点を空欄にするか、配点を0にします</li>
+</ul>
+
+<h2>二次試験で必要な点の出し方</h2>
+<p>国公立大学の一般選抜では、共通テストと二次試験の点を足して決める大学が多くあります。</p>
+<p class="formula">二次で必要な点 ＝ 目標の総合点 − 共通テストの点（圧縮後）</p>
+<p>例：共通テストが1000点満点で670点、大学がこれを400点満点に圧縮するなら 670 × 400 ÷ 1000 ＝ 268点。二次が600点満点で、目標の総合点が620点なら、二次で 620 − 268 ＝ <strong>352点（58.7%）</strong>必要です。</p>
+<p>目標の総合点には、大学が発表している前の年の合格最低点などを使います。最低点は毎年変わるので、余裕を持たせてください。</p>
+
+<h2>よくある質問</h2>
+<details><summary>科目の選び方で、合計が変わります。どの科目を使いますか？</summary><p>地歴・公民や理科を2科目受けて1科目だけ使う大学では、「最初に受けた科目」を使う大学と、「高いほう」を使う大学があります。募集要項を見て、使わない科目を空欄にしてください。</p></details>
+<details><summary>自己採点の点と、実際の点は同じですか？</summary><p>マークのしかたや写しまちがいで変わることがあります。科目の間の平均点の差が大きいときに、得点調整が行われることもあります。</p></details>
+<details><summary>計算した点と、大学が発表する点が少し違います。</summary><p>小数の丸め方が大学で違うためです。このページは途中で丸めず、最後に小数第2位まで表示します。</p></details>
+<details><summary>この点で合格できるかはわかりますか？</summary><p>わかりません。合格の可能性は、予備校などが発表する判定や、大学の発表を見てください。模試の<a href="{{base}}hensachi/">偏差値の計算</a>もあります。</p></details>
+<details><summary>入れた点数はどこかに送られますか？</summary><p>いいえ。計算はお使いのブラウザの中だけで行います。</p></details>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>大学入試センター <a href="https://www.dnc.ac.jp/albums/2115/abm00017500.pdf" rel="noopener">令和9年度大学入学共通テストについて</a>（科目と満点）</li>
+  <li>文部科学省 <a href="https://www.mext.go.jp/content/20260928-mxt_daigakuc02-000052178_5-8.pdf" rel="noopener">令和9年度大学入学共通テスト実施要項</a></li>
+</ul>
+<p class="small">2026年12月確認。出願先を決めるときは、大学の募集要項の配点と計算の方法を必ず確かめてください。</p>
+
+<script type="module">
+import { SUBJECTS, parsePoint, total, needed, fmt } from '{{base}}assets/js/lib/kyotsu.js';
+import { $, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+function run() {
+  try {
+    const scores = {}, weights = {};
+    for (const [k, name, full] of SUBJECTS) {
+      scores[k] = parsePoint($(`#s-${k}`).value, name, full);
+      weights[k] = parsePoint($(`#w-${k}`).value, `${name}の配点`, 10000);
+    }
+    const r = total(scores, weights), tilted = r.rows.some((x) => x.weight !== x.full);
+    let html = `<span class="big">${fmt(r.score)}点 ／ ${fmt(r.full)}点</span><div>得点率は <strong>${fmt(r.rate)}%</strong> です。</div>`;
+    if (tilted) html += `<p>大学の配点に直すと<br><strong>${fmt(r.point)}点 ／ ${fmt(r.max)}点（${fmt(r.weightedRate)}%）</strong></p><div class="table-wrap"><table><thead><tr><th>科目</th><th>得点</th><th>配点</th><th>直した点</th></tr></thead><tbody>${r.rows.map((x) => `<tr><th>${x.name}</th><td>${fmt(x.score)}</td><td>${fmt(x.weight)}</td><td>${fmt(x.point)}</td></tr>`).join('')}</tbody></table></div>`;
+    const compress = parsePoint($('#compress').value, '共通テストの満点', 10000), second = parsePoint($('#second').value, '二次試験の満点', 10000), goal = parsePoint($('#goal').value, '目標の総合点', 20000);
+    if (second !== null && goal !== null) {
+      const n = needed({ point: r.point, max: r.max, compress, second, goal });
+      html += `<p>総合${fmt(n.all)}点のうち、共通テストの分は ${fmt(n.kyotsu)}点（${fmt(n.base)}点満点）。${n.need === 0 ? '共通テストだけで、目標の総合点に届いています。' : n.possible ? `目標の${fmt(goal)}点まで、二次試験で <strong>${fmt(n.need)}点（${fmt(n.rate)}%）</strong>必要です。` : `二次試験で満点を取っても、目標の${fmt(goal)}点に届きません。`}</p>`;
+    } else if (second !== null || goal !== null || compress !== null) html += '<p>二次試験の満点と、目標の総合点の両方を入れると、二次で必要な点が出ます。</p>';
+    out.innerHTML = html;
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+run();
+</script>

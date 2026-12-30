@@ -1,0 +1,93 @@
+<style>#out td,#out th{white-space:nowrap;padding-left:5px;padding-right:5px}#out .ok{background:#e3f1ea;font-weight:700}</style>
+<section class="tool" id="tool">
+  <div class="row"><label>病気 <select id="kind"><option value="flu">インフルエンザ</option><option value="covid">新型コロナ</option></select></label></div>
+  <div class="row"><label>休む人 <select id="who"><option value="0">小学生・中学生・高校生・大学生</option><option value="1">幼児（保育園・幼稚園など）</option></select></label></div>
+  <div class="row"><label>発症した日（熱などが出た日） <input type="date" id="onset"></label></div>
+  <div class="row"><label><span id="wellLabel">解熱した日</span>（まだなら空欄） <input type="date" id="well"></label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>インフルエンザの出席停止は、<strong>発症した後5日</strong>と<strong>解熱した後2日（幼児は3日）</strong>の、<strong>両方が過ぎるまで</strong>です。発症した日と解熱した日は数えず、それぞれ翌日を1日目とします。熱がすぐ下がっても、登校できるのは<strong>発症した日の6日後</strong>からです。</p>
+
+<h2>インフルエンザの出席停止の早見表</h2>
+<p>発症した日を0日目として、何日目から登校・登園できるかの表です。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>解熱した日</th><th>小学生以上</th><th>幼児</th></tr></thead>
+  <tbody>
+    <tr><th>1日目</th><td>6日目から</td><td>6日目から</td></tr>
+    <tr><th>2日目</th><td>6日目から</td><td>6日目から</td></tr>
+    <tr><th>3日目</th><td>6日目から</td><td>7日目から</td></tr>
+    <tr><th>4日目</th><td>7日目から</td><td>8日目から</td></tr>
+    <tr><th>5日目</th><td>8日目から</td><td>9日目から</td></tr>
+    <tr><th>6日目</th><td>9日目から</td><td>10日目から</td></tr>
+  </tbody>
+</table></div>
+<p>例：月曜日に熱が出て（0日目）、水曜日に熱が下がった（2日目）小学生は、土曜日が5日目です。6日目の日曜日から出席でき、学校が休みなら次の月曜日に登校します。</p>
+
+<h2>日数の数え方</h2>
+<ul>
+  <li><strong>発症した日</strong>は、熱などの症状が出た日です。病院に行った日や、検査で陽性になった日ではありません</li>
+  <li>発症した日は0日目で、<strong>翌日が1日目</strong>です。解熱した日も同じように0日目と数えます</li>
+  <li>土曜日・日曜日・祝日も日数に入れます</li>
+  <li><strong>解熱</strong>は、解熱剤を使わなくても熱が下がっている状態で考えます。下がった熱がまた上がったときは、受診した病院か学校・園に相談してください</li>
+</ul>
+
+<h2>新型コロナの出席停止</h2>
+<p><strong>発症した後5日</strong>を過ぎ、かつ<strong>症状が軽くなった後1日</strong>を過ぎるまでです。幼児も同じ日数です。4日目までに軽くなれば6日目から、5日目なら7日目から登校できます。症状が出ていない人は、検査のための検体をとった日を0日目とします。</p>
+
+<h2>ほかの感染症の出席停止の期間</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th>病気</th><th>出席停止の期間</th></tr></thead>
+  <tbody>
+    <tr><th>百日せき</th><td>特有のせきが消えるまで、または5日間の適正な抗菌薬の治療が終わるまで</td></tr>
+    <tr><th>はしか（麻しん）</th><td>解熱した後3日を過ぎるまで</td></tr>
+    <tr><th>おたふくかぜ</th><td>耳の下などのはれが出た後5日を過ぎ、かつ全身の状態が良くなるまで</td></tr>
+    <tr><th>風しん</th><td>発しんが消えるまで</td></tr>
+    <tr><th>水ぼうそう</th><td>すべての発しんが、かさぶたになるまで</td></tr>
+    <tr><th>プール熱（咽頭結膜熱）</th><td>主な症状がなくなった後2日を過ぎるまで</td></tr>
+    <tr><th>結核、髄膜炎菌性髄膜炎</th><td>医師が、感染のおそれがないと認めるまで</td></tr>
+    <tr><th>腸管出血性大腸菌、はやり目など</th><td>医師が、感染のおそれがないと認めるまで</td></tr>
+  </tbody>
+</table></div>
+<p>感染性胃腸炎、溶連菌、マイコプラズマなどは、決まった日数がありません。医師の判断と、学校・園の決まりに従ってください。</p>
+
+<h2>よくある質問</h2>
+<details><summary>会社員も同じ日数を休みますか？</summary><p>この期間は学校や保育園などの決まりで、会社員には当てはまりません。会社ごとの決まりを確かめてください。厚生労働省は、発症の前日から発症後3〜7日間はウイルスを出しているとし、特に発症後1〜3日間は外出を控える必要があると案内しています。病気で4日以上仕事を休み、給料が出ないときは、<a href="{{base}}shobyo/">傷病手当金</a>の対象になることがあります。</p></details>
+<details><summary>登校するとき、治ったという証明書はいりますか？</summary><p>厚生労働省は、出席停止の期間が過ぎた後に登校するとき、治癒証明書や陰性証明書の提出は不要と案内しています。保護者が書く届けなどを求める学校・園もあるので、確かめてください。</p></details>
+<details><summary>早く治ったら、短くできますか？</summary><p>インフルエンザでは、医師が感染のおそれがないと認めたときは、この期間によらないとされています。自分で判断せず、医師と学校・園に相談してください。</p></details>
+<details><summary>きょうだいも休みますか？</summary><p>この計算は、かかった本人の期間です。家族の登校・登園の扱いは、学校・園に確かめてください。</p></details>
+<details><summary>入れた日付はどこかに送られますか？</summary><p>いいえ。計算はお使いのブラウザの中だけで行います。</p></details>
+<p>休んだ後の予定は<a href="{{base}}days/">日数の計算</a>、時間割は<a href="{{base}}jikanwari/">時間割表</a>もどうぞ。</p>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>厚生労働省 <a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/kenkou/kekkaku-kansenshou/infulenza/QA2026.html" rel="noopener">令和8年度 急性呼吸器感染症（ARI）総合対策に関するQ&amp;A</a>（学校保健安全法施行規則の期間）、<a href="https://www.mhlw.go.jp/stf/corona5rui.html" rel="noopener">新型コロナの5類感染症移行後の対応</a>（発症日を0日目とする）、<a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/kenkou/kekkaku-kansenshou/infulenza/QA2024.html" rel="noopener">令和6年度インフルエンザQ&amp;A</a>（証明書）</li>
+  <li>中野区 <a href="https://www.city.tokyo-nakano.lg.jp/kenko_hukushi/kansen/sonota/kijunika.html" rel="noopener">インフルエンザの出席停止期間</a>（幼児の日数、最短で6日目から）、<a href="https://www.city.tokyo-nakano.lg.jp/kenko_hukushi/kansen/sonota/kijunika.files/stop.pdf" rel="noopener">学校感染症と出席停止の期間の基準</a>（ほかの感染症）</li>
+  <li>厚生労働省の検討会資料 <a href="https://www.mhlw.go.jp/file/05-Shingikai-11921000-Kodomokateikyoku-Soumuka/2_1.pdf" rel="noopener">保育所における感染症対策ガイドライン</a>（日数の数え方）</li>
+</ul>
+<p class="small">2026年12月確認。登校・登園できる日の目安です。医師や学校・園から指示があるときは、そちらに従ってください。</p>
+
+<script type="module">
+import { suspension, RULES } from '{{base}}assets/js/lib/shusseki.js';
+import { addDays, parseISODate, weekday } from '{{base}}assets/js/lib/dates.js';
+import { $, todayISO, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+const md = (t) => `${new Date(t).getUTCMonth() + 1}月${new Date(t).getUTCDate()}日（${weekday(t)}）`;
+const short = (t) => `${new Date(t).getUTCMonth() + 1}/${new Date(t).getUTCDate()}（${weekday(t)}）`;
+function run() {
+  const kind = $('#kind').value, infant = $('#who').value === '1', word = RULES[kind].word;
+  $('#wellLabel').textContent = kind === 'flu' ? '解熱した日' : '症状が軽くなった日';
+  try {
+    const onset = parseISODate($('#onset').value), well = parseISODate($('#well').value);
+    const r = suspension({ kind, infant, onset, well }), go = infant ? '登園' : '登校';
+    const sun = ['土', '日'].includes(weekday(r.from)) ? `<div>${weekday(r.from)}曜日なので、休みの学校・園なら次の${md(addDays(r.from, weekday(r.from) === '土' ? 2 : 1))}からです（祝日でないとき）。</div>` : '';
+    const why = r.estimate ? `<div>${md(r.limit)}までに${kind === 'flu' ? '熱が下がった' : '症状が軽くなった'}場合です。1日遅れるごとに、${go}できる日も1日遅れます。</div>`
+      : `<div>${r.byOnset ? '「発症した後5日」が過ぎるのを待ちます。' : `「${word}した後${RULES[kind].well[infant ? 1 : 0]}日」が過ぎるのを待ちます。`}</div>`;
+    out.innerHTML = `<span class="big">${r.estimate ? '早くて ' : ''}${md(r.from)}から${go}</span><div>出席停止は ${md(onset)}〜${md(addDays(r.from, -1))}の${r.days}日間です。</div>${why}${sun}` +
+      `<div class="table-wrap" style="margin-top:8px"><table><thead><tr><th>日付</th><th>発症から</th>${r.estimate ? '' : `<th>${kind === 'flu' ? '解熱' : '軽快'}から</th>`}<th>出席</th></tr></thead><tbody>${r.rows.map((x) => `<tr${x.off ? '' : ' class="ok"'}><th>${short(x.t)}</th><td>${x.n}日目</td>${r.estimate ? '' : `<td>${x.well === null ? '—' : `${x.well}日目`}</td>`}<td>${x.off ? '休む' : go}</td></tr>`).join('')}</tbody></table></div>`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#onset').value = todayISO();
+$('#tool').addEventListener('input', run);
+run();
+</script>
