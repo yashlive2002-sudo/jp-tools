@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { kanpu } from '../assets/js/lib/kanpu.js';
 import { calcNenshu } from '../assets/js/lib/nenshu.js';
-import { incomeTax } from '../assets/js/lib/shotokuzei.js';
+import { incomeTax, nenkinTax } from '../assets/js/lib/shotokuzei.js';
 import { iryohiKojo, genzei } from '../assets/js/lib/iryohi.js';
 import { kifu } from '../assets/js/lib/kifu.js';
 import { nencho } from '../assets/js/lib/nencho.js';
@@ -57,4 +57,19 @@ test('還付金：全部足しても、引かれた額より多くは戻らな�
   }
   assert.throws(() => kanpu({ shiharai: 5000000, ato: null, kojo: null, gensen: 100 }), /給与所得控除後/);
   assert.throws(() => kanpu({ ...slip(5000000).s, general: 1.5 }), /扶養/);
+});
+test('還付金：年金の人は、年金の税金の計算と同じ', () => {
+  for (const senior of [true, false]) for (const income of [1000000, 1800000, 2600000, 3500000, 5000000, 9000000]) for (const spouse of [false, true, 'old']) {
+    const shakai = 150000, a = nenkinTax({ income, senior, shakai, spouse });
+    // 票に載っている配偶者・保険料なら、何も足さなければ税額どおり
+    const p = { shiharai: income, gensen: Math.min(income, a.tax + 3), pension: { senior, shakai, spouse } }, r = kanpu(p);
+    near(r.tax, a.tax, 99); assert.equal(r.jumin, 0); assert.equal(r.ato, a.nenkin);
+    // 票に載っていない保険料・配偶者を足すのと、最初から載っているのは同じ税額
+    const m = kanpu({ ...p, pension: { senior, shakai: 0 }, shakai, spouse });
+    assert.equal(m.tax, r.tax);
+    near(m.jumin, nenkinTax({ income, senior }).jumin - a.jumin, 200, `住民税 ${income} ${spouse}`);
+  }
+  // 65歳以上・年金260万円・保険料20万円：所得150万円 − 基礎控除104万円 − 20万円 ＝ 26万円の5%、2.1%込みで13,273円
+  assert.equal(kanpu({ shiharai: 2600000, gensen: 13273, pension: { senior: true, shakai: 200000 } }).tax, 13273);
+  assert.throws(() => kanpu({ shiharai: 2600000, gensen: 0, spouse: true, pension: { senior: true, shakai: 0, spouse: true } }), /どちらか1つ/);
 });

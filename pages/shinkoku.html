@@ -139,6 +139,7 @@ function run() {
     const head = r.need === true ? '確定申告が必要です' : r.need === 'tax' ? '税金が残るなら必要です' : back.length ? '義務はないが、出すと戻りそうです' : '確定申告はいりません';
     const li = [];
     if (r.need) li.push('期間：<strong>2027年2月16日（火）〜3月15日（月）</strong>。納税も3月15日まで');
+    if (mode === 'nenkin') li.push('<a href="{{base}}kanpu/#nenkin">確定申告の還付金の計算</a>で、源泉徴収票からいくら戻るかがわかります');
     if (r.need === 'tax') li.push('<a href="{{base}}nenkinzei/">年金の税金</a>で、税金が残るかを確かめられます');
     if (back.length) li.push(r.need ? `一緒に書くと税金が減るもの：${links}` : `税金が戻りそうなもの：${links}。<strong>2027年1月1日から5年間</strong>出せます`);
     if (!r.need && back.length && other > 0) li.push('申告するなら、20万円以下のほかの所得も一緒に書きます');
