@@ -32,6 +32,7 @@ export const yotei = [
   { from: '2027-12-01', slugs: ['furusato'], todo: '「2026年に寄附した人が、年明けにすること」と「控除されたかを確かめる」の節、締め切りの表を2027年の寄附の分に直す' },
   { from: '2027-12-01', slugs: ['wareki'], todo: '「2027年の年齢早見表」の h1・description・FAQの例と NENREI_YEAR（generators.mjs）を2028年にする' },
   { from: '2027-12-01', slugs: ['sekki'], todo: '本文と早見表の2027年（generators.mjs の sekki、page の説明と title）を2028年に直す' },
+  { from: '2027-12-20', slugs: ['juminshinkoku'], todo: '西宮市・中野区の令和10年度の住民税の申告の案内で、期限と受付の始まり、「2026年分」の書き方を直す' },
   { from: '2027-12-20', slugs: ['nenkinhyo', 'kanpu', 'nenkinzei'], todo: '年金機構の「令和9年分公的年金等の源泉徴収票」の案内（12月下旬）で、届く時期・各欄・引かれ始める額（nenkinhyo.js の START）を直す' },
   { from: '2028-01-01', slugs: ['nenshu', 'shotokuzei', 'juminzei', 'yoteinozei'], todo: '2028年分からの基礎控除と、予定納税の日程を直す' },
   { from: '2028-04-01', slugs: ['izoku', 'kakyu', 'bunkatsu'], todo: '遺族厚生年金と加給年金の見直し。bunkatsu の「2年以内」の説明を短くする' },

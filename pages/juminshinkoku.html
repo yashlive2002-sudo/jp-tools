@@ -1,0 +1,118 @@
+<section class="tool" id="tool">
+  <p class="small">2026年（1〜12月）の収入で選んでください。</p>
+  <div class="row"><label>おもな収入 <select id="kind" style="max-width:100%"></select></label></div>
+  <div class="row" id="rother"><label>そのほかの所得（副業・個人年金・満期金など） <select id="other" style="max-width:100%"></select></label></div>
+  <div class="row" id="radd"><label><input type="checkbox" id="add"> 源泉徴収票に入っていない控除（医療費・保険料・家族など）を足したい</label></div>
+  <div class="row" id="rgensen"><label><input type="checkbox" id="gensen" checked> 給料や年金から、所得税が引かれている（源泉徴収税額が0円でない）</label></div>
+  <div class="row" id="rtax" hidden><label><input type="checkbox" id="tax"> 計算すると、納める所得税がある</label></div>
+  <div class="row"><label><input type="checkbox" id="filed"> 所得税の確定申告をする（もうした）</label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p><strong>住民税の申告</strong>は、1年の収入や控除を市区町村に知らせる手続きです。税務署に出す所得税の確定申告とは別のものですが、<strong>確定申告をした人は、住民税の申告はいりません</strong>。税務署から市区町村へ内容が伝わるからです。</p>
+
+<h2>住民税の申告が必要な人</h2>
+<ul>
+  <li><strong>会社員で、副業などの所得が20万円以下の人</strong>。「20万円以下なら申告はいらない」のは所得税だけの決まりです</li>
+  <li><strong>年金が年400万円以下で、ほかの所得が20万円以下の人</strong>（ほかの所得が少しでもあるとき）</li>
+  <li><strong>個人事業や家賃の収入があり、所得税が0円になる人</strong></li>
+  <li>所得税の申告はしないで、住民税だけ医療費などの控除を足したい人</li>
+</ul>
+
+<h2>申告がいらない人</h2>
+<ul>
+  <li>所得税の確定申告をした人</li>
+  <li>給料が1か所だけで、勤め先が市区町村に報告していて、足す控除がない人</li>
+  <li>収入が公的年金だけで、足す控除がない人</li>
+</ul>
+
+<h2 id="zero">収入がなくても出したほうがよい人</h2>
+<p>申告がないと、市区町村は「収入がない」のか「申告を忘れている」のかを区別できません。次のものに影響します。</p>
+<ul>
+  <li><strong>非課税証明書・所得証明書</strong>が出ない</li>
+  <li><strong>国民健康保険料</strong>や後期高齢者医療の保険料が、所得の少ない人向けに安くならないことがある（<a href="{{base}}kokuho/">国民健康保険料の計算</a>）</li>
+  <li>介護保険料、保育料、国民年金、児童手当などの手続きの基礎になる</li>
+</ul>
+<p>家族の扶養に入っている人の扱いは、市区町村で違います。遺族年金や障害年金は税金がかからない収入なので、それだけの人も「収入がなかった人」と同じように申告します。</p>
+
+<h2>税務署と市区町村、どちらに出す？</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th>こんなとき</th><th>出す先</th></tr></thead>
+  <tbody>
+    <tr><th>引かれた所得税が戻る</th><td>税務署（確定申告）。住民税にも反映される</td></tr>
+    <tr><th>所得税は0円だが、住民税がかかる</th><td>市区町村。医療費などの控除で、住民税だけ安くなることがある</td></tr>
+    <tr><th>赤字を翌年に繰り越す</th><td>税務署</td></tr>
+  </tbody>
+</table></div>
+<p>2026年分から、65歳以上の公的年金だけの1人暮らしなら、所得税は年214万円まで、住民税は年155万円まで（東京23区など）かかりません。<strong>この間の人は、住民税だけがかかる</strong>ので、医療費などの控除は市区町村に申告します。</p>
+
+<h2>いつまでに、どこへ？（2027年度＝2026年分）</h2>
+<ul>
+  <li><strong>期限</strong>：2027年3月15日（月）。過ぎても受け付けてもらえますが、税額や証明書が遅れます</li>
+  <li><strong>出す先</strong>：<strong>2027年1月1日に住んでいた市区町村</strong>。そのあと引っ越しても変わりません</li>
+  <li><strong>受付の始まり</strong>：市区町村で違います。例：西宮市の窓口は2月3日（水）から</li>
+  <li><strong>出し方</strong>：窓口、郵送、電子申告（eLTAX）。申告書は、市区町村のサイトから印刷できることが多いです</li>
+</ul>
+<p>電子申告にはマイナンバーカードと暗証番号が必要です。システムの不具合で使えない時期もあったので、先に市区町村の案内を見てください。</p>
+
+<h2>持っていくもの</h2>
+<ul>
+  <li>マイナンバーカード（ない人は、番号のわかるものと、運転免許証などの本人確認書類）</li>
+  <li>源泉徴収票など、2026年の収入がわかるもの</li>
+  <li>生命保険料・国民年金などの控除証明書、国民健康保険料などを払った額がわかるもの</li>
+  <li>医療費控除を受ける人は、<a href="{{base}}iryomeisai/">医療費控除の明細書</a>（領収書の束だけでは受け付けられません）</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>副業のもうけが5万円だけです。それでも必要ですか？</dt>
+  <dd>会社員で年末調整を受けた人は、必要です。住民税には「20万円以下ならいらない」という決まりがありません。増える額は、もうけの約10%です。<a href="{{base}}fukugyo/">副業の税金の計算</a>で確かめられます。</dd>
+  <dt>会社に副業を知られたくありません。</dt>
+  <dd>申告書に、給料のほかの所得の住民税をどう納めるかを選ぶ欄があります。「自分で納付」を選ぶと、納付書が自宅に届きます。副業が給料（アルバイトなど）のときは、選べないことがあります。</dd>
+  <dt>医療費控除は、税務署と市区町村の両方に出しますか？</dt>
+  <dd>いいえ。確定申告をすれば、住民税にも反映されます。引かれた所得税がない人だけ、市区町村に出します。</dd>
+  <dt>ふるさと納税をしました。</dt>
+  <dd>確定申告をするか、ワンストップ特例を使います。ワンストップ特例を申し込んだ人が確定申告や住民税の申告をすると、特例は無効になるので、寄附の分も書きます。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>西宮市 <a href="https://www.nishi.or.jp/kurashi/shizei/kojinshiminzei/zeinoshinkoku/shiminzeishinkoku.html" rel="noopener">令和9年度(令和8年分)市民税・県民税の申告</a>（判定のフローチャートもここにあります）</li>
+  <li>中野区 <a href="https://www.city.tokyo-nakano.lg.jp/kurashi/zeikin/jyuminzei-kazei/syotokuzei.html" rel="noopener">所得税の確定申告と住民税の申告について</a>、<a href="https://www.city.tokyo-nakano.lg.jp/faq/zeikin/zeikin07.html" rel="noopener">収入がなくても申告が必要ですか？</a>、<a href="https://www.city.tokyo-nakano.lg.jp/kurashi/zeikin/oshirase/kuminzei-denshi.html" rel="noopener">個人住民税の電子申告</a></li>
+  <li>国税庁 令和8年分 確定申告の手引き（市区町村からのお知らせ）</li>
+</ul>
+<p class="small">2026年12月確認。所得の合計が45万円以下（1人暮らしの場合）の人は、申告の義務はないとしている市区町村もあります（西宮市など）。細かい決まりは市区町村で違うので、住んでいる所の案内も見てください。</p>
+
+<script type="module">
+import { juminshinkoku, KINDS, OTHER } from '{{base}}assets/js/lib/juminshinkoku.js';
+import { $, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out'), opt = (o) => Object.entries(o).map(([k, n]) => `<option value="${k}">${n}</option>`).join('');
+$('#kind').innerHTML = opt(KINDS); $('#other').innerHTML = opt(OTHER); $('#other').value = 'small';
+const HEAD = { none: '住民税の申告は、いりません', city: '市区町村に、住民税の申告をします', zei: '税務署に、確定申告をします', either: '税金が戻るなら税務署、戻らないなら市区町村へ', check: '先に、確定申告が必要か確かめます' };
+const WHY = {
+  filed: '確定申告の内容が、税務署から市区町村に伝わります。',
+  none: '税金はかかりませんが、申告しないと非課税証明書が出なかったり、国民健康保険料などが安くならなかったりします。家族の扶養に入っている人は、いらないこともあるので、市区町村に確かめてください。',
+  tax: '納める所得税があるので、確定申告が必要です。住民税の申告は、別にはいりません。',
+  jigyo: '所得税が0円なら確定申告はいりませんが、住民税の申告は必要です。赤字を翌年に繰り越すときや、引かれた税金が戻るときは、税務署に確定申告をします。',
+  nenkin4: '年金が400万円を超える人は、納める所得税があれば確定申告が必要です。確定申告をすれば、住民税の申告はいりません。',
+  big: '給料や年金のほかの所得が20万円を超えるので、納める所得税があれば確定申告が必要です。確定申告をすれば、住民税の申告はいりません。',
+  kyuyo2: '年末調整を受けていない給料があると、確定申告が必要なことや、税金が戻ることが多いです。確定申告をしない人は、市区町村に住民税の申告をします。',
+  small: 'ほかの所得が20万円以下なら、所得税の申告はいりません。でも、住民税にはこの決まりがないので、申告が必要です。',
+  add: '控除を足すと、住民税が安くなることがあります。',
+  kyuyo: '勤め先が、給料の額を市区町村に報告しています。',
+  nenkin: '年金の額は、年金を払う所から市区町村に報告されています。',
+};
+const LINK = { zei: '<a href="{{base}}shinkoku/">確定申告は必要？</a>', check: '<a href="{{base}}shinkoku/">確定申告は必要？</a>', either: '<a href="{{base}}kanpu/">確定申告の還付金の計算</a>で、所得税が戻るかを確かめられます。確定申告をすれば、住民税の申告はいりません' };
+function run() {
+  const kind = $('#kind').value, filed = $('#filed').checked, slip = kind === 'kyuyo' || kind === 'nenkin';
+  $('#rother').hidden = !(slip || kind === 'kyuyo2'); $('#radd').hidden = !slip; $('#rgensen').hidden = !slip || !$('#add').checked; $('#rtax').hidden = kind !== 'jigyo';
+  try {
+    const r = juminshinkoku({ kind, filed, other: $('#other').value, add: $('#add').checked, gensen: $('#gensen').checked, tax: $('#tax').checked });
+    const due = r.to === 'city' || r.to === 'either' ? '<p>期限は<strong>2027年3月15日（月）</strong>、出す先は2027年1月1日に住んでいた市区町村です。</p>' : r.to === 'none' ? '' : '<p>期限は<strong>2027年3月15日（月）</strong>です。</p>';
+    out.innerHTML = `<span class="big" style="font-size:1.3rem">${HEAD[r.to]}</span><p>${WHY[r.why]}</p>${due}${LINK[r.to] ? `<p>${LINK[r.to]}</p>` : ''}`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+$('#tool').addEventListener('change', run);
+run();
+</script>
