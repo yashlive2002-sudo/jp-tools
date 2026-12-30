@@ -382,6 +382,13 @@ const mainGenerators = {
     return `<tr><th>${man}万円</th><td>${standard / 10000}万円</td><td>${d.toLocaleString('ja-JP')}円</td><td>${(d * 30).toLocaleString('ja-JP')}円</td></tr>`;
   }).join('\n')}\n</tbody></table></div>`,
   'romaji-table': romajiTable,
+  'shotokuzei-nenshu': () => {
+    const rows = [200, 300, 400, 500, 600, 700, 800, 900, 1000, 1200, 1500].map((m) => {
+      const tax = (o) => calcNenshu({ income: m * 10000, pref: '東京都', age: 'under40', ...o }).tax.toLocaleString('ja-JP');
+      return `<tr><th>${m.toLocaleString('ja-JP')}万円</th><td>${tax({})}円</td><td>${tax({ spouse: true })}円</td><td>${tax({ spouse: true, teen: 1 })}円</td></tr>`;
+    }).join('\n');
+    return `<div class="table-wrap"><table><thead><tr><th>年収</th><th>独身</th><th>配偶者あり</th><th>配偶者と<br>高校生</th></tr></thead><tbody>\n${rows}\n</tbody></table></div>`;
+  },
   'iryohi-table': () => {
     const incomes = [200, 300, 500, 700, 1000];
     const rows = [15, 20, 30, 50, 100].map((man) => `<tr><th>${man}万円</th>${incomes.map((inc) => {
