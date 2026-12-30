@@ -121,6 +121,7 @@ const scenarios = {
   juminzei: async () => '175,500円',
   'juminzei#june': async () => '14,900円',
   'juminzei#elder': async (pg) => { await pg.fill('#man', '500'); await pg.click('summary'); await pg.fill('#elderHome', '1'); return '191,500円'; },
+  'juminzei#gensenhyo': async (pg) => { await pg.fill('#man', '500'); await pg.fill('#shakai', '750000'); return '240,500円'; },
   'juminzei#zero': async (pg) => { await pg.fill('#man', '100'); return '住民税はかかりません'; },
   'juminzei#shakai': async (pg) => { await pg.fill('#shakai', '700000'); return '（入力した額）'; },
   nenshu: async (pg) => { await pg.fill('#man', '500'); await pg.click('summary'); return '3,942,268円'; },
