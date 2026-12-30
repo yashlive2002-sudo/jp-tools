@@ -1,6 +1,6 @@
 // 住宅ローン控除（住宅借入金等特別控除）の目安。DOM に触らない純粋関数。金額は円。
 //
-// 出典（2026年12月に確認）: 国税庁 No.1211-1（新築等）、No.1211-3（中古住宅）。居住年は2022〜2030年。
+// 出典（2026年12月に確認）: 国税庁 No.1211-1（新築等）、No.1211-2（買取再販）、No.1211-3（中古住宅）、No.1211-4（増改築）。居住年は2022〜2030年。
 // 各年の控除額 ＝ 年末残高（取得対価が少なければその額。限度額まで）× 0.7%、100円未満切り捨て。
 // 住民税から引ける額の上限は、国税庁のページに載っていないため計算に入れない。
 import { schedule } from './loan.js';
@@ -13,6 +13,7 @@ export function limits({ house, kind, year, young = false, small = false, early 
   if (!Number.isInteger(year) || year < 2022 || year > 2030) throw new Error('住み始める年は2022〜2030年で選んでください');
   if (!(kind in KINDS)) throw new Error('住宅の種類を選んでください');
   const r = (limit, years) => ({ limit: limit * MAN, years });
+  if (house === 'zokai') return r(2000, 10); // 増改築は、家の性能や年によらない
   if (house === 'used') {
     if (year <= 2025) return r(kind === 'other' ? 2000 : 3000, 10);
     const up = young && !small;
@@ -24,8 +25,8 @@ export function limits({ house, kind, year, young = false, small = false, early 
   if (kind === 'nintei') return r(up ? 5000 : 4500, 13);
   if (kind === 'zeh') return r(up ? 4500 : 3500, 13);
   if (kind === 'shoene' && year <= 2025) return r(up ? 4000 : 3000, 13);
-  if (kind === 'shoene' && year <= 2027) return r(up ? 3000 : 2000, 13);
-  return early ? r(2000, 10) : r(0, 0);
+  if (kind === 'shoene' && (year <= 2027 || house === 'kaitori')) return r(up ? 3000 : 2000, 13);
+  return early || house === 'kaitori' ? r(2000, 10) : r(0, 0);
 }
 
 /** その年の控除額（所得税額で頭打ちにする前）。 */

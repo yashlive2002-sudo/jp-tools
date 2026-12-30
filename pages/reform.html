@@ -1,0 +1,174 @@
+<style>#out td.n,#out th.n{white-space:nowrap;text-align:right}</style>
+<section class="tool" id="tool">
+  <div class="tabs" role="tablist"><button type="button" role="tab" data-tab="kaishu">リフォームした</button><button type="button" role="tab" data-tab="shin">ローンなしで新築を買った</button></div>
+  <div data-panel="kaishu">
+    <p class="small">工事の種類ごとに、「増改築等工事証明書」にある<strong>標準的な費用の額</strong>（補助金を引いた後）を入れます。まだわからない人は、見積もりの額で目安が出ます。</p>
+    <div class="row"><label>省エネ（窓・断熱など） <input type="number" id="energy" inputmode="decimal" value="150" min="0" step="any" style="width:6em"> 万円</label></div>
+    <div class="row"><label><input type="checkbox" id="solar"> 省エネの工事に太陽光発電を含む</label></div>
+    <div class="row"><label>バリアフリー <input type="number" id="barrier" inputmode="decimal" placeholder="0" min="0" step="any" style="width:6em"> 万円</label></div>
+    <div class="row"><label>耐震 <input type="number" id="taishin" inputmode="decimal" placeholder="0" min="0" step="any" style="width:6em"> 万円</label></div>
+    <div class="row"><label>子育て対応 <input type="number" id="child" inputmode="decimal" placeholder="0" min="0" step="any" style="width:6em"> 万円</label></div>
+    <div class="row"><label>多世帯同居 <input type="number" id="family" inputmode="decimal" placeholder="0" min="0" step="any" style="width:6em"> 万円</label></div>
+    <div class="row"><label>耐久性向上 <input type="number" id="durable" inputmode="decimal" placeholder="0" min="0" step="any" style="width:6em"> 万円</label></div>
+    <div class="row"><label>一緒にした、ほかの増改築の費用 <input type="number" id="other" inputmode="decimal" value="100" min="0" step="any" style="width:6em"> 万円</label></div>
+    <details><summary>リフォームのローンを組んだ人：住宅ローン控除と比べる</summary>
+      <div class="row"><label>借りた額 <input type="number" id="loan" inputmode="decimal" placeholder="0" min="0" step="any" style="width:6em"> 万円</label></div>
+      <div class="row"><label>金利 <input type="number" id="rate" inputmode="decimal" value="2" min="0" max="10" step="any" style="width:5em"> %</label> <label><input type="number" id="years" inputmode="numeric" value="10" min="1" max="50" style="width:5em"> 年で返す</label></div>
+      <p class="small">2026年12月に借り、翌月から毎月同じ額を返すとして計算します。工事の費用は、上に入れた額の合計とみなします。</p>
+    </details>
+  </div>
+  <div data-panel="shin">
+    <div class="row"><label>床面積（登記事項証明書の数字） <input type="number" id="area" inputmode="decimal" value="100" min="50" max="2000" step="any" style="width:6em"> ㎡</label></div>
+    <p class="small">認定長期優良住宅・認定低炭素住宅・ZEH水準省エネ住宅の、新築か新築を買った人が対象です。</p>
+  </div>
+  <div class="row"><label>その年の所得税（わかる人だけ） <input type="number" id="tax" inputmode="decimal" placeholder="空欄でも可" min="0" step="any" style="width:7.5em"> 万円</label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>自分が持っていて住んでいる家を、省エネ・バリアフリー・耐震などのためにリフォームすると、<strong>工事の標準的な費用の10%</strong>が、その年の所得税から引かれます。<strong>ローンを組んでいなくても使えます</strong>。会社員も、年末調整ではなく<strong>確定申告</strong>をします。</p>
+<p>2026年に工事をして住んでいる人は、税金が戻るだけなら<strong>2027年1月1日から</strong>申告できます（2031年12月31日まで）。</p>
+
+<h2>工事の種類と、引ける額の上限</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>工事</th><th>対象の額の上限</th><th>控除の上限（10%）</th></tr></thead>
+  <tbody>
+    <tr><th>省エネ</th><td>250万円</td><td>25万円</td></tr>
+    <tr><th>省エネ（太陽光発電を含む）</th><td>350万円</td><td>35万円</td></tr>
+    <tr><th>バリアフリー</th><td>200万円</td><td>20万円</td></tr>
+    <tr><th>耐震</th><td>250万円</td><td>25万円</td></tr>
+    <tr><th>子育て対応</th><td>250万円</td><td>25万円</td></tr>
+    <tr><th>多世帯同居</th><td>250万円</td><td>25万円</td></tr>
+  </tbody>
+</table></div>
+<p>これに加えて、<strong>上限を超えた分</strong>と、<strong>一緒にしたほかの増改築の費用</strong>の<strong>5%</strong>も引けます。ただし、5%の対象になるのは、10%の対象の工事の「標準的な費用の額」と同じ額までで、10%の分と合わせて1,000万円までです。</p>
+<p>例：窓の断熱に150万円、一緒に内装の工事に100万円かけたとき。150万円×10%＝15万円と、100万円×5%＝5万円で、<strong>合計20万円</strong>です。</p>
+<h3>耐久性向上の工事</h3>
+<p>外壁や床下の劣化を防ぐ工事などは、<strong>耐震か省エネの工事と一緒にしたとき</strong>だけ対象です。上限は、合わせた額に対して、どちらかと一緒なら250万円、両方と一緒なら500万円です（太陽光発電を含むと、それぞれ100万円増えます）。</p>
+
+<h2>対象になる工事</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th>種類</th><th>工事の例と、対象の人</th></tr></thead>
+  <tbody>
+    <tr><th>省エネ</th><td>居室の<strong>窓の断熱改修</strong>が必ず入ること。一緒にした床・天井・壁の断熱も対象</td></tr>
+    <tr><th>バリアフリー</th><td>手すり、段差をなくす、廊下や出入口を広げる、浴室・トイレの改良、引き戸に替えるなど。<strong>50歳以上</strong>の人、要介護・要支援の人、障害者、65歳以上などの親族と同居する人</td></tr>
+    <tr><th>耐震</th><td><strong>1981年（昭和56年）5月31日以前</strong>に建った家を、今の耐震基準に合うようにする工事</td></tr>
+    <tr><th>子育て対応</th><td>転落防止の手すり、対面キッチンへの取り替え、窓や床の防音、収納を増やす、子ども部屋を増やすなど。<strong>19歳未満の扶養親族</strong>がいる人か、夫婦のどちらかが<strong>40歳未満</strong>の人</td></tr>
+    <tr><th>多世帯同居</th><td>キッチン・浴室・トイレ・玄関のどれかを増やす工事。工事のあと、2種類以上が2つ以上あること</td></tr>
+  </tbody>
+</table></div>
+<p>壁紙の張り替えだけなど、上のどれにも当たらない工事だけでは、控除は受けられません。上の工事と一緒にしたときは、5%の対象になります。</p>
+
+<h2>使うための主な条件</h2>
+<ul>
+  <li>自分が持っていて、自分が住む家の工事である。工事の日から<strong>6か月以内</strong>に住んでいる</li>
+  <li>標準的な費用の額が、補助金を引いて、種類ごとに<strong>50万円を超える</strong>（耐震だけは、この条件がない）</li>
+  <li>工事をした後の床面積が50㎡以上で、その年の合計所得が2,000万円以下。2026年からは、40㎡以上50㎡未満でも、合計所得が1,000万円以下なら使える</li>
+  <li>同じ家で、同じ種類の控除を、前の3年以内（子育て対応は前の2年以内）に使っていない（耐震を除く。例外あり）</li>
+  <li>2028年12月31日までに住む（耐震は、同じ日までに工事をする）</li>
+</ul>
+
+<h2>「標準的な費用の額」とは</h2>
+<p>実際に払った額ではなく、工事の種類ごとに国が決めた単価に、面積や数をかけた額です。建築士などが出す<strong>「増改築等工事証明書」</strong>に書いてあります。払った額より少ないことも多いので、見積もりの額で計算した結果は多めに出ます。証明書は、工事の会社に早めに頼んでください。</p>
+
+<h2>住宅ローン控除とどちらを使う？</h2>
+<ul>
+  <li>10年以上のローンでリフォームしたときは、<a href="{{base}}jutaku/">住宅ローン控除</a>も使えることがあります。<strong>年末の残高の0.7%</strong>（1年に14万円まで）を<strong>10年間</strong>引けます。工事の費用が100万円を超えることが条件です</li>
+  <li>このページの控除は<strong>1年だけ</strong>です。バリアフリー・省エネなどは、住宅ローン控除と<strong>どちらか一方</strong>を選び、あとから変えられません</li>
+  <li>耐震の10%の分だけは、住宅ローン控除と両方使えます</li>
+</ul>
+
+<h2>ローンなしで、性能の高い新築を買った人</h2>
+<p>認定長期優良住宅・認定低炭素住宅・ZEH水準省エネ住宅を新築したか、新築で買った人は、<strong>床面積1㎡あたり45,300円の10%</strong>（最高65万円）を引けます。所得税で引ききれない分は、次の年の所得税から引けます。住宅ローン控除とは、どちらか一方だけです。床面積は50㎡以上、合計所得は2,000万円以下が条件です。</p>
+
+<h2>申告に付ける書類</h2>
+<ul>
+  <li>控除額の計算明細書（国税庁の用紙。作成コーナーでも作れます）</li>
+  <li><strong>増改築等工事証明書</strong>（耐震は、市区町村の住宅耐震改修証明書でもよい）</li>
+  <li>家の<strong>登記事項証明書</strong>（不動産番号を書けば、付けなくてもよい）</li>
+  <li>要介護・要支援でバリアフリーの控除を受ける人は、介護保険の被保険者証の写し</li>
+</ul>
+
+<h2>固定資産税も1年分安くなる（工事から3か月以内に申告）</h2>
+<p>所得税とは別に、家の固定資産税も安くなることがあります。<strong>工事が終わってから3か月以内</strong>に、市区町村（東京23区は都税事務所）へ申告します。確定申告をしても、自動では安くなりません。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>工事</th><th>安くなる額</th><th>工事費の条件</th></tr></thead>
+  <tbody>
+    <tr><th>耐震</th><td>2分の1（120㎡分まで）</td><td>50万円超</td></tr>
+    <tr><th>省エネ</th><td>3分の1（120㎡分まで）</td><td>60万円超</td></tr>
+    <tr><th>バリアフリー</th><td>3分の1（100㎡分まで）</td><td>50万円超</td></tr>
+  </tbody>
+</table></div>
+<ul>
+  <li>安くなるのは、工事が終わった年の<strong>次の年度の1年分</strong>で、家の分だけです（土地の分と都市計画税は変わりません）</li>
+  <li>対象の家：耐震は1982年（昭和57年）1月1日より前からある家、省エネは2014年（平成26年）4月1日より前からある家、バリアフリーは建ってから10年以上の家</li>
+  <li>バリアフリーは、65歳以上の人、要介護・要支援の人、障害のある人のどれかが住んでいることが条件です。所得税の「50歳以上」とは違います</li>
+  <li>2026年4月1日以後の省エネ・バリアフリーの工事は、工事のあとの床面積が40〜240㎡の家が対象です。人に貸している家は対象外です</li>
+  <li>省エネとバリアフリーは一緒に使えます。耐震は、ほかの2つと同じ年度には使えません</li>
+</ul>
+<p>今の固定資産税の額は、<a href="{{base}}kotei/">固定資産税の計算</a>で確かめられます。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>補助金をもらいました。両方使えますか？</dt>
+  <dd>使えます。ただし、補助金の分は費用から引いて計算します。引いた後の額が50万円以下になると、控除は受けられません。</dd>
+  <dt>賃貸の部屋や、親が持っている家でも使えますか？</dt>
+  <dd>使えません。自分が持っていて、自分が住む家の工事が対象です。耐震の10%の分だけは、自分が住む家であればよく、「自分が持っている家」という条件はありません。</dd>
+  <dt>年をまたいだ工事は、いつの年分ですか？</dt>
+  <dd>工事が終わって、<strong>その家に住んだ年</strong>の分です。耐震は、工事をした年の分です。</dd>
+  <dt>所得税が少ないときは？</dt>
+  <dd>リフォームの控除は、その年の所得税から引けるところまでです。残りを次の年に回すことはできません。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1219.htm" rel="noopener">No.1219 省エネ改修</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1220.htm" rel="noopener">No.1220 バリアフリー改修</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1222.htm" rel="noopener">No.1222 耐震改修</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1224.htm" rel="noopener">No.1224 多世帯同居改修</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1227.htm" rel="noopener">No.1227 耐久性向上改修</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1228.htm" rel="noopener">No.1228 子育て対応改修</a></li>
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1221.htm" rel="noopener">No.1221 認定住宅等の新築等</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1211-4.htm" rel="noopener">No.1211-4 増改築等の住宅ローン控除</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/shinkoku/tebiki/2026/pdf/032.pdf" rel="noopener">令和8年分 住宅耐震改修特別控除・住宅特定改修特別税額控除を受けられる方へ（PDF）</a></li>
+  <li>西宮市 <a href="https://www.nishi.or.jp/kurashi/shizei/tochi/tetsuzuki/koteigengaku.html" rel="noopener">耐震改修に伴う固定資産税の減額</a>、<a href="https://www.nishi.or.jp/kurashi/shizei/tochi/tetsuzuki/shoene.html" rel="noopener">省エネ改修</a>、<a href="https://www.nishi.or.jp/kurashi/shizei/tochi/tetsuzuki/jutakubarrierfree.html" rel="noopener">バリアフリー改修</a>（全国の決まりをもとにした案内。申告の書類は市区町村で違います）</li>
+</ul>
+<p class="small">2026年12月確認。控除額は目安です。細かい条件は、国税庁のページか税務署で確認してください。</p>
+
+<script type="module">
+import { reform, shinchiku } from '{{base}}assets/js/lib/reform.js';
+import { jutaku } from '{{base}}assets/js/lib/jutaku.js';
+import { $, num, yen, showError, tabs } from '{{base}}assets/js/ui.js';
+const out = $('#out'), WORKS = ['taishin', 'barrier', 'energy', 'family', 'child'];
+let mode = 'kaishu';
+const man = (s) => ($(s).value.trim() === '' ? 0 : Math.round(num($(s).value) * 10000));
+const row = (k, x) => `<tr><th>${k}</th><td class="n">${x}</td></tr>`;
+const WHY = { min: '50万円を超えないので対象外です', alone: '耐震か省エネ（どちらも50万円超）と一緒のときだけ対象です' };
+const taxOf = () => ($('#tax').value.trim() === '' ? null : man('#tax'));
+function kaishu(tax) {
+  const works = Object.fromEntries(WORKS.map((k) => [k, man(`#${k}`)])), other = man('#other'), durable = man('#durable');
+  const r = reform({ works, durable, solar: $('#solar').checked, other, tax });
+  const outs = r.out.map((x) => `<p>${x.name}：${WHY[x.why]}。</p>`).join('');
+  if (!r.items.length) return outs ? `<span class="big">控除の対象外です</span>${outs}` : '工事の額を入れてください';
+  const best = r.used ?? r.total;
+  let html = `<span class="big">所得税が${yen(best)}安くなります</span>${r.used !== null && r.used < r.total ? `<div>控除額は${yen(r.total)}ですが、引けるのは所得税の額までです</div>` : ''}
+    <div class="table-wrap" style="margin-top:8px"><table><tbody>${r.items.map((x) => row(`${x.name}<br><span class="small">${yen(x.a)} × 10%</span>`, yen(x.credit))).join('')}${r.b ? row(`超えた分・ほかの工事<br><span class="small">${yen(r.b)} × 5%</span>`, yen(r.creditB)) : ''}${row('控除額の合計', yen(r.total))}</tbody></table></div>${outs}`;
+  const loan = man('#loan');
+  if (loan) {
+    const price = WORKS.reduce((t, k) => t + works[k], other + durable), years = num($('#years').value);
+    if (!(years >= 10)) html += '<p>返済が10年未満のローンは、住宅ローン控除を使えません。</p>';
+    else if (price <= 1000000) html += '<p>工事の費用が100万円を超えないので、住宅ローン控除は使えません。</p>';
+    else {
+      const j = jutaku({ principal: loan, rate: num($('#rate').value), years, month: 12, price, tax: tax ?? undefined, house: 'zokai', kind: 'other', year: 2026 });
+      html += `<p><strong>住宅ローン控除を選ぶと</strong>：10年間の合計で約${yen(j.used)}（1年目 ${yen(j.rows[0].used)}）。${j.used > best ? '10年分を足すと、住宅ローン控除のほうが多くなります。' : 'このページの控除のほうが多くなります。'}${tax === null ? '所得税が十分にある場合です。' : '所得税が毎年同じ場合です。'}</p>`;
+    }
+  }
+  return html;
+}
+function run() {
+  try {
+    const tax = taxOf();
+    if (mode === 'kaishu') { out.innerHTML = kaishu(tax); return; }
+    const r = shinchiku({ area: num($('#area').value), tax });
+    out.innerHTML = `<span class="big">控除額 ${yen(r.total)}</span>
+      <div class="table-wrap" style="margin-top:8px"><table><tbody>${row('45,300円 × 床面積', yen(r.cost))}${r.a < r.cost ? row('上限', yen(r.a)) : ''}${row('控除額（10%）', yen(r.total))}${tax === null ? '' : row('その年に引ける額', yen(r.used)) + row('次の年に引く額', yen(r.next))}</tbody></table></div>`;
+  } catch (e) { showError(out, e.message); }
+}
+tabs($('#tool'));
+$('#tool').querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.tab; run(); }));
+$('#tool').addEventListener('input', run);
+$('#tool').addEventListener('change', run);
+run();
+</script>
