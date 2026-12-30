@@ -106,7 +106,7 @@ const WHY = {
   kyuyo: '勤め先が、給料の額を市区町村に報告しています。',
   nenkin: '年金の額は、年金を払う所から市区町村に報告されています。',
 };
-const LINK = { zei: '<a href="{{base}}shinkoku/">確定申告は必要？</a>', check: '<a href="{{base}}shinkoku/">確定申告は必要？</a>', either: '<a href="{{base}}kanpu/">確定申告の還付金の計算</a>で、所得税が戻るかを確かめられます。確定申告をすれば、住民税の申告はいりません' };
+const LINK = { zei: '<a href="{{base}}shinkoku/">確定申告は必要？</a>', check: '<a href="{{base}}kakemochi/">源泉徴収票が2枚ある人の確定申告の計算</a>', either: '<a href="{{base}}kanpu/">確定申告の還付金の計算</a>で、所得税が戻るかを確かめられます。確定申告をすれば、住民税の申告はいりません' };
 function run() {
   const kind = $('#kind').value, filed = $('#filed').checked, slip = kind === 'kyuyo' || kind === 'nenkin';
   $('#rother').hidden = !(slip || kind === 'kyuyo2'); $('#radd').hidden = !slip; $('#rgensen').hidden = !slip || !$('#add').checked; $('#rtax').hidden = kind !== 'jigyo';
