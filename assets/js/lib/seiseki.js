@@ -9,6 +9,12 @@ export function hyotei(counts) {
   if (!n) throw new Error('科目数を1つ以上入れてください');
   return { n, sum, mean: sum / n, shown: round10(sum, n) / 10 };
 }
+/** 高校の調査書の「学習成績概評」。shown は全体の学習成績の状況（小数第1位まで）。
+ * 文部科学省「大学入学者選抜実施要項」の区分：A 5.0〜4.3、B 4.2〜3.5、C 3.4〜2.7、D 2.6〜1.9、E 1.8以下。 */
+export function gaihyo(shown) {
+  const t = Math.round(shown * 10);
+  return t >= 43 ? 'A' : t >= 35 ? 'B' : t >= 27 ? 'C' : t >= 19 ? 'D' : 'E';
+}
 /** 残り rest 科目で、四捨五入した平均が target（小数1けた）以上になるのに必要な、評定の合計の最小値。 */
 export function needed({ n, sum }, rest, target) {
   int(rest, '残りの科目数', 200); if (!rest) throw new Error('残りの科目数を1以上で入れてください');
