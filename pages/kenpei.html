@@ -69,7 +69,7 @@ function run() {
     const r = check({ site, foot: num($('#foot').value), floor: num($('#floor').value), ken, yo });
     const left = (x) => (x < 0 ? `<strong>${f(-x)}㎡ 超えています</strong>` : `あと ${f(x)}㎡`);
     out.innerHTML = `<span class="big">建ぺい率 ${f(r.ken)}%・容積率 ${f(r.yo)}%</span>
-      <table style="margin-top:8px"><thead><tr><th></th><th>今</th><th>上限</th><th>残り</th></tr></thead><tbody><tr><th>建ぺい率</th><td>${f(r.ken)}%</td><td>${f(ken)}%</td><td>${left(r.footLeft)}</td></tr><tr><th>容積率</th><td>${f(r.yo)}%</td><td>${f(yo)}%</td><td>${left(r.floorLeft)}</td></tr></tbody></table>`;
+      <table style="margin-top:8px"><thead><tr><td></td><th>今</th><th>上限</th><th>残り</th></tr></thead><tbody><tr><th>建ぺい率</th><td>${f(r.ken)}%</td><td>${f(ken)}%</td><td>${left(r.footLeft)}</td></tr><tr><th>容積率</th><td>${f(r.yo)}%</td><td>${f(yo)}%</td><td>${left(r.floorLeft)}</td></tr></tbody></table>`;
   } catch (e) { showError(out, e.message); }
 }
 tabs($('#tool'));

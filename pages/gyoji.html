@@ -66,7 +66,7 @@ function run() {
     const s = r.shichigosan.map((x) => `<tr><th>${x.age}歳</th><td>${x.man}年</td><td>${x.kazoe}年</td></tr>`).join('');
     const coming = r.shichigosan.find((x) => x.man >= year(today));
     const head = next ? `次は${next.name} <span class="big">${ymd(next.date)}</span><br>${next.date === today ? '今日です' : `あと${daysBetween(today, next.date).toLocaleString()}日`}` : coming ? `次の七五三は${coming.age}歳 <span class="big">${coming.man}年</span><br>数え年で行うなら${coming.kazoe}年` : `小学校の入学 <span class="big">${r.school}年4月</span>`;
-    out.innerHTML = `${head}<h3>1歳まで</h3><div class="table-wrap"><table><tbody>${r.days.map((x) => `<tr${x.date < today ? ' style="opacity:.6"' : ''}><th>${x.name}${x.note ? `<br><span class="small">${x.note}</span>` : ''}</th><td>${ymd(x.date)}${six(x.date)}</td></tr>`).join('')}</tbody></table></div>${near ? '<p class="small">初節句まで日が短いので、次の年に祝うこともあります。</p>' : ''}<h3>七五三（11月15日ごろ）</h3><div class="table-wrap"><table><thead><tr><th>年齢</th><th>満年齢で</th><th>数え年で</th></tr></thead><tbody>${s}</tbody></table></div><p>小学校の入学：${r.school}年4月</p>`;
+    out.innerHTML = `${head}<h3 aria-level="2">1歳まで</h3><div class="table-wrap"><table><tbody>${r.days.map((x) => `<tr${x.date < today ? ' style="opacity:.6"' : ''}><th>${x.name}${x.note ? `<br><span class="small">${x.note}</span>` : ''}</th><td>${ymd(x.date)}${six(x.date)}</td></tr>`).join('')}</tbody></table></div>${near ? '<p class="small">初節句まで日が短いので、次の年に祝うこともあります。</p>' : ''}<h3 aria-level="2">七五三（11月15日ごろ）</h3><div class="table-wrap"><table><thead><tr><th>年齢</th><th>満年齢で</th><th>数え年で</th></tr></thead><tbody>${s}</tbody></table></div><p>小学校の入学：${r.school}年4月</p>`;
   } catch (e) { showError(out, e.message); }
 }
 root.addEventListener('input', run);

@@ -87,7 +87,7 @@ function run() {
     }
     const a = hotWater({ liters: v('#tub', '湯船のお湯'), ...common }), b = hotWater({ liters: v('#min', 'シャワーの時間') * flow, ...common });
     const row = (name, fn) => `<tr><th>${name}</th><td>${fn(a)}</td><td>${fn(b)}</td></tr>`;
-    out.innerHTML = `湯船1回 <span class="big">${y(a.total)}</span><br>シャワー1回 <span class="big">${y(b.total)}</span><div class="table-wrap" style="margin-top:8px"><table><thead><tr><th></th><th>湯船</th><th>シャワー</th></tr></thead><tbody>${row('水の量', (r) => `${f(r.liters)}L`)}${row('水道', (r) => `${f(r.waterYen)}円`)}${gas === 'none' ? '' : row('ガス', (r) => `${f(r.gasYen)}円`)}${row('30回分', (r) => y(r.total * 30))}</tbody></table></div>${b.liters > 0 && flow > 0 ? `<p class="small">シャワー${f(a.liters / flow)}分で、湯船1回と同じ額になります。</p>` : ''}`;
+    out.innerHTML = `湯船1回 <span class="big">${y(a.total)}</span><br>シャワー1回 <span class="big">${y(b.total)}</span><div class="table-wrap" style="margin-top:8px"><table><thead><tr><td></td><th>湯船</th><th>シャワー</th></tr></thead><tbody>${row('水の量', (r) => `${f(r.liters)}L`)}${row('水道', (r) => `${f(r.waterYen)}円`)}${gas === 'none' ? '' : row('ガス', (r) => `${f(r.gasYen)}円`)}${row('30回分', (r) => y(r.total * 30))}</tbody></table></div>${b.liters > 0 && flow > 0 ? `<p class="small">シャワー${f(a.liters / flow)}分で、湯船1回と同じ額になります。</p>` : ''}`;
   } catch (e) { showError(out, e.message); }
 }
 root.addEventListener('input', run);

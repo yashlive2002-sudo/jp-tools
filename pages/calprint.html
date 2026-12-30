@@ -71,8 +71,8 @@ function run() {
     const none = [...new Set(list.map((x) => x[0]))].filter((y) => !hasHolidays(y));
     const [a, b] = [list[0], list.at(-1)];
     const memo = (ys) => { const x = [...new Set(ys)].filter((y) => none.includes(y)); return x.length ? `<p class="small">※ ${x.join('年・')}年の祝日は入っていません。</p>` : ''; };
-    const body = year ? `<div class="pg"><h3>${a[1] === 1 ? `${a[0]}年` : `${a[0]}年${a[1]}月〜${b[0]}年${b[1]}月`}</h3><div class="y12">${list.map(([y, m]) => `<div><h4>${m}月</h4>${grid(y, m, mon, false)}</div>`).join('')}</div>${memo(list.map((x) => x[0]))}</div>`
-      : list.map(([y, m]) => `<div class="pg m1"><h3>${y}年${m}月</h3>${grid(y, m, mon, true)}${memo([y])}</div>`).join('');
+    const body = year ? `<div class="pg"><h3 aria-level="2">${a[1] === 1 ? `${a[0]}年` : `${a[0]}年${a[1]}月〜${b[0]}年${b[1]}月`}</h3><div class="y12">${list.map(([y, m]) => `<div><h4 aria-level="3">${m}月</h4>${grid(y, m, mon, false)}</div>`).join('')}</div>${memo(list.map((x) => x[0]))}</div>`
+      : list.map(([y, m]) => `<div class="pg m1"><h3 aria-level="2">${y}年${m}月</h3>${grid(y, m, mon, true)}${memo([y])}</div>`).join('');
     out.innerHTML = `<div id="pages">${body}</div>`;
   } catch (e) { showError(out, e.message); }
 }

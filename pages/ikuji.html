@@ -156,7 +156,7 @@ function run() {
       (r.limitedByYear ? '<p class="small">1人あたり最大1年の上限のため、1歳2か月より前に終わります。</p>' : '') +
       (r.supportOutside ? '<p class="small">13%の上乗せは出生直後の育休が対象のため、この計算には含めていません。</p>' : '') +
       (plus ? '<p class="small">配偶者の条件を満たす場合の金額です。</p>' : '') +
-      `<h3>期間ごとの給付金</h3><div class="table-wrap"><table><thead><tr><th>期間</th><th>日数</th><th>給付金</th></tr></thead><tbody>` +
+      `<h3 aria-level="2">期間ごとの給付金</h3><div class="table-wrap"><table><thead><tr><th>期間</th><th>日数</th><th>給付金</th></tr></thead><tbody>` +
       r.periods.map((p) => `<tr><td>${slash(p.from)}<br>〜${slash(p.to)}</td><td>${p.days}日</td><td>${yen(p.pay)}</td></tr>`).join('') +
       '</tbody></table></div><p class="small">上乗せ分は上の表に含みません（総額には含みます）。</p>' +
       (['y15', 'y2'].includes($('#length').value) ? '<p class="small">延長は、保育所に入れないなどの事情があるときだけ認められます（下の「延長できるのはどんなとき？」）。</p>' : '');

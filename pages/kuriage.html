@@ -16,7 +16,7 @@
 
 <h2>期間短縮型と返済額軽減型の違い</h2>
 <div class="table-wrap"><table>
-  <thead><tr><th></th><th>期間短縮型</th><th>返済額軽減型</th></tr></thead>
+  <thead><tr><td></td><th>期間短縮型</th><th>返済額軽減型</th></tr></thead>
   <tbody>
     <tr><th>毎月の返済額</th><td>変わらない</td><td>減る</td></tr>
     <tr><th>返し終わる時期</th><td>早くなる</td><td>変わらない</td></tr>
@@ -105,7 +105,7 @@ function run() {
     out.innerHTML = `<strong>期間短縮型</strong><br><span class="big">利息が${yen(r.kikan.saved)}減る</span><br>` +
       (r.kikan.shorter ? `返し終わるのが<strong>${span(r.kikan.shorter)}早く</strong>なります。毎月の${first ? '元金' : '返済額'}は変わりません。` : 'この額では、期間は1か月も短くなりません。') + feeText(r.kikan.saved) +
       `<br><br><strong>返済額軽減型</strong><br><span class="big">利息が${yen(r.gaku.saved)}減る</span><br>毎月の返済額${first}が<strong>${yen(r.gaku.less)}減って</strong>、${yen(r.gaku.first)}になります。` + feeText(r.gaku.saved) +
-      '<div class="table-wrap"><table><thead><tr><th></th><th>残り期間</th><th>残りの利息</th></tr></thead><tbody>' +
+      '<div class="table-wrap"><table><thead><tr><td></td><th>残り期間</th><th>残りの利息</th></tr></thead><tbody>' +
       row('何もしない', span(months), yen(r.base.interest)) +
       row('期間短縮型', span(r.kikan.months), yen(r.kikan.interest)) +
       row('返済額軽減型', span(months), yen(r.gaku.interest)) +

@@ -60,11 +60,11 @@ function run() {
     const group = $('#g').value;
     if (mode === 'plan') {
       const r = fromKcal({ kcal: v('#kcal'), p: v('#pp'), f: v('#pf'), group });
-      out.innerHTML = `<span class="big">${r.map((x) => `${x.k.toUpperCase()} ${Math.round(x.g)}g`).join('・')}</span><table style="margin-top:8px"><thead><tr><th></th><th>量</th><th>目標</th><th></th></tr></thead><tbody>${r.map((x) => `<tr><th>${NAMES[x.k]}</th><td>${f(x.g)}g<br><span class="small">${f(x.pct)}%</span></td><td>${Math.ceil(x.range[0])}〜${Math.floor(x.range[1])}g<br><span class="small">${x.target.join('〜')}%</span></td><td>${mark[x.judge]}</td></tr>`).join('')}</tbody></table>`;
+      out.innerHTML = `<span class="big">${r.map((x) => `${x.k.toUpperCase()} ${Math.round(x.g)}g`).join('・')}</span><table style="margin-top:8px"><thead><tr><td></td><th>量</th><th>目標</th><td></td></tr></thead><tbody>${r.map((x) => `<tr><th>${NAMES[x.k]}</th><td>${f(x.g)}g<br><span class="small">${f(x.pct)}%</span></td><td>${Math.ceil(x.range[0])}〜${Math.floor(x.range[1])}g<br><span class="small">${x.target.join('〜')}%</span></td><td>${mark[x.judge]}</td></tr>`).join('')}</tbody></table>`;
       return;
     }
     const r = fromGrams({ p: v('#gp'), f: v('#gf'), c: v('#gc'), group });
-    out.innerHTML = `<span class="big">合計 ${Math.round(r.kcal).toLocaleString('ja-JP')}kcal</span><table style="margin-top:8px"><thead><tr><th></th><th>量</th><th>割合</th><th>目標</th><th></th></tr></thead><tbody>${r.rows.map((x) => `<tr><th>${NAMES[x.k]}</th><td>${f(x.g)}g</td><td>${x.pct}%</td><td>${x.target.join('〜')}%</td><td>${mark[x.judge]}</td></tr>`).join('')}</tbody></table>`;
+    out.innerHTML = `<span class="big">合計 ${Math.round(r.kcal).toLocaleString('ja-JP')}kcal</span><table style="margin-top:8px"><thead><tr><td></td><th>量</th><th>割合</th><th>目標</th><td></td></tr></thead><tbody>${r.rows.map((x) => `<tr><th>${NAMES[x.k]}</th><td>${f(x.g)}g</td><td>${x.pct}%</td><td>${x.target.join('〜')}%</td><td>${mark[x.judge]}</td></tr>`).join('')}</tbody></table>`;
   } catch (e) { showError(out, e.message); }
 }
 document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.tab; run(); }));

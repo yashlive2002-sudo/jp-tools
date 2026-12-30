@@ -62,7 +62,7 @@ function draw() {
   const back = $('#view').value === 'teacher', g = back ? grid.map((r) => [...r].reverse()).reverse() : grid, n = grid.length;
   const cell = (x) => (x === undefined ? '<td class="no"></td>' : x === null ? '<td class="vac">空き</td>' : `<td>${esc(x)}</td>`);
   const desk = '<div class="kyotaku">教卓</div>', table = `<table>${g.map((r) => `<tr>${r.map(cell).join('')}</tr>`).join('')}</table>`;
-  out.innerHTML = `<div id="seat" style="--sh:${Math.min(24, Math.floor(140 / n - 2.5))}mm;--sf:${n > 8 || grid[0].length > 8 ? 11 : 15}pt"><h3>席順</h3>${back ? table + desk : desk + table}</div>`;
+  out.innerHTML = `<div id="seat" style="--sh:${Math.min(24, Math.floor(140 / n - 2.5))}mm;--sf:${n > 8 || grid[0].length > 8 ? 11 : 15}pt"><h3 aria-level="2">席順</h3>${back ? table + desk : desk + table}</div>`;
 }
 function make() {
   try {

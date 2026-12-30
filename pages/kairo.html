@@ -3,7 +3,7 @@
   <div id="fig"></div>
   <p class="small">問題に書いてある値だけを入れます。「200mA」「4.7k」のように、単位を付けても読めます。</p>
   <table class="grid">
-    <thead><tr><th></th><th>電圧 V</th><th>電流 A</th><th>抵抗 Ω</th></tr></thead>
+    <thead><tr><td></td><th>電圧 V</th><th>電流 A</th><th>抵抗 Ω</th></tr></thead>
     <tbody>
       <tr><th>抵抗1</th><td><input type="text" id="V1" maxlength="12" aria-label="抵抗1の電圧"></td><td><input type="text" id="I1" maxlength="12" aria-label="抵抗1の電流"></td><td><input type="text" inputmode="decimal" id="R1" value="10" maxlength="12" aria-label="抵抗1の抵抗"></td></tr>
       <tr><th>抵抗2</th><td><input type="text" id="V2" maxlength="12" aria-label="抵抗2の電圧"></td><td><input type="text" id="I2" maxlength="12" aria-label="抵抗2の電流"></td><td><input type="text" inputmode="decimal" id="R2" value="20" maxlength="12" aria-label="抵抗2の抵抗"></td></tr>
@@ -19,7 +19,7 @@
 
 <h2>直列回路と並列回路のきまり</h2>
 <div class="table-wrap text"><table>
-  <thead><tr><th></th><th>直列回路</th><th>並列回路</th></tr></thead>
+  <thead><tr><td></td><th>直列回路</th><th>並列回路</th></tr></thead>
   <tbody>
     <tr><th>電流</th><td>どこも同じ（I ＝ I1 ＝ I2）</td><td>分かれた電流の和（I ＝ I1 ＋ I2）</td></tr>
     <tr><th>電圧</th><td>各抵抗の和（V ＝ V1 ＋ V2）</td><td>どこも同じ（V ＝ V1 ＝ V2）</td></tr>
@@ -96,7 +96,7 @@ function run() {
     const tr = (n, name) => `<tr><th>${name}</th><td>${cell(`V${n}`)}</td><td>${cell(`I${n}`)}</td><td>${cell(`R${n}`)}</td></tr>`;
     const all = (n) => ['V', 'I', 'R'].map((q) => (r.values[q + n] === undefined ? '？' : `${fmt(r.values[q + n])}${UNIT[q]}`)).join('・');
     const head = r.unknown.length ? `${r.steps.length ? `${r.steps.length}つ出ました` : 'まだ決まりません'} <span class="big">あと${r.unknown.length}つ</span><p>残りを決めるには、わかっている値がもう1つ以上必要です。</p>` : `全体 <span class="big">${all('')}</span>`;
-    out.innerHTML = `${head}<div class="table-wrap"><table><thead><tr><th></th><th>電圧</th><th>電流</th><th>抵抗</th></tr></thead><tbody>${tr('1', '抵抗1')}${tr('2', '抵抗2')}${tr('', '全体')}</tbody></table></div>${r.steps.length ? `<p>計算の順番（太字が、計算で出した値です）</p><ol>${r.steps.map(([k, f, v]) => `<li>${label(k)}：${f.includes('と同じ') ? f.replace(/ [^ ]+$/, '') : f} ＝ ${show(k, v)}</li>`).join('')}</ol>` : ''}`;
+    out.innerHTML = `${head}<div class="table-wrap"><table><thead><tr><td></td><th>電圧</th><th>電流</th><th>抵抗</th></tr></thead><tbody>${tr('1', '抵抗1')}${tr('2', '抵抗2')}${tr('', '全体')}</tbody></table></div>${r.steps.length ? `<p>計算の順番（太字が、計算で出した値です）</p><ol>${r.steps.map(([k, f, v]) => `<li>${label(k)}：${f.includes('と同じ') ? f.replace(/ [^ ]+$/, '') : f} ＝ ${show(k, v)}</li>`).join('')}</ol>` : ''}`;
   } catch (e) { showError(out, e.message); }
 }
 root.addEventListener('input', run);

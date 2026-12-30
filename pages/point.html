@@ -71,7 +71,7 @@ function run() {
     const monthly = v('#monthly'), a = { rate: v('#ra'), fee: v('#fa') }, b = { rate: v('#rb'), fee: v('#fb') };
     const x = yearly({ monthly, ...a }), y = yearly({ monthly, ...b }), d = x.net - y.net, e = breakeven(a, b);
     out.innerHTML = `<span class="big">${d === 0 ? 'どちらも同じ' : `カード${d > 0 ? 'A' : 'B'}が 年${yen(Math.abs(d))} 得`}</span>
-      <table style="margin-top:8px"><thead><tr><th></th><th>A</th><th>B</th></tr></thead><tbody><tr><th>1年のポイント</th><td>${yen(x.points)}</td><td>${yen(y.points)}</td></tr><tr><th>年会費</th><td>${yen(x.fee)}</td><td>${yen(y.fee)}</td></tr><tr><th>差し引き</th><td>${sign(x.net)}</td><td>${sign(y.net)}</td></tr></tbody></table>
+      <table style="margin-top:8px"><thead><tr><td></td><th>A</th><th>B</th></tr></thead><tbody><tr><th>1年のポイント</th><td>${yen(x.points)}</td><td>${yen(y.points)}</td></tr><tr><th>年会費</th><td>${yen(x.fee)}</td><td>${yen(y.fee)}</td></tr><tr><th>差し引き</th><td>${sign(x.net)}</td><td>${sign(y.net)}</td></tr></tbody></table>
       ${e === null ? '' : `<p>1か月に <strong>約${yen(e)}</strong> より多く使うと、還元率の高いカード${b.rate > a.rate ? 'B' : 'A'}が得になります。</p>`}`;
   } catch (e) { showError(out, e.message); }
 }
