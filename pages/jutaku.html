@@ -1,8 +1,8 @@
 <section class="tool" id="tool">
-  <div class="row"><label>家の種類 <select id="house"><option value="new">新築（建売・新築マンションも）</option><option value="used">中古</option></select></label></div>
-  <div class="row"><label>省エネ性能など <select id="kind"><option value="nintei">認定住宅（長期優良・低炭素）</option><option value="zeh">ZEH水準省エネ住宅</option><option value="shoene" selected>省エネ基準適合住宅</option><option value="other">そのほか・わからない</option></select></label></div>
+  <div class="row"><label>家の種類 <select id="house"><option value="new">新築（建売・新築マンションも）</option><option value="used">中古</option><option value="kaitori">買取再販（会社が直して売った中古）</option><option value="zokai">増改築・リフォーム</option></select></label></div>
+  <div class="row" id="kind-row"><label>省エネ性能など <select id="kind"><option value="nintei">認定住宅（長期優良・低炭素）</option><option value="zeh">ZEH水準省エネ住宅</option><option value="shoene" selected>省エネ基準適合住宅</option><option value="other">そのほか・わからない</option></select></label></div>
   <div class="row"><label>住み始める年 <select id="year"></select></label> <label><select id="month" aria-label="住み始める月"></select> 月</label></div>
-  <div class="row"><label><input type="checkbox" id="young"> 子育て世帯・若い夫婦（下の説明を参照）</label></div>
+  <div class="row" id="young-row"><label><input type="checkbox" id="young"> 子育て世帯・若い夫婦（下の説明を参照）</label></div>
   <div class="row" id="small-row"><label><input type="checkbox" id="small"> 床面積が40㎡以上50㎡未満</label></div>
   <div class="row" id="early-row"><label><input type="checkbox" id="early"> <span id="early-text"></span></label></div>
   <div class="row"><label>借りる額 <input type="number" id="principal" inputmode="decimal" value="3500" min="100" step="any"> 万円</label></div>
@@ -25,6 +25,12 @@
 <h2>1年に引ける上限（2026年に住み始める場合）</h2>
 <!--gen:jutaku-table-->
 <p class="small">「子育て・若い夫婦」は、床面積50㎡以上の家が対象です。</p>
+
+<h3>買取再販と、増改築</h3>
+<ul>
+  <li><strong>買取再販</strong>：不動産会社が中古の家を買い、一定のリフォームをして売った家です。築10年以上であること、会社が買ってから2年以内に売ったこと、リフォームの費用が売値の20%（最高300万円）以上であることなどが条件です。上限は新築と同じで、省エネ基準を満たさない家も2,000万円までを10年間使えます。当てはまるかは、売った会社に聞いてください</li>
+  <li><strong>増改築・リフォーム</strong>：家の性能に関係なく、<strong>2,000万円まで（1年に14万円まで）を10年間</strong>です。工事の費用が、補助金を引いて100万円を超えることが条件です。ローンを組まない人や、省エネ・バリアフリーなどの工事をした人は、<a href="{{base}}reform/">リフォーム減税の計算</a>と比べてください</li>
+</ul>
 
 <h2>「子育て世帯・若い夫婦」とは</h2>
 <p>住み始めた年の12月31日の時点で、次のどれかに当てはまる人です。</p>
@@ -75,9 +81,9 @@
 
 <h2>出典</h2>
 <ul class="small">
-  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1211-1.htm" rel="noopener">No.1211-1 住宅の新築等をし、令和4年以降に居住の用に供した場合</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1211-3.htm" rel="noopener">No.1211-3 中古住宅を取得し、令和4年以降に居住の用に供した場合</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2030.htm" rel="noopener">No.2030 還付申告</a></li>
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1211-1.htm" rel="noopener">No.1211-1 住宅の新築等をし、令和4年以降に居住の用に供した場合</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1211-3.htm" rel="noopener">No.1211-3 中古住宅を取得し、令和4年以降に居住の用に供した場合</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1211-2.htm" rel="noopener">No.1211-2 買取再販住宅</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1211-4.htm" rel="noopener">No.1211-4 増改築等</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/shinkoku/tebiki/2026/pdf/030.pdf" rel="noopener">令和8年分 住宅借入金等特別控除を受けられる方へ（PDF）</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2030.htm" rel="noopener">No.2030 還付申告</a></li>
 </ul>
-<p class="small">2026年（令和8年）12月確認。元利均等・ボーナス払いなし・金利が変わらない場合の目安です。家と土地の代金がローンの残高より少ないときは、代金をもとに計算します。不動産会社がリフォームして売る「買取再販住宅」と、増改築の場合は対象外です。</p>
+<p class="small">2026年（令和8年）12月確認。元利均等・ボーナス払いなし・金利が変わらない場合の目安です。家と土地の代金がローンの残高より少ないときは、代金をもとに計算します。増改築のときは、家の価格の代わりに、工事の費用（補助金を引いた後）がローンの残高より少なければ、工事の費用をもとに計算します。</p>
 
 <script type="module">
 import { jutaku } from '{{base}}assets/js/lib/jutaku.js';
@@ -92,7 +98,8 @@ function run() {
     const early = house === 'new' && ((kind === 'other' && year >= 2024) || (kind === 'shoene' && year >= 2028));
     $('#early-row').hidden = !early;
     $('#early-text').textContent = kind === 'other' ? '2023年12月までに建築確認を受けた（または2024年6月までに建てられた）' : '2027年12月までに建築確認を受けた（または2028年6月までに建てられた）';
-    $('#small-row').hidden = year < 2026;
+    $('#small-row').hidden = year < 2026 || house === 'zokai';
+    for (const s of ['#kind-row', '#young-row']) $(s).hidden = house === 'zokai';
     const t = $('#tax').value.trim(), tax = t === '' ? undefined : Math.round(num(t) * 10000);
     const r = jutaku({ principal: Math.round(num($('#principal').value) * 10000), rate: num($('#rate').value), years: num($('#years').value), month: Number($('#month').value), tax, house, kind, year, young: $('#young').checked, small: year >= 2026 && $('#small').checked, early: early && $('#early').checked });
     if (!r.years) { out.innerHTML = '<span class="big">控除の対象外です</span><div>この年に住み始める新築は、省エネ性能の条件を満たす必要があります。</div>'; return; }
