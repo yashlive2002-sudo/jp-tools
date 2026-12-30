@@ -623,6 +623,7 @@ const scenarios = {
   bingo: async (pg) => { await pg.fill('#count', '30'); return '30枚、A4で8ページ'; },
   'bingo#draw': async (pg) => { await pg.click('[data-tab="draw"]'); await pg.click('#next'); await pg.click('#next'); await pg.reload(); await pg.click('[data-tab="draw"]'); await pg.click('#next'); return '3個目（残り72個）'; },
   seiseki: async (pg) => { await pg.fill('#target', '4.4'); return '5が10科目、4が2科目'; },
+  'seiseki#gaihyo': async (pg) => { await pg.fill('#c2', '30'); return '学習成績概評なら、C段階'; },
   'seiseki#ng': async (pg) => { await pg.fill('#target', '5'); return '届きません'; },
   'seiseki#gpa': async (pg) => { await pg.click('[data-tab="gpa"]'); await pg.fill('#u4', '6'); return 'GPA 2.77'; },
   kishaku: async (pg) => { await pg.selectOption('#unit', '1000'); await pg.fill('#amount', '5'); return '原液 10ml ＋ 水 4,990ml'; },

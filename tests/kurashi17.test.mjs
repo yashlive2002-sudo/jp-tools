@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { card, cards, drawOrder, LINES, bingoAt, simulate, SPEED } from '../assets/js/lib/bingo.js';
-import { hyotei, needed, gpa, round10 } from '../assets/js/lib/seiseki.js';
+import { hyotei, gaihyo, needed, gpa, round10 } from '../assets/js/lib/seiseki.js';
 import { byTimes, byPercent, byParts, ml } from '../assets/js/lib/kishaku.js';
 import { hikazeiLimit } from '../assets/js/lib/juminzei.js';
 import { JUMINZEI_LIMIT } from '../assets/js/lib/kabe.js';
@@ -55,4 +55,8 @@ test('希釈：倍率・濃度・割合', () => {
   assert.equal(byParts({ amount: 400, parts: 3 }).stock, 100);
   assert.throws(() => byPercent({ amount: 1, from: 5, to: 6 }), /濃くはなりません/); assert.throws(() => byTimes({ amount: 1, times: 0.5 }), /1以上/); assert.throws(() => byTimes({ amount: 0, times: 2 }), /0より大きい/);
   assert.equal(ml(0.333), '0.33ml'); assert.equal(ml(12.34), '12.3ml'); assert.equal(ml(1998), '1,998ml（1.998L）');
+});
+
+test('学習成績概評の境目（文部科学省の実施要項の区分）', () => {
+  assert.deepEqual([5, 4.3, 4.2, 3.5, 3.4, 2.7, 2.6, 1.9, 1.8, 1].map(gaihyo), ['A', 'A', 'B', 'B', 'C', 'C', 'D', 'D', 'E', 'E']);
 });
