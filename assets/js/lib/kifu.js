@@ -9,7 +9,7 @@ export const KINDS = [
   { key: 'seito', name: '政党・政治資金団体', rate: 30, cap: 1 },
 ];
 const floor100 = (n) => Math.floor(n / 100) * 100;
-const yen = (v, name) => { if (!Number.isFinite(v) || v < 0 || v > 1e10) throw new Error(`${name}は0円以上で入れてください`); return Math.floor(v); };
+const yen = (v, name) => { if (!Number.isFinite(v) || v < 0 || v > 1e10) throw new Error(v > 1e10 ? `${name}が大きすぎます。単位を確かめてください` : `${name}は0円以上で入れてください`); return Math.floor(v); };
 
 /** 1つの選び方の結果。credit は税額控除を選ぶ寄附の key の配列。 */
 export function plan({ shotoku, kojo, other = 0, gifts = {}, credit = [] }) {

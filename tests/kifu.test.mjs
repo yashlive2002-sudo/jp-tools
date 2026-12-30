@@ -44,3 +44,7 @@ test('本文の早見表（3万円の寄附）と一致', () => {
   for (const [r, a, b, c] of rows) assert.deepEqual([a, b, c], [28000 * r / 100, 11200, 8400].map((x) => Math.round(x * 1.021 / 100) * 100));
   for (const [kazei, a, c] of [[1500000, 1400, 11400], [2500000, 2900, 11400], [5000000, 5700, 11400], [10000000, 9400, 11400]]) { const r = kifu({ shotoku: kazei, kojo: 0, gifts: { npo: 30000 } }); assert.ok(Math.abs(r.allDeduct.saved - a) <= 150 && Math.abs(r.allCredit.saved - c) <= 150); }
 });
+
+test('大きすぎる寄附の額は「単位を確かめて」と知らせる', () => {
+  assert.throws(() => kifu({ shotoku: 3560000, kojo: 1760000, gifts: { npo: 1e11 } }), /大きすぎます/);
+});

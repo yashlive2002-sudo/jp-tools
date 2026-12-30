@@ -47,3 +47,8 @@ test('家賃収入：本文の表と例', () => {
   assert.equal(tax.length, 4);
   for (const [, pay, ...v] of tax) assert.deepEqual(v.map(n), [30, 50, 100].map((g) => Math.round(yachin({ pay: pay * 10000, rent: g * 10000 }).total / 1000) * 1000));
 });
+
+test('大きすぎる額は「単位を確かめて」と知らせる', () => {
+  assert.throws(() => yachin({ pay: 5000000, rent: 1e11 }), /大きすぎます/);
+  assert.throws(() => yachin({ pay: 5000000, rent: -1 }), /0円以上/);
+});
