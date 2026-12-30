@@ -60,7 +60,7 @@ for (const f of htmlFiles) {
 }
 for (const t of tools) {
   if (!existsSync(join(out, t.slug, 'index.html'))) errors.push(`ツール ${t.slug} のページがない`);
-  if (t.description.length < 50 || t.description.length > 140) errors.push(`ツール ${t.slug}: description は50〜140字に（今 ${t.description.length}字）`);
+  if ([...t.description].length < 50 || [...t.description].length > 90) errors.push(`ツール ${t.slug}: description は50〜90字に（スマホの検索結果で後ろが切れないように）（今 ${t.description.length}字）`);
 }
 for (const [slug, list] of Object.entries(related)) {
   for (const x of [slug, ...list]) if (!tools.some((t) => t.slug === x)) errors.push(`related: ${slug} に存在しないツール ${x}`);

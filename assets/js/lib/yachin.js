@@ -6,7 +6,7 @@ import { MIN_INCOME, MAX_INCOME } from './nenshu.js';
 
 /** 住宅用の建物の法定耐用年数（No.2100 の表）。鉄骨は骨組みの鉄の厚さで分かれる。 */
 export const HOUSES = { wood: ['木造', 22], steel3: ['軽量鉄骨（厚さ3mm以下）', 19], steel4: ['鉄骨（3mm超〜4mm以下）', 27], steel: ['重量鉄骨（4mm超）', 34], rc: ['鉄筋コンクリート（マンションなど）', 47] };
-const yen = (v, name, max = 1e10) => { if (!Number.isFinite(v) || v < 0 || v > max) throw new Error(`${name}は0円以上で入れてください`); return Math.floor(v); };
+const yen = (v, name, max = 1e10) => { if (!Number.isFinite(v) || v < 0 || v > max) throw new Error(v > max ? `${name}が大きすぎます。単位を確かめてください` : `${name}は0円以上で入れてください`); return Math.floor(v); };
 
 /** 建物の1年分の減価償却費（定額法）。age は買ったときの築年数、months はその年に貸した月数。 */
 export function shokyaku({ price, house, age, months = 12 }) {
