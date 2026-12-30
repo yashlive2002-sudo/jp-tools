@@ -1,0 +1,92 @@
+<style>#out td.n{white-space:nowrap;text-align:right}</style>
+<section class="tool" id="tool">
+  <div class="row"><label>今の月給（額面） <input type="number" id="now" inputmode="numeric" value="250000" min="1" step="any" style="width:8em"> 円</label></div>
+  <div class="tabs" role="tablist"><button type="button" role="tab" data-tab="rate">昇給率から</button><button type="button" role="tab" data-tab="amount">昇給額から</button><button type="button" role="tab" data-tab="next">新しい月給から</button></div>
+  <div data-panel="rate"><div class="row"><label>昇給率 <input type="number" id="rate" value="3" step="any" min="-99" max="1000" style="width:6em"> %</label></div></div>
+  <div data-panel="amount"><div class="row"><label>昇給額（月） <input type="number" id="amount" value="10000" step="any" min="-100000000" style="width:7.5em"> 円</label></div></div>
+  <div data-panel="next"><div class="row"><label>昇給後の月給 <input type="number" id="next" inputmode="numeric" value="260000" step="any" min="1" style="width:8em"> 円</label></div></div>
+  <div class="row"><label>賞与（1年分） 月給の <input type="number" id="bonus" inputmode="decimal" value="0" min="0" max="12" step="any" style="width:5em"> か月分</label></div>
+  <div class="row"><label>物価の上昇率（入れなくてもよい） <input type="number" id="price" step="any" min="-50" max="100" placeholder="例 2" style="width:5em"> %</label></div>
+  <div class="row"><label>勤務先の都道府県 <select id="pref"><!--gen:pref-options--></select></label></div>
+  <div class="row"><label>年齢 <select id="age"><option value="under40">39歳以下</option><option value="40to64">40〜64歳</option><option value="65to69">65〜69歳</option><option value="70over">70〜74歳</option></select></label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>昇給率・昇給額・新しい月給のどれか1つを入れると、残りと、<strong>年収と手取りが1年でいくら増えるか</strong>を計算します。賞与が月給をもとに決まる会社なら、「何か月分」を入れると賞与の増える分も入ります。</p>
+
+<h2>昇給率の計算のしかた</h2>
+<p class="formula">昇給率（%）＝（昇給後の月給 − 今の月給）÷ 今の月給 × 100</p>
+<p>例：月給25万円が26万円になったら、10,000 ÷ 250,000 × 100 ＝ <strong>4%</strong>です。</p>
+
+<h2>昇給率ごとの、増える額（月）</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>今の月給</th><th>1%</th><th>3%</th><th>5%</th></tr></thead>
+  <tbody>
+    <tr><th>200,000円</th><td>2,000円</td><td>6,000円</td><td>10,000円</td></tr>
+    <tr><th>250,000円</th><td>2,500円</td><td>7,500円</td><td>12,500円</td></tr>
+    <tr><th>300,000円</th><td>3,000円</td><td>9,000円</td><td>15,000円</td></tr>
+    <tr><th>350,000円</th><td>3,500円</td><td>10,500円</td><td>17,500円</td></tr>
+    <tr><th>400,000円</th><td>4,000円</td><td>12,000円</td><td>20,000円</td></tr>
+  </tbody>
+</table></div>
+
+<h2>毎年同じ率で上がると（今の月給が25万円のとき）</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>毎年の昇給率</th><th>5年後</th><th>10年後</th><th>20年後</th></tr></thead>
+  <tbody>
+    <tr><th>1%</th><td>262,752円</td><td>276,155円</td><td>305,047円</td></tr>
+    <tr><th>2%</th><td>276,020円</td><td>304,748円</td><td>371,486円</td></tr>
+    <tr><th>3%</th><td>289,818円</td><td>335,979円</td><td>451,527円</td></tr>
+    <tr><th>5%</th><td>319,070円</td><td>407,223円</td><td>663,324円</td></tr>
+  </tbody>
+</table></div>
+
+<h2>手取りが思ったほど増えないわけ</h2>
+<ul>
+  <li><strong>社会保険料は段階で決まる</strong>：健康保険と厚生年金の保険料は、月給を区切った段階（標準報酬月額）で決まります。昇給で1つ上の段階に入ると、保険料がまとめて増え、手取りの増え方が小さくなります。同じ段階の中なら、健康保険と厚生年金の保険料は変わりません</li>
+  <li><strong>住民税はあとから増える</strong>：住民税は前の年の所得で決まり、6月から変わります。4月に昇給した分の住民税が増えるのは、翌年の6月からです</li>
+  <li><strong>所得税も増える</strong>：課税される所得が増えた分に、所得税の率がかかります</li>
+</ul>
+<p>このページの手取りの差は、<strong>昇給した月給が1年続き、社会保険料と住民税も新しい月給に合ったあと</strong>の1年分の目安です。昇給してすぐの数か月は、これより多く残ることがあります。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>昇給率は、基本給と月給のどちらで計算しますか？</dt>
+  <dd>会社によって違います。「基本給の3%」なら、手当には率をかけません。その場合は、基本給を「今の月給」に入れて昇給額を出し、そのあと「昇給額から」に手当を含めた月給と昇給額を入れると、手取りの差が分かります。</dd>
+  <dt>定期昇給とベースアップの違いは？</dt>
+  <dd>定期昇給は、年齢や勤めた年数、評価に合わせて、賃金表の中で上がることです。ベースアップは、賃金表そのものを書きかえて、全員の賃金を上げることです。</dd>
+  <dt>物価の上昇を引いた昇給率とは？</dt>
+  <dd>月給が3%上がっても、物価が3%上がれば、買える量は変わりません。（1＋昇給率）÷（1＋物価の上昇率）− 1 で計算します。0%より低ければ、買える量は減っています。</dd>
+  <dt>残業代も増えますか？</dt>
+  <dd>増えます。残業代は1時間あたりの賃金をもとに決まるからです。額は<a href="{{base}}zangyo/">残業代の計算</a>で確かめられます。</dd>
+</dl>
+
+<p>1か月の手取りをくわしく見るには<a href="{{base}}tedori/">手取りの計算</a>、扶養や控除も入れて年の手取りを見るには<a href="{{base}}nenshu/">年収から手取り</a>を使ってください。</p>
+<p class="small">手取りは、協会けんぽ・一般の事業・扶養なし・賞与は年2回・2026年の税金と保険料での目安です。年収が100万円〜2,000万円のときに出ます。</p>
+
+<script type="module">
+import { raise, yearly, real, after } from '{{base}}assets/js/lib/shokyu.js';
+import { $, num, yen, showError, tabs } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+let mode = 'rate';
+$('#pref').value = '東京都';
+const pct = (v) => { const r = Math.round(v * 100) / 100; return `${(r === 0 ? 0 : r).toLocaleString('ja-JP', { maximumFractionDigits: 2 })}%`; };
+const signed = (v, about = '') => (v > 0 ? `＋${about}${yen(v)}` : v < 0 ? `−${about}${yen(-v)}` : yen(0));
+const row = (k, x) => `<tr><th>${k}</th><td class="n">${x}</td></tr>`;
+function run() {
+  try {
+    const r = raise({ now: num($('#now').value), [mode]: num($(`#${mode}`).value) });
+    const y = yearly({ now: r.now, next: r.next, bonusMonths: $('#bonus').value.trim() === '' ? 0 : num($('#bonus').value), pref: $('#pref').value, age: $('#age').value });
+    const price = $('#price').value.trim() === '' ? '' : row('物価の上昇を引いた昇給率', pct(real(r.rate, num($('#price').value))));
+    out.innerHTML = `<div>昇給後の月給</div><span class="big">${yen(r.next)}</span>
+      <div class="table-wrap" style="margin-top:8px"><table><tbody>${row('昇給額（月）', signed(r.amount))}${row('昇給率', pct(r.rate))}${row('年収の差', signed(y.gross))}${y.net === null ? '' : row('手取りの差（1年）', signed(y.net, '約'))}${row('昇給後の年収', yen(y.after.income))}${y.after.net === null ? '' : row('昇給後の手取り（1年）', `約${yen(y.after.net)}`)}${price}</tbody></table></div>
+      ${r.rate > 0 && r.rate <= 20 ? `<p class="small">同じ率で毎年上がると、10年後の月給は${yen(after(r.now, r.rate, 10))}です。</p>` : ''}
+      ${y.net !== null && r.amount > 0 && y.net <= 0 ? '<p>社会保険料の段階が上がるため、手取りは増えない計算です。</p>' : ''}${y.net === null ? '<p>年収が100万円〜2,000万円の外なので、手取りは計算していません。</p>' : ''}`;
+  } catch (e) { showError(out, e.message); }
+}
+tabs($('#tool'));
+$('#tool').querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.tab; run(); }));
+$('#tool').addEventListener('input', run);
+$('#tool').addEventListener('change', run);
+run();
+</script>
