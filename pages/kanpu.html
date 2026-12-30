@@ -1,0 +1,126 @@
+<style>#out td.n{white-space:nowrap;text-align:right}</style>
+<section class="tool" id="tool">
+  <p class="small">源泉徴収票の金額を、そのまま写してください（円）。<a href="{{base}}gensenhyo/">欄の見方</a></p>
+  <div class="row"><label>支払金額 <input type="number" id="shiharai" inputmode="numeric" value="5000000" min="0" step="any" style="width:8em"> 円</label></div>
+  <div class="row"><label>給与所得控除後の金額（調整控除後） <input type="number" id="ato" inputmode="numeric" value="3560000" min="0" step="any" style="width:8em"> 円</label></div>
+  <div class="row"><label>所得控除の額の合計額 <input type="number" id="kojo" inputmode="numeric" value="1763132" min="0" step="any" style="width:8em"> 円</label></div>
+  <div class="row"><label>源泉徴収税額 <input type="number" id="gensen" inputmode="numeric" value="91600" min="0" step="any" style="width:7em"> 円</label></div>
+  <h2 style="font-size:1rem">申告で足すもの（あるものだけ）</h2>
+  <details open><summary>医療費</summary>
+    <div class="row"><label>1年間に払った医療費 <input type="number" id="paid" inputmode="numeric" value="250000" min="0" step="any" style="width:7em"> 円</label></div>
+    <div class="row"><label>戻ったお金（保険金・高額療養費など） <input type="number" id="back" inputmode="numeric" placeholder="0" min="0" step="any" style="width:7em"> 円</label></div>
+  </details>
+  <details open><summary>ふるさと納税・寄附</summary>
+    <div class="row"><label>ふるさと納税 <input type="number" id="furusato" inputmode="numeric" value="50000" min="0" step="any" style="width:7em"> 円</label></div>
+    <div class="row"><label>認定NPO法人 <input type="number" id="npo" inputmode="numeric" placeholder="0" min="0" step="any" style="width:7em"> 円</label></div>
+    <div class="row"><label>公益法人・学校など（税額控除の証明があるもの） <input type="number" id="koeki" inputmode="numeric" placeholder="0" min="0" step="any" style="width:7em"> 円</label></div>
+    <div class="row"><label>政党・政治資金団体 <input type="number" id="seito" inputmode="numeric" placeholder="0" min="0" step="any" style="width:7em"> 円</label></div>
+    <div class="row"><label>日本赤十字社・共同募金など <input type="number" id="other" inputmode="numeric" placeholder="0" min="0" step="any" style="width:7em"> 円</label></div>
+  </details>
+  <details><summary>住宅ローン控除・リフォーム減税</summary>
+    <div class="row"><label>家に住み始めた年 <select id="loanYear"></select></label></div>
+    <div class="row"><label>住宅ローン控除の額 <input type="number" id="loan" inputmode="numeric" placeholder="0" min="0" step="any" style="width:7em"> 円</label></div>
+    <p class="small">1年目の人は、ふつう年末のローン残高の0.7%です（<a href="{{base}}jutaku/">上限を確かめる</a>）。2年目からの人は、源泉徴収票の「住宅借入金等特別控除の額」を入れます。摘要の欄に「住宅借入金等特別控除可能額」があれば、その額を入れます。</p>
+    <div class="row"><label>リフォーム減税の額 <input type="number" id="reform" inputmode="numeric" placeholder="0" min="0" step="any" style="width:7em"> 円</label></div>
+    <p class="small"><a href="{{base}}reform/">リフォーム減税の計算</a>で出した額です。</p>
+  </details>
+  <details><summary>年末調整で出し忘れたもの</summary>
+    <div class="row"><label><input type="checkbox" id="spouse"> 配偶者控除（配偶者の給料が年136万円以下・70歳未満）</label></div>
+    <div class="row"><label>扶養する16〜18歳・23〜69歳 <input type="number" id="general" inputmode="numeric" value="0" min="0" max="10" style="width:4.5em"> 人</label></div>
+    <div class="row"><label>扶養する19〜22歳 <input type="number" id="student" inputmode="numeric" value="0" min="0" max="10" style="width:4.5em"> 人</label></div>
+    <div class="row"><label>扶養する70歳以上 <input type="number" id="elder" inputmode="numeric" value="0" min="0" max="10" style="width:4.5em"> 人</label></div>
+    <div class="row"><label>障害者控除を受ける人（本人・家族） <input type="number" id="shogai" inputmode="numeric" value="0" min="0" max="10" style="width:4.5em"> 人</label></div>
+    <div class="row"><label>国民年金・国民健康保険・iDeCoなどの払った額 <input type="number" id="shakai" inputmode="numeric" placeholder="0" min="0" step="any" style="width:7em"> 円</label></div>
+    <div class="row"><label>生命保険・地震保険の控除額（所得税） <input type="number" id="hoken" inputmode="numeric" placeholder="0" min="0" step="any" style="width:7em"> 円</label></div>
+    <p class="small">払った保険料ではなく、<a href="{{base}}hokenryokojo/">保険料控除の計算</a>で出した控除額を入れます。</p>
+    <div class="row"><label>雑損控除の額（災害・盗難） <input type="number" id="zasson" inputmode="numeric" placeholder="0" min="0" step="any" style="width:7em"> 円</label></div>
+    <p class="small"><a href="{{base}}zasson/">雑損控除の計算</a>で出した額です。</p>
+  </details>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>会社員が<strong>医療費控除、ふるさと納税、住宅ローン控除などをまとめて確定申告</strong>すると、所得税がいくら戻り、翌年の住民税がいくら安くなるかを計算します。控除を1つずつ計算して足すと、合計が合わないことがあります。税率が変わったり、所得税を引ききったりするからです。このページは、申告書と同じ順番で全部を一度に計算します。</p>
+
+<h2>使える人</h2>
+<ul>
+  <li>給料が1か所で、<strong>年末調整が済んでいる人</strong>（源泉徴収票の4つの欄に数字がある人）</li>
+  <li>途中で会社を辞めて年末調整をしていない人は、<a href="{{base}}tochu/">年の途中で退職した人の還付金</a>を使ってください</li>
+  <li>副業や家賃、株などのもうけがある人は、戻る額が変わります。<a href="{{base}}shinkoku/">申告が必要かどうか</a>を先に確かめてください</li>
+</ul>
+
+<h2>還付金が決まる順番</h2>
+<ol>
+  <li>源泉徴収票の所得控除に、医療費控除・寄附金控除・出し忘れた控除などを足す</li>
+  <li>「給与所得控除後の金額」から引いて、課税される所得を出し、<a href="{{base}}shotokuzei/">税率</a>をかける</li>
+  <li>その税額から、<strong>住宅ローン控除 → 寄附の税額控除 → リフォーム減税など</strong>の順に引く。0円になったら終わり</li>
+  <li>2.1%の復興特別所得税を足す</li>
+  <li>「源泉徴収税額」との差が、戻る額になる</li>
+</ol>
+<p><strong>戻るのは、先に引かれた所得税（源泉徴収税額）までです。</strong>住宅ローン控除で所得税が0円になった人は、医療費控除やふるさと納税を足しても、所得税はそれ以上戻りません。その分は住民税が安くなります。</p>
+
+<h2>所得税で引ききれないとき、どうなる？</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th>控除</th><th>引ききれない分</th></tr></thead>
+  <tbody>
+    <tr><th>住宅ローン控除</th><td>住民税から引ける。2022〜2026年に住み始めた人は、課税される所得の5%まで（最高97,500円）。2014年4月〜2021年は7%まで（最高136,500円）</td></tr>
+    <tr><th>ふるさと納税・医療費控除・扶養など</th><td>住民税は、所得税とは別に安くなる</td></tr>
+    <tr><th>NPO・政党などの税額控除、リフォーム減税</th><td>切り捨て。住民税には回らない</td></tr>
+  </tbody>
+</table></div>
+<p class="small">2014年から2022年に住み始めた人の上限は、家を買ったときの消費税や契約の時期で違うことがあります。市区町村の案内で確かめてください。</p>
+
+<h2>申告するときの注意</h2>
+<ul>
+  <li><strong>ワンストップ特例を申し込んだふるさと納税も、必ず書きます。</strong>確定申告をすると、特例は無効になります</li>
+  <li>2026年分の還付の申告は、<strong>2027年1月1日から2031年12月31日まで</strong>出せます。2月16日を待たなくて大丈夫です</li>
+  <li>戻ったお金は、e-Taxなら3週間くらいで口座に入ります。住民税が安くなるのは、2027年6月からです</li>
+  <li>医療費の領収書が多い人は、先に<a href="{{base}}iryomeisai/">明細書の集計</a>で合計を出せます</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>戻る額が0円でも、申告する意味はありますか？</dt>
+  <dd>あることがあります。住民税が安くなる控除（医療費、ふるさと納税、扶養など）は、申告すると翌年の住民税に反映されます。結果の「翌年の住民税」を見てください。</dd>
+  <dt>ふるさと納税の「2,000円を引いた全部」が戻らないのは？</dt>
+  <dd>上限を超えているか、住宅ローン控除で所得税が0円になっているためです。ほかの控除を足すと、ふるさと納税の上限も下がります。くわしくは<a href="{{base}}furusato/">ふるさと納税の上限額</a>を見てください。</dd>
+  <dt>NPOなどへの寄附は、どちらの控除で計算していますか？</dt>
+  <dd>所得控除と税額控除の全部の組み合わせを比べ、所得税がいちばん少なくなるものを使います。選び方は<a href="{{base}}kifu/">寄附金控除の計算</a>で確かめられます。</dd>
+  <dt>源泉徴収票の「源泉徴収税額」が0円です。</dt>
+  <dd>戻る所得税はありません。住民税が安くなることはあるので、結果の住民税の行を見てください。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>国税庁 令和8年分 確定申告の手引き <a href="https://www.nta.go.jp/taxes/shiraberu/shinkoku/tebiki/2026/03/order4/3-4_36.htm" rel="noopener">差引所得税額</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/shinkoku/tebiki/2026/03/order4/3-4_45.htm" rel="noopener">復興特別所得税額</a></li>
+  <li>西宮市 <a href="https://www.nishi.or.jp/kurashi/shizei/kojinshiminzei/kisotishiki/zeigakumenjo.html" rel="noopener">税額控除（住民税の住宅ローン控除・寄附金税額控除）</a></li>
+</ul>
+<p class="small">2026年12月確認。住民税は目安です。生命保険・地震保険の出し忘れ、日本赤十字社やNPOなどへの寄附で住民税が安くなる分は入っていません。障害者控除は、ふつうの障害者の額で計算しています。年収が850万円を超え、23歳未満の家族を扶養している人の「所得金額調整控除」は、19〜22歳の人を足したときだけ計算に入ります。</p>
+
+<script type="module">
+import { kanpu, LOAN_YEARS } from '{{base}}assets/js/lib/kanpu.js';
+import { KINDS } from '{{base}}assets/js/lib/kifu.js';
+import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out'), v = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
+$('#loanYear').innerHTML = Object.entries(LOAN_YEARS).map(([k, [n]]) => `<option value="${k}">${n}</option>`).join('');
+const blank = (s) => ($(s).value.trim() === '' ? null : num($(s).value));
+const row = (k, x) => `<tr><th>${k}</th><td class="n">${x}</td></tr>`;
+const table = (rows) => `<div class="table-wrap" style="margin-top:8px"><table><tbody>${rows}</tbody></table></div>`;
+function run() {
+  try {
+    const gensen = v('#gensen');
+    const r = kanpu({ shiharai: v('#shiharai'), ato: blank('#ato'), kojo: blank('#kojo'), gensen, loan: v('#loan'), loanYear: $('#loanYear').value, paid: v('#paid'), back: v('#back'), shakai: v('#shakai'), hoken: v('#hoken'), spouse: $('#spouse').checked, general: v('#general'), student: v('#student'), elder: v('#elder'), shogai: v('#shogai'), zasson: v('#zasson'), furusato: v('#furusato'), other: v('#other'), gifts: { npo: v('#npo'), koeki: v('#koeki'), seito: v('#seito') }, reform: v('#reform') });
+    const b = r.best, warn = [];
+    if (Math.abs(r.slipDiff) > 100) warn.push(`源泉徴収票の4つの数字から計算した所得税は${yen(gensen - r.slipDiff)}で、「源泉徴収税額」と${yen(Math.abs(r.slipDiff))}違います。写し間違いがないか、2年目からの住宅ローン控除を入れ忘れていないかを確かめてください。`);
+    if (gensen > 0 && r.refund >= gensen - 1) warn.push('引かれた所得税の全部が戻る計算です。これ以上、控除を足しても所得税は戻りません。');
+    if (r.loanLost > 0) warn.push(`住宅ローン控除のうち${yen(r.loanLost)}は、所得税からも住民税からも引けません。`);
+    if (r.over) warn.push('ふるさと納税が上限を超えています。自己負担が2,000円より多くなります。');
+    const gift = r.have.map((k) => row(`${KINDS.find((x) => x.key === k).name}への寄附`, b.credit.includes(k) ? '税額控除' : '所得控除')).join('');
+    out.innerHTML = `<div>戻る所得税</div><span class="big">${r.due ? `0円（納める額 約${yen(r.due)}）` : `約${yen(r.refund)}`}</span><div>翌年の住民税は<strong>約${yen(Math.floor(r.jumin / 100) * 100)}</strong>安くなります（目安）</div>
+      ${warn.map((x) => `<p>${x}</p>`).join('')}
+      ${table(`${r.chosei ? row('所得金額調整控除', yen(r.chosei)) : ''}${r.med ? row('医療費控除の額', yen(r.med)) : ''}${b.deduction ? row('寄附金控除の額', yen(b.deduction)) : ''}${gift}${row('課税される所得', `${yen(r.kazeiBefore)}<br>→ ${yen(r.kazei)}`)}${row('その税額', yen(b.base))}${b.usedLoan ? row('住宅ローン控除', `−${yen(b.usedLoan)}`) : ''}${b.usedGift ? row('寄附の税額控除', `−${yen(b.usedGift)}`) : ''}${b.usedReform ? row('リフォーム減税', `−${yen(b.usedReform)}`) : ''}${row('正しい所得税（2.1%込み）', yen(r.tax))}${row('先に引かれた所得税', yen(gensen))}${r.furusatoJumin ? row('住民税：ふるさと納税の分', `約${yen(r.furusatoJumin)}`) : ''}${r.loanJumin ? row('住民税：住宅ローン控除の分', `約${yen(r.loanJumin)}`) : ''}`)}`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+$('#tool').addEventListener('change', run);
+run();
+</script>
