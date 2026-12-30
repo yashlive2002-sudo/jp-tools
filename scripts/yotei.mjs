@@ -28,6 +28,7 @@ export const yotei = [
   { from: '2027-12-01', slugs: ['tochu', 'iryohi'], todo: '還付申告の例を2027年分（2032年12月31日まで）にし、さかのぼれる年の例（2022年分）を1年進める' },
   { from: '2027-12-01', slugs: ['jigyo', 'shohinouzei', 'nencho'], todo: '冒頭や本文の「2026年分は2027年◯月◯日」の申告の日付を2027年分にする' },
   { from: '2027-12-01', slugs: ['jutaku', 'iryohi'], todo: '冒頭の「2026年に住み始めた人・2026年に払った医療費」の段落と例、jutaku の h1・description と入力欄の初めの年を2027年分にする' },
+  { from: '2027-12-01', slugs: ['furusato'], todo: '「2026年に寄附した人が、年明けにすること」と「控除されたかを確かめる」の節、締め切りの表を2027年の寄附の分に直す' },
   { from: '2027-12-01', slugs: ['wareki'], todo: '「2027年の年齢早見表」の h1・description・FAQの例と NENREI_YEAR（generators.mjs）を2028年にする' },
   { from: '2027-12-01', slugs: ['sekki'], todo: '本文と早見表の2027年（generators.mjs の sekki、page の説明と title）を2028年に直す' },
   { from: '2028-01-01', slugs: ['nenshu', 'shotokuzei', 'juminzei', 'yoteinozei'], todo: '2028年分からの基礎控除と、予定納税の日程を直す' },
