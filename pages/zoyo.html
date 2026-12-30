@@ -10,7 +10,7 @@
   </div>
   <div data-panel="seisan">
     <p class="small">60歳以上の父母・祖父母から18歳以上の子・孫への贈与で、届出をした人が使えます。</p>
-    <div class="row"><label>今年もらった額（贈与する人1人分） <input type="number" id="amount" inputmode="decimal" value="3000" min="0" step="any" style="width:7em"> 万円</label></div>
+    <div class="row"><label>1年（1〜12月）にもらった額（贈与する人1人分） <input type="number" id="amount" inputmode="decimal" value="3000" min="0" step="any" style="width:7em"> 万円</label></div>
     <div class="row"><label>前の年までに使った特別控除 <input type="number" id="used" inputmode="decimal" value="0" min="0" max="2500" step="any" style="width:7em"> 万円</label></div>
   </div>
   <div class="result" id="out" aria-live="polite"></div>
@@ -100,14 +100,14 @@ function run() {
   try {
     if (mode === 'seisan') {
       const r = seisan({ amount: opt('#amount'), used: opt('#used') });
-      out.innerHTML = `<span class="big">贈与税 ${yen(r.tax)}</span><br>110万円を引いた額 ${man(r.after)} ／ 使う特別控除 ${man(r.deduct)}<br>来年以降に残る特別控除 ${man(r.remaining)}` +
+      out.innerHTML = `<span class="big">贈与税 ${yen(r.tax)}</span><br>110万円を引いた額 ${man(r.after)} ／ 使う特別控除 ${man(r.deduct)}<br>翌年以降に残る特別控除 ${man(r.remaining)}` +
         (r.after ? `<p class="small">贈与した人が亡くなったとき、${man(r.after)}を遺産に足して相続税を計算します。</p>` : '<p class="small">110万円以下の分は、相続税の計算にも足しません。</p>');
       return;
     }
     const r = rekinen({ special: opt('#special'), general: opt('#general') });
     out.innerHTML = r.tax
       ? `<span class="big">贈与税 ${yen(r.tax)}</span><br>手元に残る額 ${yen(r.total - r.tax)}<br>もらった合計 ${man(r.total)} − 110万円 ＝ ${man(r.base)} に課税 ／ 税金の割合 ${((r.tax / r.total) * 100).toFixed(1)}%`
-      : `<span class="big">贈与税はかかりません</span>${r.left > 0 ? `<br>今年はあと ${yen(r.left)} まで非課税でもらえます` : ''}`;
+      : `<span class="big">贈与税はかかりません</span>${r.left > 0 ? `<br>同じ年にあと ${yen(r.left)} まで非課税でもらえます` : ''}`;
   } catch (e) { showError(out, e.message); }
 }
 tabs($('#tool'));

@@ -17,8 +17,8 @@ export function fxTax(income) {
  * pay は給与の年収（なければ0）。
  */
 export function fx({ profit, expense = 0, carry = 0, pay = 0 }) {
-  if (!Number.isFinite(profit)) throw new Error('今年の損益を数で入れてください');
-  if (Math.abs(profit) > 1e12) throw new Error('今年の損益が大きすぎます');
+  if (!Number.isFinite(profit)) throw new Error('1年の損益を数で入れてください');
+  if (Math.abs(profit) > 1e12) throw new Error('1年の損益が大きすぎます');
   const cost = chk(expense, '必要経費'), past = chk(carry, '繰り越した損失'), salary = chk(pay, '給与の年収');
   // 切り捨てで −0 が出ないように 0 を足す
   const net = Math.floor(profit) - cost + 0;
