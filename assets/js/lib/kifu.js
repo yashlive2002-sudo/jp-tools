@@ -27,7 +27,7 @@ export function plan({ shotoku, kojo, other = 0, gifts = {}, credit = [] }) {
     before += g(k.key);
   }
   const left = Math.max(0, t.base - Object.values(credits).reduce((a, b) => a + b, 0));
-  return { credit, deduction, credits, rate: t.rate, tax: floor100(left + Math.floor((left * 21) / 1000)) };
+  return { credit, deduction, credits, rate: t.rate, base: t.base, kazei: t.kazei, tax: floor100(left + Math.floor((left * 21) / 1000)) };
 }
 
 /**
