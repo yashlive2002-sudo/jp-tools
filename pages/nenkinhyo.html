@@ -1,0 +1,112 @@
+<section class="tool" id="tool">
+  <p class="small">公的年金等の源泉徴収票の金額を、そのまま写してください（円）。</p>
+  <div class="row"><label>支払金額 <input type="number" id="shiharai" inputmode="numeric" value="2200000" min="0" step="any" style="width:8em"> 円</label></div>
+  <div class="row"><label>源泉徴収税額 <input type="number" id="gensen" inputmode="numeric" value="0" min="0" step="any" style="width:7em"> 円</label></div>
+  <div class="row"><label>社会保険料の額 <input type="number" id="shakai" inputmode="numeric" value="180000" min="0" step="any" style="width:7em"> 円</label></div>
+  <div class="row"><label>年齢（2026年12月31日の時点） <select id="senior"><option value="1">65歳以上</option><option value="">65歳未満</option></select></label></div>
+  <div class="row"><label>源泉控除対象配偶者の欄 <select id="spouse"><option value="">空欄</option><option value="1">「一般」に★</option><option value="old">「老人」に★</option></select></label></div>
+  <div class="row"><label>1年に引かれた住民税（分かるとき） <input type="number" id="jumin" inputmode="numeric" min="0" step="any" style="width:7em"> 円</label></div>
+  <p class="small">住民税は源泉徴収票に載っていません。「年金振込通知書」の「個人住民税額」で、2月から12月までの6回分を足した額を入れます。</p>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>毎年1月に届く「<strong>公的年金等の源泉徴収票</strong>」は、1年に受け取った年金の額と、そこから引かれた所得税・社会保険料のお知らせです。金額を写すと、手取り、年金の所得、確定申告がいるかどうかが分かります。</p>
+
+<h2>いつ届く？（2026年分）</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th>受け取り方</th><th>時期</th></tr></thead>
+  <tbody>
+    <tr><th>はがき</th><td>2027年1月7日（木）から15日（金）にかけて発送。届くまで8日くらい待つ</td></tr>
+    <tr><th>マイナポータル</th><td>1月5日（火）から6日（水）（1月4日までに希望を登録した人）</td></tr>
+    <tr><th>ねんきんネット</th><td>1月5日（火）から画面で見られる</td></tr>
+  </tbody>
+</table></div>
+<p><strong>届かない人もいます。</strong>遺族年金、障害年金、年金生活者支援給付金には税金がかからないので、源泉徴収票は送られません。届くのは、老齢年金など（老齢・退職の年金）を受け取った人だけです。企業年金の分は、企業年金から別に届きます。</p>
+
+<h2>各欄の見方</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th>欄の名前</th><th>書かれている内容</th></tr></thead>
+  <tbody>
+    <tr><th>支払金額</th><td>2026年2月から12月までに支払われた年金の合計。税金や保険料を引く前の額（年収にあたります）</td></tr>
+    <tr><th>源泉徴収税額</th><td>年金から引かれた所得税と復興特別所得税の合計</td></tr>
+    <tr><th>本人</th><td>障害者・ひとり親・寡婦に当てはまると★が付く</td></tr>
+    <tr><th>源泉控除対象配偶者の有無等</th><td>配偶者の所得が95万円以下なら★。「老人」は、70歳以上（1957年1月1日以前の生まれ）で所得が62万円以下の配偶者</td></tr>
+    <tr><th>源泉控除対象親族の数</th><td>「特定」は19〜22歳、「老人」は70歳以上、「その他」はそれ以外の人数</td></tr>
+    <tr><th>社会保険料の額</th><td>年金から天引きされた介護保険料と、国民健康保険料（または後期高齢者医療の保険料）の合計。内訳は摘要の欄</td></tr>
+  </tbody>
+</table></div>
+<p>★や人数は、「扶養親族等申告書」に書いたとおりに付きます。<strong>申告書を出していない人は、家族がいても空欄です。</strong></p>
+
+<h2>振り込まれた額と合わないのはなぜ？</h2>
+<ul>
+  <li><strong>住民税が載っていないからです。</strong>年金から住民税が引かれている人は、支払金額から税額と社会保険料を引いても、振込額の合計より多くなります</li>
+  <li>介護保険料などを口座振替や納付書で払っている人は、「社会保険料の額」にその分が入っていません</li>
+</ul>
+
+<h2>所得税が0円なのはなぜ？</h2>
+<p>年金の額が次より少ない人からは、所得税が引かれません。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>年齢</th><th>2026年分</th><th>2027年分</th></tr></thead>
+  <tbody>
+    <tr><th>65歳以上</th><td>205万円</td><td>214万円</td></tr>
+    <tr><th>65歳未満</th><td>155万円</td><td>164万円</td></tr>
+  </tbody>
+</table></div>
+<p>これ以上の人でも、保険料や家族の控除を引いて残らなければ0円です。2026年分は、年の途中で基礎控除が上がったので、<strong>計算し直して、引きすぎた分を返した後の税額</strong>が書かれています。</p>
+
+<h2>確定申告は必要？</h2>
+<ul>
+  <li>公的年金が<strong>年400万円以下</strong>で、ほかの所得が<strong>20万円以下</strong>なら、所得税の申告はいりません</li>
+  <li>源泉徴収税額が0円でない人は、申告すると戻ることがあります。口座振替で払った保険料、生命保険料、医療費、ふるさと納税がある人は、<a href="{{base}}kanpu/#nenkin">確定申告の還付金の計算</a>で確かめられます</li>
+  <li>申告書に源泉徴収票を付ける必要はありませんが、金額を写すので手元に置いておきます</li>
+  <li>所得税の申告をしない人でも、医療費控除などを住民税で使うには、市区町村への申告が必要です</li>
+</ul>
+
+<h2>なくしたとき・届かないとき</h2>
+<p>次のどれかで、もう一度出してもらえます。過去5年分までが原則です。</p>
+<ul>
+  <li><strong>ねんきんネット</strong>：郵送は発送まで1週間くらい、電子データは3〜5営業日</li>
+  <li><strong>自動音声の電話</strong>（050-3319-3152、2027年1月から受付）：送られるまで2週間くらい。基礎年金番号と年金コードが必要</li>
+  <li><strong>年金事務所・街角の年金相談センター</strong>：年金証書などと、本人確認の書類を持っていく</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>配偶者がいるのに、欄が空欄です。</dt>
+  <dd>扶養親族等申告書を出していない（出す必要がない場合も含む）、配偶者の所得が95万円を超える、本人の所得が900万円を超える、のどれかです。所得税が引かれていて、配偶者控除を使える人は、確定申告をすると戻ることがあります。</dd>
+  <dt>給料の源泉徴収票とは、どう違いますか？</dt>
+  <dd>年金には年末調整がないので、「給与所得控除後の金額」のような欄はありません。給料の票は<a href="{{base}}gensenhyo/">源泉徴収票の見方</a>を見てください。</dd>
+  <dt>2027年からの「防衛特別所得税」で、引かれる額は増えますか？</dt>
+  <dd>増えません。復興特別所得税が下がるので、合計の率（5.105%）は同じです。2027年分は、引かれ始める年金の額が上がります。</dd>
+  <dt>これから1年の手取りを知りたいです。</dt>
+  <dd><a href="{{base}}nenkintedori/">年金の手取りの計算</a>で、介護保険料・健康保険・税金の目安を引いた額を出せます。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>日本年金機構 <a href="https://www.nenkin.go.jp/service/jukyu/tuutisyo/gensen/20261223.html" rel="noopener">令和8年分 公的年金等の源泉徴収票</a>、<a href="https://www.nenkin.go.jp/oshirase/taisetu/kojin/2026/202612/1223.html" rel="noopener">「令和8年分公的年金等の源泉徴収票」の送付について</a>、<a href="https://www.nenkin.go.jp/section/faq/jukyu/uketori/tsuchisho/gensen/index.html" rel="noopener">年金Q&amp;A（公的年金等の源泉徴収票）</a></li>
+</ul>
+<p class="small">2026年12月確認。退職共済年金や企業年金の源泉徴収票は、税額の計算のしかたが違うことがあります。税額の確かめには、扶養親族・障害者などの控除は入っていません。</p>
+
+<script type="module">
+import { readNenkinhyo } from '{{base}}assets/js/lib/nenkinhyo.js';
+import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out'), v = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
+const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
+function run() {
+  try {
+    const shiharai = v('#shiharai'), gensen = v('#gensen'), shakai = v('#shakai'), jumin = $('#jumin').value.trim() === '' ? null : v('#jumin'), sp = $('#spouse').value;
+    const r = readNenkinhyo({ shiharai, gensen, shakai, jumin, senior: $('#senior').value === '1', spouse: sp === 'old' ? 'old' : sp === '1' });
+    const m = [], left = r.tedori ?? r.nokori;
+    if (gensen === 0) m.push(r.below ? '年金の額が、所得税が引かれ始める額より少ないので、税額は0円です。申告しても所得税は戻りません。' : '所得税が引かれていないので、申告しても所得税は戻りません。');
+    else if (r.diff > 1000) m.push(`欄の数字から計算した1年分の所得税（${yen(r.tax)}）より、${yen(r.diff)}多く引かれています。写し間違いがなければ、<a href="{{base}}kanpu/#nenkin">確定申告で戻る</a>ことがあります。`);
+    else m.push('口座振替で払った保険料、生命保険料、医療費などがある人は、<a href="{{base}}kanpu/#nenkin">確定申告で戻る</a>ことがあります。');
+    m.push(r.free ? '年金が400万円以下なので、ほかの所得が20万円以下なら、所得税の確定申告はいりません。' : '年金が400万円を超えています。納める税金がある人は、<a href="{{base}}shinkoku/">確定申告が必要</a>です。');
+    out.innerHTML = `<div>${r.tedori === null ? '所得税と社会保険料を引いた額' : '1年の手取り'}</div><span class="big">${yen(left)}</span><div>${r.tedori === null ? '住民税が引かれている人は、手取りはこれより少なくなります' : `1回の振込（2か月分）は、平均で約${yen(Math.floor(left / 6))}`}</div>
+      <div class="table-wrap" style="margin-top:8px"><table><tbody>${row('年収（支払金額）', yen(shiharai))}${row('年金の所得', yen(r.shotoku))}${row('課税される所得', yen(r.kazei))}${row('計算した所得税', yen(r.tax))}</tbody></table></div>${m.map((x) => `<p>${x}</p>`).join('')}`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+$('#tool').addEventListener('change', run);
+run();
+</script>
