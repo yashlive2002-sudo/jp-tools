@@ -146,6 +146,7 @@ export const keywords = {
   gold: '金 ゴールド 金地金 インゴット 金貨 プラチナ 貴金属 宝石 売却 買取 譲渡所得 総合課税 50万円 特別控除 確定申告 相続 きん 金を売る 売る 売った',
   shinkoku: '確定申告 必要 いらない 不要 会社員 副業 20万円 かけもち バイト 年金 還付申告 期限 いつから いつまで スマホ e-Tax マイナンバーカード メルカリ 還付金 いつ 振込 振替日 引き落とし 訂正 修正申告 更正の請求 期限後申告 忘れた かくていしんこく',
   furusato: '寄附 寄付 控除 ワンストップ ふるさとのうぜい 返礼品',
+  iryomeisai: '医療費 集計 明細書 領収書 まとめ 合計 書き方 記入 薬局 通院費 交通費 確定申告 医療費のお知らせ 医療費通知 集計フォーム エクセル いりょうひめいさいしょ',
   iryohi: '確定申告 病院 還付 セルフメディケーション 薬 いりょうひ 医療費 戻る 10万円',
   sozoku: '遺産 遺言 基礎控除 親 死亡 小規模宅地 実家 自宅の土地 法定相続分 遺産分割 そうぞく そうぞくぜい 相続 割合 相続割合',
   zoyo: '生前贈与 110万円 親 仕送り 援助 ぞうよ ぞうよぜい 孫 お金をあげる あげる お年玉 お年玉の税金 お祝い金',
@@ -248,7 +249,7 @@ export const keywords = {
 };
 
 // 入力をリンクにするボタンを出さないツール。名前やパスワードなど、他人に渡すと困る入力や長い文章が入るもの。
-export const noShare = ['shusseki', 'bunkatsu', 'kunren', 'tokuji', 'shien', 'shisetsu', 'kazokukojo', 'gassan', 'kaigoservice', 'okuyami', 'heikinchingin', 'ketsuatsu', 'seikyusho', 'shutcho', 'gyoji', 'rosai', 'jifu', 'kaigohoken', 'jido', 'hikazei', 'ninshin', 'ryoshu', 'taisen', 'touban', 'bingo', 'sekigae', 'amida', 'password', 'qr', 'kuji', 'mojisu', 'romaji', 'seiri', 'sabun', 'speech', 'zenhan'];
+export const noShare = ['iryomeisai', 'shusseki', 'bunkatsu', 'kunren', 'tokuji', 'shien', 'shisetsu', 'kazokukojo', 'gassan', 'kaigoservice', 'okuyami', 'heikinchingin', 'ketsuatsu', 'seikyusho', 'shutcho', 'gyoji', 'rosai', 'jifu', 'kaigohoken', 'jido', 'hikazei', 'ninshin', 'ryoshu', 'taisen', 'touban', 'bingo', 'sekigae', 'amida', 'password', 'qr', 'kuji', 'mojisu', 'romaji', 'seiri', 'sabun', 'speech', 'zenhan'];
 
 /** トップページで、分類ごとに先に見せるツール（8個まで表示し、残りは「ほか○個を表示」で開く）。 */
 export const picks = ['tedori', 'nenshu', 'zangyo', 'kabe', 'taishoku', 'jikyu', 'yukyu', 'shoyo', 'shohizei', 'furusato', 'juminzei', 'iryohi', 'shinkoku', 'shotokuzei', 'nencho', 'hokenryokojo', 'zasson', 'sozoku', 'kotei', 'nenkingaku', 'nenkintedori', 'nenkin', 'kaigohoken', 'jido', 'shitsugyo', 'ikuji', 'shobyo', 'kogaku', 'kokuho', 'sankyu', 'jifu', 'loan', 'kariire', 'tsubo', 'chintai', 'jutaku', 'kuriage', 'karikae', 'tsumitate', 'warikan', 'nenpi', 'denki', 'fire', 'kakei', 'tanka', 'risoku', 'age', 'wareki', 'days', 'jikan', 'eigyobi', 'yakudoshi', 'calendar', 'gakureki', 'rokuyo', 'percent', 'hayasa', 'tani', 'menseki', 'heikin', 'hiritsu', 'bunsu', 'ryori', 'kuji', 'sekigae', 'hensachi', 'drill', 'amida', 'taisen', 'calprint', 'bingo'];
@@ -256,6 +257,7 @@ export const picks = ['tedori', 'nenshu', 'zangyo', 'kabe', 'taishoku', 'jikyu',
 export const related = {
   shusseki: ['days', 'jikanwari', 'shobyo', 'gyoji', 'kekkin'],
   kyotsu: ['hensachi', 'seiseki', 'percent', 'jikanwari'],
+  iryomeisai: ['iryohi', 'shinkoku', 'kogaku', 'gassan', 'hokenryokojo', 'gensenhyo'],
   gensenhyo: ['nencho', 'tochu', 'furusato', 'juminzei', 'iryohi', 'shinkoku', 'nenshu', 'hokenryokojo'],
   kojinnenkin: ['manki', 'nenkinzei', 'shinkoku', 'nenkintedori', 'hokenryokojo', 'ideco', 'fukugyo'],
   bunkatsu: ['nenkingaku', 'jifu', 'izoku', 'nenkin', 'kazokukojo', 'kakyu', 'nenkintedori'],
@@ -390,7 +392,7 @@ export const related = {
   kazokukojo: ['nencho', 'kabe', 'jifu', 'juminzei', 'shinkoku', 'nenshu', 'kinrogakusei', 'tokuji', 'bunkatsu', 'fx'],
   zasson: ['shinkoku', 'iryohi', 'shotokuzei', 'hokenryokojo', 'juminzei'],
   hokenryokojo: ['nencho', 'shinkoku', 'shotokuzei', 'juminzei', 'iryohi', 'nenshu', 'kojinnenkin', 'gensenhyo'],
-  shinkoku: ['angoshisan', 'yoteinozei', 'zasson', 'hokenryokojo', 'gold', 'iryohi', 'nencho', 'furusato', 'shotokuzei', 'jigyo', 'nenkinzei', 'entai', 'fukugyo', 'tochu', 'fx', 'gensenhyo'],
+  shinkoku: ['iryomeisai', 'angoshisan', 'yoteinozei', 'zasson', 'hokenryokojo', 'gold', 'iryohi', 'nencho', 'furusato', 'shotokuzei', 'jigyo', 'nenkinzei', 'entai', 'fukugyo', 'tochu', 'fx', 'gensenhyo'],
   nencho: ['kazokukojo', 'ideco', 'hokenryokojo', 'shinkoku', 'nenshu', 'shotokuzei', 'iryohi', 'jutaku', 'furusato', 'kabe', 'tsukin', 'kinrogakusei', 'tochu', 'gensenhyo'],
   rieki: ['percent', 'shohizei', 'jigyo', 'warikan', 'bunkiten'],
   password: ['qr', 'shinsu', 'kuji', 'mojisu'],
@@ -443,8 +445,8 @@ export const related = {
   shitsugyo: ['heikinchingin', 'taishokubi', 'taishoku', 'ninikeizoku', 'shobyo', 'yukyu', 'nenkin', 'kokunen', 'kyoiku', 'saishushoku', 'kokuho', 'rosai', 'kunren', 'tochu'],
   ikuji: ['sankyu', 'tedori', 'shobyo', 'yukyu', 'jitan', 'kaigo', 'ninshin', 'jido'],
   shobyo: ['kekkin', 'kogaku', 'shogai', 'shitsugyo', 'tedori', 'yukyu', 'kaigo', 'rosai', 'shusseki'],
-  kogaku: ['gassan', 'kaigoservice', 'iryohi', 'shobyo', 'tedori', 'sankyu', 'madoguchi', 'kaigo', 'kouki', 'hikazei', 'rosai'],
-  iryohi: ['gassan', 'zasson', 'hokenryokojo', 'shinkoku', 'kogaku', 'furusato', 'nenshu', 'sankyu', 'shotokuzei', 'gensenhyo'],
+  kogaku: ['gassan', 'iryomeisai', 'kaigoservice', 'iryohi', 'shobyo', 'tedori', 'sankyu', 'madoguchi', 'kaigo', 'kouki', 'hikazei', 'rosai'],
+  iryohi: ['iryomeisai', 'gassan', 'zasson', 'hokenryokojo', 'shinkoku', 'kogaku', 'furusato', 'nenshu', 'sankyu', 'shotokuzei', 'gensenhyo'],
   sankyu: ['ikuji', 'shobyo', 'tedori', 'days', 'jitan', 'ninshin'],
   loan: ['kuriage', 'jutaku', 'nenshu', 'tsumitate', 'tsubo', 'ribo', 'chintai', 'kariire', 'kotei', 'karikae', 'touki'],
   kuriage: ['loan', 'jutaku', 'tsumitate', 'nenshu', 'taishoku', 'kariire', 'karikae'],
@@ -615,7 +617,7 @@ export const tools = [
     title: 'iDeCo（イデコ）の節税額の計算',
     h1: 'iDeCo（イデコ）でいくら節税できる？掛金の上限と減る税金の計算',
     description: 'iDeCo（イデコ）の掛金で所得税と住民税が年にいくら減るかを計算します。2026年12月分から上がった掛金の上限（会社員は月6.2万円、自営業は月7.5万円）に対応。会社員・自営業・専業主婦に使え、年収別の早見表つき。',
-    updated: '2026-12-28',
+    updated: '2026-12-30',
   },
   {
     slug: 'nenkingaku',
@@ -671,7 +673,15 @@ export const tools = [
     title: '医療費控除の計算',
     h1: '医療費控除の計算（2026年分はいくら戻る？対象と申告の期間）',
     description: '2026年分の医療費と年収または源泉徴収票の金額から、医療費控除の額と、安くなる所得税・住民税の目安を計算します。セルフメディケーション税制との比較、対象になる費用、高額療養費や保険金の扱い、5年間できる還付申告の説明つき。',
-    updated: '2026-12-29',
+    updated: '2026-12-30',
+  },
+  {
+    slug: 'iryomeisai',
+    category: 'tax',
+    title: '医療費控除の明細書の集計',
+    h1: '医療費控除の明細書の書き方と集計（領収書を人・病院ごとにまとめる）',
+    description: '領収書を「受けた人・病院・金額」の順に書くだけで、医療費控除の明細書に写せる形に、人と病院・薬局ごとにまとめて合計します。区分の見分け方、保険金や高額療養費の引き方、医療費のお知らせの使い方つき。入力はどこにも送りません。',
+    updated: '2026-12-30',
   },
   {
     slug: 'sozoku',
@@ -1103,7 +1113,7 @@ export const tools = [
     title: '年金の税金の計算（所得税・住民税）',
     h1: '年金にかかる税金と手取りの計算（いくらから税金がかかる？）',
     description: '年金から引かれる所得税・住民税と、1か月あたりの手取りの目安を計算します。働いた給料がある人、配偶者が70歳以上の人にも対応。65歳以上と65歳未満の違い、年金額別の税金の早見表、確定申告がいらない条件も説明します。',
-    updated: '2026-12-28',
+    updated: '2026-12-30',
   },
   {
     slug: 'risoku',
@@ -1223,7 +1233,7 @@ export const tools = [
     title: '生命保険料控除の計算',
     h1: '生命保険料控除の計算（地震保険料控除も・2026年分）',
     description: '控除証明書の金額を入れると、生命保険料控除（新旧の制度）と地震保険料控除の額を、所得税と住民税に分けて計算します。減る税金の目安、支払額ごとの早見表、23歳未満の扶養親族がいる場合の上限6万円にも対応。',
-    updated: '2026-12-27',
+    updated: '2026-12-30',
   },
   {
     slug: 'rieki',
@@ -2148,7 +2158,7 @@ export const tools = [
     title: '副業の税金の計算（会社員）',
     h1: '副業の税金はいくら増える？会社員の所得税・住民税の計算',
     description: '会社員が副業をしたとき、所得税と住民税がいくら増えるか、手取りはいくらかを計算します（2026年分）。20万円以下の申告、住民税を自分で納める方法、アルバイトの場合の違い、年収別の早見表つき。',
-    updated: '2026-12-28',
+    updated: '2026-12-30',
   },
   {
     slug: 'shinkoku',
@@ -2156,7 +2166,7 @@ export const tools = [
     title: '確定申告は必要？の判定',
     h1: '確定申告は必要？2026年分の判定（会社員・副業・年金、2027年提出）',
     description: '2026年分の確定申告（2027年2月16日〜3月15日）が必要かを、給与・副業・かけもち・年金・個人事業に分けて判定します。副業20万円以下の落とし穴、出すと税金が戻る人、スマホで出すときに用意するものも。',
-    updated: '2026-12-28',
+    updated: '2026-12-30',
   },
   {
     slug: 'angoshisan',

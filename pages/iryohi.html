@@ -1,4 +1,5 @@
 <section class="tool" id="tool">
+  <p class="small">領収書がたくさんある人は、先に<a href="{{base}}iryomeisai/">明細書の集計</a>で合計を出せます。</p>
   <div class="row"><label>1年間に払った医療費（治療のための市販薬も含む） <input type="number" id="paid" inputmode="numeric" value="300000" min="0" step="any" style="width:8em"> 円</label></div>
   <div class="row"><label>戻ったお金（保険金・高額療養費・出産育児一時金など） <input type="number" id="back" inputmode="numeric" value="0" min="0" step="any" style="width:8em"> 円</label></div>
   <div class="tabs" role="tablist"><button type="button" role="tab" data-tab="income">年収で目安</button><button type="button" role="tab" data-tab="slip">源泉徴収票で計算</button></div>
@@ -61,7 +62,7 @@
 
 <h2 id="kigen">申告のしかたと期限</h2>
 <ul>
-  <li>年末調整では受けられないので、会社員も<strong>確定申告</strong>が必要です。「医療費控除の明細書」を作って申告書に付けます。健康保険から届く医療費通知を使うと記入を省けます</li>
+  <li>年末調整では受けられないので、会社員も<strong>確定申告</strong>が必要です。「医療費控除の明細書」を作って申告書に付けます。健康保険から届く医療費通知を使うと記入を省けます。領収書を人と病院ごとにまとめる作業は、<a href="{{base}}iryomeisai/">明細書の集計</a>でできます</li>
   <li>税金が戻るだけの申告（還付申告）は、<strong>翌年1月1日から5年間</strong>出せます。2026年分なら2027年1月1日から2031年12月31日までです</li>
   <li>領収書は出さなくてよいですが、<strong>5年間は保管</strong>してください</li>
   <li><strong>入力を減らすには</strong>：マイナポータルと連携すると、医療費の情報が自動で入ります。家族の分は、先にマイナポータルで代理人の設定をします（家族のマイナンバーカードも必要）。領収書が多い人は、国税庁の「医療費集計フォーム」（表計算ソフト用）に入れて読み込めます</li>

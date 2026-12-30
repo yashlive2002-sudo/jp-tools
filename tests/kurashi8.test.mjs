@@ -13,7 +13,7 @@ test('年金と給料の両方：所得金額調整控除と、70歳以上の配
   const r = nenkinTax({ income: 2000000, salary: 1500000 });
   assert.equal(r.nenkin, 900000); assert.equal(r.kyuyo, 660000); assert.equal(r.shotoku, 1560000);
   assert.equal(r.kazei, 520000); assert.equal(r.net, 3500000 - r.tax - r.jumin);
-  assert.throws(() => nenkinTax({ income: 1000000, salary: 13000000 }), /対応していません/);
+  assert.throws(() => nenkinTax({ income: 1000000, salary: 27000000 }), /対応していません/);
   // No.1191 の表
   assert.deepEqual([9000000, 9500000, 10000000, 10000001].map((s) => rojinHaigusha(s)[0]), [480000, 320000, 160000, 0]);
   const a = nenkinTax({ income: 3000000, spouse: true }), b = nenkinTax({ income: 3000000, spouse: 'old' });
