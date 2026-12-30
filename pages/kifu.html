@@ -1,0 +1,131 @@
+<style>#out td.n{white-space:nowrap;text-align:right}</style>
+<section class="tool" id="tool">
+  <div class="row"><label>認定NPO法人への寄附 <input type="number" id="npo" inputmode="numeric" value="30000" min="0" step="any" style="width:7.5em"> 円</label></div>
+  <div class="row"><label>公益法人・私立学校・社会福祉法人などへの寄附（税額控除の証明があるもの） <input type="number" id="koeki" inputmode="numeric" placeholder="0" min="0" step="any" style="width:7.5em"> 円</label></div>
+  <div class="row"><label>政党・政治資金団体への寄附 <input type="number" id="seito" inputmode="numeric" placeholder="0" min="0" step="any" style="width:7.5em"> 円</label></div>
+  <div class="row"><label>ふるさと納税・日本赤十字社・共同募金など <input type="number" id="other" inputmode="numeric" placeholder="0" min="0" step="any" style="width:7.5em"> 円</label></div>
+  <div class="tabs" role="tablist"><button type="button" role="tab" data-tab="income">年収で目安</button><button type="button" role="tab" data-tab="slip">源泉徴収票・申告書で計算</button></div>
+  <div data-panel="income">
+    <div class="row"><label>年収（額面） <input type="number" id="man" inputmode="decimal" value="500" min="100" max="2000" step="any" style="width:6em"> 万円</label></div>
+    <div class="row"><label><input type="checkbox" id="spouse"> 配偶者を扶養している</label></div>
+    <div class="row"><label>扶養している16〜18歳・23〜69歳の家族 <input type="number" id="general" inputmode="numeric" value="0" min="0" max="10" style="width:4em"> 人</label></div>
+  </div>
+  <div data-panel="slip">
+    <div class="row"><label>所得の合計額（給与だけなら「給与所得控除後の金額」） <input type="number" id="shotoku" inputmode="numeric" placeholder="例 3560000" min="0" step="any" style="width:8em"> 円</label></div>
+    <div class="row"><label>所得控除の合計（寄附の分を入れない） <input type="number" id="kojo" inputmode="numeric" placeholder="例 1760000" min="0" step="any" style="width:8em"> 円</label></div>
+  </div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>認定NPO法人・公益法人・政党などに寄附をした人は、確定申告で<strong>「所得控除」</strong>と<strong>「税額控除」</strong>のどちらかを選べます。どちらも寄附から2,000円を引いて計算しますが、戻る額が違います。このページは、寄附の種類ごとに全部の選び方を計算し、所得税がいちばん少なくなるものを出します。</p>
+
+<h2>どちらが得かの早見表（3万円を寄附したとき）</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>所得税の率</th><th>所得控除</th><th>税額控除（NPO・公益）</th><th>税額控除（政党）</th></tr></thead>
+  <tbody>
+    <tr><th>5%</th><td>約1,400円</td><td>約11,400円</td><td>約8,600円</td></tr>
+    <tr><th>10%</th><td>約2,900円</td><td>約11,400円</td><td>約8,600円</td></tr>
+    <tr><th>20%</th><td>約5,700円</td><td>約11,400円</td><td>約8,600円</td></tr>
+    <tr><th>23%</th><td>約6,600円</td><td>約11,400円</td><td>約8,600円</td></tr>
+    <tr><th>33%</th><td>約9,400円</td><td>約11,400円</td><td>約8,600円</td></tr>
+    <tr><th>40%</th><td>約11,400円</td><td>約11,400円</td><td>約8,600円</td></tr>
+    <tr><th>45%</th><td>約12,900円</td><td>約11,400円</td><td>約8,600円</td></tr>
+  </tbody>
+</table></div>
+<p class="small">安くなる所得税（復興特別所得税を含む）の目安です。税額控除は<strong>所得税の25%まで</strong>なので、所得税が少ない人は、この表より少なくなります（3万円の寄附なら、所得税が年45,000円くらいより少ない人）。</p>
+<ul>
+  <li>NPO・公益法人への寄附は、所得税の率が33%以下なら、ふつう<strong>税額控除が得</strong>です</li>
+  <li>政党への寄附は、所得税の率が23%以下なら税額控除、<strong>33%以上なら所得控除が得</strong>です。33%になるのは、課税される所得が900万円からです（<a href="{{base}}shotokuzei/">所得税の率を調べる</a>）</li>
+  <li>寄附が多くて25%の上限にかかるときは、所得控除のほうが得になることがあります</li>
+</ul>
+
+<h2>計算のしかた</h2>
+<p class="formula">所得控除の額 ＝ 寄附の合計 − 2,000円</p>
+<p class="formula">税額控除の額 ＝（寄附の合計 − 2,000円）× 40%（政党は30%）</p>
+<ul>
+  <li>所得控除は、課税される所得を減らします。安くなるのは、その額に所得税の率をかけた分です。税額控除は、所得税から直接引きます</li>
+  <li>計算に使える寄附は、<strong>所得の合計の40%まで</strong>です（ほかの寄附と合わせて）</li>
+  <li>税額控除は、NPOと公益法人を合わせて所得税の<strong>25%まで</strong>、政党は別に25%までです</li>
+  <li>2,000円は、全部の寄附で1回だけ引きます。ふるさと納税の分で引いていれば、税額控除では引きません</li>
+</ul>
+
+<h2>寄附した先ごとの、選べる控除</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th>寄附した先</th><th>選べる控除</th></tr></thead>
+  <tbody>
+    <tr><th>認定NPO法人</th><td>どちらでも。認定を受けていないNPO法人は、どちらも使えない</td></tr>
+    <tr><th>公益社団・財団法人、私立学校、社会福祉法人、更生保護法人</th><td>どちらでも。ただし、税額控除は<strong>一定の条件を満たす法人だけ</strong>。領収書と一緒に「税額控除に係る証明書」の写しが届いたかで見分ける</td></tr>
+    <tr><th>国立・公立大学など</th><td>学生の修学支援の事業などへの寄附は、どちらでも。ほかは所得控除だけ</td></tr>
+    <tr><th>政党（支部を含む）・政治資金団体</th><td>どちらでも</td></tr>
+    <tr><th>政治家の後援会など、ほかの政治団体や候補者</th><td>一定のものは所得控除だけ</td></tr>
+    <tr><th>国・都道府県・市区町村（ふるさと納税）、日本赤十字社、共同募金</th><td>所得控除だけ</td></tr>
+  </tbody>
+</table></div>
+<p>入学に関係する寄附や、寄附した人に特別な利益があるものは、対象になりません。</p>
+
+<h2>申告するときの注意</h2>
+<ul>
+  <li>年末調整ではできません。会社員も<strong>確定申告</strong>をします。2026年分は、税金が戻るだけなら2027年1月1日から出せます</li>
+  <li><strong>あとから選び直せません</strong>。申告したあとの修正申告や更正の請求で、所得控除と税額控除を替えることはできません</li>
+  <li>税額控除には、種類ごとの「計算明細書」と、寄附した先からの証明書が必要です。所得控除は、受領証（領収書）を付けます</li>
+  <li>政治献金は、選挙管理委員会などの確認印がある「寄附金（税額）控除のための書類」が必要です。間に合わないときは、領収書の写しで先に申告し、届いたら出します</li>
+  <li><strong>ふるさと納税のワンストップ特例</strong>を申し込んだ人が確定申告をすると、特例は無効になります。ふるさと納税の分も、必ず一緒に書きます</li>
+</ul>
+
+<h2>住民税も安くなることがある</h2>
+<p>住民税は、寄附した先によって別に安くなります。対象は、ふるさと納税、住んでいる都道府県の共同募金会・日本赤十字社の支部、住んでいる都道府県・市区町村が条例で決めた法人などです。確定申告書の<strong>「住民税・事業税に関する事項」</strong>に書かないと、受けられないことがあります。このページの計算には、住民税の分は入っていません。ふるさと納税で住民税がいくら減るかは、<a href="{{base}}furusato/">ふるさと納税の上限額</a>で確かめられます。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>NPOは税額控除、政党は所得控除、のように分けられますか？</dt>
+  <dd>分けられます。種類ごとに選べるので、このページは分けた場合も含めて比べています。</dd>
+  <dt>寄附した額が2,000円以下のときは？</dt>
+  <dd>戻る税金はありません。同じ年のほかの寄附と合わせて2,000円を超えれば、対象になります。</dd>
+  <dt>クラウドファンディングの支援金も対象ですか？</dt>
+  <dd>集めている団体が認定NPO法人などで、寄附として受け取る場合だけです。品物やサービスを受け取る買い物の形は、対象になりません。寄附の受領証が出るかを確かめてください。</dd>
+  <dt>住宅ローン控除で所得税が0円の人は？</dt>
+  <dd>戻る所得税はありません。このページは、住宅ローン控除や配当控除を考えずに計算しています。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1150.htm" rel="noopener">No.1150 寄附金控除</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1260.htm" rel="noopener">No.1260 政党等寄附金特別控除</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1263.htm" rel="noopener">No.1263 認定NPO法人に寄附をしたとき</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1266.htm" rel="noopener">No.1266 公益社団法人等に寄附をしたとき</a></li>
+  <li>国税庁 令和8年分 確定申告の手引き <a href="https://www.nta.go.jp/taxes/shiraberu/shinkoku/tebiki/2026/pdf/005.pdf" rel="noopener">寄附金控除を受けられる方へ（PDF）</a></li>
+</ul>
+<p class="small">2026年12月確認。「年収で目安」は、給与だけの40歳未満の人で、東京都の協会けんぽとして社会保険料を見積もっています。</p>
+
+<script type="module">
+import { kifu, KINDS } from '{{base}}assets/js/lib/kifu.js';
+import { calcNenshu } from '{{base}}assets/js/lib/nenshu.js';
+import { $, num, yen, showError, tabs } from '{{base}}assets/js/ui.js';
+const out = $('#out'), opt = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
+let mode = 'income';
+const row = (k, x) => `<tr><th>${k}</th><td class="n">${x}</td></tr>`;
+const table = (rows) => `<div class="table-wrap" style="margin-top:8px"><table><tbody>${rows}</tbody></table></div>`;
+function base() {
+  if (mode === 'income') {
+    const r = calcNenshu({ income: Math.round(num($('#man').value) * 10000), pref: '東京都', age: 'under40', spouse: $('#spouse').checked, general: opt('#general') });
+    return { shotoku: r.shotoku, kojo: r.shotoku - r.kazei };
+  }
+  if ($('#shotoku').value.trim() === '' || $('#kojo').value.trim() === '') throw new Error('所得の合計額と、所得控除の合計を入れてください');
+  return { shotoku: num($('#shotoku').value), kojo: num($('#kojo').value) };
+}
+function run() {
+  try {
+    const r = kifu({ ...base(), other: opt('#other'), gifts: { npo: opt('#npo'), koeki: opt('#koeki'), seito: opt('#seito') } });
+    if (!r.total) { out.innerHTML = '寄附した額を入れてください'; return; }
+    const b = r.best, over = r.overLimit ? '<p>寄附の合計が所得の40%を超えています。超えた分は計算に入りません。</p>' : '';
+    if (!b.saved) { out.innerHTML = `<span class="big">安くなる所得税はありません</span><p>${r.none ? '寄附の合計が2,000円以下か、差が100円未満です。' : 'もともと所得税がかからないためです。'}</p>${over}`; return; }
+    const how = r.have.map((k) => { const x = KINDS.find((y) => y.key === k); return row(x.name, b.credit.includes(k) ? `税額控除<br>${yen(b.credits[k])}` : '所得控除'); }).join('');
+    const word = !r.have.length ? '' : b.credit.length === r.have.length ? '税額控除を選ぶと得です' : b.credit.length ? '種類ごとに分けて選ぶと得です' : b.saved === r.allCredit.saved ? 'どちらでも同じです' : '所得控除を選ぶと得です';
+    out.innerHTML = `${word ? `<div><strong>${word}</strong></div>` : ''}<span class="big">所得税が約${yen(b.saved)}安くなります</span>
+      ${r.have.length ? table(how + (b.deduction ? row('所得控除の額', yen(b.deduction)) : '')) + table(row('全部を所得控除にすると', `約${yen(r.allDeduct.saved)}`) + row('選べるものを全部、税額控除にすると', `約${yen(r.allCredit.saved)}`)) : table(row('所得控除の額', yen(b.deduction)))}${over}
+      <p class="small">所得税の率は${b.rate}%です。住民税が安くなる分は入っていません。</p>`;
+  } catch (e) { showError(out, e.message); }
+}
+tabs($('#tool'));
+$('#tool').querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.tab; run(); }));
+$('#tool').addEventListener('input', run);
+$('#tool').addEventListener('change', run);
+run();
+</script>
