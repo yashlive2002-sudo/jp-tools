@@ -804,6 +804,7 @@ const scenarios = {
   hensachi: async (pg) => { await pg.fill('#n', '1000'); return '偏差値 58.0上から約21.2%の位置（目安）1,000人中 212番くらい'; },
   'hensachi#need': async (pg) => { await pg.click('[data-tab="need"]'); return '75.0点'; },
   'hensachi#list': async (pg) => { await pg.click('[data-tab="list"]'); return '平均 69.0点'; },
+  kinshu: async (pg) => { await pg.fill('#a4', '2000'); await pg.fill('#c4', '2'); return '合計 27,000円6人分'; },
   warikan: async (pg) => { await pg.fill('#total', '10000'); await pg.fill('#people', '3'); return '3,400円'; },
   bmi: async (pg) => { await pg.fill('#cm', '170'); await pg.fill('#kg', '65'); return 'BMI 22.5　普通体重標準体重（BMI 22）：63.6kg（今の体重は1.4kg多い）'; },
   'bmi#25': async (pg) => { await pg.fill('#cm', '160'); await pg.fill('#kg', '64'); return 'BMI 25.0　肥満（1度）'; },
