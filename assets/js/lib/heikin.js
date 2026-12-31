@@ -12,11 +12,26 @@ const man = (p) => {
   const v = readNumber(p); return v === null ? p : `${v}${/円$|¥/.test(p) ? '円' : (new RegExp(`${UNIT}$`).exec(p)?.[0] ?? '')}`;
 };
 
+/** 表計算ソフトから「番号・値」の2列を貼ったとき、左の列が 1、2、3…と続いていれば番号とみなして外す。
+ * 値の列が空の行（欠席など）は数えない。見出しの行は読み飛ばす。当てはまらなければ、そのまま返す。 */
+export function dropSerialColumn(text) {
+  const src = String(text), lines = src.normalize('NFKC').split(/\r\n?|\n/).filter((l) => l.trim());
+  if (lines.length > 1 && !/\d/.test(lines[0]) && lines[0].includes('\t')) lines.shift();
+  const cells = lines.map((l) => l.split('\t').map((c) => c.trim()));
+  if (cells.length < 3 || !cells.every((c, i) => c.length === 2 && c[0] === String(i + 1))) return { text: src, numbered: 0 };
+  return { text: cells.map((c) => c[1]).join('\n'), numbered: cells.length };
+}
+/** 番号の列を外したときに、画面で知らせる一文。 */
+export function serialNote(text) {
+  const n = dropSerialColumn(text).numbered;
+  return n ? `左の列は番号（1〜${n}）とみなして外しました。` : '';
+}
+
 /** 改行・空白・読点・カンマで区切る。「1,200」のような桁区切りも、3桁ごとなら1つの数として読む。
  * 表から貼り付けた「65点」「¥1,200」は単位を外して読む。「1m 50cm」のように単位がまざるときは、取り違えないように止める。 */
 export function parseNumbers(text) {
   // 「1,200, 1,500」のように区切りのカンマが後ろに付いても、桁区切りはそのまま読めるように、前後のカンマは先に落とす
-  const parts = String(text).normalize('NFKC').replaceAll('−', '-').replace(new RegExp(`([\\d億万千]${UNIT})`, 'g'), '$1 ')
+  const parts = dropSerialColumn(text).text.normalize('NFKC').replaceAll('−', '-').replace(new RegExp(`([\\d億万千]${UNIT})`, 'g'), '$1 ')
     .split(/[\s、;]+/).map((p) => p.replace(/^,+|,+$/g, '')).filter(Boolean)
     .map(man).flatMap((p) => (new RegExp(`^[-+]?¥?\\d{1,3}(,\\d{3})+(\\.\\d+)?${UNIT}?$`).test(p) ? [p.replaceAll(',', '')] : p.split(',').filter(Boolean).map(man)));
   if (!parts.length) throw new Error('数字を入れてください');

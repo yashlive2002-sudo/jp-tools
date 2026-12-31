@@ -63,6 +63,7 @@
 
 <script type="module">
 import { fromColumns, fromRows, soukan, strength, lineText, scatter, show } from '{{base}}assets/js/lib/soukan.js';
+import { serialNote } from '{{base}}assets/js/lib/heikin.js';
 import { $, showError, tabs } from '{{base}}assets/js/ui.js';
 const root = $('#tool'), out = $('#out'); let mode = 'col'; tabs(root);
 const row = (k, v) => `<tr><th>${k}</th><td>${v}</td></tr>`;
@@ -71,7 +72,7 @@ function run() {
     const d = mode === 'col' ? fromColumns($('#x').value, $('#y').value) : fromRows($('#t').value), s = soukan(d);
     const r = s.r === null ? null : (Math.round(s.r * 10000) / 10000);
     const detail = s.n > 30 ? '' : `<p><strong>計算の表</strong></p><div class="table-wrap"><table><thead><tr><th>x</th><th>y</th><th>x−平均</th><th>y−平均</th><th>積</th></tr></thead><tbody>${d.xs.map((x, i) => `<tr><td>${show(x)}</td><td>${show(d.ys[i])}</td><td>${show(s.dx[i])}</td><td>${show(s.dy[i])}</td><td>${show(s.prod[i])}</td></tr>`).join('')}</tbody></table></div>`;
-    out.innerHTML = `相関係数 r ＝ <span class="big">${r === null ? '—' : String(r).replace('-', '−')}</span><br><strong>${strength(r)}</strong>${scatter(d, s)}<div class="table-wrap text"><table><tbody>${row('組の数', `${s.n}組`)}${row('回帰直線（赤い線）', s.a === null ? 'x がすべて同じなので、決まりません' : lineText(s))}${r === null ? '' : row('決定係数 r²', show(s.r * s.r))}${row('共分散', show(s.cov))}${row('x の平均 ／ y の平均', `${show(s.mx)} ／ ${show(s.my)}`)}${row('x の分散 ／ 標準偏差', `${show(s.vx)} ／ ${show(s.sx)}`)}${row('y の分散 ／ 標準偏差', `${show(s.vy)} ／ ${show(s.sy)}`)}</tbody></table></div>${detail}`;
+    out.innerHTML = `相関係数 r ＝ <span class="big">${r === null ? '—' : String(r).replace('-', '−')}</span><br><strong>${strength(r)}</strong>${scatter(d, s)}<div class="table-wrap text"><table><tbody>${row('組の数', `${s.n}組`)}${row('回帰直線（赤い線）', s.a === null ? 'x がすべて同じなので、決まりません' : lineText(s))}${r === null ? '' : row('決定係数 r²', show(s.r * s.r))}${row('共分散', show(s.cov))}${row('x の平均 ／ y の平均', `${show(s.mx)} ／ ${show(s.my)}`)}${row('x の分散 ／ 標準偏差', `${show(s.vx)} ／ ${show(s.sx)}`)}${row('y の分散 ／ 標準偏差', `${show(s.vy)} ／ ${show(s.sy)}`)}</tbody></table></div>${mode === 'col' && (serialNote($('#x').value) || serialNote($('#y').value)) ? `<p class="small">${serialNote($('#x').value) || serialNote($('#y').value)}</p>` : ''}${detail}`;
   } catch (e) { showError(out, e.message); }
 }
 root.addEventListener('input', run);

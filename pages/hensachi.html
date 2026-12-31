@@ -18,7 +18,7 @@
     <div class="row"><label>受けた人数（入れなくてもよい） <input type="number" id="n" inputmode="numeric" min="1" style="width:7em"> 人</label></div>
   </div>
   <div data-panel="list">
-    <label for="scores">得点（改行・空白・カンマで区切る）</label>
+    <label for="scores">得点（改行・空白・カンマで区切る。表計算ソフトの「番号・得点」の2列を貼ると、番号は外します）</label>
     <textarea id="scores" style="min-height:130px">85 72 64 90 55 72 48 66</textarea>
   </div>
   <div class="result" id="out" aria-live="polite"></div>
@@ -63,6 +63,7 @@
 
 <script type="module">
 import { hensachi, scoreFor, topPercent, parseScores, analyze } from '{{base}}assets/js/lib/hensachi.js';
+import { serialNote } from '{{base}}assets/js/lib/heikin.js';
 import { $, num, showError, tabs } from '{{base}}assets/js/ui.js';
 const out = $('#out');
 let mode = 'one';
@@ -75,7 +76,8 @@ function run() {
       const rows = r.rows.map((x, i) => [i + 1, x]).slice(0, 200);
       out.innerHTML = `<span class="big">平均 ${f1(r.mean)}点</span><br>標準偏差 ${f1(r.sd)} ／ 中央値 ${f1(r.median)} ／ 最高 ${r.max} ／ 最低 ${r.min} ／ ${r.n}人` +
         `<div class="table-wrap" style="margin-top:8px"><table><thead><tr><th>順番</th><th>得点</th><th>偏差値</th><th>順位</th></tr></thead><tbody>${rows.map(([i, x]) => `<tr><td>${i}</td><td>${x.score}</td><td>${f1(x.hensachi)}</td><td>${x.rank}位</td></tr>`).join('')}</tbody></table></div>` +
-        (r.n > 200 ? '<p class="small">表は最初の200人までです。</p>' : '');
+        (r.n > 200 ? '<p class="small">表は最初の200人までです。</p>' : '') +
+        (serialNote($('#scores').value) ? `<p class="small">${serialNote($('#scores').value)}</p>` : '');
       return;
     }
     const mean = num($('#mean').value), sd = num($('#sd').value);

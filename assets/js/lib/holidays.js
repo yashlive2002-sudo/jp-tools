@@ -148,6 +148,8 @@ export function parseClosedDays(text) {
     const name = (m[8] ?? m[9] ?? m[10] ?? '').trim();
     // 名前の部分に日付が残っていたら、2つの日を続けて書いたものとみなして止める（黙って無視しない）
     if (/\d\s*[/月]\s*\d/.test(name) || /^\d+日?(?:\s|$)/.test(name)) throw bad();
+    // 「8/13(木)・14(金)」「8/13 と14日」は、2つめの日を名前として読み捨てないように止める
+    if (/^[日月火水木金土](?:曜日?)?\)/.test(name) || /^(?:・|と|&|及び|および)\s*\d/.test(name)) throw bad();
     const y1 = m[1] ? Number(m[1]) : null, m1 = Number(m[2]), d1 = Number(m[3]);
     const hasEnd = m[5] !== undefined || m[7] !== undefined;
     let y2 = m[4] ? Number(m[4]) : null;

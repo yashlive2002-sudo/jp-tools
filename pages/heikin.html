@@ -45,12 +45,14 @@
   <dd>はい、3桁ごとのカンマなら1つの数字として読みます。「100,200」は10万200と読むので、別々の数字なら空白か改行で区切ってください。</dd>
   <dt>「65点」や「1,200円」のように、単位が付いていても読めますか？</dt>
   <dd>点・円・人・個・歳・cm・kg などの単位は外して読みます。「1m 50cm」のように違う単位がまざると、取り違えないようにエラーを出します。「3万」などは数字に直して入れてください。</dd>
+  <dt>表計算ソフトから「番号」の列ごと貼っても大丈夫ですか？</dt>
+  <dd>左の列が1、2、3…と順に並ぶ2列なら、番号とみなして外し、右の列だけで計算します（3行以上のとき）。外したときは結果の下に表示します。</dd>
   <dt>入力した数字はどこかに送られますか？</dt>
   <dd>いいえ。計算はお使いのブラウザの中だけで行います。</dd>
 </dl>
 
 <script type="module">
-import { parseNumbers, stats, weighted } from '{{base}}assets/js/lib/heikin.js';
+import { parseNumbers, serialNote, stats, weighted } from '{{base}}assets/js/lib/heikin.js';
 import { $, showError, tabs } from '{{base}}assets/js/ui.js';
 const out = $('#out');
 let mode = 'stats';
@@ -67,7 +69,7 @@ function run() {
     const modes = s.modes.length ? `${s.modes.slice(0, 5).map(f).join('、')}${s.modes.length > 5 ? ' ほか' : ''}（${s.modeCount}回）` : 'なし（すべて1回ずつ）';
     out.innerHTML = `<span class="big">平均 ${f(s.mean)}</span><div class="table-wrap" style="margin-top:8px"><table><tbody>` +
       row('中央値', f(s.median)) + row('最頻値', modes) + row('標準偏差（全員分）', f(s.sdP)) + row('標準偏差（推定）', s.sdS === null ? '2個以上で計算できます' : f(s.sdS)) +
-      row('合計', f(s.sum)) + row('個数', `${f(s.n)}個`) + row('最小〜最大', `${f(s.min)} 〜 ${f(s.max)}（差 ${f(s.range)}）`) + '</tbody></table></div>';
+      row('合計', f(s.sum)) + row('個数', `${f(s.n)}個`) + row('最小〜最大', `${f(s.min)} 〜 ${f(s.max)}（差 ${f(s.range)}）`) + '</tbody></table></div>' + (serialNote($('#nums').value) ? `<p class="small">${serialNote($('#nums').value)}</p>` : '');
   } catch (e) { showError(out, e.message); }
 }
 tabs($('#tool'));
