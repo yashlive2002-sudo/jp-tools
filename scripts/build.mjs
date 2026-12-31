@@ -226,15 +226,26 @@ for (const g of guides) {
     if (!tools.some((x) => x.slug === slug)) throw new Error(`guide ${g.slug}: ツール ${slug} がない`);
     return `<a href="${rel(`${slug}/`)}">${esc(label)}</a>`;
   }).join('<br>')}</td></tr>`).join('')}</tbody></table></div>`;
+  // 一覧の表（休みの種類と日数・お金など）
+  const table = !g.table ? '' : `<h2 id="${g.table.id ?? 'ichiran'}">${esc(g.table.h)}</h2><div class="table-wrap text"><table><thead><tr>${g.table.head.map((x) => `<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${g.table.rows.map(([name, ...rest]) => {
+    const list = rest.pop();
+    const links = list.map(([slug, label]) => {
+      if (!tools.some((x) => x.slug === slug)) throw new Error(`guide ${g.slug}: ツール ${slug} がない`);
+      return `<br><a href="${rel(`${slug}/`)}">${esc(label)}</a>`;
+    }).join('');
+    return `<tr><th>${esc(name)}</th>${rest.map((x, i) => `<td>${esc(x)}${i === rest.length - 1 ? links : ''}</td>`).join('')}</tr>`;
+  }).join('')}</tbody></table></div><p class="small">${esc(g.table.note)}</p>`;
+  const sources = !g.sources ? '' : `<h2>出典</h2><p class="small">${esc(g.updated.slice(0, 4))}年${Number(g.updated.slice(5, 7))}月に確認。</p><ul class="small">${g.sources.map(([label, url]) => `<li><a href="${esc(url)}" rel="noopener">${esc(label)}</a></li>`).join('')}</ul>`;
   const others = guides.filter((x) => x !== g).map((x) => `<li><a href="${rel(`guide/${x.slug}/`)}">${esc(x.title)}</a></li>`).join('');
   write(path, layout({
     path, title: g.h1, name: g.title, description: g.description,
     body: `<nav class="crumbs" aria-label="今いる場所"><a href="${rel('')}">トップ</a> › 場面から探す</nav>
 <h1>${esc(g.h1)}</h1>
 <p class="lead">${esc(g.lead)}</p>
-${grades}${which}
+${grades}${which}${table}
 ${steps}
-<p class="small">制度の説明の出典は、それぞれのツールのページにあります。目安としてお使いいただき、手続きの前に公式の情報で確認してください。</p>
+${sources}
+<p class="small">${g.sources ? 'ここに挙げていない説明の出典は、それぞれのツールのページにあります。' : '制度の説明の出典は、それぞれのツールのページにあります。'}目安としてお使いいただき、手続きの前に公式の情報で確認してください。</p>
 <aside class="related"><h2>ほかの場面</h2><ul class="jump">${others}</ul></aside>
 <p class="small updated">最終更新: ${esc(g.updated)}</p>`,
     jsonLd: [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [

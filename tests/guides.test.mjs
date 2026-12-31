@@ -79,3 +79,10 @@ test('給料と年金の両方がある人：例の数字と、引かれた所�
   assert.throws(() => nenkinTax({ ...x, withheld: -1 }));
   assert.throws(() => nenkinTax({ ...x, withheld: 5000000 }), /円で/);
 });
+
+test('まとめ記事の表: 列の数がそろっていて、出典がある', () => {
+  for (const g of guides.filter((x) => x.table)) {
+    for (const r of g.table.rows) assert.equal(r.length, g.table.head.length + 1, `${g.slug} ${r[0]}`);
+    assert.ok(g.sources?.length, `${g.slug} に出典がない`);
+  }
+});
