@@ -11,6 +11,7 @@ export const clean = (x) => (x === 0 ? 0 : Number(x.toPrecision(12)));
 /** 小数点以下 digits 桁で四捨五入（マイナスは絶対値で四捨五入）。 */
 export function roundTo(x, digits = 2) {
   const s = Math.sign(x), a = Math.abs(clean(x));
+  if (a >= 1e15) return s * a; // 小数部分がない大きさ。指数表記になると下の式が 0 になる
   return s * Number(`${Math.round(Number(`${a}e${digits}`))}e-${digits}`) || 0;
 }
 

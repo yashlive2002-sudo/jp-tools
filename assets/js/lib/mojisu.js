@@ -30,7 +30,8 @@ export function countText(text) {
 
 /** 20字×20行の原稿用紙で何枚になるかの目安（禁則処理は考えない）。 */
 export function genkoPages(text, cols = 20, rows = 20) {
-  const s = String(text ?? '').replace(/\r\n?/g, '\n');
+  // 貼り付けた文章の最後の改行や空行は、枚数に入れない
+  const s = String(text ?? '').replace(/\r\n?/g, '\n').replace(/\n\s*$/, '');
   if (s.trim() === '') return 0;
   let usedLines = 0;
   for (const line of s.split('\n')) {
