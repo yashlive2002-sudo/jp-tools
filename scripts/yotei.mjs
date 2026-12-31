@@ -37,6 +37,7 @@ export const yotei = [
   { from: '2027-12-20', slugs: ['juminshinkoku'], todo: '西宮市・中野区の令和10年度の住民税の申告の案内で、期限と受付の始まり、「2026年分」の書き方を直す' },
   { from: '2027-12-20', slugs: ['nenkinhyo', 'kanpu', 'nenkinzei'], todo: '年金機構の「令和9年分公的年金等の源泉徴収票」の案内（12月下旬）で、届く時期・各欄・引かれ始める額（nenkinhyo.js の START）を直す' },
   { from: '2028-01-01', slugs: ['nenshu', 'shotokuzei', 'juminzei', 'yoteinozei'], todo: '2028年分からの基礎控除と、予定納税の日程を直す' },
+  { from: '2028-01-01', slugs: ['sakanobori'], todo: '2022年分の期限が過ぎた。選ぶ年と表を2023〜2026年分にし、2026年分の扶養の所得の上限（62万円・136万円）を足す（h1・description・iryohi などの案内の年も）' },
   { from: '2028-04-01', slugs: ['izoku', 'kakyu', 'bunkatsu'], todo: '遺族厚生年金と加給年金の見直し。bunkatsu の「2年以内」の説明を短くする' },
 ];
 /** その日（YYYY-MM-DD）までに時期が来たもの。 */

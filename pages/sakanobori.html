@@ -1,0 +1,100 @@
+<section class="tool" id="tool">
+  <p class="small">その年の源泉徴収票（年末調整を受けたもの）から写してください（円）。</p>
+  <div class="row"><label>何年分？ <select id="year"><option value="2025">2025年（令和7年）分</option><option value="2024">2024年（令和6年）分</option><option value="2023">2023年（令和5年）分</option><option value="2022">2022年（令和4年）分</option></select></label></div>
+  <div class="row"><label>給与所得控除後の金額 <input type="number" id="ato" inputmode="numeric" value="3560000" min="0" style="width:8em"> 円</label></div>
+  <div class="row"><label>所得控除の額の合計額 <input type="number" id="kojo" inputmode="numeric" value="1430000" min="0" style="width:8em"> 円</label></div>
+  <div class="row"><label>源泉徴収税額 <input type="number" id="gensen" inputmode="numeric" value="117900" min="0" style="width:7em"> 円</label></div>
+  <div class="row"><label>住宅借入金等特別控除の額 <input type="number" id="loan" inputmode="numeric" placeholder="0" min="0" style="width:7em"> 円</label></div>
+  <div id="r2024" hidden>
+    <div class="row"><label>定額減税の「控除済額」と「控除外額」の合計 <input type="number" id="teigaku" inputmode="numeric" value="30000" min="0" style="width:7em"> 円</label></div>
+    <p class="small">2024年分の票の「摘要」にあります。1人3万円で、独身なら30,000円です。</p>
+  </div>
+  <p style="margin:12px 0 0"><strong>出し忘れたもの</strong></p>
+  <div class="row"><label>払った医療費 <input type="number" id="paid" inputmode="numeric" value="250000" min="0" style="width:7em"> 円</label></div>
+  <div class="row"><label>医療費で戻ったお金（保険金など） <input type="number" id="back" inputmode="numeric" placeholder="0" min="0" style="width:7em"> 円</label></div>
+  <details><summary>保険料・家族・住宅ローン控除など</summary>
+    <div class="row"><label>社会保険料・生命保険料・寄附などの控除の額 <input type="number" id="more" inputmode="numeric" placeholder="0" min="0" style="width:7em"> 円</label></div>
+    <div class="row"><label><input type="checkbox" id="spouse"> 配偶者控除（<span class="lim"></span>の配偶者）</label></div>
+    <div class="row"><label>16〜18歳・23〜69歳の扶養 <input type="number" id="general" inputmode="numeric" value="0" min="0" max="10" style="width:4.5em"> 人</label></div>
+    <div class="row"><label>19〜22歳の扶養 <input type="number" id="student" inputmode="numeric" value="0" min="0" max="10" style="width:4.5em"> 人</label></div>
+    <div class="row"><label>1年目の住宅ローン控除など、税額控除の額 <input type="number" id="credit" inputmode="numeric" placeholder="0" min="0" style="width:7em"> 円</label></div>
+    <p class="small">年齢は、その年の12月31日の時点です。</p>
+  </details>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>医療費控除などを出し忘れた年があっても、<strong>確定申告をしていない年なら、5年さかのぼって</strong>税金を戻してもらえます。これを還付申告といいます。会社員で年末調整だけだった年は、ほとんどがこれに当てはまります。</p>
+
+<h2>何年分まで戻せる？</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th>年分</th><th>出せる期限</th><th>その年の決まり</th></tr></thead>
+  <tbody>
+    <tr><th>2022年</th><td>2027年12月31日</td><td>扶養の家族は所得48万円以下</td></tr>
+    <tr><th>2023年</th><td>2028年12月31日</td><td>扶養の家族は所得48万円以下</td></tr>
+    <tr><th>2024年</th><td>2029年12月31日</td><td>所得48万円以下。定額減税（1人3万円）がある</td></tr>
+    <tr><th>2025年</th><td>2030年12月31日</td><td>扶養の家族は所得58万円以下</td></tr>
+  </tbody>
+</table></div>
+<p>所得48万円は給料だけなら年103万円、58万円は年123万円です。税率と、医療費から引く10万円は、どの年も同じです。2026年分は、<a href="{{base}}kanpu/">確定申告の還付金の計算</a>で出せます。</p>
+
+<h2>確定申告をした年は、出し方が違う</h2>
+<ul>
+  <li><strong>年末調整だけだった年</strong>：確定申告書を出します（還付申告）</li>
+  <li><strong>もう確定申告をした年</strong>：「<strong>更正の請求</strong>」を出します。期限は、原則としてその年の申告期限（翌年3月15日ごろ）から5年以内です。還付の申告をしていた人は、出した日から5年以内です</li>
+</ul>
+<p>どちらも、国税庁の「確定申告書等作成コーナー」で、年を選んで作れます。</p>
+
+<h2>用意するもの</h2>
+<ul>
+  <li><strong>その年の源泉徴収票</strong>。なくしたら、勤め先に再発行を頼みます。辞めた会社にも頼めます</li>
+  <li><strong>医療費の領収書</strong>か、健康保険の「医療費のお知らせ」。領収書は<a href="{{base}}iryomeisai/">明細書の集計</a>で合計を出せます</li>
+  <li>保険料などの控除証明書、マイナンバーカード、本人名義の口座の番号</li>
+</ul>
+
+<h2>注意すること</h2>
+<ul>
+  <li><strong>医療費は、払った年ごと</strong>に分けます。2年分をまとめて10万円を超えても、使えません</li>
+  <li>戻るのは、その年に引かれた所得税までです。源泉徴収税額が0円の年は戻りません</li>
+  <li><strong>ワンストップ特例</strong>でふるさと納税をした年に確定申告を出すと、特例は無効になります。寄附の分も一緒に書きます</li>
+  <li>その年に20万円以下の副業のもうけがあった人は、それも書きます</li>
+  <li>住民税が安くなるかは、年度によって扱いが違うことがあります。申告のあとで、市区町村に確かめてください</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>何年分かを、まとめて出せますか？</dt>
+  <dd>出せますが、申告書は1年に1つずつ作ります。医療費の明細書も年ごとに分けます。</dd>
+  <dt>2月16日まで待たないといけませんか？</dt>
+  <dd>いいえ。税金が戻るだけの申告は、1年中いつでも出せます。2月16日から3月15日は混むので、それ以外の時期のほうが楽です。</dd>
+  <dt>転職や退職で、年末調整を受けていない年もあります。</dt>
+  <dd>その年も5年間は出せますが、控除の額が年によって違うので、このページでは計算できません。確定申告書等作成コーナーで計算してください。2026年分は<a href="{{base}}tochu/">途中退職の計算</a>が使えます。</dd>
+  <dt>2024年分で、定額減税はどうなりますか？</dt>
+  <dd>確定申告でもう一度計算します。控除を足して所得税が減ると、引ききれない定額減税が増えることがあり、その分は所得税では戻りません。家族を足したときは、この計算では1人3万円の定額減税も足しています。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2030.htm" rel="noopener">No.2030 還付申告</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2026.htm" rel="noopener">No.2026 確定申告を間違えたとき</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2260.htm" rel="noopener">No.2260 所得税の税率</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1180.htm" rel="noopener">No.1180 扶養控除</a></li>
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/shinkoku/tebiki/2024/03/order4/3-4_44.htm" rel="noopener">令和6年分 確定申告の手引き（令和6年分特別税額控除）</a></li>
+</ul>
+<p class="small">2026年12月確認。給料が1か所で、年末調整を受けた年の計算です。2025年分の19〜22歳の家族は、所得が58万円を超えても「特定親族特別控除」を受けられることがあります。その額は「控除の額」の欄に入れてください。</p>
+
+<script type="module">
+import { sakanobori, YEARS } from '{{base}}assets/js/lib/sakanobori.js';
+import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out'), v = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
+const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
+function run() {
+  const year = $('#year').value;
+  $('#r2024').hidden = year !== '2024';
+  $('.lim').textContent = `所得${YEARS[year][0]}万円以下`;
+  try {
+    const r = sakanobori({ year, ato: v('#ato'), kojo: v('#kojo'), gensen: v('#gensen'), loan: v('#loan'), teigaku: v('#teigaku'), paid: v('#paid'), back: v('#back'), more: v('#more'), credit: v('#credit'), spouse: $('#spouse').checked, general: v('#general'), student: v('#student') });
+    const warn = Math.abs(r.slipDiff) > 100 ? `<p>写した4つの数字から計算した税額と、源泉徴収税額が<strong>${yen(Math.abs(r.slipDiff))}</strong>違います。欄の写し間違いがないか確かめてください。</p>` : '';
+    out.innerHTML = `<span class="big">戻る所得税 約${yen(r.refund)}</span><p>${year}年分は、<strong>${r.until}年12月31日</strong>まで出せます。</p>${warn}${!r.add && !v('#credit') ? '<p>出し忘れた控除を入れてください。医療費は、ふつう10万円を超えた分が控除になります。</p>' : ''}<div class="table-wrap"><table><tbody>${row('医療費控除の額', yen(r.med))}${row('足した控除の合計', yen(r.add))}${row('課税される所得', `${yen(r.before.kazei)} → ${yen(r.after.kazei)}`)}${row('正しい所得税', yen(r.after.tax))}${row('引かれた所得税', yen(v('#gensen')))}</tbody></table></div>`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+$('#tool').addEventListener('change', run);
+run();
+</script>
