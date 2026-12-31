@@ -11,6 +11,8 @@ const normalize = (s) => String(s).normalize('NFKC').replace(/\s+/g, '').replace
 export function parseDuration(text) {
   let s = normalize(text), sign = 1;
   if (/^[+-]/.test(s)) { sign = s[0] === '-' ? -1 : 1; s = s.slice(1); }
+  s = s.replace(/分間$/, '分').replace(/^(\d{1,3}),(\d{3})(?=分$)/, '$1$2'); // 「45分間」「1,200分」
+  s = s.replace(/^(\d{1,5}(?:時間|h)[0-5]\d)$/i, '$1分'); // 「1時間30」
   // 表計算ソフトから貼り付けた「7:45:00」は、秒が00のときだけ読む
   let m = /^(\d{1,5}):([0-5]\d)(?::00)?$/.exec(s);
   if (m) return sign * (Number(m[1]) * 60 + Number(m[2]));

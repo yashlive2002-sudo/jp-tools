@@ -24,15 +24,20 @@ export const toFine = (x) => String(x >= 10 ? Math.round(x) : Math.round(x * 10)
 const NUM = String.raw`\d+と\d+/\d+|\d+/\d+|\d+(?:\.\d+)?`;
 const value = (s) => { const [a, b] = s.includes('と') ? s.split('と') : ['0', s]; const [n, d] = b.split('/'); return Number(a) + Number(n) / Number(d ?? 1); };
 /** 量ではない数（後ろに付く言葉）。温度・時間・長さ・電力・種類・人数・「3倍濃縮」「6枚切り」「10個入り」など。 */
-const NOT_AMOUNT = /^\s*(?:cm|mm|℃|度|分間|分(?!の)|秒|時間|W|%|種|人分|人前|人用|等分|つ割|つに|倍|号|番|回|日|年|層|段|[^\s\d(、,]{0,3}(?:入り|切り(?!身|落|干)))/;
+const NOT_AMOUNT = /^\s*(?:cm|mm|℃|度|分間|分(?!の)|秒|時間|W|%|種|人分|人前|人用|等分|つ割|つに|倍|号|番|回|日|年|層|段|枚に?(?:おろ|下ろ|卸)|[^\s\d(、,]{0,3}(?:入り|切り(?!身|落|干)))/;
 /** 「250g×2枚」のような掛け算。両方を変えると2回かけたことになるので、片方だけ変える（重さ・量があるほうは1つ分として残す）。 */
 const TIMES_NEXT = /^\s*[×✕xX*]\s*\d/;
 const TIMES_PREV = /\d\s*(kg|mg|g|ml|mL|cc|L|l|グラム|リットル)?[^\s\d×✕xX*]{0,5}\s*[×✕xX*]\s*$/;
 /** 「10×20cm」のような大きさは変えない。 */
 const SIZE = /^(?:\s*[×✕xX*]\s*\d+(?:\.\d+)?)+\s*(?:cm|mm)/;
+/** 「100g×2人分」の2。1人分の量は残して、人数を変える。 */
+const timesPeople = (before, after) => Boolean(TIMES_PREV.exec(before)?.[1]) && /^\s*(?:人分|人前)/.test(after);
 const fixed = (before, unit, after) => {
   if (SIZE.test(after)) return true;
   if (unit && TIMES_NEXT.test(after)) return true;
+  // 「直径15cm×3枚」は枚数を、「100g×2人分」は人数を変える
+  if (/\d\s*(?:cm|mm)\s*[×✕xX*]\s*$/.test(before) && /^\s*(?:枚|個|本|台|切れ)/.test(after)) return false;
+  if (timesPeople(before, after)) return false;
   const prev = TIMES_PREV.exec(before);
   return Boolean(prev) && !prev[1];
 };
@@ -60,8 +65,9 @@ export function scaleLine(line, k) {
   const outside = (list) => list.filter((p) => !p.startsWith('(')).join(''); // 「1パック(150g)×2」は、かっこを飛ばして掛け算を見る
   const text = head + parts.map((part, i) => (i % 2 ? part : part.replace(re, (m, a, rest, sp, unit = '', at) => {
     if (/(?:[A-Za-z]\d*|\d[./]?)$/.test(part.slice(0, at))) return m; // 「B1」や「1.2.3」の途中
-    if (fixed(outside(parts.slice(0, i)) + part.slice(0, at), unit, part.slice(at + m.length) + outside(parts.slice(i + 1)))) return m;
-    if (NOT_AMOUNT.test(part.slice(at + m.length - sp.length - unit.length)) || /\/0+(?!\d)/.test(m)) return m;
+    const before = outside(parts.slice(0, i)) + part.slice(0, at), after = part.slice(at + m.length) + outside(parts.slice(i + 1));
+    if (fixed(before, unit, after)) return m;
+    if ((NOT_AMOUNT.test(part.slice(at + m.length - sp.length - unit.length)) && !timesPeople(before, after)) || /\/0+(?!\d)/.test(m)) return m;
     changed = true;
     const f = (x) => { const v = value(x) * k; return !unit ? toFraction(v) : /^(kg|L|l|リットル)$/.test(unit) ? (Math.round(v * 100) / 100).toLocaleString('ja-JP') : Number(toFine(v)).toLocaleString('ja-JP'); };
     return f(a) + rest.replace(new RegExp(NUM, 'g'), f) + sp + unit;

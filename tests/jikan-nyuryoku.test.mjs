@@ -37,3 +37,11 @@ test('合計：タブ区切りの横並びと、分の桁区切り', () => {
   assert.equal(sumDurations('1,000分\n20分').total, 1020);
   assert.equal(sumDurations('1:00, 100分').total, 160);
 });
+
+test('時間：「1時間30」「45分間」「1,200分」を読む', () => {
+  assert.equal(parseDuration('1時間30'), 90);
+  assert.equal(parseDuration('45分間'), 45);
+  assert.equal(parseDuration('1,200分'), 1200);
+  assert.equal(parseDuration('1時間3'), null);
+  assert.equal(parseDuration('90'), null);
+});
