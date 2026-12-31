@@ -29,3 +29,18 @@ export function gakureki({ y, m, d, course = 'univ', wait = 0, repeat = 0, grad 
   else if (grad && course === 'univ') next = add(grad === 5 ? '大学院（修士・博士）' : '大学院（修士）', next, grad, '修了');
   return { entry: e, rows, last: next };
 }
+
+/**
+ * year 年4月に入学するために受験する人（浪人・留年なし）の、生まれた日の範囲と、願書に書く学歴の年月。
+ * 今の学校の卒業は、まだ卒業していないので「卒業見込み」。
+ */
+export function shutsugan(year) {
+  return [['中学受験', 6], ['高校受験', 9], ['大学受験（現役）', 12]].map(([exam, years]) => {
+    // 小学校に入ってから years 年後の4月に入学する学年は、4月2日生まれから翌年4月1日生まれまで。
+    const born = year - years - 7;
+    const rows = gakureki({ y: born, m: 4, d: 2, course: 'none' }).rows
+      .filter((r) => r.year < year || (r.year === year && r.month === 3));
+    rows[rows.length - 1].what = '卒業見込み';
+    return { exam, from: { y: born, m: 4, d: 2 }, to: { y: born + 1, m: 4, d: 1 }, rows };
+  });
+}

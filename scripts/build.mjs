@@ -221,13 +221,18 @@ for (const g of guides) {
     if (!tools.some((x) => x.slug === slug)) throw new Error(`guide ${g.slug}: ツール ${slug} がない`);
     return `<li><a href="${rel(`${slug}/`)}">${esc(label)}</a></li>`;
   }).join('')}</ul>`).join('')}<p class="small">学年の分け方は目安です。</p>`;
+  // 自分はどれ？（当てはまる場面から、最初に開くページへ）
+  const which = !g.which ? '' : `<h2 id="dore">自分はどれ？</h2><p>当てはまるものを選んでください。2つ以上あれば、下の説明も順に確かめてください。</p><div class="table-wrap text"><table><thead><tr><th>こんな人</th><th>最初に開くページ</th></tr></thead><tbody>${g.which.map(([who, list]) => `<tr><th>${esc(who)}</th><td>${list.map(([slug, label]) => {
+    if (!tools.some((x) => x.slug === slug)) throw new Error(`guide ${g.slug}: ツール ${slug} がない`);
+    return `<a href="${rel(`${slug}/`)}">${esc(label)}</a>`;
+  }).join('<br>')}</td></tr>`).join('')}</tbody></table></div>`;
   const others = guides.filter((x) => x !== g).map((x) => `<li><a href="${rel(`guide/${x.slug}/`)}">${esc(x.title)}</a></li>`).join('');
   write(path, layout({
     path, title: g.h1, name: g.title, description: g.description,
     body: `<nav class="crumbs" aria-label="今いる場所"><a href="${rel('')}">トップ</a> › 場面から探す</nav>
 <h1>${esc(g.h1)}</h1>
 <p class="lead">${esc(g.lead)}</p>
-${grades}
+${grades}${which}
 ${steps}
 <p class="small">制度の説明の出典は、それぞれのツールのページにあります。目安としてお使いいただき、手続きの前に公式の情報で確認してください。</p>
 <aside class="related"><h2>ほかの場面</h2><ul class="jump">${others}</ul></aside>

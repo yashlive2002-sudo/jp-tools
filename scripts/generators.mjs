@@ -6,6 +6,7 @@ import { sunTimes, hm, minutes, PLACES } from '../assets/js/lib/hinode.js';
 import { eto, etoYomi, parseISODate, weekday } from '../assets/js/lib/dates.js';
 import { fiscalYear, gradeTable, entryGraduation } from '../assets/js/lib/gakunen.js';
 import { toWareki } from '../assets/js/lib/wareki.js';
+import { shutsugan } from '../assets/js/lib/gakureki.js';
 import { HOLIDAYS } from '../assets/js/lib/holidays.js';
 import { fromExcluded, fromIncluded, compareFood, RATES } from '../assets/js/lib/shohizei.js';
 import { seimeiKubun } from '../assets/js/lib/kojo.js';
@@ -298,6 +299,14 @@ const mainGenerators = {
       `<tr><td>${g.label}</td><td>${g.from.y}年4月2日〜<br>${g.to.y}年4月1日<br><span class="small">${wa(g.from)}〜<br>${wa(g.to)}</span></td></tr>`).join('\n')}\n</tbody></table></div>`;
     return `<h2 id="nyugaku">${year}年（${erasOfYear(year)[0].label}）春に入学・卒業する人の生まれ年</h2>\n` +
       `<h3>${year}年4月の入学</h3>\n${table('入学する学校', entry)}\n<h3>${year}年3月の卒業</h3>\n${table('卒業する学校', graduation)}`;
+  },
+  // 願書・出願書類に書く年（次の春に受験する人。浪人・留年がない場合）
+  'shutsugan-table': () => {
+    const year = fiscalYear(jstNow()) + 1;
+    const d = (y, m) => { const w = toWareki(y, m, m === 4 ? 2 : 1); return `${y}年${m}月<br><span class="small">${w.era}${w.year === 1 ? '元' : w.year}年${m}月</span>`; };
+    return shutsugan(year).map((x) => `<h3>${x.exam}（${year}年4月に入学）</h3>\n` +
+      `<p>生まれた日が${x.from.y}年4月2日〜${x.to.y}年4月1日（${toWareki(x.from.y, 4, 2).label}〜${toWareki(x.to.y, 4, 1).label}）の人</p>\n` +
+      `<div class="table-wrap"><table><thead><tr><th>学歴</th><th>年月</th></tr></thead><tbody>\n${x.rows.map((r) => `<tr><th>${r.name}<br>${r.what}</th><td>${d(r.year, r.month)}</td></tr>`).join('\n')}\n</tbody></table></div>`).join('\n');
   },
   'holiday-table': () => {
     const rows = Object.entries(HOLIDAYS).map(([iso, name]) => {
