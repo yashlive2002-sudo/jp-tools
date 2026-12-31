@@ -1,6 +1,11 @@
 // あみだくじ。DOM に触らない純粋関数。rand(n) は 0〜n-1 のかたよりのない整数を返す関数。
 import { secureInt, shuffle } from './kuji.js';
 export const MAX = 20;
+/** 1行に1つ。1行だけのときは「、」やカンマで区切った並びとして読む。 */
+export function parseLines(text) {
+  const lines = String(text).split(/\n/).map((s) => s.trim()).filter(Boolean);
+  return lines.length === 1 ? lines[0].split(/[、,，]/).map((s) => s.trim()).filter(Boolean) : lines;
+}
 /** 行き先を人数にそろえる。足りない分は「はずれ」。 */
 export function fillGoals(count, goals) {
   if (count < 2 || count > MAX) throw new Error(`名前は2〜${MAX}人で入れてください`);
