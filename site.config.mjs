@@ -119,6 +119,7 @@ export const keywords = {
   naiso: 'クロス 張り替え DIY 塗料 塗装 フローリング タイル クッションフロア リフォーム 何メートル 何缶',
   mochimono: 'チェックリスト 旅行 準備 入院 出産 陣痛バッグ 引っ越し 引越し 防災 キャンプ 忘れ物 印刷',
   kanjisu: '漢字 壱 弐 参 伍 萬 圓 ご祝儀 香典 領収書 契約書 借用書 大文字 旧字 縦書き 読み方 かんじ',
+  kinshu: 'お年玉 おとしだま 金種表 両替 お札 枚数 硬貨 小銭 千円札 五千円札 新札 ポチ袋 釣り銭 現金 給料 きんしゅ',
   anbun: '比例配分 家賃 光熱費 送料 面積 日割り 経費 割合 配賦 分ける',
   jikanwari: '学校 小学校 中学校 高校 学習計画 予定表 テンプレート 無料 印刷 A4 教科',
   daiyobi: 'ごみの日 資源ごみ 定休日 第2火曜 第3水曜 隔週 母の日 父の日 日付',
@@ -263,7 +264,7 @@ export const keywords = {
 export const noShare = ['iryomeisai', 'shusseki', 'bunkatsu', 'kunren', 'tokuji', 'shien', 'shisetsu', 'kazokukojo', 'gassan', 'kaigoservice', 'okuyami', 'heikinchingin', 'ketsuatsu', 'seikyusho', 'shutcho', 'gyoji', 'rosai', 'jifu', 'kaigohoken', 'jido', 'hikazei', 'ninshin', 'ryoshu', 'taisen', 'touban', 'bingo', 'sekigae', 'amida', 'password', 'qr', 'kuji', 'mojisu', 'romaji', 'seiri', 'sabun', 'speech', 'zenhan'];
 
 /** トップページで、分類ごとに先に見せるツール（8個まで表示し、残りは「ほか○個を表示」で開く）。 */
-export const picks = ['tedori', 'nenshu', 'zangyo', 'kabe', 'taishoku', 'jikyu', 'yukyu', 'shoyo', 'shohizei', 'furusato', 'juminzei', 'iryohi', 'shinkoku', 'shotokuzei', 'nencho', 'hokenryokojo', 'zasson', 'sozoku', 'kotei', 'nenkingaku', 'nenkintedori', 'nenkin', 'kaigohoken', 'jido', 'shitsugyo', 'ikuji', 'shobyo', 'kogaku', 'kokuho', 'sankyu', 'jifu', 'loan', 'kariire', 'tsubo', 'chintai', 'jutaku', 'kuriage', 'karikae', 'tsumitate', 'warikan', 'nenpi', 'denki', 'fire', 'kakei', 'tanka', 'risoku', 'age', 'wareki', 'days', 'jikan', 'eigyobi', 'yakudoshi', 'calendar', 'gakureki', 'rokuyo', 'percent', 'hayasa', 'tani', 'menseki', 'heikin', 'hiritsu', 'bunsu', 'ryori', 'kuji', 'sekigae', 'hensachi', 'drill', 'amida', 'taisen', 'calprint', 'bingo'];
+export const picks = ['tedori', 'nenshu', 'zangyo', 'kabe', 'taishoku', 'jikyu', 'yukyu', 'shoyo', 'shohizei', 'furusato', 'juminzei', 'iryohi', 'shinkoku', 'shotokuzei', 'nencho', 'hokenryokojo', 'zasson', 'sozoku', 'kotei', 'nenkingaku', 'nenkintedori', 'nenkin', 'kaigohoken', 'jido', 'shitsugyo', 'ikuji', 'shobyo', 'kogaku', 'kokuho', 'sankyu', 'jifu', 'loan', 'kariire', 'tsubo', 'chintai', 'jutaku', 'kuriage', 'karikae', 'tsumitate', 'warikan', 'kinshu', 'nenpi', 'denki', 'fire', 'kakei', 'tanka', 'risoku', 'age', 'wareki', 'days', 'jikan', 'eigyobi', 'yakudoshi', 'calendar', 'gakureki', 'rokuyo', 'percent', 'hayasa', 'tani', 'menseki', 'heikin', 'hiritsu', 'bunsu', 'ryori', 'kuji', 'sekigae', 'hensachi', 'drill', 'amida', 'taisen', 'calprint', 'bingo'];
 
 export const related = {
   shusseki: ['days', 'jikanwari', 'shobyo', 'gyoji', 'kekkin'],
@@ -371,8 +372,9 @@ export const related = {
   amida: ['kuji', 'warikan', 'timer', 'jikanwari', 'sekigae', 'bingo', 'taisen', 'touban'],
   naiso: ['reform', 'menseki', 'tsubo', 'shaku', 'chintai', 'tanka'],
   mochimono: ['calprint', 'days', 'jikanwari', 'chintai', 'jisa', 'kawase'],
-  kanjisu: ['inshi', 'roman', 'zenhan', 'mojisu', 'wareki'],
-  anbun: ['warikan', 'percent', 'hiritsu', 'tanka', 'jigyo'],
+  kanjisu: ['inshi', 'roman', 'zenhan', 'mojisu', 'wareki', 'kinshu'],
+  kinshu: ['warikan', 'kanjisu', 'zoyo', 'anbun'],
+  anbun: ['kinshu', 'warikan', 'percent', 'hiritsu', 'tanka', 'jigyo'],
   jikanwari: ['calprint', 'drill', 'jikan', 'timer', 'amida', 'mochimono', 'yoshi', 'sekigae', 'seiseki', 'touban', 'shusseki', 'kyotsu'],
   daiyobi: ['calendar', 'calprint', 'eigyobi', 'days', 'rokuyo'],
   calprint: ['calendar', 'daiyobi', 'drill', 'kami', 'jikanwari', 'mochimono', 'yoshi', 'touban'],
@@ -447,7 +449,7 @@ export const related = {
   fudosan: ['yachin', 'gold', 'inshi', 'sozoku', 'loan', 'tsubo', 'kenpei', 'kotei', 'touki'],
   nenkingaku: ['ideco', 'nenkin', 'zaishoku', 'nenshu', 'kokunen', 'nenkinzei', 'koyokeizoku', 'kouki', 'nenkintedori', 'bukka', 'fire', 'shien', 'bunkatsu'],
   sozoku: ['junkakutei', 'okuyami', 'manki', 'gold', 'zoyo', 'izoku', 'taishoku', 'fudosan', 'entai', 'hoyo', 'touki'],
-  zoyo: ['sozoku', 'manki', 'tsumitate', 'loan', 'furusato', 'kabu'],
+  zoyo: ['sozoku', 'manki', 'tsumitate', 'loan', 'furusato', 'kabu', 'kinshu'],
   inshi: ['shohizei', 'loan', 'fudosan', 'sozoku', 'percent', 'kanjisu', 'ryoshu', 'kei', 'touki'],
   tsumitate: ['ideco', 'kuriage', 'nenkingaku', 'zoyo', 'kabu', 'risoku', 'kakei', 'jido', 'bukka', 'fire'],
   jikan: ['zangyo', 'hayasa', 'jikyu', 'days', 'jisa', 'speech', 'baito'],
@@ -476,7 +478,7 @@ export const related = {
   suido: ['denki', 'kakei', 'tani', 'nenpi'],
   shutcho: ['tsukin', 'nenpi', 'ryoshu', 'warikan'],
   denki: ['shohizei', 'nenpi', 'percent', 'tsubo', 'warikan', 'kakei', 'suido', 'ohm'],
-  warikan: ['nenpi', 'percent', 'shohizei', 'days', 'kuji', 'tanka', 'anbun', 'amida', 'sekigae', 'bingo'],
+  warikan: ['kinshu', 'nenpi', 'percent', 'shohizei', 'days', 'kuji', 'tanka', 'anbun', 'amida', 'sekigae', 'bingo'],
   wareki: ['age', 'gakureki', 'seiseki', 'yakudoshi', 'days', 'roman', 'nenreisa', 'calprint', 'hoyo'],
   days: ['eigyobi', 'jikan', 'wareki', 'age', 'timer', 'calendar', 'daiyobi', 'mochimono', 'hoyo', 'ninshin', 'tsuki', 'shusseki'],
   eigyobi: ['days', 'yukyu', 'zangyo', 'wareki', 'calendar', 'daiyobi', 'kyuryobi', 'shutcho'],
@@ -928,6 +930,14 @@ export const tools = [
     h1: '割り勘計算ツール（端数の切り上げ・幹事負担・傾斜配分）',
     description: '飲み会や旅行の割り勘を計算します。100円単位の切り上げ、幹事が端数を払う方法、上司は多め・飲まない人は少なめの計算にも対応。5,000円〜5万円を3〜10人で割る早見表つき。',
     updated: '2026-12-28',
+  },
+  {
+    slug: 'kinshu',
+    category: 'money',
+    title: '金種計算（お札の枚数）',
+    h1: '金種計算（お年玉・会費で用意するお札と硬貨の枚数）',
+    description: '渡す金額と人数を入れると、1万円札・5,000円札・1,000円札・硬貨が何枚いるかを合計します。お年玉の準備や返金に。お年玉の贈与税の扱いと、金額ごとの早見表つき。',
+    updated: '2026-12-31',
   },
   {
     slug: 'percent',

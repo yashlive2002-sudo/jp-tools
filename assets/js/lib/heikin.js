@@ -49,7 +49,8 @@ export function stats(xs) {
 /** 1行に「値 重み」。加重平均 ＝ Σ(値×重み) ÷ Σ重み。 */
 export function weighted(text) {
   const rows = String(text).normalize('NFKC').split('\n').map((l) => l.trim()).filter(Boolean).map((l, i) => {
-    const p = l.split(/[\s、×x*]+/).filter(Boolean).map((c) => toNum(c.replaceAll(',', '')));
+    // 「85点 2単位」のように単位を付けて貼り付けても読む
+    const p = l.split(/[\s、×x*]+/).filter(Boolean).map((c) => toNum(c.replaceAll(',', '').replace(/^¥?([-+]?\d*\.?\d+)(?:単位|点|円|個|人|本|枚|kg|g|%)?$/, '$1')));
     if (p.length !== 2) throw new Error(`${i + 1}行目は「値 重み」の2つの数字にしてください`);
     if (p[1] < 0) throw new Error(`${i + 1}行目の重みは0以上にしてください`);
     return p;

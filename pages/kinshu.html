@@ -1,0 +1,73 @@
+<style>#out td,#out th,#out .big{overflow-wrap:anywhere}#out th,#out td{padding-left:4px;padding-right:4px}</style>
+<section class="tool" id="tool">
+  <p class="small">「いくらを、何人に」を行ごとに入れます。使わない行は空のままでかまいません。</p>
+  <div class="row"><label>金額 <input type="number" id="a1" inputmode="numeric" value="10000" min="1" style="width:7em"> 円</label><label>× <input type="number" id="c1" inputmode="numeric" value="1" min="1" style="width:5em"> 人</label></div>
+  <div class="row"><label>金額 <input type="number" id="a2" inputmode="numeric" value="5000" min="1" style="width:7em"> 円</label><label>× <input type="number" id="c2" inputmode="numeric" value="2" min="1" style="width:5em"> 人</label></div>
+  <div class="row"><label>金額 <input type="number" id="a3" inputmode="numeric" value="3000" min="1" style="width:7em"> 円</label><label>× <input type="number" id="c3" inputmode="numeric" value="1" min="1" style="width:5em"> 人</label></div>
+  <div class="row"><label>金額 <input type="number" id="a4" inputmode="numeric" min="1" style="width:7em"> 円</label><label>× <input type="number" id="c4" inputmode="numeric" min="1" style="width:5em"> 人</label></div>
+  <div class="row"><label>金額 <input type="number" id="a5" inputmode="numeric" min="1" style="width:7em"> 円</label><label>× <input type="number" id="c5" inputmode="numeric" min="1" style="width:5em"> 人</label></div>
+  <div class="row"><label>金額 <input type="number" id="a6" inputmode="numeric" min="1" style="width:7em"> 円</label><label>× <input type="number" id="c6" inputmode="numeric" min="1" style="width:5em"> 人</label></div>
+  <div class="row"><label>使ういちばん大きいお札 <select id="max"><option value="10000" selected>1万円札</option><option value="5000">5,000円札</option><option value="1000">1,000円札</option></select></label></div>
+  <div class="row"><label><input type="checkbox" id="use2000"> 2,000円札も使う</label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>金種計算は、<strong>決まった金額を渡すのに、どのお札と硬貨が何枚いるかを数えること</strong>です。お年玉や会費の返金のように、何人かに分けて渡すときは、合計額ではなく<strong>1人分ずつ分けてから足します</strong>。このページはその順で数えます。</p>
+
+<h2>合計額だけで数えると足りなくなる</h2>
+<p>5,000円を2人に渡すときの合計は10,000円です。合計だけを見ると1万円札1枚ですが、実際に必要なのは<strong>5,000円札2枚</strong>です。銀行で引き出したり両替したりする前に、1人分ずつの枚数を確かめてください。</p>
+
+<h2>金額ごとのお札の枚数（早見表）</h2>
+<p>1人分を、枚数がいちばん少なくなるように分けた場合です（2,000円札は使わない）。</p>
+<!--gen:kinshu-table-->
+
+<h2>お年玉に税金はかかる？</h2>
+<p>国税庁は、贈与税がかからないものの1つに、<strong>「個人から受ける香典、花輪代、年末年始の贈答、祝物または見舞いなどのための金品で、社会通念上相当と認められるもの」</strong>を挙げています（国税庁 No.4405「贈与税がかからない場合」、令和8年4月1日現在の法令等）。お年玉は年末年始の贈答なので、世間の常識の範囲なら贈与税はかかりません。</p>
+<p>「相当」の金額は、法律で何円と決まっているわけではありません。お年玉の形をとっていても、まとまった大きな額を渡すときは、ふつうの贈与として考えることになります。年110万円の基礎控除などは<a href="{{base}}zoyo/">贈与税の計算</a>で確かめてください。</p>
+
+<h2>用意するときのコツ</h2>
+<ul>
+  <li><strong>先に渡す相手を書き出す</strong>：相手と金額を決めてから枚数を数えると、引き出し直しがありません</li>
+  <li><strong>予備を少し持つ</strong>：急に会う人が増えることがあるなら、1人分を余分に用意しておきます</li>
+  <li><strong>両替の手数料を確かめる</strong>：銀行の窓口や両替機は、枚数によって手数料がかかることがあります。条件は銀行ごとに違います</li>
+  <li><strong>袋の金額の書き方</strong>：祝儀袋の中袋に「金壱萬圓」のように書くときは、<a href="{{base}}kanjisu/">大字の変換</a>が使えます</li>
+</ul>
+
+<h2>仕事やイベントで使うとき</h2>
+<p>現金で給料や謝礼を渡す、当日の参加者に交通費を返す、といったときも同じ数え方です。同じ金額の人は「人数」にまとめ、違う金額の人は行を分けて入れます。飲み会の1人分を先に決めたいときは<a href="{{base}}warikan/">割り勘計算</a>、合計を比率で分けたいときは<a href="{{base}}anbun/">按分の計算</a>が向いています。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>6種類より多い金額を数えたいときは？</dt>
+  <dd>2回に分けて入れ、それぞれの枚数を足してください。同じ金額の人は1行にまとめられます。</dd>
+  <dt>お札を1,000円札だけにできますか？</dt>
+  <dd>「使ういちばん大きいお札」を1,000円札にすると、1,000円以上の分はすべて1,000円札で数えます。</dd>
+  <dt>硬貨の枚数も出ますか？</dt>
+  <dd>出ます。3,500円なら、1,000円札3枚と500円玉1枚です。</dd>
+  <dt>入力した金額はどこかに送られますか？</dt>
+  <dd>いいえ。計算はすべてブラウザの中で行います。</dd>
+</dl>
+
+<script type="module">
+import { kinshu, denomName } from '{{base}}assets/js/lib/kinshu.js';
+import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+function run() {
+  const rows = [];
+  try {
+    for (let i = 1; i <= 6; i++) {
+      const a = $(`#a${i}`).value.trim(), c = $(`#c${i}`).value.trim();
+      if (a === '' && c === '') continue;
+      if (a === '') throw new Error(`${i}行目の金額を入れてください`);
+      rows.push({ amount: num(a), count: c === '' ? 1 : num(c) });
+    }
+    const r = kinshu(rows, { max: Number($('#max').value), use2000: $('#use2000').checked });
+    out.innerHTML = `<span class="big">合計 ${yen(r.total)}</span><br>${r.people.toLocaleString('ja-JP')}人分・お札と硬貨は全部で${r.pieces.toLocaleString('ja-JP')}枚` +
+      `<table><thead><tr><th>金種</th><th>枚数</th><th>金額</th></tr></thead><tbody>${r.sheets.map(([d, n]) => `<tr><th>${denomName(d)}</th><td><strong>${n.toLocaleString('ja-JP')}枚</strong></td><td>${yen(d * n)}</td></tr>`).join('')}</tbody></table>` +
+      `<p class="small">1人分の内訳<br>${r.list.map((x) => `${yen(x.amount)}（${x.count.toLocaleString('ja-JP')}人）：${x.each.map(([d, n]) => `${denomName(d)}${n.toLocaleString('ja-JP')}枚`).join('＋')}`).join('<br>')}</p>`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+$('#tool').addEventListener('change', run);
+run();
+</script>
