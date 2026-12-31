@@ -1,0 +1,108 @@
+<section class="tool" id="tool">
+  <p class="small">2026年分の2枚の源泉徴収票から、金額をそのまま写してください（円）。</p>
+  <div class="row"><label>年齢（2026年12月31日の時点） <select id="senior"><option value="1">65歳以上</option><option value="0">65歳未満</option></select></label></div>
+  <p style="margin:12px 0 0"><strong>給料の源泉徴収票</strong></p>
+  <div class="row"><label>年末調整 <select id="adj"><option value="yes">受けた</option><option value="no">受けていない</option></select></label></div>
+  <div class="row"><label>支払金額 <input type="number" id="p1" inputmode="numeric" value="2400000" min="0" style="width:8em"> 円</label></div>
+  <div class="row" id="rk"><label>所得控除の額の合計額 <input type="number" id="kojo" inputmode="numeric" value="1370000" min="0" style="width:8em"> 円</label></div>
+  <div class="row"><label>源泉徴収税額 <input type="number" id="g1" inputmode="numeric" value="11700" min="0" style="width:7em"> 円</label></div>
+  <div class="row" id="rs1" hidden><label>社会保険料等の金額 <input type="number" id="s1" inputmode="numeric" placeholder="0" min="0" style="width:7em"> 円</label></div>
+  <p style="margin:12px 0 0"><strong>公的年金の源泉徴収票</strong></p>
+  <div class="row"><label>支払金額 <input type="number" id="np" inputmode="numeric" value="2000000" min="0" style="width:8em"> 円</label></div>
+  <div class="row"><label>源泉徴収税額 <input type="number" id="ng" inputmode="numeric" value="0" min="0" style="width:7em"> 円</label></div>
+  <div class="row"><label>社会保険料の額 <input type="number" id="ns" inputmode="numeric" value="70000" min="0" style="width:7em"> 円</label></div>
+  <details><summary>ほかの控除・ほかの所得</summary>
+    <div class="row" id="rspouse" hidden><label><input type="checkbox" id="spouse"> 配偶者控除を使う（70歳未満で、所得が62万円以下の配偶者）</label></div>
+    <div class="row"><label>自分で払った保険料など、2枚の票にない控除 <input type="number" id="more" inputmode="numeric" placeholder="0" min="0" style="width:7em"> 円</label></div>
+    <div class="row"><label>医療費控除・寄附金控除の額 <input type="number" id="med" inputmode="numeric" placeholder="0" min="0" style="width:7em"> 円</label></div>
+    <div class="row"><label>給料・年金のほかの所得（個人年金・副業など） <input type="number" id="other" inputmode="numeric" placeholder="0" min="0" style="width:7em"> 円</label></div>
+  </details>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>年金を受け取りながら会社で働く人の計算です。年末調整は給料の分だけなので、年金の分と合わせた税額は、確定申告で計算し直します。<strong>足りない分を納めることが多く</strong>、戻る人は少なめです。</p>
+
+<h2>確定申告が必要なのは、年金がいくらから？</h2>
+<p>会社が1か所で年末調整を受けている人は、<strong>年金の所得が20万円を超える</strong>と必要です（納める額がある場合）。年金の額にすると、次のとおりです。</p>
+<div class="table-wrap text"><table>
+  <thead><tr><th>年齢</th><th>申告がいらない年金の額（1年）</th></tr></thead>
+  <tbody>
+    <tr><th>65歳以上</th><td>130万円以下</td></tr>
+    <tr><th>65歳未満</th><td>80万円以下</td></tr>
+  </tbody>
+</table></div>
+<ul>
+  <li><strong>「年金400万円以下なら申告はいらない」</strong>が使えるのは、年金のほかの所得が20万円以下の人だけです。給料だけなら、年94万円以下の人です</li>
+  <li>個人年金や副業のもうけもある人は、年金の所得と足して20万円を超えるかで見ます</li>
+  <li>遺族年金・障害年金は税金がかからないので、足しません</li>
+</ul>
+
+<h2>納める所得税の早見表（65歳以上）</h2>
+<!--gen:nenkinkyuyo-table-->
+<p class="small">2026年分、1人暮らし、ボーナスなし。会社の社会保険（東京都の協会けんぽ）に入り、年末調整を受けた人が、確定申告で納める所得税（円）です。介護保険料を引いていないので、少し多めの目安です。このほかに、年金の分の住民税もかかります。</p>
+
+<h2>計算のしかた</h2>
+<ol>
+  <li>給料の所得を出す（給与所得控除後の金額）</li>
+  <li>年金の所得を出す（65歳以上で年330万円未満なら、110万円を引く）</li>
+  <li>給料と年金の両方がある人は、<strong>所得金額調整控除</strong>で、最大10万円を給料の所得から引く。申告をしないと受けられない</li>
+  <li>足した所得から、2枚の票の控除を引いて、税率をかける</li>
+  <li>2枚の「源泉徴収税額」の合計との差が、納める額か戻る額になる</li>
+</ol>
+<p>最初の例では、給料の所得150万円（160万円−10万円）と年金の所得90万円で240万円。控除144万円を引いた96万円に税金がかかります。</p>
+
+<h2>戻るのは、どんな人？</h2>
+<ul>
+  <li>年金から所得税が引かれていて、給料が少ない人</li>
+  <li>年の途中で仕事を辞めて、年末調整を受けていない人</li>
+  <li>医療費が多かった人、国民健康保険料などを口座振替で払った人</li>
+</ul>
+
+<h2>申告の期限と、用意するもの</h2>
+<ul>
+  <li><strong>納める人</strong>：2027年2月16日（火）から3月15日（月）まで</li>
+  <li><strong>戻る人</strong>：2027年1月1日から5年間、いつでも出せます</li>
+  <li><strong>用意するもの</strong>：給料と年金の源泉徴収票、マイナンバーカード、足す控除の証明書。年金の票は、1月7日から15日にかけて発送されます（<a href="{{base}}nenkinhyo/">年金の源泉徴収票の見方</a>）</li>
+</ul>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>年末調整のとき、会社に年金の額を書きました。それでも申告しますか？</dt>
+  <dd>はい。会社に書いた年金の額は、基礎控除などの額を決めるために使うものです。年金の分の税金は、年末調整では計算されません。</dd>
+  <dt>会社の年末調整で、介護保険料も書きました。</dt>
+  <dd>その分は、給料の票の控除にもう入っています。年金の票の「社会保険料の額」から、会社に出した分を引いて入れてください。2回は引けません。</dd>
+  <dt>申告がいらない場合、住民税はどうなりますか？</dt>
+  <dd>年金の額は、年金を払う所から市区町村に報告されるので、住民税は給料と合わせて計算されます。足したい控除がある人は、<a href="{{base}}juminshinkoku/">住民税の申告</a>をします。</dd>
+  <dt>企業年金や個人年金もあります。</dt>
+  <dd>企業年金は、ふつう公的年金等に入ります。金額を公的年金の票に足してください。保険会社の個人年金は「給料・年金のほかの所得」です。<a href="{{base}}kojinnenkin/">個人年金の税金の計算</a>で所得を出せます。</dd>
+  <dt>働くと、年金は減りますか？</dt>
+  <dd>厚生年金と給料の合計が多い人は、厚生年金の一部が止まることがあります。<a href="{{base}}zaishoku/">在職老齢年金の計算</a>で確かめられます。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1900.htm" rel="noopener">No.1900 給与所得者で確定申告が必要な人</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1600.htm" rel="noopener">No.1600 公的年金等の課税関係</a>、<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1411.htm" rel="noopener">No.1411 所得金額調整控除</a></li>
+  <li>国税庁 令和8年分 確定申告の手引き（年金所得者に係る確定申告不要制度）</li>
+</ul>
+<p class="small">2026年12月確認。給料が1か所の人の計算です。2か所以上ある人は、<a href="{{base}}shinkoku/">確定申告は必要？</a>で先に確かめてください。外国の年金がある人、給料が850万円を超える人、住宅ローン控除がある人は、結果が変わることがあります。</p>
+
+<script type="module">
+import { kakemochi } from '{{base}}assets/js/lib/kakemochi.js';
+import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out'), v = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
+const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
+function run() {
+  const adjusted = $('#adj').value === 'yes';
+  $('#rk').hidden = !adjusted; $('#rs1').hidden = $('#rspouse').hidden = adjusted;
+  try {
+    const r = kakemochi({ slips: [{ pay: v('#p1'), gensen: v('#g1'), shakai: v('#s1') }], pension: { pay: v('#np'), gensen: v('#ng'), shakai: v('#ns'), senior: $('#senior').value === '1' }, adjusted, kojo: v('#kojo'), more: v('#more'), med: v('#med'), other: v('#other'), spouse: $('#spouse').checked });
+    const head = r.refund ? `戻る所得税 約${yen(r.refund)}` : r.state === 'free' ? '確定申告は、いりません' : r.due ? `納める所得税 約${yen(r.due)}` : '所得税の差額は0円';
+    const why = r.why === 'nenkin' ? '年金が400万円以下で、ほかの所得が20万円以下' : '年金とほかの所得の合計が20万円以下';
+    const note = { back: '確定申告をすると戻ります。2027年1月1日から5年間、いつでも出せます。', even: '納める額も戻る額もないので、所得税の確定申告はふつういりません。', must: '確定申告が必要です。期限は2027年3月15日（月）で、納めるのも同じ日までです。', free: `${why}だからです。申告すると約${yen(r.due)}を納める計算ですが、しなくてもかまいません。` }[r.state];
+    out.innerHTML = `<span class="big">${head}</span><p>${note}</p><div class="table-wrap"><table><tbody>${row('給料の所得', yen(r.kyuyo))}${row('所得金額調整控除', `−${yen(r.chosei)}`)}${row('年金の所得', yen(r.zatsu))}${row('控除の合計', yen(r.kojo))}${row('課税される所得', yen(r.kazei))}${row('1年分の正しい所得税', yen(r.tax))}${row('引かれた所得税の合計', yen(r.gensen))}</tbody></table></div>`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+$('#tool').addEventListener('change', run);
+run();
+</script>
