@@ -238,7 +238,13 @@ const scenarios = {
   shogai: async (pg) => { await pg.selectOption('#type', 'kokunen'); return '1年で 約847,300円'; },
   'shogai#3': async (pg) => { await pg.selectOption('#grade', '3'); return '最低保障額'; },
   gakureki: async () => '大学 卒業は 令和8年3月',
-  'gakureki#s': async (pg) => { await pg.selectOption('#era', 's'); await pg.fill('#wait', '1'); return '大学 卒業は 2027年3月'; },
+  'gakureki#s': async (pg) => { await pg.fill('#birth', '2000-05-01'); await pg.selectOption('#era', 's'); await pg.fill('#wait', '1'); return '大学 卒業は 2024年3月'; },
+  'gakureki#mikomi': async (pg) => {
+    // 今の年度に大学4年の人（4月始まり）。日付が進んでも同じ確認になる
+    const t = new Date(Date.now() + 9 * 3600e3), fy = t.getUTCFullYear() - (t.getUTCMonth() < 3 ? 1 : 0);
+    await pg.fill('#birth', `${fy - 22}-05-01`); await pg.selectOption('#era', 's');
+    return `大学 卒業見込みは ${fy + 1}年3月`;
+  },
   alcohol: async () => '純アルコール 約40g',
   hayasa: async () => '4時間13分10秒',
   'hayasa#speed': async (pg) => { await pg.click('[data-tab="speed"]'); return '時速 10.549km'; },

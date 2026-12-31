@@ -31,6 +31,20 @@ export function gakureki({ y, m, d, course = 'univ', wait = 0, repeat = 0, grad 
 }
 
 /**
+ * 今日（year 年 month 月）の時点に合わせる。rows は入学・卒業が交互に並んでいること。
+ * 通っている学校の卒業は「卒業見込み」（大学院は「修了見込み」）。まだ入っていない学校の2行は yotei: true。
+ * 卒業の月（3月）の間は、まだ卒業見込みとして扱う。
+ */
+export function genzai(rows, { year, month }) {
+  const now = year * 12 + month, at = (r) => r.year * 12 + r.month;
+  return rows.map((r, i) => {
+    const entry = rows[i - (i % 2)];
+    if (at(entry) > now) return { ...r, yotei: true };
+    return { ...r, what: i % 2 && at(r) >= now ? `${r.what}見込み` : r.what, yotei: false };
+  });
+}
+
+/**
  * year 年4月に入学するために受験する人（浪人・留年なし）の、生まれた日の範囲と、願書に書く学歴の年月。
  * 今の学校の卒業は、まだ卒業していないので「卒業見込み」。
  */

@@ -1,3 +1,4 @@
+<style>#out th{white-space:nowrap}</style>
 <section class="tool" id="tool">
   <div class="row"><label>生年月日 <input type="date" id="birth" value="2003-05-01" min="1930-01-01" max="2030-12-31"></label></div>
   <div class="row"><label>高校（中学）のあとの進学先 <select id="course"><option value="univ">大学（4年制）</option><option value="univ6">大学（6年制：医・歯・薬など）</option><option value="junior">短期大学（2年制）</option><option value="senmon">専門学校（2年制）</option><option value="kosen">高等専門学校（5年制）</option><option value="none">進学していない</option></select></label></div>
@@ -21,9 +22,20 @@
   <li>中学校の卒業か、高校の入学から書くのが一般的です</li>
   <li>学校名は略さず、「○○県立○○高等学校 普通科 入学」のように正式な名前で書きます</li>
   <li>和暦か西暦のどちらかに、<strong>履歴書全体でそろえます</strong></li>
-  <li>在学中なら「卒業見込み」、大学院は「修了」と書きます</li>
+  <li>在学中の学校は「卒業見込み」、大学院は「修了」（在学中は「修了見込み」）と書きます</li>
   <li>6年制の学部（医・歯・薬・獣医）を出た後の大学院は、4年の博士課程として計算します</li>
 </ul>
+
+<h2>在学中（卒業見込み）の書き方</h2>
+<p>まだ卒業していない学校は、入学の行の次に、卒業する予定の年月で「卒業見込み」と書きます。上の結果は、今日の時点でまだ卒業していない学校を「卒業見込み」にして表示します（卒業する年の3月中は「見込み」のままです）。</p>
+<div class="table-wrap text"><table>
+  <thead><tr><th>年月</th><th>学歴の欄</th></tr></thead>
+  <tbody>
+    <tr><th>令和5年4月</th><td>○○大学 △△学部 □□学科 入学</td></tr>
+    <tr><th>令和9年3月</th><td>○○大学 △△学部 □□学科 卒業見込み</td></tr>
+  </tbody>
+</table></div>
+<p>受験の願書に書く中学校・高校などの年月は、<a href="{{base}}wareki/#shutsugan">2027年の受験の願書の表</a>で確かめられます。募集要項に書き方の指定があるときは、そちらに合わせてください。</p>
 
 <h2>年の区切りに注意</h2>
 <ul>
@@ -43,8 +55,8 @@
 <p class="small">入学は4月、卒業は3月として計算しています。9月入学・卒業などの場合は、卒業証書の年月に合わせてください。</p>
 
 <script type="module">
-import { gakureki } from '{{base}}assets/js/lib/gakureki.js';
-import { $, num, showError } from '{{base}}assets/js/ui.js';
+import { gakureki, genzai } from '{{base}}assets/js/lib/gakureki.js';
+import { $, num, todayISO, showError } from '{{base}}assets/js/ui.js';
 const out = $('#out');
 let text = '';
 function run() {
@@ -56,9 +68,12 @@ function run() {
     const v = (s) => (course === 'none' || $(s).value.trim() === '' ? 0 : num($(s).value));
     const r = gakureki({ y, m, d, course, wait: v('#wait'), repeat: v('#repeat'), grad: univ ? Number($(course === 'univ6' ? '#grad6' : '#grad').value) : 0 });
     const w = $('#era').value === 'w', date = (x) => `${w ? x.wareki : `${x.year}年`}${x.month}月`;
-    text = r.rows.map((x) => `${date(x)}\t${x.name} ${x.what}`).join('\n');
-    out.innerHTML = `<span class="big">${r.rows.at(-1).name} ${r.rows.at(-1).what}は ${date(r.rows.at(-1))}</span>
-      <div class="table-wrap" style="margin-top:8px"><table><thead><tr><th>年月</th><th>学歴</th></tr></thead><tbody>${r.rows.map((x) => `<tr><th>${date(x)}</th><td>${x.name} ${x.what}</td></tr>`).join('')}</tbody></table></div>`;
+    const [ty, tm] = todayISO().split('-').map(Number);
+    const rows = genzai(r.rows, { year: ty, month: tm }), last = rows.at(-1), done = rows.filter((x) => !x.yotei);
+    // コピーは履歴書に書ける行だけ（まだ入学していない学校は入れない）
+    text = (done.length ? done : rows).map((x) => `${date(x)}\t${x.name} ${x.what}`).join('\n');
+    out.innerHTML = `<span class="big">${last.name} ${last.what}は ${date(last)}${last.yotei ? '（予定）' : ''}</span>
+      <div class="table-wrap" style="margin-top:8px"><table><thead><tr><th>年月</th><th>学歴</th></tr></thead><tbody>${rows.map((x) => `<tr><th>${date(x)}</th><td>${x.name} ${x.what}${x.yotei ? '（予定）' : ''}</td></tr>`).join('')}</tbody></table></div>${done.length && done.length < rows.length ? '<p class="small">「（予定）」はまだ入学していない学校です。コピーには入りません。</p>' : ''}`;
   } catch (e) { text = ''; showError(out, e.message); }
 }
 $('#copy').addEventListener('click', async () => {
