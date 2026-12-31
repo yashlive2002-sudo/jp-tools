@@ -71,6 +71,7 @@ const scenarios = {
   'eigyobi#teikyu': async (pg) => { await pg.click('#tool summary >> nth=0'); for (const s of ['#sat', '#sun', '#hol']) await pg.uncheck(s); await pg.check('#w3'); await pg.fill('#a', '2026-08-01'); await pg.fill('#b', '2026-08-31'); return '27営業日'; },
   'eigyobi#add': async (pg) => { await pg.click('[data-tab="add"]'); await pg.fill('#c', '2026-09-18'); await pg.fill('#n', '1'); return '2026年9月24日（木）'; },
   age: async (pg) => { await pg.fill('#birth', '2000-04-02'); await pg.fill('#on', '2026-04-02'); return '満26歳'; },
+  'age#hatachi': async (pg) => { await pg.fill('#birth', '2006-04-02'); return '2027年1月（目安）'; },
   'taishoku#same': async (pg) => { await pg.fill('#man', '400'); await pg.check('#same'); await pg.fill('#s1from', '2017-04-01'); await pg.fill('#s1to', '2026-03-31'); await pg.fill('#s2man', '180'); await pg.fill('#s2from', '2019-04-01'); await pg.fill('#s2to', '2026-07-31'); return '2か所の合計 5,800,000円'; },
   taishoku: async (pg) => { await pg.fill('#man', '800'); await pg.fill('#years', '10'); await pg.fill('#months', '2'); return '手取り 7,728,110円'; },
   'taishoku#mixed': async (pg) => { await pg.fill('#man', '1500'); await pg.check('#officer'); await pg.check('#same'); await pg.fill('#s1from', '2022-05-01'); await pg.fill('#s1to', '2026-05-31'); await pg.fill('#s2man', '500'); await pg.fill('#s2from', '2022-08-01'); await pg.fill('#s2to', '2026-05-31'); return '16,500,000円'; },

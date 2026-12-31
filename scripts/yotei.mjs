@@ -7,6 +7,7 @@ export const yotei = [
   { from: '2027-01-05', slugs: ['shien'], todo: '「1月4日までに届けば10月分から」を、過ぎた後の案内に直す（ガイド kigen の先頭も）' },
   { from: '2027-01-05', slugs: ['shinkoku', 'iryohi'], todo: '国税庁の確定申告期のQ&Aが令和8年分に変わったら、還付の期間を見直す' },
   { from: '2027-01-10', slugs: ['tsumitate'], todo: 'こどもNISAの公式ページが出ていたら、説明と出典を直す' },
+  { from: '2027-01-12', slugs: ['age'], todo: '二十歳の集いの本文と description まわりの「2027年の対象」を、2028年（2007年4月2日〜2008年4月1日生まれ、成人の日は1月10日）に直す' },
   { from: '2027-02-04', slugs: ['setsubun', 'higan', 'tsuki'], todo: '令和10年の暦要項で、2028年の節分・春分・秋分と満月・新月を足す（tests/nao-koyomi.json も）' },
   { from: '2027-02-04', slugs: ['kyuryobi', 'eigyobi', 'calprint', 'kekkin'], todo: '内閣府が2028年の祝日を出したら holidays.js に足す。12月下旬までに必ず入れる（入れないと kyuryobi の次の支払日が出なくなる）' },
   { from: '2027-03-01', slugs: ['tedori', 'shoyo', 'shakaihoken', 'nenshu', 'ninikeizoku', 'taishokubi'], todo: '協会けんぽ・雇用保険・子ども子育て支援金の令和9年度の料率に直す（shakaihoken の h1・description・早見表の「2026年度」も）' },
