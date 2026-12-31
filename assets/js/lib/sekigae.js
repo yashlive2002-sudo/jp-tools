@@ -1,7 +1,6 @@
 // 席替え。DOM に触らない純粋関数。rand(n) は 0〜n-1 のかたよりのない整数を返す関数。
-import { secureInt, shuffle } from './kuji.js';
-// 表計算ソフトから「出席番号・名前」の2列を貼ると行が「1[タブ]佐藤」になるので、先頭の番号は外す。
-export function parseList(text) { return String(text).replace(/^[ 　]*[0-9０-９]+[ 　]*\t[ 　]*(?=[^\t\n]*[^\s0-9０-９])/gm, '').split(/[\n,、，\t]+/).map((s) => s.trim()).filter(Boolean); }
+import { secureInt, shuffle, dropNumberColumn } from './kuji.js';
+export function parseList(text) { return dropNumberColumn(text).split(/[\n,、，\t]+/).map((s) => s.trim()).filter(Boolean); }
 /**
  * rows×cols の席に names を並べる。front は前から frontRows 列目までにする人、empty は使わない席（"行-列"、1から数える）。
  * 前の席の人を先に前のほうへ、残りの人を残りの席へ、どちらもかたよりなく置く。人数が少ないときは後ろの席から空ける。
