@@ -25,6 +25,17 @@ const NUM = String.raw`\d+と\d+/\d+|\d+/\d+|\d+(?:\.\d+)?`;
 const value = (s) => { const [a, b] = s.includes('と') ? s.split('と') : ['0', s]; const [n, d] = b.split('/'); return Number(a) + Number(n) / Number(d ?? 1); };
 /** 量ではない数（後ろに付く言葉）。温度・時間・長さ・電力・種類・人数・「3倍濃縮」「6枚切り」「10個入り」など。 */
 const NOT_AMOUNT = /^\s*(?:cm|mm|℃|度|分間|分(?!の)|秒|時間|W|%|種|人分|人前|人用|等分|つ割|つに|倍|号|番|回|日|年|層|段|[^\s\d(、,]{0,3}(?:入り|切り(?!身|落|干)))/;
+/** 「250g×2枚」のような掛け算。両方を変えると2回かけたことになるので、片方だけ変える（重さ・量があるほうは1つ分として残す）。 */
+const TIMES_NEXT = /^\s*[×✕xX*]\s*\d/;
+const TIMES_PREV = /\d\s*(kg|mg|g|ml|mL|cc|L|l|グラム|リットル)?[^\s\d×✕xX*]{0,2}\s*[×✕xX*]\s*$/;
+/** 「10×20cm」のような大きさは変えない。 */
+const SIZE = /^(?:\s*[×✕xX*]\s*\d+(?:\.\d+)?)+\s*(?:cm|mm)/;
+const fixed = (before, unit, after) => {
+  if (SIZE.test(after)) return true;
+  if (unit && TIMES_NEXT.test(after)) return true;
+  const prev = TIMES_PREV.exec(before);
+  return Boolean(prev) && !prev[1];
+};
 /** 全角の英数字・記号、分数の文字、桁区切り、「1 1/2」「1・1/2」「1カップ半」を、読み取れる形にそろえる。①などの番号は変えない。 */
 function tidy(line) {
   return line.replace(/[½⅓⅔¼¾⅛]/g, (c, i) => (/[0-9０-９]/.test(line[i - 1] ?? '') ? 'と' : '') + FRAC[c])
@@ -43,8 +54,11 @@ function tidy(line) {
 export function scaleLine(line, k) {
   let changed = false;
   const re = new RegExp(`(${NUM})(\\s*(?:[~〜∼～-]\\s*(?:${NUM}))?)(\\s*)(kg|mg|g|ml|mL|cc|L|l|グラム|リットル)?`, 'g');
-  const text = tidy(line).split(/(\([^)]*\))/).map((part, i) => (i % 2 ? part : part.replace(re, (m, a, rest, sp, unit = '', at) => {
+  const tidied = tidy(line);
+  const head = /^\s*\d{1,2}\s*[.)、](?!\s*\d)/.exec(tidied)?.[0] ?? ''; // 「1. 卵」の行の番号は変えない
+  const text = head + tidied.slice(head.length).split(/(\([^)]*\))/).map((part, i) => (i % 2 ? part : part.replace(re, (m, a, rest, sp, unit = '', at) => {
     if (/(?:[A-Za-z]\d*|\d[./]?)$/.test(part.slice(0, at))) return m; // 「B1」や「1.2.3」の途中
+    if (fixed(part.slice(0, at), unit, part.slice(at + m.length))) return m;
     if (NOT_AMOUNT.test(part.slice(at + m.length - sp.length - unit.length)) || /\/0+(?!\d)/.test(m)) return m;
     changed = true;
     const f = (x) => { const v = value(x) * k; return !unit ? toFraction(v) : /^(kg|L|l|リットル)$/.test(unit) ? (Math.round(v * 100) / 100).toLocaleString('ja-JP') : Number(toFine(v)).toLocaleString('ja-JP'); };

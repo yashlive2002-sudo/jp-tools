@@ -67,3 +67,17 @@ test('席替え：入力の間違いを断る', () => {
   assert.throws(() => sekigae({ ...b, empty: ['3-1'] }), /使わない席/); assert.throws(() => sekigae({ ...b, front: ['A', 'B', 'C'], frontRows: 1 }), /入りません/);
   assert.deepEqual(parseList('A、B\n C '), ['A', 'B', 'C']);
 });
+
+test('料理の分量：掛け算は片方だけ、行の番号と型の大きさは変えない', async () => {
+  const { scaleLine } = await import('../assets/js/lib/ryori.js');
+  const t = (s) => scaleLine(s, 2).text;
+  assert.equal(t('鶏もも肉 250g×2枚'), '鶏もも肉 250g×4枚');
+  assert.equal(t('2枚×250g'), '4枚×250g');
+  assert.equal(t('豆腐 150g x 3パック'), '豆腐 150g x 6パック');
+  assert.equal(t('大さじ1×2'), '大さじ2×2');
+  assert.equal(t('型 18×8×6cm'), '型 18×8×6cm');
+  assert.equal(t('1. 卵 2個'), '1. 卵 4個');
+  assert.equal(t('1) 砂糖 大さじ1'), '1) 砂糖 大さじ2');
+  assert.equal(t('1.5カップ'), '3カップ');
+  assert.equal(t('2、3個'), '4、6個');
+});
