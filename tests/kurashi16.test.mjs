@@ -73,6 +73,9 @@ test('料理の分量：掛け算は片方だけ、行の番号と型の大き�
   const t = (s) => scaleLine(s, 2).text;
   assert.equal(t('鶏もも肉 250g×2枚'), '鶏もも肉 250g×4枚');
   assert.equal(t('2枚×250g'), '4枚×250g');
+  assert.equal(t('豆腐 1パック×2'), '豆腐 2パック×2');
+  assert.equal(t('豆腐 1パック(150g)×2'), '豆腐 2パック(150g)×2');
+  assert.equal(t('ホットケーキミックス 200g(1袋)×2袋'), 'ホットケーキミックス 200g(1袋)×4袋');
   assert.equal(t('豆腐 150g x 3パック'), '豆腐 150g x 6パック');
   assert.equal(t('大さじ1×2'), '大さじ2×2');
   assert.equal(t('型 18×8×6cm'), '型 18×8×6cm');
