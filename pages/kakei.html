@@ -50,7 +50,7 @@ function run() {
     const aim = r.cut > 0 ? `目標の${goal}%（${yen(r.target)}）まで、あと <strong>${yen(r.cut)}</strong>` : `目標の${goal}%（${yen(r.target)}）に届いています`;
     out.innerHTML = `<span class="big">${head}</span><br>${aim}
       <table style="margin-top:8px"><tbody>${row('支出の合計', yen(r.spend))}${row('1年でたまる額', r.year < 0 ? `−${yen(-r.year)}` : yen(r.year))}${row('生活費6か月分', yen(r.fund))}${row('それがたまるまで', r.months === null ? '今のままではたまりません' : r.months === 0 ? 'もうあります' : span(r.months))}</tbody></table>
-      <table style="margin-top:8px"><thead><tr><th>支出（多い順）</th><th>額</th><th>手取り比</th></tr></thead><tbody>${r.list.filter((x) => x.yen > 0).map((x) => `<tr><td>${names[x.key]}</td><td>${yen(x.yen)}</td><td>${x.share.toFixed(1)}%</td></tr>`).join('')}</tbody></table>`;
+      <div class="table-wrap" style="margin-top:8px"><table><thead><tr><th>支出（多い順）</th><th>額</th><th>手取り比</th></tr></thead><tbody>${r.list.filter((x) => x.yen > 0).map((x) => `<tr><td>${names[x.key]}</td><td>${yen(x.yen)}</td><td>${x.share.toFixed(1)}%</td></tr>`).join('')}</tbody></table></div>`;
   } catch (e) { showError(out, e.message); }
 }
 $('#tool').addEventListener('input', run);
