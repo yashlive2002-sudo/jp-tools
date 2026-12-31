@@ -3,7 +3,7 @@ export const DAYS = ['月', '火', '水', '木', '金', '土'];
 /** 1行の「国語 算数 体育」を、時限ごとの配列にする。「-」「ー」「・」だけの所は空き。 */
 export function parseDay(text, count) {
   const t = String(text).replace(/[、,，\/／]/g, ' ').trim();
-  const list = t ? t.split(/[\s　]+/).map((s) => (/^[-ー−―・]$/.test(s) ? '' : s)) : [];
+  const list = t ? t.split(/[\s　]+/).map((s) => (/^[-－ー−―—–‐・]+$/.test(s) ? '' : s)) : [];
   if (list.length > count) throw new Error(`1日の時間数（${count}）より多く入っています：${text.trim()}`);
   return Array.from({ length: count }, (_, i) => list[i] ?? '');
 }
