@@ -15,3 +15,8 @@ test('大きすぎる数は、上限を伝える', () => {
 test('マイナスや記号だけは読まない', () => {
   for (const s of ['-3', '-', 'ー', '金', '¥']) assert.throws(() => fromKanji(s), Error, s);
 });
+
+test('金額の後ろの（税込）（税抜）は外して読む', () => {
+  for (const [s, v] of [['金30,000円（税込）', 30000], ['12,000円(税抜き)', 12000], ['¥5,500（税込み）', 5500]]) assert.equal(fromKanji(s), v, s);
+  assert.throws(() => fromKanji('30000(予備)'));
+});
