@@ -216,12 +216,18 @@ for (const g of guides) {
     if (!t) throw new Error(`guide ${g.slug}: ツール ${slug} がない`);
     return `<li class="card"><a href="${rel(`${slug}/`)}"><strong>${esc(t.title)}</strong><span>わかること：${esc(why)}</span></a></li>`;
   }).join('')}</ul>`).join('\n');
+  // 学年から探す（数学・理科のまとめ）
+  const grades = !g.grades ? '' : `<h2>学年から探す</h2>${g.grades.map(([nen, list]) => `<h3>${esc(nen)}</h3><ul class="jump">${list.map(([slug, label]) => {
+    if (!tools.some((x) => x.slug === slug)) throw new Error(`guide ${g.slug}: ツール ${slug} がない`);
+    return `<li><a href="${rel(`${slug}/`)}">${esc(label)}</a></li>`;
+  }).join('')}</ul>`).join('')}<p class="small">学年の分け方は目安です。</p>`;
   const others = guides.filter((x) => x !== g).map((x) => `<li><a href="${rel(`guide/${x.slug}/`)}">${esc(x.title)}</a></li>`).join('');
   write(path, layout({
     path, title: g.h1, name: g.title, description: g.description,
     body: `<nav class="crumbs" aria-label="今いる場所"><a href="${rel('')}">トップ</a> › 場面から探す</nav>
 <h1>${esc(g.h1)}</h1>
 <p class="lead">${esc(g.lead)}</p>
+${grades}
 ${steps}
 <p class="small">制度の説明の出典は、それぞれのツールのページにあります。目安としてお使いいただき、手続きの前に公式の情報で確認してください。</p>
 <aside class="related"><h2>ほかの場面</h2><ul class="jump">${others}</ul></aside>
