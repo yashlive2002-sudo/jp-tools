@@ -23,3 +23,10 @@ test('過去の年の還付申告：戻るのは引かれた額まで、まち�
   assert.throws(() => sakanobori({ year: 2020, ato: 1, kojo: 1, gensen: 0 }), /何年分/); assert.throws(() => sakanobori({ year: 2023, ato: 0, kojo: 1, gensen: 0 }), /入れて/);
   assert.deepEqual(YEARS[2025], [58, 123]);
 });
+test('過去の年の還付申告：70歳以上の扶養', () => {
+  const o = { year: 2023, ato: 3560000, kojo: 1430000, gensen: 117900 };
+  assert.equal(sakanobori({ ...o, elder: 1 }).add, 480000);
+  assert.equal(sakanobori({ ...o, spouse: true, spouseElder: true }).add, 480000);
+  assert.equal(sakanobori({ ...o, elderHome: 1 }).add, 580000);
+  assert.equal(sakanobori({ ...o, year: 2024, elder: 1, elderHome: 1 }).family, 60000);
+});

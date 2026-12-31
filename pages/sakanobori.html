@@ -15,8 +15,11 @@
   <details><summary>保険料・家族・住宅ローン控除など</summary>
     <div class="row"><label>社会保険料・生命保険料・寄附などの控除の額 <input type="number" id="more" inputmode="numeric" placeholder="0" min="0" style="width:7em"> 円</label></div>
     <div class="row"><label><input type="checkbox" id="spouse"> 配偶者控除（<span class="lim"></span>の配偶者）</label></div>
+    <div class="row"><label><input type="checkbox" id="spouseElder"> その配偶者は70歳以上</label></div>
     <div class="row"><label>16〜18歳・23〜69歳の扶養 <input type="number" id="general" inputmode="numeric" value="0" min="0" max="10" style="width:4.5em"> 人</label></div>
     <div class="row"><label>19〜22歳の扶養 <input type="number" id="student" inputmode="numeric" value="0" min="0" max="10" style="width:4.5em"> 人</label></div>
+    <div class="row"><label>70歳以上の扶養（下の欄の人は除く） <input type="number" id="elder" inputmode="numeric" value="0" min="0" max="10" style="width:4.5em"> 人</label></div>
+    <div class="row"><label>70歳以上で同居している親・祖父母 <input type="number" id="elderHome" inputmode="numeric" value="0" min="0" max="10" style="width:4.5em"> 人</label></div>
     <div class="row"><label>1年目の住宅ローン控除など、税額控除の額 <input type="number" id="credit" inputmode="numeric" placeholder="0" min="0" style="width:7em"> 円</label></div>
     <p class="small">年齢は、その年の12月31日の時点です。</p>
   </details>
@@ -89,7 +92,7 @@ function run() {
   $('#r2024').hidden = year !== '2024';
   $('.lim').textContent = `所得${YEARS[year][0]}万円以下`;
   try {
-    const r = sakanobori({ year, ato: v('#ato'), kojo: v('#kojo'), gensen: v('#gensen'), loan: v('#loan'), teigaku: v('#teigaku'), paid: v('#paid'), back: v('#back'), more: v('#more'), credit: v('#credit'), spouse: $('#spouse').checked, general: v('#general'), student: v('#student') });
+    const r = sakanobori({ year, ato: v('#ato'), kojo: v('#kojo'), gensen: v('#gensen'), loan: v('#loan'), teigaku: v('#teigaku'), paid: v('#paid'), back: v('#back'), more: v('#more'), credit: v('#credit'), spouse: $('#spouse').checked || $('#spouseElder').checked, spouseElder: $('#spouseElder').checked, general: v('#general'), student: v('#student'), elder: v('#elder'), elderHome: v('#elderHome') });
     const warn = Math.abs(r.slipDiff) > 100 ? `<p>写した4つの数字から計算した税額と、源泉徴収税額が<strong>${yen(Math.abs(r.slipDiff))}</strong>違います。欄の写し間違いがないか確かめてください。</p>` : '';
     out.innerHTML = `<span class="big">戻る所得税 約${yen(r.refund)}</span><p>${year}年分は、<strong>${r.until}年12月31日</strong>まで出せます。</p>${warn}${!r.add && !v('#credit') ? '<p>出し忘れた控除を入れてください。医療費は、ふつう10万円を超えた分が控除になります。</p>' : ''}<div class="table-wrap"><table><tbody>${row('医療費控除の額', yen(r.med))}${row('足した控除の合計', yen(r.add))}${row('課税される所得', `${yen(r.before.kazei)} → ${yen(r.after.kazei)}`)}${row('正しい所得税', yen(r.after.tax))}${row('引かれた所得税', yen(v('#gensen')))}</tbody></table></div>`;
   } catch (e) { showError(out, e.message); }
