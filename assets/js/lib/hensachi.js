@@ -1,4 +1,5 @@
 // 偏差値・平均・標準偏差の計算。DOM に触らない純粋関数。
+import { dropSerialColumn } from './heikin.js';
 // 偏差値 ＝ 50 ＋ 10 ×（得点 − 平均）÷ 標準偏差。標準偏差は、受けた人全員の得点から求める（n で割る）もの。
 // 上位何%かは、得点が正規分布（左右対称の山の形）に従うとみなした目安。
 
@@ -35,7 +36,7 @@ export const topPercent = (h) => upperTail((h - 50) / 10) * 100;
 /** 得点の一覧を読む。改行・空白・カンマ・読点で区切る。表から貼り付けた「72点」は「点」を外して読む。
  * 得点は「85,100,100」のようにカンマで並べることがあるので、カンマは桁区切りにせず、いつも区切りにする。 */
 export function parseScores(text) {
-  const parts = String(text).normalize('NFKC').replaceAll('−', '-').replace(/(\d)点/g, '$1 ').split(/[\s,、;]+/).filter(Boolean);
+  const parts = dropSerialColumn(text).text.normalize('NFKC').replaceAll('−', '-').replace(/(\d)点/g, '$1 ').split(/[\s,、;]+/).filter(Boolean);
   const scores = parts.map(Number);
   const i = scores.findIndex((v) => !Number.isFinite(v) || Math.abs(v) > 1e9);
   if (i >= 0) throw new Error(`「${parts[i].slice(0, 20)}」を数字として読めません`);
