@@ -31,12 +31,21 @@ export function parseShifts(text) {
   const lines = String(text).normalize('NFKC').split('\n').map((l) => l.trim()).filter(Boolean);
   if (!lines.length) throw new Error('勤務を1行に1日ずつ入れてください');
   if (lines.length > 100) throw new Error('一度に計算できるのは100行までです');
-  return lines.map((l, i) => {
-    const m = /^(?:(?:\d{1,2}月)?\d{1,2}(?:\/\d{1,2}|日)(?:\s*\([^)]*\))?\s+)?(\d{1,2}(?::?\d{2})?|\d{1,2}時(?:\d{1,2}分)?)\s*[-~〜–—−ー→]\s*翌?日?\s*(\d{1,2}(?::?\d{2})?|\d{1,2}時(?:\d{1,2}分)?)(?:\s+(?:休憩)?\s*(?:(\d)時間)?\s*(?:(\d{1,3})\s*分?)?)?$/.exec(l);
+  return lines.map((raw, i) => {
+    // 表計算ソフトからの貼り付け（始まりと終わりがタブ区切り）や、よくある書き足しをそろえる
+    const l = raw.replace(/^(?:\d{4}|令和\d{1,2})[年/.\-](?=\d{1,2}[月/.\-]\d)/, '')
+      .replace(/(\d{1,2}:\d{2})[ ]*\t\s*(?=(?:翌日?)?\d{1,2}:\d{2})/, '$1-')
+      .replace(/(\d{1,2})時半/g, '$1時30分')
+      .replace(/[(]\s*(休憩[^)]*)\)\s*$/, ' $1')
+      .replace(/[、,]\s*(?=(?:休憩|\d{1,3}\s*分?$))/, ' ')
+      .replace(/休憩\s*(?:なし|無し)/, '0')
+      .replace(/休憩\s*:/, '休憩 ')
+      .trim();
+    const m = /^(?:(?:\d{1,2}月)?\d{1,2}(?:\/\d{1,2}|日)(?:\s*\([^)]*\)\s*|\s+))?(\d{1,2}(?::?\d{2})?|\d{1,2}時(?:\d{1,2}分)?)\s*[-~〜–—−ー→]\s*翌?日?\s*(\d{1,2}(?::?\d{2})?|\d{1,2}時(?:\d{1,2}分)?)(?:\s+(?:休憩)?\s*(?:(\d):([0-5]\d)|(?:(\d)時間)?\s*(?:(\d{1,3})\s*分?)?))?$/.exec(l);
     const clock = (s) => parseClock(/^\d{1,2}$/.test(s) ? `${s}:00` : s);
     const start = m && clock(m[1]), end = m && clock(m[2]);
     if (!m || start === null || end === null) throw new Error(`${i + 1}行目が読み取れません。「18:00-23:00 60」のように入れてください`);
-    return { start, end, rest: Number(m[3] ?? 0) * 60 + Number(m[4] ?? 0), days: 1 };
+    return { start, end, rest: Number(m[3] ?? m[5] ?? 0) * 60 + Number(m[4] ?? m[6] ?? 0), days: 1 };
   });
 }
 

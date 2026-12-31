@@ -35,6 +35,7 @@
 <p>4月1日生まれが早生まれになるのは、法律上は誕生日の前日の終わりに1歳年をとる、とされているためです。</p>
 
 <h2>二十歳の集い（成人式）の対象と、成人の日</h2>
+<p><strong>2027年（令和9年）の二十歳の集い</strong>の対象は、学年で区切る場合、<strong>2006年（平成18年）4月2日〜2007年（平成19年）4月1日生まれ</strong>の人です。上の計算でも、生年月日を入れると二十歳の集いの年が出ます。</p>
 <!--gen:hatachi-table-->
 <p>成人になるのは18歳ですが、式は「二十歳の集い」などの名前で、20歳になる学年を対象に開く市区町村が多くあります。開く日は成人の日とは限らず、<strong>前の日の日曜日</strong>などに開く市もあります（2027年は1月10日の市があります）。対象・日時・申し込みは、住んでいる（住んでいた）市区町村の案内で確かめてください。</p>
 <p class="small">成人の日は1月の第2月曜日です（<a href="https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html" rel="noopener">内閣府「国民の祝日」</a>）。対象の区切りの例：<a href="https://www.city.hiroshima.lg.jp/living/kosodate/1025985/1032176.html" rel="noopener">広島市</a>・<a href="https://www.city.chiba.jp/kodomomirai/kodomomirai/kenzenikusei/hatachinotsudoi/r9qa.html" rel="noopener">千葉市</a>の令和9年の案内（2026年12月確認）。</p>
@@ -78,6 +79,7 @@ function run() {
     `<tr><th>高校 入学</th><td>${entry + 9}年4月</td></tr>` +
     `<tr><th>大学 入学</th><td>${entry + 12}年4月</td></tr>` +
     `<tr><th>大学 卒業（4年制）</th><td>${entry + 16}年3月</td></tr>` +
+    (entry + 14 >= 1949 ? `<tr><th>二十歳の集い（成人式）</th><td>${entry + 14}年1月（目安）</td></tr>` : '') +
     `</tbody></table></div>`;
 }
 ['#birth', '#on'].forEach((s) => $(s).addEventListener('input', run));

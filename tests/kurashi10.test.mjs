@@ -59,3 +59,17 @@ test('ポイント還元', () => {
   assert.ok(yearly({ monthly: m, ...b }).net >= yearly({ monthly: m, ...a }).net); assert.ok(yearly({ monthly: m - 300, ...b }).net < yearly({ monthly: m - 300, ...a }).net);
   assert.equal(breakeven({ rate: 1, fee: 0 }, { rate: 0.5, fee: 1000 }), null); assert.equal(breakeven(a, a), null);
 });
+
+test('バイト代：年つきの日付・タブ区切り・時半・休憩の書き足しを読む', () => {
+  const read = (l) => parseShifts(l)[0];
+  const s = (start, end, rest) => ({ start, end, rest, days: 1 });
+  assert.deepEqual(read('2026/12/1 18:00-23:00'), s(1080, 1380, 0));
+  assert.deepEqual(read('12/1\t18:00\t23:00\t60'), s(1080, 1380, 60));
+  assert.deepEqual(read('9:00\t18:00\t1:00'), s(540, 1080, 60));
+  assert.deepEqual(read('12月1日（火）17:00-22:00'), s(1020, 1320, 0));
+  assert.deepEqual(read('18時-23時半'), s(1080, 1410, 0));
+  assert.deepEqual(read('18:00〜23:00（休憩45分）'), s(1080, 1380, 45));
+  assert.deepEqual(read('18:00-23:00 休憩なし'), s(1080, 1380, 0));
+  assert.deepEqual(read('18:00-23:00 休憩:45分'), s(1080, 1380, 45));
+  assert.deepEqual(read('18:00-23:00、60分'), s(1080, 1380, 60));
+});
