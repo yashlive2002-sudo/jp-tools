@@ -5,9 +5,11 @@ export function secureInt(n) {
   do crypto.getRandomValues(buf); while (buf[0] >= limit);
   return buf[0] % n;
 }
+/** 表計算ソフトから「番号・名前」の2列を貼ると行が「1[タブ]佐藤」になるので、先頭の番号は外す。 */
+export const dropNumberColumn = (text) => String(text).replace(/^[ 　]*[0-9０-９]+[ 　]*\t[ 　]*(?=[^\t\n]*[^\s0-9０-９])/gm, '');
 /** 1行に1つ。空の行は無視。「、」「,」区切りも使える。 */
 export function parseNames(text) {
-  const list = String(text).split(/[\n,、，\t]+/).map((s) => s.trim()).filter(Boolean);
+  const list = dropNumberColumn(text).split(/[\n,、，\t]+/).map((s) => s.trim()).filter(Boolean);
   if (list.length < 2) throw new Error('名前を2つ以上入れてください');
   if (list.length > 1000) throw new Error('1,000個までにしてください');
   return list;

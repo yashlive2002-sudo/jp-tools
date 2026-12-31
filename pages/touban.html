@@ -63,6 +63,7 @@
 
 <script type="module">
 import { touban, fullCycle } from '{{base}}assets/js/lib/touban.js';
+import { dropNumberColumn } from '{{base}}assets/js/lib/kuji.js';
 import { parseISODate } from '{{base}}assets/js/lib/dates.js';
 import { hasHolidayData } from '{{base}}assets/js/lib/holidays.js';
 import { $, num, showError, esc, todayISO } from '{{base}}assets/js/ui.js';
@@ -71,7 +72,7 @@ $('#start').value = todayISO();
 const lines = (s) => $(s).value.split('\n').map((x) => x.trim()).filter(Boolean);
 function run() {
   try {
-    const names = lines('#names'), duties = lines('#duties'), start = parseISODate($('#start').value), unit = $('#unit').value;
+    const names = dropNumberColumn($('#names').value).split('\n').map((x) => x.trim()).filter(Boolean), duties = lines('#duties'), start = parseISODate($('#start').value), unit = $('#unit').value;
     if (start === null) throw new Error('始まる日を入れてください');
     const rows = touban({ names, duties, start, unit, count: num($('#count').value) }), t = $('#title').value.trim(), n = rows.length;
     const h = Math.min(12, Math.floor((262 / (n + 1)) * 10) / 10 - 0.3);

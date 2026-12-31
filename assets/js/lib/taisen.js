@@ -1,8 +1,9 @@
 // トーナメント表とリーグ戦（総当たり）。DOM に触らない純粋関数。
+import { dropNumberColumn } from './kuji.js';
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const r2 = (x) => Math.round(x * 100) / 100;
 export function parseTeams(text, max) {
-  const list = String(text).split(/[\n,、，\t]+/).map((s) => s.trim()).filter(Boolean);
+  const list = dropNumberColumn(text).split(/[\n,、，\t]+/).map((s) => s.trim()).filter(Boolean);
   if (list.length < 2) throw new Error('名前を2つ以上入れてください');
   if (list.length > max) throw new Error(`${max}組までにしてください（今 ${list.length}組）`);
   const dup = list.find((x, i) => list.indexOf(x) !== i); if (dup) throw new Error(`同じ名前が2回入っています：${dup}`);

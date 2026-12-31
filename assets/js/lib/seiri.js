@@ -2,7 +2,8 @@
 const collator = new Intl.Collator('ja', { numeric: true });
 /** opts: trim, blank（空行を消す）, space（連続した空白を1つに）, dedupe, sort（''|'asc'|'desc'|'reverse'）, join（改行をこの文字に置き換え。undefined なら残す）, number, prefix, suffix */
 export function tidy(text, o = {}) {
-  const src = String(text).replace(/\r\n?/g, '\n');
+  // 表計算ソフトなどからの貼り付けは最後に改行が付くので、1つだけ外す（空の行として数えたり番号を付けたりしない）
+  const src = String(text).replace(/\r\n?/g, '\n').replace(/\n$/, '');
   let lines = src === '' ? [] : src.split('\n');
   const before = lines.length;
   if (o.space) lines = lines.map((l) => l.replace(/[ \t\u3000]+/g, (s) => (s.includes('\u3000') ? '\u3000' : ' ')));
