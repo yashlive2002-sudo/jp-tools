@@ -64,3 +64,20 @@ export function toSeireki(eraName, eraYear, m, d) {
   if (!w || w.era !== eraName) return null; // その元号の期間外
   return { year: y, month: m, day: d };
 }
+
+/**
+ * 元号の期間外の書き方（平成32年、昭和64年3月など）が指す西暦と、実際の和暦。
+ * 年だけのときは eras にその年の元号（改元の年は2つ）。計算できないときは null。
+ */
+export function overflowWareki(eraName, eraYear, m, d) {
+  const era = ERAS.find((e) => e.name === eraName);
+  if (!era || !Number.isInteger(eraYear) || eraYear < 1) return null;
+  const year = Number(era.start.slice(0, 4)) + eraYear - 1;
+  if (year > 2200) return null;
+  if (m === undefined) {
+    const eras = erasOfYear(year);
+    return eras.length ? { year, eras } : null;
+  }
+  const w = toWareki(year, m, d);
+  return w ? { year, eras: [w] } : null;
+}

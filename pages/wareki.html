@@ -103,6 +103,8 @@
 <dl class="faq">
   <dt>平成31年と令和元年は、どちらを書けばいいですか？</dt>
   <dd>2019年4月30日までは平成31年、5月1日からは令和元年です。書類では、その日付の時点の元号を使います。</dd>
+  <dt>平成32年や昭和64年3月は、西暦何年ですか？</dt>
+  <dd>平成32年は2020年（令和2年）です。昭和64年は1月7日で終わったので、昭和64年3月は1989年（平成元年）3月です。期限などに昔の元号で先の年が書かれていても、上の「和暦 → 西暦」に入れると、今の和暦での年が出ます。</dd>
   <dt>「元年」と「1年」は同じですか？</dt>
   <dd>同じ意味です。公的な書類では「元年」と書くのが一般的ですが、「1年」と書いても誤りではありません。</dd>
   <dt>1990年生まれは、今年何歳ですか？</dt>
@@ -116,7 +118,7 @@
 </dl>
 
 <script type="module">
-import { toWareki, erasOfYear, toSeireki } from '{{base}}assets/js/lib/wareki.js';
+import { toWareki, erasOfYear, toSeireki, overflowWareki, isValidDate } from '{{base}}assets/js/lib/wareki.js';
 import { eto, parseISODate, age } from '{{base}}assets/js/lib/dates.js';
 import { fiscalYear, gradeOf, gradesOfBirthYear, agesInYear, gradeTable } from '{{base}}assets/js/lib/gakunen.js';
 import { $, num, tabs, showError, esc, todayISO } from '{{base}}assets/js/ui.js';
@@ -126,6 +128,7 @@ const hint = () => { out.textContent = '年を入力すると、ここに結果�
 function s2w() {
   const y = num($('#sy').value), m = num($('#sm').value), d = num($('#sd').value);
   if (!Number.isInteger(y)) return hint();
+  if (y > 2200) return showError(out, '西暦の年は、1868〜2200の4桁で入れてください。');
   if (Number.isInteger(m) && Number.isInteger(d)) {
     const w = toWareki(y, m, d);
     if (!w) return showError(out, '明治より前の日付か、存在しない日付です。');
@@ -142,8 +145,17 @@ function w2s() {
   if (!Number.isInteger(y)) return hint();
   const hasDate = Number.isInteger(m) && Number.isInteger(d);
   const r = hasDate ? toSeireki(era, y, m, d) : toSeireki(era, y);
-  if (!r) return showError(out, `${era}${y === 1 ? '元' : y}年${hasDate ? `${m}月${d}日` : ''}は、${era}の期間にありません。`);
-  out.innerHTML = `<span class="big">${r.year}年${hasDate ? `${m}月${d}日` : ''}</span>`;
+  const md = hasDate ? `${m}月${d}日` : '';
+  const typed = `${era}${y === 1 ? '元' : y}年${md}`;
+  if (hasDate && !isValidDate(2000, m, d)) return showError(out, `${m}月${d}日という日付はありません。`);
+  if (!r || r.year > 2200) {
+    // 平成32年のように元号の期間を過ぎた書き方は、指している西暦と実際の和暦を出す
+    const o = hasDate ? overflowWareki(era, y, m, d) : overflowWareki(era, y);
+    if (!o) return showError(out, `${typed}は、${era}の期間にありません。`);
+    out.innerHTML = `<span class="big">${o.year}年${md}</span><br>${esc(typed)}は${era}の期間の外です。今の書き方では <strong>${o.eras.map((x) => esc(x.label)).join(' / ')}</strong> にあたります。`;
+    return;
+  }
+  out.innerHTML = `<span class="big">${r.year}年${md}</span>`;
 }
 const today = parseISODate(todayISO());
 const thisYear = new Date(today).getUTCFullYear(), thisFy = fiscalYear(today);
@@ -167,7 +179,7 @@ function birth() {
     if (t > today) return showError(out, '生年月日が今日より後になっています。');
     const w = toWareki(y, m, d), g = gradeOf(t, thisFy);
     html = `<span class="big">満${age(t, today)}歳</span>（今日の時点）<br>` +
-      `生まれた日：${y}年${m}月${d}日／${esc(w.label)}<br>` +
+      `生まれた日：${y}年${m}月${d}日${w ? `／${esc(w.label)}` : ''}<br>` +
       `干支：${e.kanshi}（${e.animal}年）<br>` +
       `${thisFy}年度の学年：<strong>${esc(g.label)}</strong>${(m < 4 || (m === 4 && d === 1)) ? '（早生まれ）' : ''}`;
   } else {
