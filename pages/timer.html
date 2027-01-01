@@ -28,7 +28,8 @@
 
 <h2>スマホで使うときの注意</h2>
 <ul>
-  <li><strong>画面を開いたまま</strong>使ってください。画面を消したり、ほかのアプリに切り替えたりすると、音が鳴らないことがあります</li>
+  <li>タイマーやストップウォッチが動いている間は、対応しているブラウザでは<strong>画面が自動で消えないようにします</strong>。省電力モードや古い機種では消えることがあります</li>
+  <li><strong>このページを開いたまま</strong>使ってください。電源ボタンで画面を消したり、ほかのアプリに切り替えたりすると、音が鳴らないことがあります</li>
   <li>時間は時計をもとに計算しているので、画面に戻れば正しい残り時間が表示されます</li>
   <li>マナーモードや音量の設定によって、音が出ないことがあります。火を使う料理など、鳴らないと困る場面ではスマホ本体のタイマーも使ってください</li>
 </ul>
@@ -43,6 +44,8 @@
 
 <h2>よくある質問</h2>
 <dl class="faq">
+  <dt>画面が消えると、音は鳴りますか？</dt>
+  <dd>鳴らないことがあります。動いている間は画面が自動で消えないようにしていますが、使えないブラウザもあります。鳴らないと困るときは、スマホ本体のタイマーも使ってください。</dd>
   <dt>ページを閉じるとどうなりますか？</dt>
   <dd>止まります。残り時間は保存されません。</dd>
   <dt>「あと何日」は、今日を数えますか？</dt>
@@ -77,8 +80,20 @@ function draw() {
     out.textContent = `${r.past ? '過ぎてから' : 'あと'} ${r.days.toLocaleString('ja-JP')}日 ${r.hours}時間 ${r.minutes}分 ${r.seconds}秒`;
   }
 }
-function stop() { running = false; clearInterval(tick); go.textContent = 'スタート'; }
-function start(ms) { running = true; clearInterval(tick); tick = setInterval(draw, ms); if (mode !== 'until') go.textContent = '一時停止'; draw(); }
+// 動いている間は、画面が自動で消えないようにする（対応していないブラウザでは何もしない）
+let lock = null;
+async function awake() {
+  if (!running || mode === 'until' || lock || document.visibilityState !== 'visible') return;
+  try {
+    const l = await navigator.wakeLock?.request('screen');
+    if (!l) return;
+    if (!running || lock) { l.release(); return; }
+    lock = l; l.addEventListener('release', () => { if (lock === l) lock = null; });
+  } catch { /* 省電力モードなどで断られることがある */ }
+}
+document.addEventListener('visibilitychange', awake);
+function stop() { running = false; clearInterval(tick); go.textContent = 'スタート'; lock?.release(); lock = null; }
+function start(ms) { running = true; clearInterval(tick); tick = setInterval(draw, ms); if (mode !== 'until') go.textContent = '一時停止'; awake(); draw(); }
 function set() { stop(); try { left = duration(v('#h'), v('#m'), v('#s')); out.textContent = ''; } catch (e) { left = 0; showError(out, e.message); } draw(); }
 function reset() { laps = []; $('#laps').innerHTML = ''; base = 0; out.textContent = ''; if (mode === 'timer') set(); else { stop(); draw(); } }
 go.addEventListener('click', () => {

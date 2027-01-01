@@ -270,6 +270,12 @@ const scenarios = {
   'hiritsu#scale': async (pg) => { await pg.click('[data-tab="scale"]'); return '実際は 1km'; },
   'hiritsu#scale2': async (pg) => { await pg.click('[data-tab="scale"]'); await pg.selectOption('#want', 'scale'); return '縮尺 1：25,000'; },
   timer: async (pg) => { await pg.fill('#m', '0'); await pg.fill('#s', '1'); await pg.click('#go'); await pg.waitForFunction(() => document.querySelector('#out').textContent.includes('時間です'), null, { timeout: 4000 }); return '時間です'; },
+  'timer#awake': async (pg) => {
+    await pg.evaluate(() => { window.locks = []; Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: { request: async () => { const l = new EventTarget(); l.released = false; l.release = async () => { l.released = true; l.dispatchEvent(new Event('release')); }; window.locks.push(l); return l; } } }); });
+    await pg.click('#go'); await pg.waitForFunction(() => window.locks.length === 1); await pg.click('#go');
+    await pg.waitForFunction(() => window.locks[0].released); await pg.click('#go'); await pg.waitForFunction(() => window.locks.length === 2 && !window.locks[1].released); await pg.click('#reset');
+    await pg.waitForFunction(() => window.locks[1].released); return null;
+  },
   'timer#watch': async (pg) => { await pg.click('[data-tab="watch"]'); await pg.click('#go'); await pg.waitForTimeout(150); await pg.click('#lap'); await pg.click('#go'); if ((await pg.textContent('#face')) === '00:00.00' || !(await pg.textContent('#laps'))) throw new Error('ストップウォッチが進まない'); return null; },
   'timer#until': async (pg) => { await pg.click('[data-tab="until"]'); await pg.fill('#date', '2020-01-01'); return '過ぎてから'; },
   kuji: async (pg) => { await pg.click('#go'); return '6人の中から'; },
