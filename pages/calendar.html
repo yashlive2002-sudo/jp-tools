@@ -12,9 +12,13 @@
   <div class="result" id="out" aria-live="polite"></div>
 </section>
 
+<p><a href="#tsugi">次の3連休はいつ？</a>・<a href="#renkyu">2027年の連休の一覧</a></p>
 <p>1900年から2100年までのカレンダーを表示します。<strong>2026年と2027年は、祝日と振替休日</strong>も入ります。「曜日を調べる」では、誕生日や記念日が何曜日かを、10年分まとめて見られます。紙で使いたいときは、<a href="{{base}}calprint/">カレンダーの印刷</a>をどうぞ。</p>
 
-<h2>2027年（令和9年）の連休</h2>
+<h2 id="tsugi">次の3連休はいつ？</h2>
+<div id="next-renkyu" aria-live="polite"><p class="small">次の連休の表示には JavaScript が必要です。2027年の連休は下の一覧で確かめられます。</p></div>
+
+<h2 id="renkyu">2027年（令和9年）の連休</h2>
 <p>土日と祝日だけで数えた、3日以上の連休です。</p>
 <!--gen:renkyu-2027-->
 
@@ -23,8 +27,10 @@
 <!--gen:bridge-2027-->
 <p>9月は、21日（火）と22日（水）の2日を休むと、18日（土）から23日（木・秋分の日）までの6連休になります。24日（金）も休むと、26日（日）までの9連休です。</p>
 
-<h2>2026年（令和8年）の連休</h2>
+<details>
+<summary>2026年（令和8年）の連休</summary>
 <!--gen:renkyu-2026-->
+</details>
 
 <h2>よくある質問</h2>
 <dl class="faq">
@@ -41,13 +47,16 @@
 <p class="small">出典：内閣府「国民の祝日について」、国立天文台「暦要項」。2026年（令和8年）12月確認。</p>
 
 <script type="module">
-import { monthGrid, weekdayByYear, hasHolidays } from '{{base}}assets/js/lib/calendar.js';
-import { WEEKDAYS } from '{{base}}assets/js/lib/dates.js';
+import { monthGrid, weekdayByYear, hasHolidays, nextRenkyu, md } from '{{base}}assets/js/lib/calendar.js';
+import { WEEKDAYS, parseISODate } from '{{base}}assets/js/lib/dates.js';
 import { $, num, showError, tabs, todayISO } from '{{base}}assets/js/ui.js';
 tabs($('#tool'));
 const out = $('#out'), [ty, tm, td] = todayISO().split('-').map(Number);
 $('#y').value = ty; $('#m').value = String(tm); $('#d').value = td;
 let mode = 'month';
+const coming = nextRenkyu(parseISODate(todayISO()));
+const nw = (x) => `<span style="white-space:nowrap">${x}</span>`;
+$('#next-renkyu').innerHTML = coming.length ? `<div class="table-wrap"><table><thead><tr><th>連休</th><th>始まりまで</th></tr></thead><tbody>${coming.map((r) => `<tr><td>${nw(`${new Date(r.from).getUTCFullYear()}年`)}<br>${nw(`${md(r.from)}〜`)}${nw(md(r.to))}<br>${r.days}連休</td><td>${r.until ? nw(`あと${r.until}日`) : `<strong>${nw('いま連休中')}</strong>`}</td></tr>`).join('')}</tbody></table></div>` : '<p class="small">次の年の祝日は、まだ入っていません。</p>';
 const cls = (c) => (c.holiday || c.dow === 0 ? 'sun' : c.dow === 6 ? 'sat' : '');
 const grid = (y, m, mon) => `<table class="cal"><thead><tr>${[0, 1, 2, 3, 4, 5, 6].map((i) => { const w = (i + (mon ? 1 : 0)) % 7; return `<th class="${w === 0 ? 'sun' : w === 6 ? 'sat' : ''}">${WEEKDAYS[w]}</th>`; }).join('')}</tr></thead><tbody>${monthGrid(y, m, mon).map((w) => `<tr>${w.map((c) => (c ? `<td class="${cls(c)}${y === ty && m === tm && c.day === td ? ' now' : ''}">${c.day}</td>` : '<td></td>')).join('')}</tr>`).join('')}</tbody></table>`;
 const names = (y, m) => monthGrid(y, m).flat().filter((c) => c?.holiday).map((c) => `${m}月${c.day}日 ${c.holiday}`);

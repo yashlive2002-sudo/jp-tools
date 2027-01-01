@@ -362,6 +362,7 @@ const scenarios = {
   'sabun#same': async (pg) => { await pg.fill('#a', 'あ'); await pg.fill('#b', 'あ'); return '2つの文章は同じです'; },
   calendar: async (pg) => { await pg.fill('#y', '2027'); await pg.selectOption('#m', '9'); return '9月20日 敬老の日'; },
   'calendar#next': async (pg) => { await pg.fill('#y', '2026'); await pg.selectOption('#m', '12'); await pg.click('#next'); return '2027年1月'; },
+  'calendar#renkyu': async (pg) => { if (!(await pg.textContent('#next-renkyu')).includes('連休')) throw new Error('次の連休が出ない'); return '月'; },
   'calendar#year': async (pg) => { await pg.fill('#y', '2027'); await pg.click('[data-tab="year"]'); return '12月'; },
   'calendar#week': async (pg) => { await pg.click('[data-tab="week"]'); await pg.fill('#y', '2027'); await pg.selectOption('#m', '2'); await pg.fill('#d', '29'); return '2028年2月29日は 火曜日'; },
   tanka: async () => 'A がいちばん安い',
