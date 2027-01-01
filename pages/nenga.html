@@ -1,0 +1,73 @@
+<section class="tool" id="tool">
+  <div class="row"><label for="cards" class="small">持っているはがきの番号（6けた）。1行に1枚。番号の後ろに名前などを書いてもかまいません。入力内容は送信されません</label>
+  <textarea id="cards" style="min-height:150px" inputmode="text" placeholder="123456 佐藤さん&#10;234567 鈴木さん"></textarea></div>
+  <p class="small">抽せん後に発表された当せん番号を入れてください。同じ等に番号が複数あるときは、空白か「、」で区切ります。</p>
+  <div class="row"><label>1等 <input type="text" id="g1" inputmode="numeric" autocomplete="off" style="width:12em"></label></div>
+  <div class="row"><label>2等 <input type="text" id="g2" inputmode="numeric" autocomplete="off" style="width:12em"></label></div>
+  <div class="row"><label>3等 <input type="text" id="g3" inputmode="numeric" autocomplete="off" style="width:12em"></label></div>
+  <div class="result" id="out" aria-live="polite"></div>
+</section>
+
+<p>2027年（令和9年）用のお年玉付き年賀はがきは、<strong>抽せん日が2027年1月25日（月）</strong>、<strong>賞品の引き換えは1月26日（火）から7月26日（月）まで</strong>です。届いた年賀状の番号をまとめて入れておけば、発表された当せん番号を入れるだけで、当たったはがきが一覧になります。当せん番号はこのページに自動では表示されないので、日本郵便の発表か新聞で確かめて入れてください。</p>
+
+<h2>使い方</h2>
+<ol>
+  <li>はがきの下にある<strong>6けたの番号</strong>を1行に1枚ずつ入れます（組の番号は不要です）。差出人の名前を後ろに書くと、当たったはがきを探しやすくなります</li>
+  <li>1月25日以降、発表された番号を1等・2等・3等の欄に入れます。<strong>下何けたが当たりかは、入れた数字のけた数</strong>で判断します。たとえば3等に「12」と入れると、下2けたが12のはがきが当たりになります</li>
+  <li>当たったはがきは上の等から順に表示します</li>
+</ol>
+
+<h2>2027年用の賞品と引き換え</h2>
+<div class="table-wrap text"><table>
+  <thead><tr><th>等級</th><th>賞品</th></tr></thead>
+  <tbody>
+    <tr><th>1等</th><td>現金30万円（当せんの割合は100万本に1本）</td></tr>
+    <tr><th>2等</th><td>カタログギフト</td></tr>
+    <tr><th>3等</th><td>お年玉切手シート</td></tr>
+  </tbody>
+</table></div>
+<ul>
+  <li>引き換えは郵便局の窓口です。<strong>くじ番号の部分を切り取らずに</strong>持って行ってください</li>
+  <li>本人確認書類などが必要になることがあります。持ち物は日本郵便の案内で確かめてください</li>
+  <li>引換期間を過ぎると受け取れません</li>
+</ul>
+
+<h2>当たりやすさの参考（2026年用）</h2>
+<p>2026年用では、2等は1万本に1本、3等は100本に3本の割合でした。同じ割合なら、50枚のはがきで3等が当たる枚数は<strong>平均1.5枚</strong>、100枚なら平均3枚です（平均なので、1枚も当たらないこともあります）。2027年用の2等・3等の割合は、日本郵便の発表で確かめてください。</p>
+
+<h2>よくある質問</h2>
+<dl class="faq">
+  <dt>当せん番号はいつわかりますか？</dt>
+  <dd>2027年1月25日（月）の抽せんの後に、日本郵便から発表されます。</dd>
+  <dt>書き損じや余ったはがきも対象ですか？</dt>
+  <dd>くじ番号の付いた年賀はがきなら、番号は調べられます。使っていないはがきの引き換えや交換の扱いは、郵便局で確かめてください。</dd>
+  <dt>入れた番号や名前はどこかに送られますか？</dt>
+  <dd>送りません。照合はお使いのブラウザの中だけで行い、保存もしません。ページを閉じると消えるので、残したいときは手元のメモに書いてから貼り付けてください。</dd>
+</dl>
+
+<h2>出典</h2>
+<ul class="small">
+  <li>日本郵便「<a href="https://files.japanpost.jp/assets/34d9d11432734cfaa759e78fe395b688/159168aef19d465baf3350d358e46fa9/20260831_02_06.pdf" rel="noopener">2027（令和9）年用年賀はがき等の発行概要</a>」と<a href="https://files.japanpost.jp/assets/34d9d11432734cfaa759e78fe395b688/c0c0efeb4555437cb25da56f67ba30d2/20260831_02_09.pdf" rel="noopener">お年玉賞品の資料</a>（2026年8月31日発表。2027年1月に検索結果の抜粋で確認）</li>
+  <li>2026年用の割合：日本郵便「<a href="https://www.post.japanpost.jp/notification/pressrelease/2026/00_honsha/0119_01.html" rel="noopener">2026（令和8）年用年賀はがき当せん番号の決定</a>」（検索結果の抜粋で確認）</li>
+</ul>
+
+<script type="module">
+import { parseCards, parseWinning, check } from '{{base}}assets/js/lib/nenga.js';
+import { $, esc, showError } from '{{base}}assets/js/ui.js';
+const out = $('#out');
+function run() {
+  try {
+    const { cards, bad } = parseCards($('#cards').value);
+    const warn = bad.length ? `<div class="error">6けたでない数字がある行：${bad.slice(0, 5).map((b) => `${b.line}行目「${esc(b.text.slice(0, 20))}」`).join('、')}${bad.length > 5 ? ` ほか${bad.length - 5}行` : ''}</div>` : '';
+    const grades = ['#g1', '#g2', '#g3'].map((id) => parseWinning($(id).value));
+    if (!cards.length) { out.innerHTML = warn || '<span class="small">はがきの番号を入れてください。</span>'; return; }
+    const r = check(cards, grades);
+    if (!r) { out.innerHTML = `${warn}<div>はがき <span class="big">${cards.length}枚</span> を読み取りました</div><div class="small">当せん番号を入れると照合します。</div>`; return; }
+    const memo = $('#cards').value.normalize('NFKC').split('\n');
+    const line = (card) => (memo.find((l) => l.includes(card)) || card).trim().slice(0, 40);
+    out.innerHTML = `${warn}<div>${cards.length}枚のうち</div><span class="big">当せん ${r.hits.length}枚</span><div>1等 ${r.count[0]}枚・2等 ${r.count[1]}枚・3等 ${r.count[2]}枚</div>${r.hits.length ? `<div class="table-wrap text"><table><thead><tr><th>等級</th><th>はがき</th></tr></thead><tbody>${r.hits.slice(0, 300).map((h) => `<tr><th>${h.grade}等</th><td>${esc(line(h.card))}</td></tr>`).join('')}</tbody></table></div>` : ''}${r.hits.length > 300 ? `<div class="small">表は300枚まで表示しています（ほか${r.hits.length - 300}枚）。</div>` : ''}`;
+  } catch (e) { showError(out, e.message); }
+}
+$('#tool').addEventListener('input', run);
+run();
+</script>
