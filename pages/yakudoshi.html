@@ -21,6 +21,7 @@
 <p>厄年は<strong>数え年</strong>で見るのが一般的です。生まれた年を1歳とし、元日ごとに1歳を足すので、誕生日に関係なく生まれ年だけで決まります。早生まれの人も、学年ではなく生まれ年で見てください。</p>
 
 <h2>厄年の早見表（生まれ年）</h2>
+<p class="small">行く時期は、<a href="#itsu">厄払いはいつまでに行く？</a>にまとめています。</p>
 <!--gen:yaku-table-->
 <p>男性の42歳と女性の33歳の本厄は「大厄」と呼ばれます。</p>
 
@@ -33,8 +34,8 @@
   <li><strong>前厄・後厄</strong>：本厄だけを厄年とする寺社もあります。</li>
 </ul>
 
-<h2>厄払い・厄除けはいつ行く？</h2>
-<p>決まった期限はありません。数え年が元日に変わるため、初詣から節分までに受ける人が多いです。2027年の<a href="{{base}}setsubun/">節分</a>は2月3日（水）、立春は2月4日（木）です。受付の時間や予約の要不要は寺社ごとに違うので、行く前に確認すると安心です。</p>
+<h2 id="itsu">厄払い・厄除けはいつ行く？いつまで？</h2>
+<p><strong>全国共通の期限はありません。</strong>数え年が元日に変わるため、初詣から節分までに受ける人が多いです。2027年の<a href="{{base}}setsubun/">節分</a>は2月3日（水）、立春は2月4日（木）です。受付の時間や予約の要不要は寺社ごとに違うので、行く前に確認すると安心です。</p>
 
 <h2>長寿祝いの早見表</h2>
 <!--gen:choju-table-->
@@ -53,6 +54,8 @@
 
 <h2>よくある質問</h2>
 <dl class="faq">
+  <dt>節分を過ぎたら、厄払いはもう遅いですか？</dt>
+  <dd>全国共通の期限はないので、節分を過ぎたから受けられない、という決まりはありません。1年を通して受け付けるかは寺社ごとに違うので、案内を確かめてください。立春で年を区切る寺社では、2027年2月4日（立春）から2027年の厄年で数えます。</dd>
   <dt>数え年はどう計算しますか？</dt>
   <dd>「その年 − 生まれた年 ＋ 1」です。満年齢から出すときは、今年の誕生日が過ぎていれば ＋1、まだなら ＋2 します。</dd>
   <dt>早生まれだと厄年は変わりますか？</dt>
@@ -108,7 +111,7 @@ function run() {
     return;
   }
   const sex = $('[name="sex"]:checked').value;
-  out.innerHTML = `${status(y, sex, thisYear)}<br>${status(y, sex, thisYear + 1)}<br>${head}` +
+  out.innerHTML = `<span class="big">${status(y, sex, thisYear)}</span><br>${status(y, sex, thisYear + 1)}<br>${head}` +
     '<div class="table-wrap" style="margin-top:8px"><table><thead><tr><th>本厄の<br>数え年</th><th>前厄</th><th>本厄</th><th>後厄</th></tr></thead><tbody>' +
     yakuSchedule(y, sex).map((r) => `<tr><th>${r.kazoe}歳${r.big ? '<br><span class="small">大厄</span>' : ''}${r.optional ? '<br><span class="small">寺社による</span>' : ''}</th><td>${cell(r.mae)}</td><td>${cell(r.hon)}</td><td>${cell(r.ato)}</td></tr>`).join('') + '</tbody></table></div>';
 }

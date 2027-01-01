@@ -30,7 +30,7 @@ export const yotei = [
   { from: '2027-10-01', slugs: ['eigyobi'], todo: '月ごとの営業日数の表（generators.mjs の eigyobi-2027）と年間休日の本文、h1・description を2028年にする（holidays.js に2028年を足したあと）' },
   { from: '2027-11-01', slugs: ['rokuyo'], todo: '天赦日・一粒万倍日の表（kichijitsu-2027）と大安の土日の表、h1・description・本文の「2027年」を2028年にする' },
   { from: '2027-12-01', slugs: ['shinkoku', 'jigyo', 'shohinouzei', 'entai', 'yakudoshi'], todo: '2027年分の申告の日程と振替日、2028年の延滞税の率に直す。yakudoshi の画面のテストの決め打ちも直す' },
-  { from: '2027-12-01', slugs: ['tochu', 'iryohi'], todo: '還付申告の例を2027年分（2032年12月31日まで）にし、さかのぼれる年の例（2022年分）を1年進める' },
+  { from: '2027-12-01', slugs: ['tochu', 'iryohi', 'kanpu', 'iryomeisai'], todo: '還付申告の例を2027年分（2032年12月31日まで）にし、さかのぼれる年の例（2022年分）を1年進める' },
   { from: '2027-12-01', slugs: ['gensenhyo', 'juminzei'], todo: '令和9年分の手引と様式で、源泉徴収票の欄の名前と出典・h1と本文の「2026年分」の書き方を直す（juminzei の「源泉徴収票から」の節も）' },
   { from: '2027-12-01', slugs: ['jigyo', 'shohinouzei', 'nencho'], todo: '冒頭や本文の「2026年分は2027年◯月◯日」の申告の日付を2027年分にする' },
   { from: '2027-12-01', slugs: ['jutaku', 'iryohi'], todo: '冒頭の「2026年に住み始めた人・2026年に払った医療費」の段落と例、jutaku の h1・description と入力欄の初めの年を2027年分にする' },
