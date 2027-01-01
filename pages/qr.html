@@ -1,3 +1,12 @@
+<style>
+#card{display:none}
+@media print{
+  body:has(#card:not(:empty))>:not(main),body:has(#card:not(:empty)) main>:not(#tool),body:has(#card:not(:empty)) #tool>:not(#out),body:has(#card:not(:empty)) #out>:not(#card){display:none!important}
+  body:has(#card:not(:empty)),body:has(#card:not(:empty)) :is(main,#tool,#out){margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;max-width:none!important}
+  #card:not(:empty){display:block;width:90mm;margin:10mm auto;padding:6mm;border:1px solid #000;color:#000;text-align:center;break-inside:avoid;overflow-wrap:anywhere}
+  #card h3{margin:0 0 3mm;font-size:20pt}#card svg{display:block;width:55mm;height:55mm;margin:0 auto 3mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}#card p{margin:1.5mm 0;font-size:11pt}#card code{font-size:14pt;font-weight:700;white-space:pre-wrap}
+}
+</style>
 <section class="tool" id="tool">
   <div class="tabs" role="tablist">
     <button type="button" role="tab" data-tab="text">URL・文字</button>
@@ -9,10 +18,11 @@
     <div class="row"><label>パスワード <input type="text" id="pass" value="password123" autocomplete="off" autocapitalize="off" spellcheck="false"></label></div>
     <div class="row"><label>種類 <select id="sec"><option value="WPA">WPA・WPA2・WPA3（ふつうはこれ）</option><option value="WEP">WEP</option><option value="nopass">パスワードなし</option></select></label></div>
     <div class="row"><label><input type="checkbox" id="hidden"> ネットワーク名を隠している</label></div>
+    <div class="row"><label><input type="checkbox" id="showpass" checked> 印刷するカードにパスワードの文字も載せる</label></div>
   </div>
   <div class="row"><label>汚れへの強さ <select id="ec"><option value="L">低い（小さく作れる）</option><option value="M" selected>ふつう</option><option value="Q">高い</option><option value="H">とても高い</option></select></label></div>
-  <div class="result" id="out" aria-live="polite"><div id="img" style="max-width:260px;margin:0 auto"></div><div id="info" class="small" style="text-align:center;margin-top:8px"></div></div>
-  <div class="row"><button type="button" id="png">画像（PNG）を保存</button> <button type="button" class="secondary" id="svg">SVGを保存</button></div>
+  <div class="result" id="out" aria-live="polite"><div id="img" style="max-width:260px;margin:0 auto"></div><div id="info" class="small" style="text-align:center;margin-top:8px"></div><div id="warn" class="small error"></div><div id="card"></div></div>
+  <div class="row"><button type="button" id="png">画像（PNG）を保存</button> <button type="button" class="secondary" id="svg">SVGを保存</button> <button type="button" class="secondary" id="print" data-panel="wifi">Wi-Fiのカードを印刷</button></div>
 </section>
 
 <p>URLや文字、Wi-Fiの設定から<strong>QRコード</strong>を作って、画像で保存できます。登録はいらず、<strong>有効期限もありません</strong>。入力した内容は、お使いのブラウザの中だけで処理します。</p>
@@ -36,8 +46,15 @@
   </tbody>
 </table></div>
 
-<h2>Wi-FiのQRコード</h2>
+<h2 id="wifi-card">Wi-FiのQRコードと印刷用のカード</h2>
 <p>来客やお店で、パスワードを打たずにつないでもらえます。スマホの標準のカメラで読み取ると、接続の確認が出ます。<strong>読み取った人にはパスワードがわかる</strong>ので、来客用のネットワークで作り、外から見える場所には貼らないようにしましょう。</p>
+<p>「Wi-Fi」のタブの<strong>「Wi-Fiのカードを印刷」</strong>を押すと、QRコードとネットワーク名・パスワードを入れた、幅9cmのカードだけが印刷されます。QRコードを読み取れない人やパソコンは、文字を見て入力できます。印刷したら、スマホで読み取ってつながることを確かめてから置きましょう。</p>
+<h3>読み取ってもつながらないとき</h3>
+<ul>
+  <li>ネットワーク名とパスワードは、<strong>大文字と小文字も区別</strong>します。ルーター本体のラベルや設定画面と見比べてください</li>
+  <li>パスワードが全角になっていないか、前後に空白が混じっていないかを確かめます</li>
+  <li>IDやパスワードを1人ずつ入れる形式（会社や学校に多い）は、このQRコードでは作れません</li>
+</ul>
 
 <h2>よくある質問</h2>
 <dl class="faq">
@@ -53,17 +70,25 @@
 <p class="small">QRコードは、株式会社デンソーウェーブの登録商標です。</p>
 
 <script type="module">
-import { encode, svg, wifi } from '{{base}}assets/js/lib/qr.js';
-import { $, tabs, showError } from '{{base}}assets/js/ui.js';
+import { encode, svg, wifi, wifiNotes } from '{{base}}assets/js/lib/qr.js';
+import { $, esc, tabs, showError } from '{{base}}assets/js/ui.js';
 let mode = 'text', now = null;
 function run() {
+  $('#warn').innerHTML = $('#card').innerHTML = '';
   try {
-    const t = mode === 'text' ? $('#text').value.trim() : wifi({ ssid: $('#ssid').value, pass: $('#pass').value, type: $('#sec').value, hidden: $('#hidden').checked });
+    const net = { ssid: $('#ssid').value, pass: $('#pass').value, type: $('#sec').value, hidden: $('#hidden').checked };
+    const t = mode === 'text' ? $('#text').value.trim() : wifi(net);
     now = encode(t, $('#ec').value);
     $('#img').innerHTML = svg(now).replace('<svg ', '<svg role="img" aria-label="作成したQRコード" style="display:block;width:100%" ');
     $('#info').textContent = `${now.size}×${now.size}マス（型番${now.version}）`;
+    if (mode === 'wifi') {
+      $('#warn').innerHTML = wifiNotes(net).map(esc).join('<br>');
+      $('#card').innerHTML = `<h3>Wi-Fi</h3>${svg(now)}<p>ネットワーク名<br><code>${esc(net.ssid)}</code></p>` +
+        (net.type !== 'nopass' && $('#showpass').checked ? `<p>パスワード<br><code>${esc(net.pass)}</code></p>` : '') +
+        '<p>スマホのカメラで読み取ると接続できます</p>';
+    }
   } catch (e) { now = null; $('#img').innerHTML = ''; showError($('#info'), e.message); }
-  $('#png').disabled = $('#svg').disabled = !now;
+  $('#png').disabled = $('#svg').disabled = $('#print').disabled = !now;
 }
 function save(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
 $('#svg').addEventListener('click', () => { if (now) save(new Blob([svg(now)], { type: 'image/svg+xml' }), 'qrcode.svg'); });
@@ -74,6 +99,7 @@ $('#png').addEventListener('click', () => {
   now.modules.forEach((r, y) => r.forEach((x, i) => { if (x) g.fillRect((i + 4) * k, (y + 4) * k, k, k); }));
   c.toBlob((b) => save(b, 'qrcode.png'));
 });
+$('#print').addEventListener('click', () => { if (now) window.print(); });
 tabs($('#tool'));
 $('#tool').querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.tab; run(); }));
 $('#tool').addEventListener('input', run);

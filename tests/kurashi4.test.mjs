@@ -7,7 +7,7 @@ import { shape, SHAPES } from '../assets/js/lib/zukei.js';
 import { fourth, simplify, share, real, onMap, scaleOf } from '../assets/js/lib/hi.js';
 import { clock, clockCs, duration, until } from '../assets/js/lib/timer.js';
 import { secureInt, parseNames, shuffle, pick, teams, numbers } from '../assets/js/lib/kuji.js';
-import { encode, capacity, svg, wifi } from '../assets/js/lib/qr.js';
+import { encode, capacity, svg, wifi, wifiNotes } from '../assets/js/lib/qr.js';
 
 test('所得税：国税庁 No.2260 の例と、段の境目', () => {
   assert.deepEqual(incomeTax(7000000), { kazei: 7000000, rate: 23, base: 974000, fukko: 20454, total: 994400 });
@@ -64,4 +64,13 @@ test('QRコード：型番・大きさ・決まった位置の模様（読み取
   let h = 0; for (const x of encode('くらしの計算ツール', 'Q', 3).modules.flat()) h = (h * 31 + x) >>> 0; assert.equal(h, 187623402);
   assert.throws(() => encode('あ'.repeat(300), 'M'), /多すぎます/); assert.throws(() => encode('')); assert.match(svg(q), /^<svg/);
   assert.equal(wifi({ ssid: 'my;wifi', pass: 'a:b' }), 'WIFI:T:WPA;S:my\\;wifi;P:a\\:b;;'); assert.throws(() => wifi({ ssid: 'x', pass: '' }));
+});
+
+test('Wi-FiのQR：つながらないかもしれない入力には注意を出す', () => {
+  const n = (pass, type = 'WPA', ssid = 'home') => wifiNotes({ ssid, pass, type }).join('');
+  assert.equal(n('password123'), ''); assert.equal(n('a'.repeat(8)), ''); assert.equal(n('a'.repeat(63)), ''); assert.equal(n('0'.repeat(64)), '');
+  assert.match(n('a'.repeat(7)), /8〜63文字/); assert.match(n('g'.repeat(64)), /8〜63文字/);
+  assert.match(n('ｐａｓｓｗｏｒｄ'), /全角/); assert.match(n('password123 '), /空白/); assert.doesNotMatch(n('password123 '), /全角/);
+  assert.match(n('　password123'), /空白/); assert.match(n('password123', 'WPA', 'home '), /ネットワーク名/);
+  assert.equal(n('abc', 'WEP'), ''); assert.equal(n('ｘ ', 'nopass'), '');
 });
