@@ -766,6 +766,7 @@ const scenarios = {
   'gensenhyo#jumin': async (pg) => { await pg.fill('#jumin', '240,000'); return '手取りは 3,921,700円'; },
   'gensenhyo#blank': async (pg) => { await pg.fill('#ato', ''); await pg.fill('#kojo', ''); return '年末調整を受けていない'; },
   'gensenhyo#paste': async (pg) => { await pg.fill('#gensen', '９０，０００円'); return '1,700円多い'; },
+  'gensenhyo#man': async (pg) => { await pg.fill('#shiharai', '¥600万'); return '年収 6,000,000円'; },
   gensen: async () => '振り込まれる額 99,790円',
   'gensen#net': async (pg) => { await pg.click('[data-tab="net"]'); await pg.selectOption('#tax', '0'); return '報酬（税抜）を 111,370円 に'; },
   genka: async (pg) => { await pg.fill('#start', '2026-07'); return '2026年の経費 56,250円'; },

@@ -32,3 +32,13 @@ export function readGensenhyo({ shiharai, ato = null, kojo = null, gensen, shaka
   const tax = Math.floor((Math.max(0, t.base - loan) * 1021) / 100000) * 100;
   return { adjusted: true, nokori, tedori, hikareta: shiharai - ato, kazei: t.kazei, rate: t.kazei ? t.rate : 0, base: t.base, tax, diff: gensen - tax };
 }
+
+/** 欄に写した（貼り付けた）金額を読む。「5,000,000円」「¥88,300」「500万」など。空欄は null、読めない形は NaN。 */
+export function readKingaku(text) {
+  const t = String(text).normalize('NFKC').replace(/[,、\s¥\\円]/g, '');
+  if (t === '') return null;
+  if (/^\d+$/.test(t)) return Number(t);
+  const m = t.match(/^(\d+(?:\.\d{1,4})?)万(\d{0,4})$/);
+  if (!m || (m[1].includes('.') && m[2])) return NaN;
+  return Math.round(Number(m[1]) * 10000) + Number(m[2]);
+}
