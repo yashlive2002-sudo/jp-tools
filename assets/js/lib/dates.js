@@ -32,6 +32,12 @@ export function addDays(t, n) {
   return t + n * DAY;
 }
 
+/** t がその年の何日目か（1月1日が1日目）と、大みそかまでの残り日数（その日は含めない）。 */
+export function yearDay(t) {
+  const y = new Date(t).getUTCFullYear(), start = Date.UTC(y, 0, 1), end = Date.UTC(y, 11, 31);
+  return { year: y, n: daysBetween(start, t, true), left: daysBetween(t, end), total: daysBetween(start, end, true) };
+}
+
 /** 誕生日 birth 時点から on の日の満年齢。 */
 export function age(birth, on) {
   const b = new Date(birth), o = new Date(on);

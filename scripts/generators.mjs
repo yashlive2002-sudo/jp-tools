@@ -7,6 +7,7 @@ import { eto, etoYomi, parseISODate, weekday } from '../assets/js/lib/dates.js';
 import { fiscalYear, gradeTable, entryGraduation } from '../assets/js/lib/gakunen.js';
 import { toWareki } from '../assets/js/lib/wareki.js';
 import { shutsugan } from '../assets/js/lib/gakureki.js';
+import { yearDay } from '../assets/js/lib/dates.js';
 import { HOLIDAYS, countBusinessDays } from '../assets/js/lib/holidays.js';
 import { fromExcluded, fromIncluded, compareFood, RATES } from '../assets/js/lib/shohizei.js';
 import { seimeiKubun } from '../assets/js/lib/kojo.js';
@@ -509,7 +510,17 @@ const hinodeKisetsu = () => {
   return `<div class="table-wrap"><table><thead><tr><th>2027年</th>${cities.map((c) => `<th>${c}</th>`).join('')}</tr></thead><tbody>${days.map((d) => `<tr><th>${d.name}<br><span class="small">${new Date(d.at).getUTCMonth() + 1}/${new Date(d.at).getUTCDate()}</span></th>${cities.map((c) => { const [, , lat, lon] = PLACES.find((v) => v[1] === c), x = sunTimes(d.at, lat, lon), m = minutes(x.rise, x.set); return `<td>${Math.floor(m / 60)}時間${m % 60}分<br><span class="small">${x.noonAlt.toFixed(1)}度</span></td>`; }).join('')}</tr>`).join('')}</tbody></table></div>`;
 };
 
+/** 2027年の各月が、年の何日目にあたるか。 */
+const daysYearday = () => {
+  const rows = Array.from({ length: 12 }, (_, i) => {
+    const a = yearDay(Date.UTC(2027, i, 1)), b = yearDay(Date.UTC(2027, i + 1, 0));
+    return `<tr><th>${i + 1}月</th><td>${a.n}日目</td><td>${b.n}日目</td><td>${b.left}日</td></tr>`;
+  });
+  return `<div class="table-wrap"><table><thead><tr><th>2027年</th><th>1日は</th><th>末日は</th><th>末日の後の残り</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+};
+
 export const generators = {
+  'days-yearday': daysYearday,
   'hinode-kisetsu': hinodeKisetsu,
   'hinode-gantan': hinodeGantan,
   'hinode-tsuki': hinodeTsuki,
