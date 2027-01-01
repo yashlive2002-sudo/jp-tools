@@ -91,7 +91,8 @@ function add() {
   if (first && n < 1) return showError(out, '1日目として数えるときは、1以上を入れてください。');
   const steps = first ? n - 1 : n;
   const t = u === 'd' ? addDays(c, steps * k) : u === 'w' ? addDays(c, n * 7 * k) : shiftMonths(c, n * k * (u === 'y' ? 12 : 1));
-  if (t < Date.UTC(1000, 0, 1) || t > Date.UTC(9999, 11, 31)) return showError(out, '計算結果が西暦1000年〜9999年の範囲を超えます。数を小さくしてください。');
+  // 大きすぎる年数では t が NaN になるので、「範囲の中ではない」で調べる
+  if (!(t >= Date.UTC(1000, 0, 1) && t <= Date.UTC(9999, 11, 31))) return showError(out, '計算結果が西暦1000年〜9999年の範囲を超えます。数を小さくしてください。');
   out.innerHTML = `<span class="big">${fmt(t)}</span><br>${fmt(c)}${first ? `を1日目として${k > 0 ? '' : 'さかのぼって'}${n}日目` : `の${n}${unit}${k > 0 ? '後' : '前'}`}${u === 'd' ? '' : `（${Math.abs(daysBetween(c, t)).toLocaleString()}日）`}`;
 }
 ['#a', '#b', '#inc'].forEach((s) => $(s).addEventListener('input', between));

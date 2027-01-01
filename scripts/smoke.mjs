@@ -657,6 +657,7 @@ const scenarios = {
   'ninshin#transfer': async (pg) => { await pg.selectOption('#method', 'transfer'); await pg.fill('#d', '2027-01-15'); return '2027年10月3日（日）'; },
   hoyo: async (pg) => { await pg.fill('#d', '2027-01-10'); return '四十九日は 2027年2月27日（土）'; },
   'days#month': async (pg) => { await pg.click('[data-tab="add"]'); await pg.fill('#c', '2027-01-31'); await pg.fill('#n', '1'); await pg.selectOption('#unit', 'm'); return '2027年2月28日'; },
+  'days#bigyear': async (pg) => { await pg.click('[data-tab="add"]'); await pg.selectOption('#unit', 'y'); await pg.fill('#n', '1000000'); return '範囲を超えます'; },
   'days#first': async (pg) => { await pg.click('[data-tab="add"]'); await pg.fill('#c', '2027-01-01'); await pg.fill('#n', '100'); await pg.check('#first'); return '2027年4月10日'; },
   'age#detail': async (pg) => { await pg.fill('#birth', '2000-01-15'); await pg.fill('#on', '2026-12-26'); return '26歳11か月と11日'; },
   daiyobi: async (pg) => {
