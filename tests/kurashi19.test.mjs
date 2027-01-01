@@ -15,7 +15,7 @@ test('領収書：税率ごとの内訳と、食品の税率が変わる日', ()
 });
 test('領収書：登録番号', () => { assert.equal(regNo('Ｔ１２３４-567890123'), 'T1234567890123'); assert.equal(regNo(' '), ''); assert.throws(() => regNo('1234567890123'), /T/); });
 test('領収書：貼り付けた金額の書き方', () => {
-  for (const s of ['33000', '33,000', '¥33,000-', '￥３３，０００－', '33,000円也', '3万3000円']) assert.equal(readAmount(s), 33000, s);
+  for (const s of ['33000', '33,000', '¥33,000-', '￥３３，０００－', '33,000円也', '3万3000円', '金33,000円也', '33,000円（税込）', '税込 33,000円', '¥33,000.-']) assert.equal(readAmount(s), 33000, s);
   assert.equal(readAmount(' '), 0);
   for (const s of ['-100', 'abc', '100.5']) assert.ok(Number.isNaN(readAmount(s)), s);
 });
