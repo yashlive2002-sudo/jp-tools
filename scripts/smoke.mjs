@@ -675,6 +675,7 @@ const scenarios = {
   'calprint#year': async (pg) => { await pg.selectOption('#kind', 'year'); await pg.fill('#from', '2027-04'); return '2027年4月〜2028年3月'; },
   chintai: async (pg) => { await pg.fill('#move', '2027-04-16'); return '初期費用 352,000円'; },
   ryoshu: async (pg) => { await pg.fill('#std', '52800'); return '52,800円（うち消費税4,800円）　収入印紙はいりません'; },
+  'ryoshu#paste': async (pg) => { await pg.fill('#std', '¥52,800-'); return '52,800円（うち消費税4,800円）'; },
   'ryoshu#stamp': async (pg) => { await pg.fill('#std', '52800'); await pg.evaluate(() => { document.querySelector('details').open = true; }); await pg.uncheck('#tax'); return '収入印紙 200円 が必要です'; },
   'ryoshu#reg': async (pg) => { await pg.evaluate(() => { document.querySelector('details').open = true; }); await pg.fill('#reg', '123'); return 'Tと13桁の数字'; },
   taisen: async (pg) => { await pg.selectOption('#mode', 'strong'); return '5試合、1回戦のない組が2組'; },

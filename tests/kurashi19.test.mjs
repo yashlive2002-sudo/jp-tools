@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { receipt, regNo } from '../assets/js/lib/ryoshu.js';
+import { receipt, regNo, readAmount } from '../assets/js/lib/ryoshu.js';
 const date = '2026-12-25';
 test('領収書：国税庁の例（48,000円＋消費税4,800円は、印紙がいらない）', () => {
   const r = receipt({ std: 52800, date }); assert.deepEqual([r.total, r.tax, r.base, r.stamp], [52800, 4800, 48000, 0]);
@@ -14,3 +14,8 @@ test('領収書：税率ごとの内訳と、食品の税率が変わる日', ()
   assert.throws(() => receipt({ date }), /金額/); assert.throws(() => receipt({ std: 1.5, date }), /整数/); assert.throws(() => receipt({ std: 1, food: 1, date: '' }), /日付/);
 });
 test('領収書：登録番号', () => { assert.equal(regNo('Ｔ１２３４-567890123'), 'T1234567890123'); assert.equal(regNo(' '), ''); assert.throws(() => regNo('1234567890123'), /T/); });
+test('領収書：貼り付けた金額の書き方', () => {
+  for (const s of ['33000', '33,000', '¥33,000-', '￥３３，０００－', '33,000円也', '3万3000円']) assert.equal(readAmount(s), 33000, s);
+  assert.equal(readAmount(' '), 0);
+  for (const s of ['-100', 'abc', '100.5']) assert.ok(Number.isNaN(readAmount(s)), s);
+});
