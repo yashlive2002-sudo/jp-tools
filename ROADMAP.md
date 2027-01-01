@@ -202,6 +202,7 @@
 - 日本語の文章の読みやすさチェック
 
 ## 済み
+- 2027-01-02 kakemochi・nenkinkyuyo に納め方と延納、sakanobori に2023年の医療費の例を足した。kanpu・iryomeisai の「去年」を年の数字に直した
 - 2027-01-01 calendar に「次の3連休はいつ？」（今日から近い順に3件と、あと何日）を足し、h1・description を直した。nenreisa・days・eigyobi は日付の入力欄なので、存在しない日付は入らず直す所なし（点検：wareki の #272、calendar）
 - 2027-01-01 gakureki の早見表を2011年度まで（今の中3）にし、gakureki・age に早見表へのページ内リンクを足した。wareki で「平成32年」などの期間外の年を今の和暦に直して出す（点検：wareki・gakureki）
 - 2027-01-01 qr に Wi-Fi の印刷用カードと入力の注意、ガイド kigen に1月20日・2月1日の事業者の期限を足した
