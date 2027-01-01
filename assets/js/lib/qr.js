@@ -128,6 +128,16 @@ export function svg({ size, modules }, color = '#000', margin = 4) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${s} ${s}" shape-rendering="crispEdges"><path fill="#fff" d="M0 0h${s}v${s}H0z"/><path fill="${color}" d="${d}"/></svg>`;
 }
 const esc = (s) => s.replace(/([\\;,:"])/g, '\\$1');
+/** コードは作れるが、つながらないかもしれない入力への注意（なければ空の配列）。 */
+export function wifiNotes({ ssid, pass, type = 'WPA' }) {
+  const notes = [], secret = type === 'nopass' ? '' : pass;
+  const edge = (s) => s !== s.trim();
+  if (edge(ssid)) notes.push('ネットワーク名の前か後ろに空白があります。ルーターの表示どおりか確かめてください。');
+  if (edge(secret)) notes.push('パスワードの前か後ろに空白があります。コピーしたときに混じっていないか確かめてください。');
+  if (secret && /[^\x20-\x7e]/.test(secret.trim())) notes.push('パスワードに全角の文字などが混じっています。ふつうは半角の英数字と記号です。');
+  else if (type === 'WPA' && secret && !/^[0-9a-fA-F]{64}$/.test(secret) && (secret.length < 8 || secret.length > 63)) notes.push(`WPAのパスワードは8〜63文字です（今は${secret.length}文字）。`);
+  return notes;
+}
 /** Wi-Fi に接続するための文字列。 */
 export function wifi({ ssid, pass, type = 'WPA', hidden = false }) {
   if (!ssid) throw new Error('ネットワーク名（SSID）を入れてください');

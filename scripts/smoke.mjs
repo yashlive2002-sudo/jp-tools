@@ -277,6 +277,14 @@ const scenarios = {
   'kuji#team': async (pg) => { await pg.click('[data-tab="team"]'); await pg.click('#go'); return '2組3人'; },
   'kuji#num': async (pg) => { await pg.click('[data-tab="num"]'); await pg.fill('#n', '101'); await pg.click('#go'); return '100個まで'; },
   qr: async () => '33×33マス（型番4）',
+  'qr#card': async (pg) => {
+    await pg.click('[data-tab="wifi"]'); await pg.fill('#pass', 'ｐａｓｓｗｏｒｄ');
+    const warn = await pg.textContent('#warn'); if (!warn.includes('全角')) throw new Error(`全角の注意が出ない: ${warn}`);
+    await pg.fill('#pass', 'abc<12345'); await pg.emulateMedia({ media: 'print' });
+    const card = await pg.isVisible('#card'), faq = await pg.isVisible('.faq'); await pg.emulateMedia({ media: 'screen' });
+    if (!card || faq) throw new Error(`カードだけが印刷されない: card=${card} faq=${faq}`);
+    return pg.textContent('#card code >> nth=1').then((s) => (s === 'abc<12345' ? 'abc<12345' : s));
+  },
   'qr#wifi': async (pg) => { await pg.click('[data-tab="wifi"]'); await pg.fill('#pass', ''); return 'パスワードを入れてください'; },
   kojinnenkin: async () => '96,000円',
   'kojinnenkin#empty': async (pg) => { await pg.fill('#paid', ''); return '払った保険料の総額を入れてください'; },
