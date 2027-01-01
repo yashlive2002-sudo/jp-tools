@@ -498,8 +498,8 @@ const sekkiDay = (t) => { const d = new Date(t); return `${d.getUTCMonth() + 1}�
 const sekkiTable = () => `<div class="table-wrap text"><table><thead><tr><th>節気</th><th>2027年</th><th>意味</th></tr></thead><tbody>${sekkiList(2027).map((s) => `<tr><th>${s.name}<br><span class="small">${s.yomi}</span></th><td>${sekkiDay(s.at)}</td><td>${s.note}</td></tr>`).join('')}</tbody></table></div>`;
 const sekkiAisatsu = () => `<div class="table-wrap text"><table><thead><tr><th>あいさつ状</th><th>2027年の時期の目安</th></tr></thead><tbody>${greetings(2027).map((g) => `<tr><th>${g.name}</th><td>${sekkiDay(g.from)}〜${sekkiDay(g.to)}</td></tr>`).join('')}</tbody></table></div>`;
 
-/** 2027年の初日の出と、月ごとの日の出・日の入り。年を進めるときは scripts/yotei.mjs を見る。 */
-const hinodeGantan = () => `<div class="table-wrap text"><table><thead><tr><th>地点</th><th>初日の出</th><th>元日の日の入り</th></tr></thead><tbody>${PLACES.map(([pref, city, lat, lon]) => { const x = sunTimes(Date.UTC(2027, 0, 1), lat, lon); return `<tr><th>${pref}<br><span class="small">${city}</span></th><td>${hm(x.rise)}</td><td>${hm(x.set)}</td></tr>`; }).join('')}</tbody></table></div>`;
+/** 2028年の初日の出と、2027年の月ごとの日の出・日の入り。年を進めるときは scripts/yotei.mjs を見る。 */
+const hinodeGantan = () => `<div class="table-wrap text"><table><thead><tr><th>地点</th><th>初日の出</th><th>元日の日の入り</th></tr></thead><tbody>${PLACES.map(([pref, city, lat, lon]) => { const x = sunTimes(Date.UTC(2028, 0, 1), lat, lon); return `<tr><th>${pref}<br><span class="small">${city}</span></th><td>${hm(x.rise)}</td><td>${hm(x.set)}</td></tr>`; }).join('')}</tbody></table></div>`;
 const HINODE_CITIES = ['札幌', '東京', '大阪', '那覇'];
 const hinodeTsuki = () => `<div class="table-wrap"><table><thead><tr><th>2027年</th>${HINODE_CITIES.map((c) => `<th>${c}</th>`).join('')}</tr></thead><tbody>${Array.from({ length: 12 }, (_, m) => `<tr><th>${m + 1}月1日</th>${HINODE_CITIES.map((c) => { const [, , lat, lon] = PLACES.find((v) => v[1] === c), x = sunTimes(Date.UTC(2027, m, 1), lat, lon); return `<td>${hm(x.rise)}<br>${hm(x.set)}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>`;
 

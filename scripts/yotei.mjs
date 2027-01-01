@@ -2,7 +2,6 @@
 // 直したら消す。毎年あるものは from を次の年に進める。詳しい手順は ROADMAP.md の各ツールのメモを見る。
 // slugs は点検するページ、todo はすること。まだ公表されていない数字は作らず、出るまで待つ。
 export const yotei = [
-  { from: '2027-01-02', slugs: ['hinode'], todo: '初日の出の表と description・本文の冒頭を2028年の元日に直す（generators.mjs の hinodeGantan）。月ごとの表は年の後半に2028年へ' },
   { from: '2027-01-05', slugs: ['shien'], todo: '「1月4日までに届けば10月分から」を、過ぎた後の案内に直す（ガイド kigen の先頭も）' },
   { from: '2027-01-05', slugs: ['shinkoku', 'iryohi'], todo: '国税庁の確定申告期のQ&Aが令和8年分に変わったら、還付の期間を見直す' },
   { from: '2027-01-10', slugs: ['tsumitate'], todo: 'こどもNISAの公式ページが出ていたら、説明と出典を直す' },
@@ -31,6 +30,7 @@ export const yotei = [
   { from: '2027-10-01', slugs: ['eigyobi'], todo: '月ごとの営業日数の表（generators.mjs の eigyobi-2027）と年間休日の本文、h1・description を2028年にする（holidays.js に2028年を足したあと）' },
   { from: '2027-10-01', slugs: ['calendar'], todo: 'h1・description・本文の「2027年」の連休と早見表を2028年にする（holidays.js に2028年を足したあと）' },
   { from: '2027-11-01', slugs: ['rokuyo'], todo: '天赦日・一粒万倍日の表（kichijitsu-2027）と大安の土日の表、h1・description・本文の「2027年」を2028年にする' },
+  { from: '2027-11-01', slugs: ['hinode'], todo: '月ごとの表と早見表（generators.mjs の hinodeTsuki・hinodeKisetsu）と本文の「2027年」を2028年にする。初日の出の表は年が明けてから2029年へ' },
   { from: '2027-12-01', slugs: ['shinkoku', 'jigyo', 'shohinouzei', 'entai', 'yakudoshi'], todo: '2027年分の申告の日程と振替日、2028年の延滞税の率に直す。yakudoshi の画面のテストの決め打ちも直す' },
   { from: '2027-12-01', slugs: ['tochu', 'iryohi', 'kanpu', 'iryomeisai'], todo: '還付申告の例を2027年分（2032年12月31日まで）にし、さかのぼれる年の例（2022年分）を1年進める' },
   { from: '2027-12-01', slugs: ['gensenhyo', 'juminzei'], todo: '令和9年分の手引と様式で、源泉徴収票の欄の名前と出典・h1と本文の「2026年分」の書き方を直す（juminzei の「源泉徴収票から」の節も）' },
@@ -46,6 +46,7 @@ export const yotei = [
   { from: '2027-12-20', slugs: ['nenkinhyo', 'kanpu', 'nenkinzei'], todo: '年金機構の「令和9年分公的年金等の源泉徴収票」の案内（12月下旬）で、届く時期・各欄・引かれ始める額（nenkinhyo.js の START）を直す' },
   { from: '2028-01-01', slugs: ['nenshu', 'shotokuzei', 'juminzei', 'yoteinozei'], todo: '2028年分からの基礎控除と、予定納税の日程を直す' },
   { from: '2028-01-01', slugs: ['sakanobori'], todo: '2022年分の期限が過ぎた。選ぶ年と表を2023〜2026年分にし、2026年分の扶養の所得の上限（62万円・136万円）を足す（h1・description・iryohi などの案内の年も）' },
+  { from: '2028-01-02', slugs: ['hinode'], todo: '初日の出の表と h1・description・本文の冒頭を2029年の元日に直す（generators.mjs の hinodeGantan）' },
   { from: '2028-04-01', slugs: ['izoku', 'kakyu', 'bunkatsu'], todo: '遺族厚生年金と加給年金の見直し。bunkatsu の「2年以内」の説明を短くする' },
 ];
 /** その日（YYYY-MM-DD）までに時期が来たもの。 */
