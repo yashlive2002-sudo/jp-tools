@@ -210,6 +210,7 @@ export const keywords = {
   menseki: '円 三角形 台形 体積 円柱 リットル 図形 水槽 円周率 円の面積 めんせき',
   hiritsu: '比率 縮尺 地図 図面 アスペクト比 希釈',
   timer: 'ストップウォッチ カウントダウン 時計 アラーム ポモドーロ',
+  nenga: '年賀状 お年玉くじ お年玉付き年賀はがき 年賀はがき 当選番号 当せん番号 抽選日 抽せん日 引き換え 期限 いつまで 切手シート 下2けた 確認 ねんがじょう',
   kuji: 'くじ ルーレット ランダム 乱数 サイコロ あみだ 席替え グループ分け くじ引き じゃんけん 班分け 抽選 順番 確率 サイコロ2個',
   qr: '二次元コード バーコード wifi url',
   kojinnenkin: '個人年金保険 個人年金 税金 雑所得 必要経費 確定申告 一括 年金受取 どっちが得 20万円 25万円 源泉徴収 贈与税 確定年金',
@@ -261,12 +262,13 @@ export const keywords = {
 };
 
 // 入力をリンクにするボタンを出さないツール。名前やパスワードなど、他人に渡すと困る入力や長い文章が入るもの。
-export const noShare = ['iryomeisai', 'shusseki', 'bunkatsu', 'kunren', 'tokuji', 'shien', 'shisetsu', 'kazokukojo', 'gassan', 'kaigoservice', 'okuyami', 'heikinchingin', 'ketsuatsu', 'seikyusho', 'shutcho', 'gyoji', 'rosai', 'jifu', 'kaigohoken', 'jido', 'hikazei', 'ninshin', 'ryoshu', 'taisen', 'touban', 'bingo', 'sekigae', 'amida', 'password', 'qr', 'kuji', 'mojisu', 'romaji', 'seiri', 'sabun', 'speech', 'zenhan'];
+export const noShare = ['nenga', 'iryomeisai', 'shusseki', 'bunkatsu', 'kunren', 'tokuji', 'shien', 'shisetsu', 'kazokukojo', 'gassan', 'kaigoservice', 'okuyami', 'heikinchingin', 'ketsuatsu', 'seikyusho', 'shutcho', 'gyoji', 'rosai', 'jifu', 'kaigohoken', 'jido', 'hikazei', 'ninshin', 'ryoshu', 'taisen', 'touban', 'bingo', 'sekigae', 'amida', 'password', 'qr', 'kuji', 'mojisu', 'romaji', 'seiri', 'sabun', 'speech', 'zenhan'];
 
 /** トップページで、分類ごとに先に見せるツール（8個まで表示し、残りは「ほか○個を表示」で開く）。 */
 export const picks = ['tedori', 'nenshu', 'zangyo', 'kabe', 'taishoku', 'jikyu', 'yukyu', 'shoyo', 'shohizei', 'furusato', 'juminzei', 'iryohi', 'shinkoku', 'shotokuzei', 'nencho', 'hokenryokojo', 'zasson', 'sozoku', 'kotei', 'nenkingaku', 'nenkintedori', 'nenkin', 'kaigohoken', 'jido', 'shitsugyo', 'ikuji', 'shobyo', 'kogaku', 'kokuho', 'sankyu', 'jifu', 'loan', 'kariire', 'tsubo', 'chintai', 'jutaku', 'kuriage', 'karikae', 'tsumitate', 'warikan', 'kinshu', 'nenpi', 'denki', 'fire', 'kakei', 'tanka', 'risoku', 'age', 'wareki', 'days', 'jikan', 'eigyobi', 'yakudoshi', 'calendar', 'gakureki', 'rokuyo', 'percent', 'hayasa', 'tani', 'menseki', 'heikin', 'hiritsu', 'bunsu', 'ryori', 'kuji', 'sekigae', 'hensachi', 'drill', 'amida', 'taisen', 'calprint', 'bingo'];
 
 export const related = {
+  nenga: ['sekki', 'kuji', 'days', 'bingo'],
   shusseki: ['days', 'jikanwari', 'shobyo', 'gyoji', 'kekkin'],
   kyotsu: ['hensachi', 'seiseki', 'percent', 'jikanwari'],
   kanpu: ['sakanobori', 'nenkinkyuyo', 'nenkinhyo', 'kakemochi', 'iryohi', 'furusato', 'jutaku', 'kifu', 'shinkoku', 'gensenhyo', 'nencho', 'tochu', 'nenkinzei'],
@@ -295,7 +297,7 @@ export const related = {
   rokuyo: ['calendar', 'daiyobi', 'tsuki', 'hoyo', 'gyoji', 'higan'],
   higan: ['sekki', 'hoyo', 'rokuyo', 'setsubun', 'calendar', 'tsuki'],
   hinode: ['hoshi', 'sekki', 'tsuki', 'calendar', 'days'],
-  sekki: ['hinode', 'higan', 'setsubun', 'rokuyo', 'tsuki', 'calendar', 'days'],
+  sekki: ['nenga', 'hinode', 'higan', 'setsubun', 'rokuyo', 'tsuki', 'calendar', 'days'],
   tsuki: ['hoshi', 'hinode', 'rokuyo', 'calendar', 'days', 'jisa'],
   rosai: ['heikinchingin', 'shobyo', 'tedori', 'shitsugyo', 'kogaku'],
   bukka: ['fire', 'tsumitate', 'percent', 'nenkingaku'],
@@ -427,7 +429,7 @@ export const related = {
   menseki: ['ougi', 'tsubo', 'tani', 'hiritsu', 'shaku', 'kenpei', 'kami', 'naiso', 'niji', 'sankaku', 'heihoukon', 'takakukei'],
   hiritsu: ['percent', 'menseki', 'yakusu', 'tani', 'bunsu', 'aspect', 'kami', 'anbun', 'kishaku', 'chokusen', 'sankaku', 'shokuensui', 'hirei', 'kagaku', 'totsu'],
   timer: ['jikan', 'days', 'hayasa', 'kuji', 'jisa', 'suimin', 'speech', 'drill', 'jikanwari', 'amida', 'taisen', 'hissan'],
-  kuji: ['warikan', 'timer', 'qr', 'password', 'amida', 'sekigae', 'bingo', 'taisen', 'junretsu', 'kakuritsu'],
+  kuji: ['nenga', 'warikan', 'timer', 'qr', 'password', 'amida', 'sekigae', 'bingo', 'taisen', 'junretsu', 'kakuritsu'],
   qr: ['mojisu', 'kuji', 'shinsu', 'password', 'seiri', 'iro', 'tsushin'],
   reform: ['jutaku', 'kotei', 'shinkoku', 'naiso', 'loan', 'nencho'],
   jutaku: ['kanpu', 'reform', 'loan', 'kuriage', 'nenshu', 'furusato', 'nencho', 'kariire', 'kotei', 'karikae'],
@@ -1274,6 +1276,14 @@ export const tools = [
     h1: 'くじ引き・抽選・順番決め・チーム分け（乱数・サイコロも）',
     description: '名前を入れてボタンを押すだけで、抽選・順番決め・チーム分け。乱数やサイコロにも対応。全員同じ確率で、入力した名前は送信されません。',
     updated: '2026-12-25',
+  },
+  {
+    slug: 'nenga',
+    category: 'school',
+    title: '年賀はがきの当選番号チェック',
+    h1: '年賀はがきの当選番号チェック（2027年・お年玉くじをまとめて照合）',
+    description: '年賀状のくじ番号をまとめて入れ、当せん番号と照合します。2027年用の抽せん日は1月25日、引き換えは7月26日まで。賞品と引き換えの注意も説明。',
+    updated: '2027-01-01',
   },
   {
     slug: 'qr',

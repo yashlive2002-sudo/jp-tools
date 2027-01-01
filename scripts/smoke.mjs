@@ -270,6 +270,8 @@ const scenarios = {
   'timer#watch': async (pg) => { await pg.click('[data-tab="watch"]'); await pg.click('#go'); await pg.waitForTimeout(150); await pg.click('#lap'); await pg.click('#go'); if ((await pg.textContent('#face')) === '00:00.00' || !(await pg.textContent('#laps'))) throw new Error('ストップウォッチが進まない'); return null; },
   'timer#until': async (pg) => { await pg.click('[data-tab="until"]'); await pg.fill('#date', '2020-01-01'); return '過ぎてから'; },
   kuji: async (pg) => { await pg.click('#go'); return '6人の中から'; },
+  nenga: async (pg) => { await pg.fill('#cards', '123456 佐藤さん\n234567 鈴木さん\n345678'); await pg.fill('#g3', '56、78'); return '当せん 2枚'; },
+  'nenga#warn': async (pg) => { await pg.fill('#cards', '12345'); return '6けたでない数字がある行'; },
   'kuji#team': async (pg) => { await pg.click('[data-tab="team"]'); await pg.click('#go'); return '2組3人'; },
   'kuji#num': async (pg) => { await pg.click('[data-tab="num"]'); await pg.fill('#n', '101'); await pg.click('#go'); return '100個まで'; },
   qr: async () => '33×33マス（型番4）',
