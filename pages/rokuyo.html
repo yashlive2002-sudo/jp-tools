@@ -4,11 +4,22 @@
   <div class="result" id="out" aria-live="polite"></div>
 </section>
 
-<p>日付を選ぶと、<strong>大安・友引・先勝・先負・赤口・仏滅</strong>のどれに当たるかと、その月の六曜カレンダーを表示します。旧暦の日付もわかります。2024年から2032年まで対応しています。</p>
+<p>日付を選ぶと、<strong>大安・友引・先勝・先負・赤口・仏滅</strong>のどれに当たるかと、その月の六曜カレンダーを表示します。旧暦の日付と、<strong>一粒万倍日・天赦日</strong>に当たるかもわかります。2024年から2032年まで対応しています（カレンダーの「万」は一粒万倍日、「赦」は天赦日）。<a href="#kichijitsu">2027年の天赦日・一粒万倍日の一覧</a>もあります。</p>
 
 <h2>2027年の大安で、土日・祝日の日</h2>
 <!--gen:rokuyo-taian-->
 <p>結婚式や引っ越しの日を選ぶときに使えます。大安の土日は混みやすく、料金が高くなることもあります。</p>
+
+<h2 id="kichijitsu">2027年の天赦日・一粒万倍日はいつ？</h2>
+<p>2027年に<strong>天赦日と一粒万倍日が重なるのは、7月14日（水）・9月26日（日）・12月11日（土）の3日</strong>です。宝くじを買う日や、財布を使い始める日、開業の日を選ぶときに気にする人がいます。</p>
+<!--gen:kichijitsu-2027-->
+<h3>決まり方</h3>
+<ul>
+  <li>どちらも、日ごとに順にめぐる<strong>干支</strong>（甲子、乙丑…の60通り）と季節で決まります。季節の区切りは二十四節気の日です</li>
+  <li><strong>天赦日</strong>：立春からの春は戊寅（つちのえとら）の日、立夏からの夏は甲午（きのえうま）の日、立秋からの秋は戊申（つちのえさる）の日、立冬からの冬は甲子（きのえね）の日です</li>
+  <li><strong>一粒万倍日</strong>：立春から啓蟄の前の日までは丑と午の日、というように、節月（節気で区切った月）ごとに決まった十二支の日です。月におよそ5日あります</li>
+</ul>
+<p>「一粒の種が万倍に実る」という意味で、何かを始めるのによいとされます。借金など、増えると困ることは避けるという言い伝えもあります。六曜と同じく<strong>科学的な根拠はなく、公式の暦でもありません</strong>。暦によって扱いが違うこともあります。</p>
 
 <h2>六曜の意味</h2>
 <div class="table-wrap text"><table>
@@ -52,15 +63,18 @@
 <ul class="small">
   <li>国立天文台 <a href="https://eco.mtk.nao.ac.jp/koyomi/yoko/" rel="noopener">暦要項</a>（新月・二十四節気の日時の確認）</li>
   <li>国立天文台 <a href="https://eco.mtk.nao.ac.jp/koyomi/wiki/C3E6BDA9A4CECCBEB7EEA4C8A4CF.html" rel="noopener">中秋の名月とは</a>（2011〜2032年の旧暦の確認）</li>
+  <li>国立国会図書館「日本の暦」<a href="https://www.ndl.go.jp/koyomi/chapter3/s5.html" rel="noopener">天赦日の解説</a>・<a href="https://www.ndl.go.jp/koyomi/chapter3/s6.html" rel="noopener">一粒万倍日の解説</a>（2027年1月に検索結果の抜粋で確認）</li>
 </ul>
 
 <script type="module">
 import { rokuyo, kyureki, YEAR_FROM, YEAR_TO } from '{{base}}assets/js/lib/tsuki.js';
+import { kichijitsu } from '{{base}}assets/js/lib/kichijitsu.js';
 import { holidayName, hasHolidayData } from '{{base}}assets/js/lib/holidays.js';
 import { $, showError, todayISO } from '{{base}}assets/js/ui.js';
 const root = $('#tool'), out = $('#out'), DAY = 864e5, W = '日月火水木金土';
 const iso = (t) => new Date(t).toISOString().slice(0, 10);
 if (!$('#d').value) $('#d').value = todayISO();
+const marks = (t) => { const k = kichijitsu(t); return `${k.tensha ? '赦' : ''}${k.manbai ? '万' : ''}`; };
 function run() {
   try {
     const t = Date.parse($('#d').value); if (!Number.isFinite(t)) throw new Error('日付を入れてください');
@@ -68,11 +82,11 @@ function run() {
     if (y < YEAR_FROM || y > YEAR_TO) throw new Error(`${YEAR_FROM}〜${YEAR_TO}年の日付を入れてください`);
     const k = kyureki(t), start = Date.UTC(y, m, 1), days = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(), first = new Date(start).getUTCDay();
     const cells = [...Array(first).fill(null), ...Array.from({ length: days }, (_, i) => start + i * DAY)]; while (cells.length % 7) cells.push(null);
-    const td = (c, i) => { if (c === null) return '<td></td>'; const r = rokuyo(c), h = hasHolidayData(c) ? holidayName(c) : null; return `<td class="${i % 7 === 0 || h ? 'sun' : i % 7 === 6 ? 'sat' : ''}${c === t ? ' now' : ''}"${h ? ` title="${h}"` : ''}>${new Date(c).getUTCDate()}<br><span class="small" style="${r === '大安' ? 'font-weight:700;color:var(--accent)' : 'color:inherit'}">${r}</span></td>`; };
+    const td = (c, i) => { if (c === null) return '<td></td>'; const r = rokuyo(c), h = hasHolidayData(c) ? holidayName(c) : null; return `<td class="${i % 7 === 0 || h ? 'sun' : i % 7 === 6 ? 'sat' : ''}${c === t ? ' now' : ''}"${h ? ` title="${h}"` : ''}>${new Date(c).getUTCDate()}<br><span class="small" style="${r === '大安' ? 'font-weight:700;color:var(--accent)' : 'color:inherit'}">${r}</span>${marks(c) ? `<br><span class="small" style="font-weight:700;color:inherit">${marks(c)}</span>` : ''}</td>`; };
     const rows = []; for (let i = 0; i < cells.length; i += 7) rows.push(`<tr>${cells.slice(i, i + 7).map((c, j) => td(c, i + j)).join('')}</tr>`);
     const next = []; for (let c = t + DAY; next.length < 3 && c <= Date.UTC(YEAR_TO, 11, 31); c += DAY) if (rokuyo(c) === '大安') next.push(`${new Date(c).getUTCMonth() + 1}月${new Date(c).getUTCDate()}日（${W[new Date(c).getUTCDay()]}）`);
-    const name = hasHolidayData(t) ? holidayName(t) : null;
-    out.innerHTML = `${y}年${m + 1}月${D.getUTCDate()}日（${W[D.getUTCDay()]}${name ? '・' + name : ''}）は <span class="big">${rokuyo(t)}</span><br>旧暦 ${k.leap ? 'うるう' : ''}${k.month}月${k.day}日<br>${next.length ? `次の大安 ${next.join('、')}` : ''}<h3 aria-level="2" style="margin:12px 0 0">${y}年${m + 1}月</h3><table class="cal"><thead><tr>${[...W].map((w, i) => `<th class="${i === 0 ? 'sun' : i === 6 ? 'sat' : ''}">${w}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>${hasHolidayData(start) ? '' : '<p class="small">祝日は2026年と2027年だけ赤で表示します。</p>'}`;
+    const name = hasHolidayData(t) ? holidayName(t) : null, k2 = kichijitsu(t), days2 = [k2.tensha ? '天赦日' : '', k2.manbai ? '一粒万倍日' : ''].filter(Boolean).join('・');
+    out.innerHTML = `${y}年${m + 1}月${D.getUTCDate()}日（${W[D.getUTCDay()]}${name ? '・' + name : ''}）は <span class="big">${rokuyo(t)}</span>${days2 ? `<br><strong>${days2}</strong>です` : ''}<br>旧暦 ${k.leap ? 'うるう' : ''}${k.month}月${k.day}日<br>${next.length ? `次の大安 ${next.join('、')}` : ''}<h3 aria-level="2" style="margin:12px 0 0">${y}年${m + 1}月</h3><table class="cal"><thead><tr>${[...W].map((w, i) => `<th class="${i === 0 ? 'sun' : i === 6 ? 'sat' : ''}">${w}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>${hasHolidayData(start) ? '' : '<p class="small">祝日は2026年と2027年だけ赤で表示します。</p>'}`;
   } catch (e) { showError(out, e.message); }
 }
 function move(n) { const D = new Date(Date.parse($('#d').value) || Date.parse(todayISO())), t = Date.UTC(D.getUTCFullYear(), D.getUTCMonth() + n, 1), y = new Date(t).getUTCFullYear(); if (y >= YEAR_FROM && y <= YEAR_TO) { $('#d').value = iso(t); $('#d').dispatchEvent(new Event('input', { bubbles: true })); } }

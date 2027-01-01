@@ -34,6 +34,7 @@ export const yotei = [
   { from: '2027-12-01', slugs: ['jigyo', 'shohinouzei', 'nencho'], todo: '冒頭や本文の「2026年分は2027年◯月◯日」の申告の日付を2027年分にする' },
   { from: '2027-12-01', slugs: ['jutaku', 'iryohi'], todo: '冒頭の「2026年に住み始めた人・2026年に払った医療費」の段落と例、jutaku の h1・description と入力欄の初めの年を2027年分にする' },
   { from: '2027-12-01', slugs: ['furusato'], todo: '「2026年に寄附した人が、年明けにすること」と「控除されたかを確かめる」の節、締め切りの表を2027年の寄附の分に直す' },
+  { from: '2027-11-01', slugs: ['rokuyo'], todo: '天赦日・一粒万倍日の表（kichijitsu-2027）と大安の土日の表、h1・description・本文の「2027年」を2028年にする' },
   { from: '2027-12-01', slugs: ['wareki'], todo: '「2027年の年齢早見表」の h1・description・FAQの例と NENREI_YEAR（generators.mjs）を2028年にする' },
   { from: '2027-12-01', slugs: ['sekki'], todo: '本文と早見表の2027年（generators.mjs の sekki、page の説明と title、「松の内・七草・鏡開き」の表と tests/shogatsu-hyo.test.mjs）を2028年に直す' },
   { from: '2027-12-20', slugs: ['nenkinkyuyo'], todo: '2027年分の書き方にし、申告がいらない年金の額（130万円・80万円）を No.1600 で確かめる' },

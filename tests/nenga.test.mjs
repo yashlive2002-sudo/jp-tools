@@ -28,3 +28,8 @@ test('照合：下のけたが合えば当せん。上の等を優先し、0で�
   assert.deepEqual(r.count, [1, 1, 2]);
   assert.equal(check(cards, [[], [], []]), null);
 });
+test('名前の「組合」「組長」で番号が消えない。同じ番号の2枚は、それぞれの行を返す', () => {
+  assert.deepEqual(parseCards('123456 組合の田中\nA1234組 234567').cards, ['123456', '234567']);
+  const r = parseCards('111111 佐藤\n111111 鈴木');
+  assert.deepEqual(r.lines, ['111111 佐藤', '111111 鈴木']);
+});
