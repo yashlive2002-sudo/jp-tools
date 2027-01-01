@@ -69,3 +69,15 @@ export function bridge(year) {
 }
 
 export const md = (t) => { const d = new Date(t); return `${d.getUTCMonth() + 1}月${d.getUTCDate()}日（${weekday(t)}）`; };
+
+/** today（UTC のミリ秒）以降に終わる3日以上の連休を近い順に。until は始まるまでの日数（連休中は0）。 */
+export function nextRenkyu(today, count = 3) {
+  const out = [];
+  for (let y = HOLIDAY_YEARS.from; y <= HOLIDAY_YEARS.to && out.length < count; y += 1) {
+    for (const r of renkyu(y)) {
+      if (r.to < today || out.length >= count) continue;
+      out.push({ ...r, until: Math.max(0, Math.round((r.from - today) / 86400000)) });
+    }
+  }
+  return out;
+}
