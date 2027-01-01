@@ -6,16 +6,18 @@ const norm = (s) => String(s).normalize('NFKC');
  * 6けたにならない数字がある行は bad に入れて、打ち間違いに気づけるようにする。
  */
 export function parseCards(text) {
-  const cards = [], bad = [];
+  const cards = [], bad = [], lines = []; // lines[i] は cards[i] が書かれていた行
   norm(text).split(/\n/).forEach((line, i) => {
-    const s = line.replace(/[A-Za-z]?\s*\d+\s*組/g, ' ');
+    // 組の番号は5けたまで。6けたの後ろに「組合の田中」のように続いても、番号は消さない
+    const s = line.replace(/[A-Za-z]?\s*(\d+)\s*組/g, (m, d) => (d.length > 5 ? m : ' '));
     const runs = s.match(/\d+/g) || [];
     const ok = runs.filter((r) => r.length === 6);
     cards.push(...ok);
+    lines.push(...ok.map(() => line.trim()));
     if (runs.some((r) => r.length !== 6 && r.length >= 4) || (!ok.length && runs.length)) bad.push({ line: i + 1, text: line.trim() });
   });
   if (cards.length > MAX_CARDS) throw new Error(`一度に調べられるのは${MAX_CARDS.toLocaleString('ja-JP')}枚までです`);
-  return { cards, bad };
+  return { cards, bad, lines };
 }
 /** 当せん番号の欄。空白・「、」などで区切って何個でも。けた数は入れた数字のとおり（2〜6けた）。 */
 export function parseWinning(text) {

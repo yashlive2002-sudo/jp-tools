@@ -414,6 +414,7 @@ const scenarios = {
   fire: async () => '6,000万円',
   'fire#side': async (pg) => { await pg.fill('#inc', '10'); await pg.fill('#save', '0'); await pg.fill('#ret', '0'); return '100年たっても届きません'; },
   rokuyo: async (pg) => { await pg.fill('#d', '2027-01-01'); return '仏滅'; },
+  'rokuyo#tensha': async (pg) => { await pg.fill('#d', '2027-07-14'); return '天赦日・一粒万倍日'; },
   'rokuyo#next': async (pg) => { await pg.fill('#d', '2025-07-25'); return '旧暦 うるう6月1日'; },
   tsuki: async (pg) => { await pg.fill('#d', '2027-01-01'); return '2027年1月22日（金） 21:17'; },
   'tsuki#moon': async (pg) => { await pg.fill('#d', '2027-09-15'); await pg.selectOption('#place', '大阪'); return '17:34'; },
