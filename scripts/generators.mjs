@@ -7,7 +7,7 @@ import { eto, etoYomi, parseISODate, weekday } from '../assets/js/lib/dates.js';
 import { fiscalYear, gradeTable, entryGraduation } from '../assets/js/lib/gakunen.js';
 import { toWareki } from '../assets/js/lib/wareki.js';
 import { shutsugan } from '../assets/js/lib/gakureki.js';
-import { HOLIDAYS } from '../assets/js/lib/holidays.js';
+import { HOLIDAYS, countBusinessDays } from '../assets/js/lib/holidays.js';
 import { fromExcluded, fromIncluded, compareFood, RATES } from '../assets/js/lib/shohizei.js';
 import { seimeiKubun } from '../assets/js/lib/kojo.js';
 import { RATE_TABLE } from '../assets/js/lib/haito.js';
@@ -307,6 +307,15 @@ const mainGenerators = {
     return shutsugan(year).map((x) => `<h3>${x.exam}（${year}年4月に入学）</h3>\n` +
       `<p>生まれた日が${x.from.y}年4月2日〜${x.to.y}年4月1日（${toWareki(x.from.y, 4, 2).label}〜${toWareki(x.to.y, 4, 1).label}）の人</p>\n` +
       `<div class="table-wrap"><table><thead><tr><th>学歴</th><th>年月</th></tr></thead><tbody>\n${x.rows.map((r) => `<tr><th>${r.name}<br>${r.what}</th><td>${d(r.year, r.month)}</td></tr>`).join('\n')}\n</tbody></table></div>`).join('\n');
+  },
+  'eigyobi-2027': () => {
+    const count = (from, to, nenmatsu) => countBusinessDays(from, to, { nenmatsu }).business;
+    const row = (label, from, to) => {
+      const days = (to - from) / 864e5 + 1, a = count(from, to, false), b = count(from, to, true);
+      return `<tr><th>${label}</th><td>${days}日</td><td>${a}日</td><td>${b}日</td></tr>`;
+    };
+    const months = Array.from({ length: 12 }, (_, i) => row(`${i + 1}月`, Date.UTC(2027, i, 1), Date.UTC(2027, i + 1, 0))).join('\n');
+    return `<div class="table-wrap"><table><thead><tr><th>2027年</th><th>日数</th><th>土日祝が休み</th><th>年末年始も休み</th></tr></thead><tbody>\n${months}\n${row('1年', Date.UTC(2027, 0, 1), Date.UTC(2027, 11, 31))}\n</tbody></table></div>`;
   },
   'holiday-table': () => {
     const rows = Object.entries(HOLIDAYS).map(([iso, name]) => {
