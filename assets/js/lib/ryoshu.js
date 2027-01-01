@@ -3,6 +3,12 @@
 // No.7124（消費税額を区分して書いてあれば、印紙税の記載金額に含めない。免税事業者は含める）
 import { foodRateOn, fromIncluded } from './shohizei.js';
 import { inshi } from './inshi.js';
+import { readKingaku } from './gensenhyo.js';
+/** 金額の欄を読む。「33,000円」「¥1,100-」「3万3000」など。空欄は0、読めない形は NaN。 */
+export function readAmount(text) {
+  const v = readKingaku(String(text).normalize('NFKC').trim().replace(/(也|[-−‐–—―ー])+$/, ''));
+  return v === null ? 0 : v;
+}
 /**
  * std は10%の税込額、food は食品（お酒・外食を除く）の税込額、date は日付（YYYY-MM-DD）。
  * showTax は消費税額を分けて書くか（課税事業者だけ）。business は営業の領収書か（営業でなければ印紙税は非課税）。

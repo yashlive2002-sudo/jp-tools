@@ -13,8 +13,8 @@
 <section class="tool" id="tool">
   <div class="row"><label for="to">宛名</label><input type="text" id="to" value="" maxlength="30" placeholder="例：株式会社さくら"></div>
   <div class="row"><select id="kei" aria-label="敬称"><option>様</option><option>御中</option></select> <label>日付 <input type="date" id="date"></label></div>
-  <div class="row"><label>金額（税込、10%の分） <input type="number" id="std" inputmode="numeric" min="0" value="33000" style="width:7.5em"> 円</label></div>
-  <div class="row"><label>食品など軽減税率の分（税込） <input type="number" id="food" inputmode="numeric" min="0" value="" style="width:7.5em"> 円</label></div>
+  <div class="row"><label>金額（税込、10%の分） <input type="text" id="std" inputmode="numeric" autocomplete="off" value="33000" style="width:8em"> 円</label></div>
+  <div class="row"><label>食品など軽減税率の分（税込） <input type="text" id="food" inputmode="numeric" autocomplete="off" value="" style="width:8em"> 円</label></div>
   <div class="row"><label for="tada">但し書き</label><input type="text" id="tada" value="お品代として" maxlength="30"></div>
   <div class="row"><label for="by">発行する人（住所・名前・電話）</label><textarea id="by" style="min-height:80px" maxlength="120"></textarea></div>
   <details><summary>登録番号・消費税・印刷の設定</summary>
@@ -70,11 +70,11 @@
 </ul>
 
 <script type="module">
-import { receipt, regNo } from '{{base}}assets/js/lib/ryoshu.js';
-import { $, num, yen, showError, esc, todayISO } from '{{base}}assets/js/ui.js';
+import { receipt, regNo, readAmount } from '{{base}}assets/js/lib/ryoshu.js';
+import { $, yen, showError, esc, todayISO } from '{{base}}assets/js/ui.js';
 const out = $('#out'), page = document.createElement('style'); page.textContent = '@page{size:A4 portrait;margin:10mm 12mm}'; document.head.append(page);
 $('#date').value = todayISO();
-const zero = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value)), v = (s) => esc($(s).value.trim());
+const zero = (s) => readAmount($(s).value), v = (s) => esc($(s).value.trim());
 function run() {
   try {
     const date = $('#date').value, r = receipt({ std: zero('#std'), food: zero('#food'), date, showTax: $('#tax').checked, business: $('#biz').checked }), reg = regNo($('#reg').value), showTax = $('#tax').checked;
