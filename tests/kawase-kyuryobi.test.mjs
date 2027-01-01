@@ -54,3 +54,13 @@ test('月末払いが休日で翌月にずれ込んだときも、次の支払�
     for (let t = Date.UTC(2026, 0, 1); t <= Date.UTC(2027, 10, 30); t += 864e5) assert.equal(schedule({ from: t, until: Date.UTC(2027, 11, 31), day, shift, n: 1 })[0].date, all.find((x) => x >= t), `${shift} ${day} ${new Date(t).toISOString()}`);
   }
 });
+test('給料日: 2027年1月と年末年始（ページの本文の日付）', () => {
+  assert.equal(iso(payday(2027, 1, 10).date), '2027-01-08');
+  assert.equal(iso(payday(2027, 1, 10, 'after').date), '2027-01-12');
+  for (const d of [15, 20, 25]) assert.equal(payday(2027, 1, d).moved, false);
+  for (const d of [1, 2, 3]) {
+    assert.equal(iso(payday(2027, 1, d).date), '2026-12-30');
+    assert.equal(iso(payday(2027, 1, d, 'after').date), '2027-01-04');
+  }
+  assert.equal(iso(payday(2027, 12, 31).date), '2027-12-30');
+});
