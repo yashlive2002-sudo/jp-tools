@@ -63,6 +63,8 @@ const scenarios = {
   'wareki#grade': async (pg) => { await pg.click('[data-tab="grade"]'); await pg.fill('#fy', '2026'); return '2019年4月2日〜2020年4月1日'; },
   days: async (pg) => {
     const rows = await pg.$$eval('#from-today tbody tr', (els) => els.map((e) => e.textContent));
+    const yd = await pg.textContent('#yearday');
+    if (!/\d{4}年の\d+日目です。大みそかまで残り\d+日/.test(yd)) throw new Error(`何日目が出ない: ${yd}`);
     if (rows.length !== 15 || !rows.some((t) => /^100日\d{4}年/.test(t))) throw new Error(`今日からの早見表が出ない: ${rows.length}行`);
     await pg.fill('#a', '2026-01-01'); await pg.fill('#b', '2026-12-31'); return '364日';
   },
