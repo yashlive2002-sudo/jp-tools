@@ -4,9 +4,11 @@
 import { foodRateOn, fromIncluded } from './shohizei.js';
 import { inshi } from './inshi.js';
 import { readKingaku } from './gensenhyo.js';
-/** 金額の欄を読む。「33,000円」「¥1,100-」「3万3000」など。空欄は0、読めない形は NaN。 */
+/** 金額の欄を読む。「33,000円」「¥1,100-」「金3,300円也（税込）」「3万3000」など。空欄は0、読めない形は NaN。 */
 export function readAmount(text) {
-  const v = readKingaku(String(text).normalize('NFKC').trim().replace(/(也|[-−‐–—―ー])+$/, ''));
+  const t = String(text).normalize('NFKC').replace(/\s/g, '')
+    .replace(/\(?税込み?\)?/g, '').replace(/^金/, '').replace(/(也|\.?[-−‐–—―ー])+$/, '');
+  const v = readKingaku(t);
   return v === null ? 0 : v;
 }
 /**
