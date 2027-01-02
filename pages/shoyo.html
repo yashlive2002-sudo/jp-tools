@@ -100,7 +100,7 @@
 <script type="module">
 import { calcShoyo } from '{{base}}assets/js/lib/shoyo.js';
 import { readKumiai } from '{{base}}assets/js/kumiai-ui.js';
-import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+import { $, num, yen, showError, exampleNote } from '{{base}}assets/js/ui.js';
 const out = $('#out');
 $('#pref').value = '東京都';
 if (new Date().getFullYear() >= 2027) $('#year').value = '2027';
@@ -119,6 +119,7 @@ function run() {
     const note = r.method === 'table' ? `所得税の率 ${(r.rate / 1000).toFixed(3)}%（前月の給料 社会保険料を引いて ${yen(r.prevAfter)}）`
       : `${r.method === 'noprev' ? '前月の給料がない' : '賞与が前月の給料の10倍を超える'}ため、月額表を使う方法で計算した目安です（数百円ずれることがあります）。`;
     out.innerHTML = `<span class="big">手取り ${yen(r.tedori)}</span><br>額面 ${yen(bonus)} から ${yen(r.shakai + r.tax)} 引かれます${bonus > 0 ? `（手取りは額面の${Math.floor((r.tedori / bonus) * 1000) / 10}%）` : ''}` +
+      exampleNote([['#bonus', 'ボーナスの額面', '円'], ['#pay', '前月の給料', '円']]) +
       (k.note ? `<br><span class="error">${k.note}</span>` : '') +
       `<div class="table-wrap"><table><tbody>${row($('#age').value === '40to64' ? '健康保険料（介護保険料を含む）' : '健康保険料', yen(r.kenko))}${row('子ども・子育て支援金', yen(r.shienkin))}${row('厚生年金保険料', yen(r.nenkin))}${row('雇用保険料', yen(r.koyo))}${row('所得税', yen(r.tax))}${row('住民税', '引かれません')}</tbody></table></div><div class="small">${note}</div>`;
   } catch (e) { showError(out, e.message); }

@@ -92,7 +92,7 @@
 
 <script type="module">
 import { readNenkinhyo } from '{{base}}assets/js/lib/nenkinhyo.js';
-import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+import { $, num, yen, showError, exampleNote } from '{{base}}assets/js/ui.js';
 const out = $('#out'), v = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
 const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
 function run() {
@@ -104,7 +104,7 @@ function run() {
     else if (r.diff > 1000) m.push(`欄の数字から計算した1年分の所得税（${yen(r.tax)}）より、${yen(r.diff)}多く引かれています。写し間違いがなければ、<a href="{{base}}kanpu/#nenkin">確定申告で戻る</a>ことがあります。`);
     else m.push('口座振替で払った保険料、生命保険料、医療費などがある人は、<a href="{{base}}kanpu/#nenkin">確定申告で戻る</a>ことがあります。');
     m.push(r.free ? '年金が400万円以下なので、ほかの所得が20万円以下なら、所得税の確定申告はいりません。' : '年金が400万円を超えています。納める税金がある人は、<a href="{{base}}shinkoku/">確定申告が必要</a>です。');
-    out.innerHTML = `<div>${r.tedori === null ? '所得税と社会保険料を引いた額' : '1年の手取り'}</div><span class="big">${yen(left)}</span><div>${r.tedori === null ? '住民税が引かれている人は、手取りはこれより少なくなります' : `1回の振込（2か月分）は、平均で約${yen(Math.floor(left / 6))}`}</div>
+    out.innerHTML = `<div>${r.tedori === null ? '所得税と社会保険料を引いた額' : '1年の手取り'}</div><span class="big">${yen(left)}</span>${exampleNote([['#shiharai', '支払金額', '円'], ['#shakai', '社会保険料の額', '円']])}<div>${r.tedori === null ? '住民税が引かれている人は、手取りはこれより少なくなります' : `1回の振込（2か月分）は、平均で約${yen(Math.floor(left / 6))}`}</div>
       <div class="table-wrap" style="margin-top:8px"><table><tbody>${row('年収（支払金額）', yen(shiharai))}${row('年金の所得', yen(r.shotoku))}${row('課税される所得', yen(r.kazei))}${row('計算した所得税', yen(r.tax))}</tbody></table></div>${m.map((x) => `<p>${x}</p>`).join('')}`;
   } catch (e) { showError(out, e.message); }
 }

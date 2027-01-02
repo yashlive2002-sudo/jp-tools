@@ -67,7 +67,7 @@
 
 <script type="module">
 import { rosai } from '{{base}}assets/js/lib/rosai.js';
-import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+import { $, num, yen, showError, exampleNote } from '{{base}}assets/js/ui.js';
 const root = $('#tool'), out = $('#out'), d = (t) => new Date(t).toLocaleDateString('ja-JP', { timeZone: 'UTC', month: 'long', day: 'numeric' });
 function run() {
   const day = $('#kind').value === 'd'; $('#wr').hidden = !day; $('#lab').textContent = day ? '前の3か月の給料の合計' : '1か月の給料（総支給）';
@@ -75,7 +75,7 @@ function run() {
     const p = num($('#pay').value) * 10000, start = Date.parse($('#start').value), worked = day ? num($('#worked').value) : 0;
     if (day && !(worked >= 1)) throw new Error('働いた日数を入れてください');
     const r = rosai({ total: Math.round(day ? p : p * 3), start, end: Date.parse($('#end').value), worked, commute: $('#why').value === 'way' }), row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
-    out.innerHTML = `1日あたり <span class="big">${yen(r.sum)}</span><div class="table-wrap text" style="margin-top:8px"><table><tbody>${row('休業給付（60%）', `${yen(r.main)}／日`)}${row('特別支給金（20%）', `${yen(r.extra)}／日`)}${row('給付基礎日額', `${yen(r.base)}${r.raised ? '（最低保障額）' : ''}`)}${row(`もらえる日数`, r.paid ? `${r.paid.toLocaleString('ja-JP')}日（${d(start + 3 * 864e5)}から）` : '0日')}${row('合計の目安', `<strong>${yen(r.total)}</strong>`)}${r.wait ? row('最初の3日分（会社から）', `${yen(r.wait)} 以上`) : ''}</tbody></table></div><p class="small">${r.paid ? `休む${r.all.toLocaleString('ja-JP')}日のうち、最初の3日を引いた日数です。30日分では約${yen(r.month)}。` : '休みが3日以内なので、労災保険からの休業給付はありません。'}${r.byWork ? '働いた日数で計算した最低保障（60%）を使いました。' : ''}${r.long ? '1年6か月を過ぎた分は、年金への切り替えなどで額が変わることがあります。' : ''}</p>`;
+    out.innerHTML = `1日あたり <span class="big">${yen(r.sum)}</span>${exampleNote([['#pay', '給料', '万円'], ['#worked', '働いた日数', '日'], ['#start', '休み始めた日'], ['#end', '休む最後の日']], (s) => (s !== '#worked' || day) && (s !== '#pay' || !day))}<div class="table-wrap text" style="margin-top:8px"><table><tbody>${row('休業給付（60%）', `${yen(r.main)}／日`)}${row('特別支給金（20%）', `${yen(r.extra)}／日`)}${row('給付基礎日額', `${yen(r.base)}${r.raised ? '（最低保障額）' : ''}`)}${row(`もらえる日数`, r.paid ? `${r.paid.toLocaleString('ja-JP')}日（${d(start + 3 * 864e5)}から）` : '0日')}${row('合計の目安', `<strong>${yen(r.total)}</strong>`)}${r.wait ? row('最初の3日分（会社から）', `${yen(r.wait)} 以上`) : ''}</tbody></table></div><p class="small">${r.paid ? `休む${r.all.toLocaleString('ja-JP')}日のうち、最初の3日を引いた日数です。30日分では約${yen(r.month)}。` : '休みが3日以内なので、労災保険からの休業給付はありません。'}${r.byWork ? '働いた日数で計算した最低保障（60%）を使いました。' : ''}${r.long ? '1年6か月を過ぎた分は、年金への切り替えなどで額が変わることがあります。' : ''}</p>`;
   } catch (e) { showError(out, e.message); }
 }
 $('#kind').addEventListener('change', () => { $('#pay').value = $('#kind').value === 'd' ? 36 : 28; });

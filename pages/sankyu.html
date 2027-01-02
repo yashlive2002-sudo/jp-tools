@@ -73,7 +73,7 @@
 <script type="module">
 import { sankyuPlan, teate, dueFromLmp, gestation, LUMP_SUM } from '{{base}}assets/js/lib/sankyu.js';
 import { parseISODate, weekday } from '{{base}}assets/js/lib/dates.js';
-import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+import { $, num, yen, showError, exampleNote } from '{{base}}assets/js/ui.js';
 const out = $('#out');
 const slash = (t) => { const d = new Date(t); return `${d.getUTCFullYear()}/${d.getUTCMonth() + 1}/${d.getUTCDate()}（${weekday(t)}）`; };
 const ym = (m) => `${m.year}年${m.month}月`;
@@ -107,6 +107,7 @@ function run() {
       money +
       row('出産育児一時金', `${yen(LUMP_SUM * ($('#multiple').checked ? 2 : 1))}${$('#multiple').checked ? '（双子の場合）' : ''}`) +
       `</tbody></table></div>` +
+      exampleNote([['#date', lmp ? '最終月経の初日' : '出産予定日'], ['#man', '月給', '万円']], (s) => s !== '#date' || birth === undefined) +
       `<p class="small">${birth === undefined ? '予定日に生まれた場合の目安です。' : ''}出産手当金は、産休の間ずっと給料が出ない場合の額です。</p>`;
   } catch (e) { showError(out, e.message); }
 }
