@@ -1,6 +1,6 @@
 <style>#out td.n{white-space:nowrap;text-align:right}</style>
 <section class="tool" id="tool">
-  <div class="row"><label>認定NPO法人への寄附 <input type="number" id="npo" inputmode="numeric" value="30000" min="0" step="any" style="width:7.5em"> 円</label></div>
+  <div class="row"><label>認定NPO法人への寄附 <input type="number" id="npo" placeholder="0" inputmode="numeric" value="30000" min="0" step="any" style="width:7.5em"> 円</label></div>
   <div class="row"><label>公益法人・私立学校・社会福祉法人などへの寄附（税額控除の証明があるもの） <input type="number" id="koeki" inputmode="numeric" placeholder="0" min="0" step="any" style="width:7.5em"> 円</label></div>
   <div class="row"><label>政党・政治資金団体への寄附 <input type="number" id="seito" inputmode="numeric" placeholder="0" min="0" step="any" style="width:7.5em"> 円</label></div>
   <div class="row"><label>ふるさと納税・日本赤十字社・共同募金など <input type="number" id="other" inputmode="numeric" placeholder="0" min="0" step="any" style="width:7.5em"> 円</label></div>
@@ -97,7 +97,9 @@
 <script type="module">
 import { kifu, KINDS } from '{{base}}assets/js/lib/kifu.js';
 import { calcNenshu } from '{{base}}assets/js/lib/nenshu.js';
-import { $, num, yen, showError, tabs } from '{{base}}assets/js/ui.js';
+import { $, num, yen, showError, tabs, clearExamples } from '{{base}}assets/js/ui.js';
+// 最初に入っている数字は例。ほかの欄に自分の数字を入れた人の答えに足されないように、さわっていない欄は空にする
+clearExamples(['#npo'], ['#koeki', '#seito', '#other']);
 const out = $('#out'), opt = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
 let mode = 'income';
 const row = (k, x) => `<tr><th>${k}</th><td class="n">${x}</td></tr>`;

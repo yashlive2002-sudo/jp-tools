@@ -29,7 +29,7 @@
     <option value="low2">住民税非課税Ⅱ</option>
     <option value="low1">住民税非課税Ⅰ（所得が一定以下）</option>
   </select></label></div>
-  <div class="row"><label>外来（通院・薬）の総医療費（10割） <input type="number" id="out1" inputmode="decimal" value="20" min="0" step="any" style="width:6em"> 万円</label></div>
+  <div class="row"><label>外来（通院・薬）の総医療費（10割） <input type="number" id="out1" placeholder="0" inputmode="decimal" value="20" min="0" step="any" style="width:6em"> 万円</label></div>
   <div class="row"><label>入院の総医療費（10割） <input type="number" id="stay1" inputmode="decimal" min="0" step="any" style="width:6em"> 万円</label></div>
   <div class="row" id="orate1-row"><label>窓口の負担割合 <select id="orate1">
     <option value="2">2割</option>
@@ -224,7 +224,9 @@
 
 <script type="module">
 import { kogaku, kogaku70, kogakuGassan, kogakuKonzai, CLASSES70, GASSAN_MIN } from '{{base}}assets/js/lib/kogaku.js';
-import { $, num, yen, showError, tabs } from '{{base}}assets/js/ui.js';
+import { $, num, yen, showError, tabs, clearExamples } from '{{base}}assets/js/ui.js';
+// 最初に入っている数字は例。ほかの欄に自分の数字を入れた人の答えに足されないように、さわっていない欄は空にする
+clearExamples(['#out1'], ['#stay1']);
 const out = $('#out');
 let mode = 'u70';
 const row = (k, val) => `<tr><th style="white-space:nowrap">${k}</th><td>${val}</td></tr>`;

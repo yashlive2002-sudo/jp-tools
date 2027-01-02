@@ -1,5 +1,6 @@
 <style>#out td.n{white-space:nowrap;text-align:right}</style>
 <section class="tool" id="tool">
+  <p class="small">最初に入っている数字は例です。自分の数字を入れると、さわっていない医療費やふるさと納税の例の欄は空になります。</p>
   <div class="row"><label>どちらの源泉徴収票ですか？ <select id="who"><option value="">給料（会社員）</option><option value="nenkin">公的年金</option></select></label></div>
   <p class="small">源泉徴収票の金額を、そのまま写してください（円）。<span class="nenlink" hidden><a href="{{base}}nenkinhyo/">欄の見方</a></span><span class="kyu"><a href="{{base}}gensenhyo/">欄の見方</a></span></p>
   <div class="row"><label>支払金額 <input type="number" id="shiharai" inputmode="numeric" value="5000000" min="0" step="any" style="width:8em"> 円</label></div>
@@ -9,7 +10,7 @@
   </div>
   <div id="nen" hidden>
     <div class="row"><label>年齢（2026年12月31日の時点） <select id="senior"><option value="1">65歳以上</option><option value="">65歳未満</option></select></label></div>
-    <div class="row"><label>社会保険料の額 <input type="number" id="nshakai" inputmode="numeric" value="200000" min="0" step="any" style="width:7em"> 円</label></div>
+    <div class="row"><label>社会保険料の額 <input type="number" id="nshakai" placeholder="0" inputmode="numeric" value="200000" min="0" step="any" style="width:7em"> 円</label></div>
     <div class="row"><label>源泉控除対象配偶者の欄 <select id="nspouse"><option value="">空欄</option><option value="1">「一般」に★</option><option value="old">「老人」に★</option></select></label></div>
     <details><summary>扶養親族や障害者の欄に数字がある人</summary>
       <div class="row"><label>「特定」 <input type="number" id="nstudent" inputmode="numeric" value="0" min="0" max="10" style="width:4.5em"> 人</label></div>
@@ -21,11 +22,11 @@
   <div class="row"><label>源泉徴収税額 <input type="number" id="gensen" inputmode="numeric" value="91600" min="0" step="any" style="width:7em"> 円</label></div>
   <h2 style="font-size:1rem">申告で足すもの（あるものだけ）</h2>
   <details open><summary>医療費</summary>
-    <div class="row"><label>1年間に払った医療費 <input type="number" id="paid" inputmode="numeric" value="250000" min="0" step="any" style="width:7em"> 円</label></div>
+    <div class="row"><label>1年間に払った医療費 <input type="number" id="paid" placeholder="0" inputmode="numeric" value="250000" min="0" step="any" style="width:7em"> 円</label></div>
     <div class="row"><label>戻ったお金（保険金・高額療養費など） <input type="number" id="back" inputmode="numeric" placeholder="0" min="0" step="any" style="width:7em"> 円</label></div>
   </details>
   <details open><summary>ふるさと納税</summary>
-    <div class="row"><label>ふるさと納税 <input type="number" id="furusato" inputmode="numeric" value="50000" min="0" step="any" style="width:7em"> 円</label></div>
+    <div class="row"><label>ふるさと納税 <input type="number" id="furusato" placeholder="0" inputmode="numeric" value="50000" min="0" step="any" style="width:7em"> 円</label></div>
   </details>
   <details><summary>そのほかの寄附（NPO・政党・日本赤十字社など）</summary>
     <div class="row"><label>認定NPO法人 <input type="number" id="npo" inputmode="numeric" placeholder="0" min="0" step="any" style="width:7em"> 円</label></div>
@@ -162,7 +163,10 @@
 <script type="module">
 import { kanpu, LOAN_YEARS } from '{{base}}assets/js/lib/kanpu.js';
 import { KINDS } from '{{base}}assets/js/lib/kifu.js';
-import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+import { $, num, yen, showError, clearExamples } from '{{base}}assets/js/ui.js';
+// 最初に入っている数字は例。ほかの欄に自分の数字を入れた人の答えに足されないように、さわっていない欄は空にする
+clearExamples(['#paid', '#furusato'], ['#shiharai', '#ato', '#kojo', '#gensen', '#paid', '#furusato', '#npo', '#koeki', '#seito', '#other', '#loan', '#reform']);
+clearExamples(['#nshakai'], ['#shiharai', '#gensen']);
 const out = $('#out'), v = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
 $('#loanYear').innerHTML = Object.entries(LOAN_YEARS).map(([k, [n]]) => `<option value="${k}">${n}</option>`).join('');
 const blank = (s) => ($(s).value.trim() === '' ? null : num($(s).value));

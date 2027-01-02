@@ -1,5 +1,6 @@
 <section class="tool" id="tool">
   <p class="small">その年の源泉徴収票（年末調整を受けたもの）から写してください（円）。</p>
+  <p class="small">最初に入っている数字は例です。自分の数字を入れると、さわっていない医療費の例の欄は空になります。</p>
   <div class="row"><label>何年分？ <select id="year"><option value="2025">2025年（令和7年）分</option><option value="2024">2024年（令和6年）分</option><option value="2023">2023年（令和5年）分</option><option value="2022">2022年（令和4年）分</option></select></label></div>
   <div class="row"><label>給与所得控除後の金額 <input type="number" id="ato" inputmode="numeric" value="3560000" min="0" style="width:8em"> 円</label></div>
   <div class="row"><label>所得控除の額の合計額 <input type="number" id="kojo" inputmode="numeric" value="1430000" min="0" style="width:8em"> 円</label></div>
@@ -10,7 +11,7 @@
     <p class="small">2024年分の票の「摘要」にあります。1人3万円で、独身なら30,000円です。</p>
   </div>
   <p style="margin:12px 0 0"><strong>出し忘れたもの</strong></p>
-  <div class="row"><label>払った医療費 <input type="number" id="paid" inputmode="numeric" value="250000" min="0" style="width:7em"> 円</label></div>
+  <div class="row"><label>払った医療費 <input type="number" id="paid" placeholder="0" inputmode="numeric" value="250000" min="0" style="width:7em"> 円</label></div>
   <div class="row"><label>医療費で戻ったお金（保険金など） <input type="number" id="back" inputmode="numeric" placeholder="0" min="0" style="width:7em"> 円</label></div>
   <details><summary>保険料・家族・住宅ローン控除など</summary>
     <div class="row"><label>社会保険料・生命保険料・寄附などの控除の額 <input type="number" id="more" inputmode="numeric" placeholder="0" min="0" style="width:7em"> 円</label></div>
@@ -99,7 +100,9 @@
 
 <script type="module">
 import { sakanobori, YEARS } from '{{base}}assets/js/lib/sakanobori.js';
-import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+import { $, num, yen, showError, clearExamples } from '{{base}}assets/js/ui.js';
+// 最初に入っている数字は例。ほかの欄に自分の数字を入れた人の答えに足されないように、さわっていない欄は空にする
+clearExamples(['#paid'], ['#ato', '#kojo', '#gensen', '#loan', '#more', '#credit', '#general', '#student', '#elder', '#elderHome']);
 const out = $('#out'), v = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
 const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
 function run() {

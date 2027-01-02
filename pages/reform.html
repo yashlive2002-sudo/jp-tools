@@ -3,14 +3,14 @@
   <div class="tabs" role="tablist"><button type="button" role="tab" data-tab="kaishu">リフォームした</button><button type="button" role="tab" data-tab="shin">ローンなしで新築を買った</button></div>
   <div data-panel="kaishu">
     <p class="small">工事の種類ごとに、「増改築等工事証明書」にある<strong>標準的な費用の額</strong>（補助金を引いた後）を入れます。まだわからない人は、見積もりの額で目安が出ます。</p>
-    <div class="row"><label>省エネ（窓・断熱など） <input type="number" id="energy" inputmode="decimal" value="150" min="0" step="any" style="width:6em"> 万円</label></div>
+    <div class="row"><label>省エネ（窓・断熱など） <input type="number" id="energy" placeholder="0" inputmode="decimal" value="150" min="0" step="any" style="width:6em"> 万円</label></div>
     <div class="row"><label><input type="checkbox" id="solar"> 省エネの工事に太陽光発電を含む</label></div>
     <div class="row"><label>バリアフリー <input type="number" id="barrier" inputmode="decimal" placeholder="0" min="0" step="any" style="width:6em"> 万円</label></div>
     <div class="row"><label>耐震 <input type="number" id="taishin" inputmode="decimal" placeholder="0" min="0" step="any" style="width:6em"> 万円</label></div>
     <div class="row"><label>子育て対応 <input type="number" id="child" inputmode="decimal" placeholder="0" min="0" step="any" style="width:6em"> 万円</label></div>
     <div class="row"><label>多世帯同居 <input type="number" id="family" inputmode="decimal" placeholder="0" min="0" step="any" style="width:6em"> 万円</label></div>
     <div class="row"><label>耐久性向上 <input type="number" id="durable" inputmode="decimal" placeholder="0" min="0" step="any" style="width:6em"> 万円</label></div>
-    <div class="row"><label>一緒にした、ほかの増改築の費用 <input type="number" id="other" inputmode="decimal" value="100" min="0" step="any" style="width:6em"> 万円</label></div>
+    <div class="row"><label>一緒にした、ほかの増改築の費用 <input type="number" id="other" placeholder="0" inputmode="decimal" value="100" min="0" step="any" style="width:6em"> 万円</label></div>
     <details><summary>リフォームのローンを組んだ人：住宅ローン控除と比べる</summary>
       <div class="row"><label>借りた額 <input type="number" id="loan" inputmode="decimal" placeholder="0" min="0" step="any" style="width:6em"> 万円</label></div>
       <div class="row"><label>金利 <input type="number" id="rate" inputmode="decimal" value="2" min="0" max="10" step="any" style="width:5em"> %</label> <label><input type="number" id="years" inputmode="numeric" value="10" min="1" max="50" style="width:5em"> 年で返す</label></div>
@@ -132,7 +132,9 @@
 <script type="module">
 import { reform, shinchiku } from '{{base}}assets/js/lib/reform.js';
 import { jutaku } from '{{base}}assets/js/lib/jutaku.js';
-import { $, num, yen, showError, tabs } from '{{base}}assets/js/ui.js';
+import { $, num, yen, showError, tabs, clearExamples } from '{{base}}assets/js/ui.js';
+// 最初に入っている数字は例。ほかの欄に自分の数字を入れた人の答えに足されないように、さわっていない欄は空にする
+clearExamples(['#energy', '#other'], ['#energy', '#barrier', '#taishin', '#child', '#family', '#durable']);
 const out = $('#out'), WORKS = ['taishin', 'barrier', 'energy', 'family', 'child'];
 let mode = 'kaishu';
 const man = (s) => ($(s).value.trim() === '' ? 0 : Math.round(num($(s).value) * 10000));

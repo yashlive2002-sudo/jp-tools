@@ -42,3 +42,15 @@ export function readKojo() {
     life: { general: v('#lifeGeneral'), care: v('#lifeCare'), pension: v('#lifePension'), oldGeneral: v('#lifeOldGeneral'), oldPension: v('#lifeOldPension') },
   };
 }
+
+/** 最初に入っている例の数字が、別の欄に入れた人の答えに足されないようにする。
+ *  triggers のどれかに0より大きい数が入ったら、まださわっていない examples の欄を空にする。
+ *  計算をする input の受け口より先に呼ぶこと（欄についたものは、登録した順に動く）。 */
+export function clearExamples(examples, triggers, root = document) {
+  const touched = new Set();
+  examples.forEach((s) => $(s, root).addEventListener('input', () => touched.add(s)));
+  triggers.forEach((t) => $(t, root).addEventListener('input', () => {
+    if (!(num($(t, root).value) > 0)) return;
+    examples.forEach((s) => { if (s !== t && !touched.has(s)) $(s, root).value = ''; });
+  }));
+}
