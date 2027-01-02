@@ -36,6 +36,7 @@ import { SERVICE as YUKYU_SERVICE, TYPES as YUKYU_TYPES } from '../assets/js/lib
 import { wageDaily as ikujiDaily, amount as ikujiAmount } from '../assets/js/lib/ikuji.js';
 import { kenpoGrade } from '../assets/js/lib/tedori.js';
 import { shobyoDaily } from '../assets/js/lib/shobyo.js';
+import { payday } from '../assets/js/lib/kyuryobi.js';
 import { CLASSES, kogaku } from '../assets/js/lib/kogaku.js';
 import { iryohiKojo, genzei } from '../assets/js/lib/iryohi.js';
 import { BASIC, YOON } from '../assets/js/lib/romaji.js';
@@ -519,7 +520,15 @@ const daysYearday = () => {
   return `<div class="table-wrap"><table><thead><tr><th>2027年</th><th>1日は</th><th>末日は</th><th>末日の後の残り</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
 };
 
+// 児童手当の2027年の振込日。日にちは市区町村で違うので、10日・12日・15日を並べる（休みの日は直前の営業日）。
+const jido2027 = () => {
+  const md = (t) => `${new Date(t).getUTCMonth() + 1}月${new Date(t).getUTCDate()}日（${weekday(t)}）`;
+  const rows = [2, 4, 6, 8, 10, 12].map((m) => `<tr><th>${m}月<br><span class="small">${m === 2 ? '12・1' : `${m - 2}・${m - 1}`}月分</span></th>${[10, 12, 15].map((d) => `<td>${md(payday(2027, m, d).date)}</td>`).join('')}</tr>`);
+  return `<div class="table-wrap text"><table><thead><tr><th>振込の月</th><th>10日の市区町村</th><th>12日の市区町村</th><th>15日の市区町村</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+};
+
 export const generators = {
+  'jido-2027': jido2027,
   'days-yearday': daysYearday,
   'hinode-kisetsu': hinodeKisetsu,
   'hinode-gantan': hinodeGantan,

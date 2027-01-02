@@ -29,6 +29,7 @@ export const yotei = [
   { from: '2027-10-01', slugs: ['kabe', 'shien'], todo: '社会保険に入る会社の人数（36人以上）と、給付金の所得の基準を直す' },
   { from: '2027-10-01', slugs: ['eigyobi'], todo: '月ごとの営業日数の表（generators.mjs の eigyobi-2027）と年間休日の本文、h1・description を2028年にする（holidays.js に2028年を足したあと）' },
   { from: '2027-10-01', slugs: ['calendar'], todo: 'h1・description・本文の「2027年」の連休と早見表を2028年にする（holidays.js に2028年を足したあと）' },
+  { from: '2027-11-01', slugs: ['jido'], todo: '振込日の表（generators.mjs の jido2027）と h1・description・本文・FAQの「2027年」を2028年にする（holidays.js に2028年を足したあと）' },
   { from: '2027-11-01', slugs: ['rokuyo'], todo: '天赦日・一粒万倍日の表（kichijitsu-2027）と大安の土日の表、h1・description・本文の「2027年」を2028年にする' },
   { from: '2027-11-01', slugs: ['hinode'], todo: '月ごとの表と早見表（generators.mjs の hinodeTsuki・hinodeKisetsu）と本文の「2027年」を2028年にする。初日の出の表は年が明けてから2029年へ' },
   { from: '2027-12-01', slugs: ['shinkoku', 'jigyo', 'shohinouzei', 'entai', 'yakudoshi'], todo: '2027年分の申告の日程と振替日、2028年の延滞税の率に直す。yakudoshi の画面のテストの決め打ちも直す' },

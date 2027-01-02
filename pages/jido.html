@@ -30,15 +30,10 @@
   <li>18歳の年度末を過ぎた子を数に入れるには、<strong>その子の生活費を負担していること</strong>が条件で、「監護相当・生計費の負担についての確認書」を出します。学生でなくても対象になります</li>
 </ul>
 
-<h2>振り込まれる月</h2>
-<div class="table-wrap"><table>
-  <thead><tr><th>振り込み</th><th>何月分か</th></tr></thead>
-  <tbody>
-    <tr><th>2月</th><td>前の年の12月・1月分</td></tr><tr><th>4月</th><td>2月・3月分</td></tr><tr><th>6月</th><td>4月・5月分</td></tr>
-    <tr><th>8月</th><td>6月・7月分</td></tr><tr><th>10月</th><td>8月・9月分</td></tr><tr><th>12月</th><td>10月・11月分</td></tr>
-  </tbody>
-</table></div>
-<p>日にちは市区町村で違います。たとえば中野区は12日、西宮市は15日です（休日のときは、その前の平日）。</p>
+<h2 id="shikyubi">2027年の振込日（何月何日に振り込まれる？）</h2>
+<p>振り込みは<strong>2月・4月・6月・8月・10月・12月の年6回</strong>で、それぞれ前の月までの2か月分です。<strong>日にちは市区町村で違います</strong>。たとえば中野区は12日、西宮市は15日で、その日が金融機関の休みなら直前の営業日になります。10日の列は、10日に振り込む市区町村の場合です。</p>
+<!--gen:jido-2027-->
+<p class="small">上の表は、決まりの日にちを2027年の土日・祝日に合わせて前にずらしたものです。自分の振込日は、市区町村の児童手当のページか通知で確かめてください。通帳に入る時間は金融機関によって違います。</p>
 
 <h2>生まれたら15日以内に申請する</h2>
 <p>児童手当は、申請した月の翌月分から始まり、<strong>さかのぼってはもらえません</strong>。ただし、生まれた日や引っ越しの転出予定日の翌日から<strong>15日以内</strong>に申請すれば、月をまたいでも、生まれた月（転出予定日の月）の翌月分からもらえます。</p>
@@ -57,6 +52,8 @@
   <dd>かかりません。年収にも入らないので、扶養や住民税の判定にも影響しません。</dd>
   <dt>全部ためると、いくらになりますか？</dt>
   <dd>第1子・第2子は1人あたり234万〜245万円です（4月1日生まれだけは233万円）。毎月1万円を積み立てて運用した場合の額は、<a href="{{base}}tsumitate/">積立の計算</a>で確かめられます。</dd>
+  <dt>次の児童手当はいつですか？（2027年の初め）</dt>
+  <dd>2027年の最初の振込は2月で、2026年12月分と2027年1月分です。中野区のように12日なら2月12日（金）、西宮市のように15日なら2月15日（月）です。</dd>
   <dt>高校に行っていない子も、もらえますか？</dt>
   <dd>もらえます。学校に通っているかどうかは関係なく、18歳の年度末までが対象です。</dd>
   <dt>4月1日生まれの子は、いつまでもらえますか？</dt>
@@ -66,12 +63,12 @@
   <dt>離婚の話し合い中で別居しているときは？</dt>
   <dd>子どもと同居している父か母が受け取れる場合があります。離婚の話し合い中だとわかる書類が必要なので、市区町村の窓口に相談してください。</dd>
 </dl>
-<p class="small">出典（2026年12月に確認）：西宮市 <a href="https://www.nishi.or.jp/kosodate/teate/jidoteate/jidoteate.html" rel="noopener">児童手当</a> ・ 中野区 <a href="https://www.city.tokyo-nakano.lg.jp/kosodate/kosodatesite_ohirune/mokuteki/teate/teate/jidoteate.html" rel="noopener">児童手当</a>、<a href="https://www.city.tokyo-nakano.lg.jp/kosodate/kosodatesite_ohirune/mokuteki/teate/teate/jidoteate-seidokaisei.html" rel="noopener">制度改正（令和6年10月分以降）</a> ・ 厚生労働省 <a href="https://www.mhlw.go.jp/web/t_doc?dataId=82075000&amp;dataType=0&amp;pageNo=1" rel="noopener">児童手当法</a>（1日生まれの子の扱い）。今の制度が続くものとした目安です。</p>
+<p class="small">出典（2026年12月・2027年1月に確認）：西宮市 <a href="https://www.nishi.or.jp/kosodate/teate/jidoteate/jidoteate.html" rel="noopener">児童手当</a> ・ 中野区 <a href="https://www.city.tokyo-nakano.lg.jp/kosodate/kosodatesite_ohirune/mokuteki/teate/teate/jidoteate.html" rel="noopener">児童手当</a>、<a href="https://www.city.tokyo-nakano.lg.jp/kosodate/kosodatesite_ohirune/mokuteki/teate/teate/jidoteate-seidokaisei.html" rel="noopener">制度改正（令和6年10月分以降）</a> ・ 厚生労働省 <a href="https://www.mhlw.go.jp/web/t_doc?dataId=82075000&amp;dataType=0&amp;pageNo=1" rel="noopener">児童手当法</a>（1日生まれの子の扱い）。今の制度が続くものとした目安です。</p>
 
 <script type="module">
 import { jido, ym, toYm } from '{{base}}assets/js/lib/jido.js';
 import { parseISODate } from '{{base}}assets/js/lib/dates.js';
-import { $, yen, showError } from '{{base}}assets/js/ui.js';
+import { $, yen, showError, examplesLeft } from '{{base}}assets/js/ui.js';
 const out = $('#out'), box = $('#kids'), SAMPLE = ['2016-08-20', '2019-05-10', '2026-11-05'], now = new Date();
 $('#from').value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
 const label = (i) => { const { y, m } = toYm(i); return `${y}年${m}月`; };
@@ -92,7 +89,10 @@ function run() {
     if (!f) throw new Error('数え始める月を選んでください');
     const from = ym(Number(f[1]), Number(f[2])), r = jido({ kids, from });
     if (!r.total) { out.innerHTML = '<span class="big">0円</span><br>この月より後に、児童手当の対象になる子はいません。'; return; }
-    out.innerHTML = `${label(from)}分は <span class="big">月 ${yen(r.now)}</span><br>これから受け取る合計 <strong>${yen(r.total)}</strong><br><span class="small">${label(from)}分〜${label(r.end)}分</span>` +
+    // 例の生年月日の子が残っていると合計が大きくなるので、答えのすぐ下に書く
+    const { left, all } = examplesLeft(kids.map((_, i) => `#b${i}`).filter((s) => $(s).defaultValue));
+    const note = left.length ? `<p class="small"><strong>${all ? 'いまは例の生年月日で計算しています。お子さんの人数と生年月日に書き換えてください。' : `${left.map((s) => `${Number(s.slice(2)) + 1}人目`).join('、')}は、例の生年月日のままです。その子がいなければ「子どもの人数」を減らしてください。`}</strong></p>` : '';
+    out.innerHTML = `${label(from)}分は <span class="big">月 ${yen(r.now)}</span>${note}<br>これから受け取る合計 <strong>${yen(r.total)}</strong><br><span class="small">${label(from)}分〜${label(r.end)}分</span>` +
       `<div class="table-wrap text" style="margin-top:8px"><table><thead><tr><th>期間</th><th>1か月の額</th></tr></thead><tbody>${r.steps.map((s) => `<tr><th>${label(s.from)}〜<br>${label(s.to)}</th><td><strong>${yen(s.sum)}</strong>${kids.length > 1 ? `<br><span class="small">${s.amounts.map((a, i) => (a ? `${i + 1}人目 ${yen(a)}` : '')).filter(Boolean).join('<br>')}</span>` : ''}</td></tr>`).join('')}</tbody></table></div>` +
       (kids.length > 1 ? `<span class="small">合計の内訳：${r.each.map((e, i) => `${i + 1}人目 ${yen(e)}`).join('、')}</span>` : '');
   } catch (e) { showError(out, e.message); }
