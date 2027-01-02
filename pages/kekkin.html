@@ -6,7 +6,7 @@
   <div class="row"><label>月給（基本給と、毎月決まって出る手当） <input type="number" id="pay" inputmode="decimal" min="0" step="any" value="250000" style="width:8em"> 円</label></div>
   <div data-panel="off">
     <div class="row"><label>休んだ月 <input type="month" id="month"></label></div>
-    <div class="row"><label>欠勤した日数 <input type="number" id="absent" inputmode="decimal" min="0" max="31" step="0.5" value="1" style="width:5em"> 日（半日は0.5）</label></div>
+    <div class="row"><label>欠勤した日数 <input type="number" id="absent" inputmode="decimal" min="0" max="31" step="0.5" value="1" placeholder="0" style="width:5em"> 日（半日は0.5）</label></div>
     <div class="row"><label>遅刻・早退の合計 <input type="number" id="lh" inputmode="numeric" min="0" value="0" style="width:4.5em"> 時間</label> <label><input type="number" id="lm" inputmode="numeric" min="0" max="59" value="0" aria-label="遅刻・早退の分" style="width:4.5em"> 分</label></div>
     <div class="row"><label>1日の働く時間 <input type="number" id="hours" inputmode="decimal" min="1" max="24" step="any" value="8" style="width:5em"> 時間</label></div>
   </div>
@@ -89,6 +89,10 @@ function run() {
     }
   } catch (e) { showError(out, e.message); }
 }
+// 最初に入っている欠勤「1日」は例。遅刻・早退だけを入れた人の答えに1日分が足されないように、欠勤をさわっていなければ消す
+let absentTouched = false;
+$('#absent').addEventListener('input', () => { absentTouched = true; });
+['#lh', '#lm'].forEach((s) => $(s).addEventListener('input', () => { if (!absentTouched && z(s) > 0) $('#absent').value = ''; }));
 tabs(root);
 root.querySelectorAll('[data-tab]').forEach((x) => x.addEventListener('click', () => { mode = x.dataset.tab; run(); }));
 root.addEventListener('input', run);
