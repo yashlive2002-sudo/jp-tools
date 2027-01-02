@@ -57,7 +57,7 @@
 
 <script type="module">
 import { kakyu, ymOf } from '{{base}}assets/js/lib/kakyu.js';
-import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+import { $, num, yen, showError, exampleNote } from '{{base}}assets/js/ui.js';
 const out = $('#out');
 const ym = (n) => { const { year, month } = ymOf(n); return `${year}年${month}月`; };
 const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
@@ -65,7 +65,7 @@ function run() {
   try {
     const r = kakyu({ self: $('#self').value, spouse: $('#spouse').value, long: $('#long').checked, spouseLong: $('#spouseLong').checked, kids: $('#kids').value.trim() === '' ? 0 : num($('#kids').value) });
     const year = r.spouse + r.child;
-    out.innerHTML = `<span class="big">${year ? `加給年金 年${yen(year)}` : '加給年金はつきません'}</span>${year ? `<div>1か月あたり 約${yen(year / 12)}</div>` : ''}${r.reason ? `<div class="small">${r.reason}。</div>` : ''}
+    out.innerHTML = `<span class="big">${year ? `加給年金 年${yen(year)}` : '加給年金はつきません'}</span>${year ? `<div>1か月あたり 約${yen(year / 12)}</div>` : ''}${r.reason ? `<div class="small">${r.reason}。</div>` : ''}${exampleNote([['#self', '本人の生年月日'], ['#spouse', '配偶者の生年月日']])}
       ${year ? `<div class="table-wrap" style="margin-top:8px"><table><tbody>${r.spouse ? row('配偶者の分（年）', yen(r.spouse)) + row('受け取れる期間', `${ym(r.start)}分〜${ym(r.end)}分（${Math.floor(r.months / 12) ? `${Math.floor(r.months / 12)}年` : ''}${r.months % 12 ? `${r.months % 12}か月` : ''}）`) + row('配偶者の分の合計', `約${yen(r.total)}`) : ''}${r.child ? row('子の分（年）', yen(r.child)) : ''}</tbody></table></div>` : ''}`;
   } catch (e) { showError(out, e.message); }
 }

@@ -37,6 +37,7 @@ import { wageDaily as ikujiDaily, amount as ikujiAmount } from '../assets/js/lib
 import { kenpoGrade } from '../assets/js/lib/tedori.js';
 import { shobyoDaily } from '../assets/js/lib/shobyo.js';
 import { payday } from '../assets/js/lib/kyuryobi.js';
+import { MONTHS as NENKIN_MONTHS, payment as nenkinPayment } from '../assets/js/lib/nenkinbi.js';
 import { CLASSES, kogaku } from '../assets/js/lib/kogaku.js';
 import { iryohiKojo, genzei } from '../assets/js/lib/iryohi.js';
 import { BASIC, YOON } from '../assets/js/lib/romaji.js';
@@ -536,7 +537,17 @@ const teate2027 = (months, days) => () => {
 const jifu2027 = teate2027([[1, '11・12月'], [3, '1・2月'], [5, '3・4月'], [7, '5・6月'], [9, '7・8月'], [11, '9・10月']], [[11, '11日（西宮市など）'], [10, '10日（中野区）']]);
 const tokuji2027 = teate2027([[4, '12〜3月'], [8, '4〜7月'], [11, '8〜11月']], [[11, '振込日']]);
 
+// 年金生活者支援給付金の2027年の振込日。年金と同じ偶数月の15日（休みの日は直前の営業日）。
+const shien2027 = () => {
+  const rows = NENKIN_MONTHS.map((m) => {
+    const p = nenkinPayment(2027, m), d = new Date(p.date);
+    return `<tr><th>${m}月<br><span class="small">${p.covers.join('・')}月分</span></th><td>${d.getUTCMonth() + 1}月${d.getUTCDate()}日（${weekday(p.date)}）</td></tr>`;
+  });
+  return `<div class="table-wrap text"><table><thead><tr><th>振込の月</th><th>振込日</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+};
+
 export const generators = {
+  'shien-2027': shien2027,
   'jifu-2027': jifu2027,
   'tokuji-2027': tokuji2027,
   'jido-2027': jido2027,

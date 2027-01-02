@@ -84,7 +84,7 @@
 <script type="module">
 import { shobyoPlan } from '{{base}}assets/js/lib/shobyo.js';
 import { parseISODate } from '{{base}}assets/js/lib/dates.js';
-import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+import { $, num, yen, showError, exampleNote } from '{{base}}assets/js/ui.js';
 const out = $('#out');
 const slash = (t) => { const d = new Date(t); return `${d.getUTCFullYear()}/${d.getUTCMonth() + 1}/${d.getUTCDate()}`; };
 function run() {
@@ -100,6 +100,7 @@ function run() {
       : r.blocked
         ? `<span class="big">支給されません</span><br>給料の1日分が、傷病手当金の日額（${yen(r.daily)}）以上です。支給されない期間は、通算1年6か月の日数が減りません。`
         : `<span class="big">この期間は支給されません</span><br>最初の3日間は待期です。支給は4日目（${slash(r.payStart)}）からです。`) +
+      exampleNote([['#man', '月給', '万円'], ['#start', '休み始めた日'], ['#end', '休む最後の日']]) +
       `<div class="table-wrap" style="margin-top:8px"><table><tbody>` +
       (r.perDay === r.daily ? row('1日あたり', yen(r.daily)) : row('傷病手当金の日額', yen(r.daily)) + row('支給される差額（1日）', yen(r.perDay))) +
       row('30日分', yen(r.month)) +

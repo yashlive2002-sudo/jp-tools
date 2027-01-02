@@ -60,3 +60,9 @@ test('児童扶養手当・特別児童扶養手当: 2027年の振込日の表�
   ]);
   assert.deepEqual(rows('tokuji-2027'), [['4月9日（金）'], ['8月10日（火）'], ['11月11日（木）']]);
 });
+
+test('年金生活者支援給付金: 2027年の振込日は年金の支給日と同じ', async () => {
+  const { generators } = await import('../scripts/generators.mjs');
+  const rows = [...generators['shien-2027']().matchAll(/<td>(.*?)<\/td>/g)].map((c) => c[1]);
+  assert.deepEqual(rows, ['2月15日（月）', '4月15日（木）', '6月15日（火）', '8月13日（金）', '10月15日（金）', '12月15日（水）']);
+});

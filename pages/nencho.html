@@ -68,7 +68,7 @@
 <script type="module">
 import { nencho, jishinKojo } from '{{base}}assets/js/lib/nencho.js';
 import { seimeiKojo } from '{{base}}assets/js/lib/kojo.js';
-import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+import { $, num, yen, showError, exampleNote } from '{{base}}assets/js/ui.js';
 const out = $('#out'), v = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
 const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
 function run() {
@@ -76,7 +76,7 @@ function run() {
     const under23 = $('#under23').checked || v('#student') > 0;
     const hoken = seimeiKojo({ general: v('#life'), care: v('#care'), pension: v('#pension'), oldGeneral: v('#lifeOld'), oldPension: v('#pensionOld') }, under23)[0] + jishinKojo(v('#jishin'));
     const r = nencho({ income: Math.round(num($('#income').value) * 10000), withheld: num($('#withheld').value), shakai: v('#shakai'), hoken, other: v('#other'), spouse: $('#spouse').checked, general: v('#general'), student: v('#student'), elder: v('#elder'), elderHome: v('#elderHome'), under23, loan: v('#loan') });
-    out.innerHTML = `<span class="big">${r.refund > 0 ? `約${yen(r.refund)} 戻る` : r.refund < 0 ? `約${yen(-r.refund)} 足りない` : '過不足はありません'}</span>${r.refund < 0 ? '<div>この分が、追加で引かれます。</div>' : ''}
+    out.innerHTML = `<span class="big">${r.refund > 0 ? `約${yen(r.refund)} 戻る` : r.refund < 0 ? `約${yen(-r.refund)} 足りない` : '過不足はありません'}</span>${r.refund < 0 ? '<div>この分が、追加で引かれます。</div>' : ''}${exampleNote([['#income', '給料', '万円'], ['#withheld', '引かれた所得税', '円'], ['#shakai', '社会保険料', '円']])}
       <div class="table-wrap" style="margin-top:8px"><table><tbody>${row('給料の所得', yen(r.shotoku))}${row('控除の合計', yen(r.kojo))}${hoken ? row('うち保険料控除', yen(hoken)) : ''}${row('課税される所得', yen(r.kazei))}${r.loanUsed ? row('引いた住宅ローン控除', yen(r.loanUsed)) : ''}${row('1年の正しい所得税', yen(r.tax))}${row('所得税の率', `${r.rate}%`)}</tbody></table></div>`;
   } catch (e) { showError(out, e.message); }
 }

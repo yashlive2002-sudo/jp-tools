@@ -69,7 +69,7 @@
 
 <script type="module">
 import { tochu, fromMonthly } from '{{base}}assets/js/lib/tochu.js';
-import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+import { $, num, yen, showError, exampleNote } from '{{base}}assets/js/ui.js';
 const out = $('#out'), root = $('#tool');
 const v = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
 const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
@@ -83,7 +83,7 @@ function run() {
     const r = tochu({ ...base, jibun: v('#jibun'), other: v('#other'), spouse, general, student });
     const head = r.refund ? `戻る所得税 約${yen(r.refund)}` : '戻る所得税はない見込み';
     const note = !base.withheld ? '給料から引かれた所得税がないので、申告しても戻りません。' : r.short ? `1年分の税額のほうが、引かれた額より約${yen(r.short)}多くなっています。入れた額を確かめてください。` : r.tax === 0 ? '1年分の税額が0円なので、引かれた所得税が全部戻ります。' : r.byJibun ? `そのうち約${yen(r.byJibun)}は、自分で納めた保険料の控除で増えた分です。` : '';
-    out.innerHTML = `<span class="big">${head}</span><div class="table-wrap" style="margin-top:8px"><table><tbody>${row('1年の給料', yen(base.income))}${row('引かれた所得税', yen(base.withheld))}${row('1年分の正しい税額', yen(r.tax))}</tbody></table></div>${note ? `<div class="small">${note}</div>` : ''}`;
+    out.innerHTML = `<span class="big">${head}</span>${exampleNote(rough ? [['#pay', '月給', '万円'], ['#months', '受け取った月数', 'か月']] : [['#income', '支払金額', '円'], ['#withheld', '源泉徴収税額', '円'], ['#shakai', '社会保険料', '円']])}<div class="table-wrap" style="margin-top:8px"><table><tbody>${row('1年の給料', yen(base.income))}${row('引かれた所得税', yen(base.withheld))}${row('1年分の正しい税額', yen(r.tax))}</tbody></table></div>${note ? `<div class="small">${note}</div>` : ''}`;
   } catch (e) { showError(out, e.message); }
 }
 root.addEventListener('input', run);

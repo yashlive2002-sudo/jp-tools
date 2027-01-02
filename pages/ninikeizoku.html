@@ -80,7 +80,7 @@
 <script type="module">
 import { compare, zenno, CAP } from '{{base}}assets/js/lib/ninikeizoku.js';
 import { KENPO_RATES_R8 } from '{{base}}assets/js/lib/tedori.js';
-import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+import { $, num, yen, showError, exampleNote } from '{{base}}assets/js/ui.js';
 const out = $('#out'), v0 = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value)), man = (s) => Math.round(v0(s) * 10000);
 $('#pref').innerHTML = Object.keys(KENPO_RATES_R8).map((p) => `<option${p === '東京都' ? ' selected' : ''}>${p}</option>`).join('');
 function run() {
@@ -91,9 +91,10 @@ function run() {
     const r = compare({ pay: man('#pay'), pref: $('#pref').value, self: $('#self').value, income: man('#income'), city, ownYear: Math.round(v0('#ownYear')), lost: $('#lost').checked,
       family: Object.fromEntries(['pre', 'child', 'adult', 'mid'].map((k) => [k, v0(`#${k}`)])), next: $('#next').value.trim() === '' ? null : man('#next') });
     const n = r.nini, d = yen(Math.abs(r.diff)), b = (on, s) => (on ? `<strong>${s}</strong>` : s);
+    const example = exampleNote([['#pay', '退職したときの月給', '万円'], ['#income', '前の年の年収', '万円']], (s) => s !== '#income' || !own);
     const head = r.cheaper === 'same' ? '<span class="big">どちらも同じ額です</span>' : `<span class="big">${r.cheaper === 'nini' ? '任意継続' : '国保'}が安い</span><div>1年で約<strong>${d}</strong>の差（ひと月あたり約${yen(Math.abs(r.diff) / 12)}）</div>`;
     const two = r.second ? `<p style="margin:8px 0 0"><strong>2年目</strong>：国保は1年で約${yen(r.second.year)}の見込み。${r.secondCheaper === 'kokuho' ? '<strong>国保に切り替えるほうが安く</strong>なりそうです。' : r.secondCheaper === 'nini' ? '任意継続のままのほうが安そうです。' : '任意継続と同じくらいです。'}</p>` : '';
-    out.innerHTML = `${head}<div class="table-wrap" style="margin-top:8px"><table><thead><tr><td></td><th>ひと月</th><th>1年</th></tr></thead><tbody><tr><th>任意継続</th><td>${b(r.cheaper === 'nini', yen(n.month))}</td><td>${b(r.cheaper === 'nini', yen(n.year))}</td></tr><tr><th>国保</th><td>${b(r.cheaper === 'kokuho', `約${yen(r.kokuho.month)}`)}</td><td>${b(r.cheaper === 'kokuho', `約${yen(r.kokuho.year)}`)}</td></tr></tbody></table></div>${two}` +
+    out.innerHTML = `${head}<div class="table-wrap" style="margin-top:8px"><table><thead><tr><td></td><th>ひと月</th><th>1年</th></tr></thead><tbody><tr><th>任意継続</th><td>${b(r.cheaper === 'nini', yen(n.month))}</td><td>${b(r.cheaper === 'nini', yen(n.year))}</td></tr><tr><th>国保</th><td>${b(r.cheaper === 'kokuho', `約${yen(r.kokuho.month)}`)}</td><td>${b(r.cheaper === 'kokuho', `約${yen(r.kokuho.year)}`)}</td></tr></tbody></table></div>${example}${two}` +
       `<p class="small" style="margin:8px 0 0">任意継続：標準報酬月額 ${yen(n.standard)}${n.capped ? `（上限の${CAP / 10000}万円で計算）` : ''} × ${n.rate.toFixed(2)}%。12か月分の前納なら${yen(zenno(n.raw, 12))}。${r.kokuho.off ? `国保：均等割・平等割は${r.kokuho.off}割軽減。` : ''}</p>`;
   } catch (e) { showError(out, e.message); }
 }
