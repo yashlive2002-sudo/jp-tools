@@ -140,6 +140,7 @@ function run() {
       const rows = ORDER.filter((k) => k !== from).map((k) => `<li>${fmt(c[k])} ${LEN_UNITS[k].short}</li>`).join('');
       out.innerHTML = `<span class="big">${head}</span><br>${v.toLocaleString('ja-JP')} ${LEN_UNITS[from].short} は：<ul>${rows}</ul>`;
     } else if (tab === 'combo') {
+      if (['#cken', '#cshaku', '#csun', '#cbu'].every((s) => $(s).value.trim() === '')) { out.textContent = '長さを入れると、ここに cm・m が出ます。'; return; }
       const p = { ken: kujira ? 0 : val('#cken'), shaku: val('#cshaku'), sun: val('#csun'), bu: val('#cbu') };
       if (kujira && val('#cken')) throw new Error('鯨尺には間を使いません。間の欄を空にしてください');
       const m = fromShakkan(p, kujira), t = toShakkan(m, { kujira });

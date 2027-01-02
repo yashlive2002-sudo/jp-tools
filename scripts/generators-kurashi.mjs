@@ -67,6 +67,8 @@ import { hms } from '../assets/js/lib/hayasa.js';
 import { kaigohoken, CITIES as KAIGO } from '../assets/js/lib/kaigohoken.js';
 import { tidy } from '../assets/js/lib/seiri.js';
 import { nenkinTedori } from '../assets/js/lib/nenkintedori.js';
+import { payment, MONTHS as NENKIN_MONTHS } from '../assets/js/lib/nenkinbi.js';
+import { weekday as nbWeekday } from '../assets/js/lib/dates.js';
 import { jifu, salaryLimit as jifuLine } from '../assets/js/lib/jifu.js';
 import { byUnit, byRate } from '../assets/js/lib/bunkiten.js';
 import { seconds as sendSec, usage as gigaUse, timeText } from '../assets/js/lib/tsushin.js';
@@ -442,6 +444,7 @@ export const kurashiGenerators = {
   'seiri-rei': () => table(['したいこと', '貼り付けた文', '結果'], [['改行を消す', ['お世話に', 'なっております'], { join: '' }], ['重なりをまとめる', ['りんご', 'みかん', 'りんご'], { dedupe: true }], ['数の順に並べる', ['第10回', '第2回', '第1回'], { sort: 'asc' }], ['1行につなげる', ['東京', '大阪', '福岡'], { join: '、' }], ['番号を付ける', ['牛乳', '卵'], { number: true }], ['引用符で囲む', ['A01', 'A02'], { prefix: '"', suffix: '"', join: ',' }]].map(([t, l, o]) => [t, l.join('<br>'), tidy(l.join('\n'), o).text.replace(/"/g, '&quot;').replace(/\n/g, '<br>')])),
   'suimin-kodomo': () => table(['起きる', '小学生', '中高生', '3〜5歳'], [360, 375, 390, 405, 420, 435, 450].map((w) => [clock(w), ...['child', 'teen', 'infant'].map((k) => clock(bedtime(w, SLEEP[k].min, 15)))])) + '<p class="small">この時刻までに布団に入れば、目安のいちばん短い時間（小学生9時間、中高生8時間、3〜5歳10時間）眠れます。寝つくまで15分で計算。</p>',
   'touban-rei': () => table(['回', '教室', 'ろうか', 'トイレ'], touban({ names: ['1班', '2班', '3班', '4班', '5班'], duties: ['教室', 'ろうか', 'トイレ'], start: Date.UTC(2027, 0, 11), unit: 'week', count: 5 }).map((r, i) => [`${i + 1}回目`, ...r.who])),
+  'nenkinbi-table': () => table(['支給日', '支払われる分'], [...NENKIN_MONTHS.map((m) => payment(2027, m)), payment(2028, 2)].map((p) => { const d = new Date(p.date); return [`${d.getUTCFullYear() === 2027 ? '' : '2028年'}${d.getUTCMonth() + 1}月${d.getUTCDate()}日（${nbWeekday(p.date)}）${p.moved ? '<br><span class="small">前にずれる</span>' : ''}`, `${p.covers[0]}月分・${p.covers[1]}月分`]; })),
   'nenkintedori-table': () => table(['年金（年）', '65〜74歳', '75歳以上'], [80, 100, 120, 150, 180, 200, 220, 250, 300, 350, 400].map((m) => [`${m}万円`, ...['young', 'old'].map((age) => { const r = nenkinTedori({ pension: m * 10000, age }); return `月${n(Math.round(r.net / 12))}円<br><span class="small">年${n(Math.round(r.net / 10000))}万円</span>`; })])) + '<p class="small">2026年度の目安。年金だけで、ほかの収入や控除がない場合です。</p>',
   'nenkintedori-fufu': () => table(['2人の年金（年）', '1か月の手取り', '1年の手取り'], [[180, 80], [200, 80], [220, 80], [250, 80], [250, 120], [200, 200]].map(([a, b]) => { const r = nenkinTedori({ pension: a * 10000, spouse: b * 10000 }); return [`${a}万＋${b}万`, `${n(Math.round(r.net / 12))}円`, `約${n(Math.round(r.net / 10000))}万円`]; })) + '<p class="small">2人の年金は、世帯主と配偶者の額（円）です。</p>',
   'nenkintedori-kabe': () => table(['年金（年）', '65〜74歳の手取り', '75歳以上の手取り'], [150, 155, 156, 160, 165, 170].map((m) => [`${m}万円`, ...['young', 'old'].map((age) => `${n(nenkinTedori({ pension: m * 10000, age }).net)}円`)])) + '<p class="small">1人暮らし・中野区の1年の手取り。</p>',

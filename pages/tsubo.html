@@ -140,7 +140,7 @@ function run() {
       if (!Number.isFinite(l) || !Number.isFinite(w)) { out.textContent = '縦と横の長さを入れると、ここに面積が出ます。'; return; }
       const m2 = rectArea(l, w), c = convertArea(m2, 'm2');
       out.innerHTML = `<span class="big">${fmt(m2)}㎡</span><br>${l} m × ${w} m ＝ ${fmt(m2)}㎡ ＝ ${fmt(c.tsubo)}坪 ＝ ${fmt(c.jo[jt])}畳（${joShort(jt)}）<br>` +
-        `不動産広告で表示できるのは ${maxAdJo(m2)}畳まで（壁心で測った場合）` +
+        `不動産広告で表示できるのは ${maxAdJo(m2).toLocaleString('ja-JP')}畳まで（壁心で測った場合）` +
         `<details><summary class="small">ほかの単位・畳の大きさ別</summary>${listHtml(c, 'm2')}</details>`;
     } else {
       const p = num($('#price').value), u = $('#punit').value;

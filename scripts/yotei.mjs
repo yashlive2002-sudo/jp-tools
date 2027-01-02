@@ -39,6 +39,7 @@ export const yotei = [
   { from: '2027-12-01', slugs: ['furusato'], todo: '「2026年に寄附した人が、年明けにすること」と「控除されたかを確かめる」の節、締め切りの表を2027年の寄附の分に直す' },
   { from: '2027-12-01', slugs: ['wareki'], todo: '「2027年の年齢早見表」の h1・description・FAQの例と NENREI_YEAR（generators.mjs）を2028年にする' },
   { from: '2027-12-01', slugs: ['days'], todo: '「今年の何日目」の2027年の表（generators.mjs の days-yearday）と本文の例・年を2028年（うるう年・366日）に直す' },
+  { from: '2027-12-01', slugs: ['nenkinbi'], todo: '早見表（generators-kurashi の nenkinbi-table）・本文・h1・description を2028年にする。2028年の祝日を holidays.js に足したあと、lib の LAST も延ばす' },
   { from: '2027-12-01', slugs: ['sekki'], todo: '本文と早見表の2027年（generators.mjs の sekki、page の説明と title、「松の内・七草・鏡開き」の表と tests/shogatsu-hyo.test.mjs）を2028年に直す' },
   { from: '2027-12-20', slugs: ['nenkinkyuyo'], todo: '2027年分の書き方にし、申告がいらない年金の額（130万円・80万円）を No.1600 で確かめる' },
   { from: '2027-12-20', slugs: ['kakemochi'], todo: 'かけもちの確定申告を2027年分にする（乙欄の率3.063%と月10万5,000円の線は、令和9年分の源泉徴収税額表で確かめる）' },
