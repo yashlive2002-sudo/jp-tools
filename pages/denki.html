@@ -10,7 +10,7 @@
     </div>
     <div class="row">
       <label>1日 <input type="number" id="hours" inputmode="decimal" placeholder="0" min="0" max="24" step="any" style="width:4em"> 時間</label>
-      <label><input type="number" id="mins" inputmode="decimal" value="10" min="0" step="any" style="width:4em"> 分</label>
+      <label><input type="number" id="mins" inputmode="decimal" value="10" placeholder="0" min="0" step="any" style="width:4em"> 分</label>
     </div>
     <div class="row">
       <label>1か月に <input type="number" id="days" inputmode="decimal" value="30" min="0" max="31" step="any" style="width:4em"> 日使う</label>
@@ -41,6 +41,8 @@
   <div class="result" id="out" aria-live="polite"></div>
 </section>
 
+<p>家電の<strong>消費電力（W）と使う時間</strong>から電気代を計算します。単価31円/kWhなら、<strong>1,200Wの暖房を1日8時間、30日使うと約8,928円</strong>、600Wなら約4,464円です（ずっと同じ消費電力で動いた場合）。</p>
+
 <h2>使い方</h2>
 <ul>
   <li><strong>W数から</strong>：家電の消費電力（W＝ワット）と、1日に使う時間、1か月に使う日数を入れると、1時間・1日・1か月・1年の電気代を計算します。消費電力は本体のラベルや取扱説明書に書かれています。</li>
@@ -64,6 +66,19 @@
 
 <h2>消費電力と電気代の早見表</h2>
 <!--gen:denki-table-->
+
+<h2>冬の暖房の電気代を見積もる</h2>
+<p>電気の暖房は、消費電力が大きく、使う時間も長いので、冬の電気代が増える大きな理由になります。本体や説明書で消費電力を確かめて、下の表の近いところを見るか、ツールに入れてください。</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>消費電力</th><th>1時間</th><th>1日3時間×30日</th><th>1日8時間×30日</th></tr></thead>
+  <tbody>
+    <tr><td>300W</td><td>9.3円</td><td>837円</td><td>2,232円</td></tr>
+    <tr><td>600W</td><td>18.6円</td><td>1,674円</td><td>4,464円</td></tr>
+    <tr><td>900W</td><td>27.9円</td><td>2,511円</td><td>6,696円</td></tr>
+    <tr><td>1,200W</td><td>37.2円</td><td>3,348円</td><td>8,928円</td></tr>
+  </tbody>
+</table></div>
+<p class="small">単価31円/kWhで、その消費電力のまま動き続けた場合です。こたつ・電気毛布・エアコンのように、温度に合わせて強さが変わる暖房は、実際はこれより安くなることがよくあります。「強」「弱」で消費電力が変わる暖房は、使う設定の値を入れてください。</p>
 
 <h2>単価はいくらで計算すればいい？</h2>
 <p>家電のカタログや店頭の表示では、全国家庭電気製品公正取引協議会が定める「電力料金目安単価」（31円/kWh）で電気代を書いていることが多く、このツールの初期値もその値にしています。ただし、実際の単価は電力会社・料金プラン・使用量・月によって変わります。</p>
@@ -90,6 +105,8 @@
   <dd>1Wを1時間使うと0.001kWhです。単価31円なら0.031円です。1,000W（1kW）を1時間使うと1kWhで、31円になります。</dd>
   <dt>100Wの家電を1日8時間、30日使うといくらですか？</dt>
   <dd>100W × 8時間 × 30日 ÷ 1,000 ＝ 24kWh です。単価31円なら1か月744円、1年で8,928円です。</dd>
+  <dt>冬の電気代が急に高くなったのはなぜですか？</dt>
+  <dd>まず検針票で、<strong>使用量（kWh）と日数</strong>を前の月や去年の同じ月と比べてください。使用量が増えているなら、暖房や給湯など使い方の変化が考えられます。たとえば600Wの暖房を1日8時間使い足すと、30日で144kWh（31円なら4,464円）増えます。使用量があまり変わらないのに金額が上がっているなら、単価（燃料費調整額など）が変わった可能性があります。</dd>
   <dt>アンペア（A）しか書いていない家電は？</dt>
   <dd>家庭のコンセント（100V）なら、W ＝ A × 100 がおおよその目安です（実際には力率などで少し変わります）。消費電力（W）の表示がある場合はそちらを使ってください。</dd>
   <dt>電気代の単価は税込ですか？</dt>
@@ -147,6 +164,10 @@ function run() {
     }
   } catch (e) { showError(out, e.message); }
 }
+// 最初に入っている「10分」は例。時間だけを入れた人の答えに10分が足されないように、分をさわっていなければ消す
+let minsTouched = false;
+$('#mins').addEventListener('input', () => { minsTouched = true; });
+$('#hours').addEventListener('input', () => { if (!minsTouched && $('#hours').value !== '') $('#mins').value = ''; });
 document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { tab = b.dataset.tab; run(); }));
 ['#watts', '#hours', '#mins', '#days', '#akwh', '#bkwh', '#price', '#yen', '#used'].forEach((s) => $(s).addEventListener('input', run));
 run();
