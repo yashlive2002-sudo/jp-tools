@@ -86,6 +86,7 @@ const scenarios = {
   'taishoku#err': async (pg) => { await pg.fill('#years', '0'); await pg.fill('#months', ''); return '勤続期間を入れてください'; },
   shitsugyo: async () => '総額の目安 519,750円',
   'shitsugyo#kaiko': async (pg) => { await pg.selectOption('#reason', 'kaiko'); await pg.fill('#age', '50'); await pg.selectOption('#period', '4'); await pg.fill('#man', '40'); return '330日分'; },
+  'shitsugyo#date': async (pg) => { await pg.fill('#applied', '2027-01-12'); return '2027年2月19日（金）から'; },
   'shitsugyo#senior': async (pg) => { await pg.fill('#age', '66'); return '50日分（高年齢求職者給付金の一時金）'; },
   'shitsugyo#none': async (pg) => { await pg.selectOption('#period', '0'); return '原則として受給できません'; },
   zangyo: async () => '45,925円',

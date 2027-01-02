@@ -9,6 +9,8 @@
 //   https://www.mhlw.go.jp/content/001689748.pdf
 // 毎年8月1日に金額が変わる。2027年8月に LIMITS を更新する。
 
+import { addDays, shiftMonths } from './dates.js';
+
 export const WAGE_MIN = 3203;
 export const BENEFIT_MIN = 2562;
 const LOW = 5480;
@@ -105,4 +107,21 @@ export function shitsugyoPlan({ monthly, age, period, reason, difficult = false,
   const daily = benefitDaily(wage, band);
   const wait = reason === 'self' && repeat ? 3 : REASONS[reason].wait;
   return { band, wage, daily, days, total: daily * days, wait, lumpSum: age >= 65, monthly28: daily * 28 };
+}
+
+/**
+ * 求職の申し込みをした日から、待期・給付制限が終わる日と、支給の対象になる最初の日。日付は UTC の時刻値。
+ * 待期は、申し込みの日から失業している日が通算7日（途中で働いた日があると、その分だけ後ろにずれる）。
+ * 給付制限は待期が終わった翌日から wait か月。応当日がない月は月末で終わる（民法143条の数え方）。
+ * 出典: 厚労省・ハローワーク「離職されたみなさまへ」 https://www.mhlw.go.jp/content/11600000/000951119.pdf
+ */
+export function benefitStart(applied, wait) {
+  if (!Number.isFinite(applied)) throw new Error('申し込む日を正しく入れてください');
+  const taikiEnd = addDays(applied, 6);
+  if (!wait) return { taikiEnd, limitEnd: null, start: addDays(taikiEnd, 1) };
+  const from = addDays(taikiEnd, 1);
+  const same = shiftMonths(from, wait);
+  // 応当日があればその前日、なければ（月末に丸められたら）その月の末日で終わる。
+  const limitEnd = new Date(same).getUTCDate() === new Date(from).getUTCDate() ? addDays(same, -1) : same;
+  return { taikiEnd, limitEnd, start: addDays(limitEnd, 1) };
 }
