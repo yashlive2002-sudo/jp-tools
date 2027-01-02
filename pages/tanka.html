@@ -10,7 +10,7 @@
   <div data-panel="stack">
     <div class="row"><label>もとの値段 <input type="number" id="p" inputmode="numeric" min="1" value="10000"> 円</label></div>
     <div class="row"><label>1つ目の割引 <input type="number" id="s1" inputmode="decimal" min="0" max="99" value="30"> %引き</label></div>
-    <div class="row"><label>2つ目の割引 <input type="number" id="s2" inputmode="decimal" min="0" max="99" value="20"> %引き</label></div>
+    <div class="row"><label>2つ目の割引 <input type="number" id="s2" placeholder="0" inputmode="decimal" min="0" max="99" value="20"> %引き</label></div>
     <div class="row"><label>3つ目の割引 <input type="number" id="s3" inputmode="decimal" min="0" max="99" value="0"> %引き</label></div>
   </div>
   <div class="result" id="out" aria-live="polite"></div>
@@ -44,7 +44,8 @@
 
 <script type="module">
 import { compare, stack } from '{{base}}assets/js/lib/tanka.js';
-import { $, num, yen, showError, tabs } from '{{base}}assets/js/ui.js';
+import { $, num, yen, showError, tabs, clearExamples } from '{{base}}assets/js/ui.js';
+clearExamples(['#s2'], ['#s1', '#s3']); // 例の2つ目の割引が、自分で入れた割引に重ならないように
 tabs($('#tool'));
 const out = $('#out'), L = ['A', 'B', 'C', 'D'];
 let mode = 'unit';

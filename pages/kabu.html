@@ -17,8 +17,9 @@
   </div>
   <div data-panel="sell"><div class="row" id="loss-row"><label>ほかの株の損失・繰り越した損失 <input type="number" id="loss" inputmode="numeric" value="0" min="0"> 円</label></div></div>
   <div data-panel="avg">
-    <div class="row"><label>1回目 <input type="number" id="n1" inputmode="decimal" value="100" min="0" step="any" aria-label="1回目の株数"> 株を</label> <label><input type="number" id="p1" inputmode="decimal" value="2000" min="0" step="any" aria-label="1回目の値段"> 円で</label></div>
-    <div class="row"><label>2回目 <input type="number" id="n2" inputmode="decimal" value="100" min="0" step="any" aria-label="2回目の株数"> 株を</label> <label><input type="number" id="p2" inputmode="decimal" value="1500" min="0" step="any" aria-label="2回目の値段"> 円で</label></div>
+    <p class="small">最初の数字は例です。自分の数字を入れると、ほかの例の行は空になります。</p>
+    <div class="row"><label>1回目 <input type="number" id="n1" placeholder="0" inputmode="decimal" value="100" min="0" step="any" aria-label="1回目の株数"> 株を</label> <label><input type="number" id="p1" placeholder="0" inputmode="decimal" value="2000" min="0" step="any" aria-label="1回目の値段"> 円で</label></div>
+    <div class="row"><label>2回目 <input type="number" id="n2" placeholder="0" inputmode="decimal" value="100" min="0" step="any" aria-label="2回目の株数"> 株を</label> <label><input type="number" id="p2" placeholder="0" inputmode="decimal" value="1500" min="0" step="any" aria-label="2回目の値段"> 円で</label></div>
     <div class="row"><label>3回目 <input type="number" id="n3" inputmode="decimal" value="" min="0" step="any" aria-label="3回目の株数"> 株を</label> <label><input type="number" id="p3" inputmode="decimal" value="" min="0" step="any" aria-label="3回目の値段"> 円で</label></div>
   </div>
   <div class="result" id="out" aria-live="polite"></div>
@@ -80,7 +81,8 @@
 
 <script type="module">
 import { sell, priceFor, average } from '{{base}}assets/js/lib/kabu.js';
-import { $, num, yen, showError, tabs } from '{{base}}assets/js/ui.js';
+import { $, num, yen, showError, tabs, clearExampleRows } from '{{base}}assets/js/ui.js';
+clearExampleRows([1, 2, 3].map((i) => [`#n${i}`, `#p${i}`]));
 const out = $('#out');
 let mode = 'sell';
 const v = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));

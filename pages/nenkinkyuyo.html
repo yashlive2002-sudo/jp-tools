@@ -1,16 +1,16 @@
 <section class="tool" id="tool">
-  <p class="small">2026年分の2枚の源泉徴収票から、金額をそのまま写してください（円）。</p>
+  <p class="small">2026年分の2枚の源泉徴収票から、金額をそのまま写してください（円）。最初の数字は例で、自分の数字を入れると、ほかの例の欄は空になります。</p>
   <div class="row"><label>年齢（2026年12月31日の時点） <select id="senior"><option value="1">65歳以上</option><option value="0">65歳未満</option></select></label></div>
   <p style="margin:12px 0 0"><strong>給料の源泉徴収票</strong></p>
   <div class="row"><label>年末調整 <select id="adj"><option value="yes">受けた</option><option value="no">受けていない</option></select></label></div>
-  <div class="row"><label>支払金額 <input type="number" id="p1" inputmode="numeric" value="2400000" min="0" style="width:8em"> 円</label></div>
-  <div class="row" id="rk"><label>所得控除の額の合計額 <input type="number" id="kojo" inputmode="numeric" value="1370000" min="0" style="width:8em"> 円</label></div>
-  <div class="row"><label>源泉徴収税額 <input type="number" id="g1" inputmode="numeric" value="11700" min="0" style="width:7em"> 円</label></div>
+  <div class="row"><label>支払金額 <input type="number" id="p1" placeholder="0" inputmode="numeric" value="2400000" min="0" style="width:8em"> 円</label></div>
+  <div class="row" id="rk"><label>所得控除の額の合計額 <input type="number" id="kojo" placeholder="0" inputmode="numeric" value="1370000" min="0" style="width:8em"> 円</label></div>
+  <div class="row"><label>源泉徴収税額 <input type="number" id="g1" placeholder="0" inputmode="numeric" value="11700" min="0" style="width:7em"> 円</label></div>
   <div class="row" id="rs1" hidden><label>社会保険料等の金額 <input type="number" id="s1" inputmode="numeric" placeholder="0" min="0" style="width:7em"> 円</label></div>
   <p style="margin:12px 0 0"><strong>公的年金の源泉徴収票</strong></p>
-  <div class="row"><label>支払金額 <input type="number" id="np" inputmode="numeric" value="2000000" min="0" style="width:8em"> 円</label></div>
-  <div class="row"><label>源泉徴収税額 <input type="number" id="ng" inputmode="numeric" value="0" min="0" style="width:7em"> 円</label></div>
-  <div class="row"><label>社会保険料の額 <input type="number" id="ns" inputmode="numeric" value="70000" min="0" style="width:7em"> 円</label></div>
+  <div class="row"><label>支払金額 <input type="number" id="np" placeholder="0" inputmode="numeric" value="2000000" min="0" style="width:8em"> 円</label></div>
+  <div class="row"><label>源泉徴収税額 <input type="number" id="ng" placeholder="0" inputmode="numeric" value="0" min="0" style="width:7em"> 円</label></div>
+  <div class="row"><label>社会保険料の額 <input type="number" id="ns" placeholder="0" inputmode="numeric" value="70000" min="0" style="width:7em"> 円</label></div>
   <details><summary>ほかの控除・ほかの所得</summary>
     <div class="row" id="rspouse" hidden><label><input type="checkbox" id="spouse"> 配偶者控除を使う（70歳未満で、所得が62万円以下の配偶者）</label></div>
     <div class="row"><label>自分で払った保険料など、2枚の票にない控除 <input type="number" id="more" inputmode="numeric" placeholder="0" min="0" style="width:7em"> 円</label></div>
@@ -91,7 +91,10 @@
 
 <script type="module">
 import { kakemochi } from '{{base}}assets/js/lib/kakemochi.js';
-import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+import { $, num, yen, showError, clearExamples } from '{{base}}assets/js/ui.js';
+// 最初に入っている数字は例。ほかの欄に自分の数字を入れた人の答えに足されないように、さわっていない欄は空にする
+const EX = ['#p1', '#kojo', '#g1', '#np', '#ng', '#ns'];
+clearExamples(EX, EX);
 const out = $('#out'), v = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
 const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
 function run() {

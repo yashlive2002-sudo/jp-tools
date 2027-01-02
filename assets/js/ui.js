@@ -54,3 +54,15 @@ export function clearExamples(examples, triggers, root = document) {
     examples.forEach((s) => { if (s !== t && !touched.has(s)) $(s, root).value = ''; });
   }));
 }
+
+/** 行を並べる欄の例の行が、自分で入れた行に足されないようにする。
+ *  rows は1行ぶんの欄の並び。どれかの欄に0より大きい数が入ったら、まださわっていない行を空にする。
+ *  例が1つの欄に自分の数字を入れても、同じ行のほかの欄（人数など）は残る。 */
+export function clearExampleRows(rows, root = document) {
+  const touched = new Set();
+  rows.forEach((row, i) => row.forEach((s) => $(s, root).addEventListener('input', () => {
+    if (!(num($(s, root).value) > 0)) return;
+    touched.add(i);
+    rows.forEach((other, j) => { if (!touched.has(j)) other.forEach((x) => { $(x, root).value = ''; }); });
+  })));
+}
