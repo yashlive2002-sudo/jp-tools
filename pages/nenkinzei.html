@@ -64,7 +64,7 @@
 
 <script type="module">
 import { nenkinTax } from '{{base}}assets/js/lib/shotokuzei.js';
-import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+import { $, num, yen, showError, exampleNote } from '{{base}}assets/js/ui.js';
 const out = $('#out');
 const man = (s) => ($(s).value.trim() === '' ? 0 : Math.round(num($(s).value) * 10000));
 const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
@@ -73,7 +73,7 @@ function run() {
     if (!man('#income') && !man('#salary') && !man('#other')) throw new Error('年金の額を入れてください');
     const shakai = man('#shakai'), r = nenkinTax({ income: man('#income'), senior: $('#senior').value === '1', shakai, spouse: $('#spouse').value === 'old' ? 'old' : $('#spouse').value === '1', salary: man('#salary'), other: man('#other'), withheld: $('#withheld').value.trim() === '' ? null : num($('#withheld').value) });
     const settle = r.settle === null ? '' : `<p><strong>${r.settle > 0 ? `確定申告で納める所得税 約${yen(r.settle)}` : r.settle < 0 ? `確定申告で戻る所得税 約${yen(-r.settle)}` : '引かれた所得税との差はありません'}</strong></p>`;
-    out.innerHTML = `<span class="big">${r.tax + r.jumin ? `税金 約${yen(r.tax + r.jumin)}` : '税金はかかりません'}</span><div>1か月あたりの手取り 約${yen(r.net / 12)}</div>${settle}
+    out.innerHTML = `<span class="big">${r.tax + r.jumin ? `税金 約${yen(r.tax + r.jumin)}` : '税金はかかりません'}</span><div>1か月あたりの手取り 約${yen(r.net / 12)}</div>${exampleNote([['#income', '年金の額', '万円'], ['#shakai', '社会保険料', '万円']])}${settle}
       <div class="table-wrap" style="margin-top:8px"><table><tbody>${row('年金の所得', yen(r.nenkin))}${r.kyuyo ? row('給料の所得', yen(r.kyuyo)) : ''}${row('所得税', yen(r.tax))}${row('住民税（目安）', yen(r.jumin))}${row('社会保険料', yen(shakai))}${row('1年の手取り', yen(r.net))}</tbody></table></div>`;
   } catch (e) { showError(out, e.message); }
 }

@@ -152,7 +152,7 @@
 <script type="module">
 import { ikujiPlan } from '{{base}}assets/js/lib/ikuji.js';
 import { parseISODate } from '{{base}}assets/js/lib/dates.js';
-import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+import { $, num, yen, showError, exampleNote } from '{{base}}assets/js/ui.js';
 const out = $('#out');
 const slash = (t) => { const d = new Date(t); return `${d.getUTCFullYear()}/${d.getUTCMonth() + 1}/${d.getUTCDate()}`; };
 function run() {
@@ -166,7 +166,7 @@ function run() {
       start: parseISODate($('#from').value) ?? NaN, taken: $('#taken').value.trim() === '' ? 0 : num($('#taken').value),
     });
     const row = (k, val, note = '') => `<tr><th>${k}${note ? `<br><span class="small">${note}</span>` : ''}</th><td>${val}</td></tr>`;
-    out.innerHTML = `<span class="big">総額の目安 ${yen(r.total)}</span><br>${slash(r.start)} 〜 ${slash(r.end)}の育休` +
+    out.innerHTML = `<span class="big">総額の目安 ${yen(r.total)}</span><br>${slash(r.start)} 〜 ${slash(r.end)}の育休` + exampleNote([['#man', '月給', '万円'], ['#birth', '出産予定日']]) +
       `<div class="table-wrap" style="margin-top:8px"><table><tbody>` +
       row('賃金日額', yen(r.daily), r.capped ? '上限額' : '6か月の賃金÷180') +
       row('1か月（67%）', yen(r.month67), r.reduced ? '給料が出ない場合' : '開始から180日まで') +

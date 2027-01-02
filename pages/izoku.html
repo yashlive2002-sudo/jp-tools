@@ -57,7 +57,7 @@
 
 <script type="module">
 import { izoku } from '{{base}}assets/js/lib/nenkin3.js';
-import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+import { $, num, yen, showError, exampleNote } from '{{base}}assets/js/ui.js';
 const out = $('#out');
 const v = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
 const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
@@ -70,7 +70,7 @@ function run() {
     const r = izoku({ type, who: $('#who').value, age: num($('#age').value), children, years: v('#years'), pay: v('#pay') * 10000, bonus: v('#bonus') * 10000 });
     out.innerHTML = `<span class="big">${r.total ? `1か月 約${yen(r.monthly)}` : '受け取れる年金はありません'}</span>${r.total ? `<div>1年で 約${yen(r.total)}</div>
       <div class="table-wrap" style="margin-top:8px"><table><thead><tr><th>内訳</th><th>1年の額</th></tr></thead><tbody>${row('遺族基礎年金', yen(r.kiso))}${type === 'kosei' ? row('遺族厚生年金（目安）', yen(r.kosei)) : ''}${r.kafu ? row('中高齢寡婦加算（65歳まで）', yen(r.kafu)) : ''}</tbody></table></div>` : ''}
-      ${r.note ? `<div class="small">${NOTE[r.note]}</div>` : ''}${children && type === 'kosei' && $('#who').value === 'wife' ? '<div class="small">子が高校を卒業する年度を過ぎて基礎年金が終わると、40歳以上65歳未満の妻には年635,500円の加算がつきます。</div>' : ''}`;
+      ${exampleNote([['#age', '受け取る人の年齢', '歳'], ['#children', '子の人数', '人'], ['#years', '会社員だった年数', '年'], ['#pay', '平均の月給', '万円'], ['#bonus', '平均のボーナス', '万円']], (s) => type === 'kosei' || s === '#age' || s === '#children')}${r.note ? `<div class="small">${NOTE[r.note]}</div>` : ''}${children && type === 'kosei' && $('#who').value === 'wife' ? '<div class="small">子が高校を卒業する年度を過ぎて基礎年金が終わると、40歳以上65歳未満の妻には年635,500円の加算がつきます。</div>' : ''}`;
   } catch (e) { showError(out, e.message); }
 }
 $('#tool').addEventListener('input', run);
