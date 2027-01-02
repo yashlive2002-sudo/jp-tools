@@ -201,6 +201,15 @@ const scenarios = {
   'nenkinkyuyo#low': async (pg) => { await pg.fill('#p1', '900000'); await pg.fill('#kojo', '1370000'); await pg.fill('#g1', '0'); await pg.fill('#np', '2900000'); return '年金が400万円以下で、ほかの所得が20万円以下だから'; },
   'nenkinkyuyo#no': async (pg) => { await pg.selectOption('#adj', 'no'); await pg.fill('#p1', '800000'); await pg.fill('#g1', '20000'); await pg.fill('#np', '2000000'); await pg.fill('#ns', '70000'); return '戻る所得税 約20,000円'; },
   kakemochi: async () => '納める所得税 約2,500円',
+  'kakemochi#example': async (pg) => {
+    await pg.fill('#p1', '3100000');
+    const t = await pg.textContent('#out');
+    if (!t.includes('2枚目の支払金額、2枚目の源泉徴収税額は、例の数字のまま')) throw new Error(`例の数字の注意が出ない: ${t}`);
+    await pg.fill('#kojo', '1500000'); await pg.fill('#g1', '27000'); await pg.fill('#p2', '500000');
+    await pg.fill('#g2', '0');
+    if ((await pg.textContent('#out')).includes('例の数字')) throw new Error('全部入れても注意が残る');
+    return '確定申告';
+  },
   'kakemochi#small': async (pg) => { await pg.fill('#p2', '200000'); await pg.fill('#g2', '0'); return '確定申告は、いりません'; },
   'kakemochi#student': async (pg) => { await pg.selectOption('#adj', 'no'); await pg.fill('#p1', '900000'); await pg.fill('#g1', '0'); await pg.evaluate(() => document.querySelectorAll('.tool details').forEach((d) => { d.open = true; })); await pg.check('#kinro'); return '戻る所得税 約14,700円'; },
   'kakemochi#kojo': async (pg) => { await pg.fill('#kojo', '400000'); return '基礎控除（104万円など）を含んだ額'; },
@@ -644,6 +653,16 @@ const scenarios = {
   'ideco#haigu': async (pg) => { await pg.selectOption('#kind', 'haigu'); await pg.fill('#income', '0'); return '1年で 0円'; },
   'ideco#age': async (pg) => { await pg.fill('#until', '30'); return '36〜70歳で入れてください'; },
   heikinchingin: async (pg) => { await pg.fill('#notice', '2026-12-31'); await pg.fill('#leave', '2026-12-31'); await pg.selectOption('#close', '15'); return '平均賃金 8,241円75銭 × 30日分'; },
+  'heikinchingin#example': async (pg) => {
+    await pg.fill('#leave', await pg.inputValue('#notice'));
+    if (!(await pg.textContent('#out')).includes('例の数字です')) throw new Error('最初に例の数字の注意が出ない');
+    await pg.fill('#w0', '300000');
+    const t = await pg.textContent('#out');
+    if (!t.includes('（250,000円）') || !t.includes('例の数字のまま')) throw new Error(`例の数字の注意が出ない: ${t}`);
+    await pg.fill('#w1', '300000'); await pg.fill('#w2', '310000');
+    if ((await pg.textContent('#out')).includes('例の数字')) throw new Error('全部入れても注意が残る');
+    return '平均賃金';
+  },
   'heikinchingin#30': async (pg) => { await pg.fill('#notice', '2027-03-01'); await pg.fill('#leave', '2027-03-31'); return '手当はいりません'; },
   'heikinchingin#off': async (pg) => { await pg.click('[data-tab=off]'); await pg.fill('#start', '2027-01-10'); return '休業手当は 約24,457円'; },
   'heikinchingin#hour': async (pg) => { await pg.selectOption('#type', 'hour'); await pg.fill('#worked', '20'); return '最低保障の額を使っています'; },

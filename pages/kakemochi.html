@@ -96,7 +96,7 @@
 
 <script type="module">
 import { kakemochi } from '{{base}}assets/js/lib/kakemochi.js';
-import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+import { $, num, yen, showError, examplesLeft } from '{{base}}assets/js/ui.js';
 const out = $('#out'), v = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
 const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
 const NOTE = {
@@ -104,6 +104,13 @@ const NOTE = {
   even: '納める額も戻る額もないので、所得税の確定申告はふつういりません。',
   must: '確定申告が必要です。期限は2027年3月15日（月）で、納めるのも同じ日までです。',
 };
+const EXAMPLE_NAMES = { '#p1': '1枚目の支払金額', '#kojo': '所得控除の額の合計額', '#g1': '1枚目の源泉徴収税額', '#p2': '2枚目の支払金額', '#g2': '2枚目の源泉徴収税額' };
+// 例の数字のまま計算している欄があれば、答えのすぐ下に書く
+function reminder(adjusted) {
+  const { left, all } = examplesLeft(['#p1', '#kojo', '#g1', '#p2', '#g2'], (s) => s !== '#kojo' || adjusted);
+  if (!left.length) return '';
+  return `<p class="small"><strong>${all ? 'いまは例の数字で計算しています。源泉徴収票の金額に書き換えてください。' : `${left.map((s) => EXAMPLE_NAMES[s]).join('、')}は、例の数字のままです。源泉徴収票と同じなら、そのままで大丈夫です。`}</strong></p>`;
+}
 function run() {
   const adjusted = $('#adj').value === 'yes';
   $('#t1').hidden = $('#rk').hidden = $('#rloan').hidden = !adjusted;
@@ -115,7 +122,7 @@ function run() {
     const head = r.refund ? `戻る所得税 約${yen(r.refund)}` : r.state === 'free' ? '確定申告は、いりません' : r.due ? `納める所得税 約${yen(r.due)}` : '所得税の差額は0円';
     const free = `${r.why === 'low' ? '給料の合計から控除を引いた額が150万円以下' : '年末調整を受けていない給料と、ほかの所得の合計が20万円以下'}だからです。申告すると約${yen(r.due)}を納める計算ですが、しなくてもかまいません。医療費控除などで申告するときは、全部の給料を書きます。`;
     const city = r.state === 'must' ? '' : '<p>確定申告をしない人は、市区町村への<a href="{{base}}juminshinkoku/">住民税の申告</a>がいることがあります。</p>';
-    out.innerHTML = `<span class="big">${head}</span><p>${r.state === 'free' ? free : NOTE[r.state]}</p><div class="table-wrap"><table><tbody>${row('給料の合計', yen(r.pay))}${row('控除の合計', yen(r.kojo))}${row('課税される所得', yen(r.kazei))}${row('1年分の正しい所得税', yen(r.tax))}${row('引かれた所得税の合計', yen(r.gensen))}</tbody></table></div>${kinro && !adjusted && !r.kinroOk ? '<p>所得が89万円（給料だけなら年163万円）を超えるので、勤労学生控除は使えません。</p>' : ''}${city}<p class="small">翌年の住民税は、給料の合計で計算されます。</p>`;
+    out.innerHTML = `<span class="big">${head}</span><p>${r.state === 'free' ? free : NOTE[r.state]}</p>${reminder(adjusted)}<div class="table-wrap"><table><tbody>${row('給料の合計', yen(r.pay))}${row('控除の合計', yen(r.kojo))}${row('課税される所得', yen(r.kazei))}${row('1年分の正しい所得税', yen(r.tax))}${row('引かれた所得税の合計', yen(r.gensen))}</tbody></table></div>${kinro && !adjusted && !r.kinroOk ? '<p>所得が89万円（給料だけなら年163万円）を超えるので、勤労学生控除は使えません。</p>' : ''}${city}<p class="small">翌年の住民税は、給料の合計で計算されます。</p>`;
   } catch (e) { showError(out, e.message); }
 }
 $('#tool').addEventListener('input', run);

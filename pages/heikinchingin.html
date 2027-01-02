@@ -83,12 +83,19 @@
 
 <script type="module">
 import { periods, yokoku, kyugyo } from '{{base}}assets/js/lib/heikinchingin.js';
-import { $, num, yen, tabs, todayISO, showError } from '{{base}}assets/js/ui.js';
+import { $, num, yen, tabs, todayISO, showError, examplesLeft } from '{{base}}assets/js/ui.js';
 const root = $('#tool'), out = $('#out'), z = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value)), opt = (s) => ($(s).value.trim() === '' ? null : num($(s).value));
 for (const s of ['#notice', '#leave', '#start']) if (!$(s).value) $(s).value = todayISO();
 const md = (t) => { const d = new Date(t); return `${d.getUTCMonth() + 1}/${d.getUTCDate()}`; };
 const sen = (n) => `${Math.floor(n).toLocaleString('ja-JP')}円${String(Math.round(n * 100) % 100).padStart(2, '0')}銭`;
 let mode = 'cut';
+// 例の数字のまま計算している欄があれば、結果のすぐ下に書く
+function reminder() {
+  const { left, all } = examplesLeft(['#w0', '#w1', '#w2', '#worked'], (s) => s !== '#worked' || $('#type').value === 'hour');
+  if (!left.length) return '';
+  const names = left.map((s) => (s === '#worked' ? `働いた日数（${$(s).value}日）` : `${$('#p' + s.slice(-1)).textContent}の賃金（${yen(num($(s).value || '0'))}）`));
+  return `<p class="small" style="margin:8px 0 0"><strong>${all ? '賃金などは例の数字です。自分の金額に書き換えてください。' : `${names.join('、')}は、例の数字のままです。合っていれば、そのままで大丈夫です。`}</strong></p>`;
+}
 function run() {
   const t = Date.parse($(mode === 'cut' ? '#notice' : '#start').value), close = Number($('#close').value), hour = $('#type').value === 'hour'; $('#hour').hidden = !hour;
   try { periods(t, close).forEach((p, i) => { $(`#p${i}`).textContent = `${md(p.from)}〜${md(p.to)}`; }); } catch { [0, 1, 2].forEach((i) => { $(`#p${i}`).textContent = `${i + 1}つ目の月`; }); }
@@ -97,8 +104,8 @@ function run() {
     const r = mode === 'cut' ? yokoku({ notice: t, leave: Date.parse($('#leave').value), ...o }) : kyugyo({ start: t, off: num($('#off').value), ...o });
     const base = `<p class="small" style="margin:8px 0 0">平均賃金は、3か月の賃金${yen(r.total)}を${r.days}日で割った額です。${r.byLow ? '働いた日数で割った60%のほうが多いので、最低保障の額を使っています。' : ''}</p>`;
     out.innerHTML = mode === 'cut'
-      ? `解雇予告手当は <span class="big">${r.short ? `約${yen(r.pay)}` : '0円'}</span><div>${r.short ? `平均賃金 ${sen(r.avg)} × <strong>${r.short}日分</strong>` : '30日以上前の予告なので、手当はいりません'}</div><div>予告から解雇まで ${r.given}日（平均賃金 1日 ${sen(r.avg)}）</div>${base}`
-      : `休業手当は <span class="big">約${yen(r.pay)}</span><div>平均賃金 ${sen(r.avg)} × 60% × <strong>${r.off}日</strong></div><div>1日あたり 約${yen(r.day)}</div>${base}`;
+      ? `解雇予告手当は <span class="big">${r.short ? `約${yen(r.pay)}` : '0円'}</span><div>${r.short ? `平均賃金 ${sen(r.avg)} × <strong>${r.short}日分</strong>` : '30日以上前の予告なので、手当はいりません'}</div><div>予告から解雇まで ${r.given}日（平均賃金 1日 ${sen(r.avg)}）</div>${reminder()}${base}`
+      : `休業手当は <span class="big">約${yen(r.pay)}</span><div>平均賃金 ${sen(r.avg)} × 60% × <strong>${r.off}日</strong></div><div>1日あたり 約${yen(r.day)}</div>${reminder()}${base}`;
   } catch (e) { showError(out, e.message); }
 }
 tabs(root);
