@@ -637,6 +637,7 @@ const scenarios = {
   'kotei#new': async (pg) => { await pg.fill('#land', '1200'); await pg.fill('#area', '100'); await pg.check('#fresh'); return '終わると 約210,000円'; },
   'kotei#menzei': async (pg) => { await pg.fill('#land', '0'); await pg.fill('#house', '29'); return '免税点より少ない'; },
   jido: async (pg) => { await pg.fill('#from', '2027-01'); return '月 50,000円'; },
+  'jido#rei': async (pg) => { await pg.fill('#b0', '2015-06-01'); await pg.fill('#b1', '2018-06-01'); return '3人目は、例の生年月日のままです'; },
   'jido#one': async (pg) => { await pg.selectOption('#n', '1'); await pg.fill('#b0', '2026-04-02'); await pg.fill('#from', '2026-05'); return '2,450,000円'; },
   'zoyo#left': async (pg) => { await pg.fill('#general', '0'); await pg.fill('#special', '76.65'); return 'あと 333,500円'; },
   hikazei: async (pg) => { await pg.fill('#pay0', '119'); return '非課税世帯に当てはまりそう'; },
