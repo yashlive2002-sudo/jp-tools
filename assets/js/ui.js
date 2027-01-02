@@ -66,3 +66,11 @@ export function clearExampleRows(rows, root = document) {
     rows.forEach((other, j) => { if (!touched.has(j)) other.forEach((x) => { $(x, root).value = ''; }); });
   })));
 }
+
+/** はじめに入っている例の数字のままの欄を返す。{ left: その欄, all: 全部が例のままか }。
+ *  全部の欄がいる計算では例を空にできないので、例のまま計算していることを結果に書くために使う。
+ *  入れた操作ではなく値で見る（共有リンクを開いたときも同じ表示になる）。使っていない欄（active が false）は数えない。 */
+export function examplesLeft(examples, active = () => true, root = document) {
+  const used = examples.filter((s) => active(s)), left = used.filter((s) => $(s, root).value === $(s, root).defaultValue);
+  return { left, all: left.length === used.length };
+}

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { clearExamples, clearExampleRows } from '../assets/js/ui.js';
+import { clearExamples, clearExampleRows, examplesLeft } from '../assets/js/ui.js';
 
 // 画面の代わりの、値と受け口だけを持つ欄
 function fake(values) {
@@ -27,4 +27,16 @@ test('clearExampleRows・clearExamples: 空や0を入れても例は消えない
   els['#a1'].type('');
   els['#a1'].type('0');
   assert.equal(els['#a2'].value, '2');
+});
+
+test('examplesLeft: 例の数字のままの欄を返す。使っていない欄は数えない', () => {
+  const { els, root } = fake({ '#a': '1', '#b': '2', '#c': '3' });
+  for (const e of Object.values(els)) e.defaultValue = e.value;
+  const ids = ['#a', '#b', '#c'];
+  assert.deepEqual(examplesLeft(ids, undefined, root), { left: ids, all: true });
+  els['#b'].value = '5';
+  assert.deepEqual(examplesLeft(ids, undefined, root), { left: ['#a', '#c'], all: false });
+  assert.deepEqual(examplesLeft(ids, (s) => s !== '#a', root), { left: ['#c'], all: false });
+  els['#a'].value = ''; els['#c'].value = '30';
+  assert.deepEqual(examplesLeft(ids, undefined, root), { left: [], all: false });
 });
