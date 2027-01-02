@@ -11,6 +11,7 @@
   <div class="row" data-panel="bath save"><label>水道の単価 <input type="number" id="water" inputmode="decimal" min="0" step="any" value="270" style="width:6em"> 円/m³（下水道も含む）</label></div>
   <div class="row" data-panel="bath save"><label>お湯を沸かすガス <select id="gas"><option value="city">都市ガス</option><option value="lp">プロパンガス</option><option value="none">計算に入れない（水だけ）</option></select></label></div>
   <div id="heat" data-panel="bath save">
+    <p class="small" id="lpnote" hidden>プロパンガスの単価は都市ガスより高く、会社ごとの差も大きいので、例は入れていません。検針票の単価を入れてください。</p>
     <div class="row"><label>ガスの単価 <input type="number" id="price" inputmode="decimal" min="0" step="any" value="180" style="width:6em"> 円/m³</label></div>
     <div class="row"><label>水の温度 <input type="number" id="from" inputmode="decimal" min="0" max="40" step="any" value="15" style="width:4.5em"> ℃</label> <label>お湯 <input type="number" id="to" inputmode="decimal" min="0" max="80" step="any" value="41" style="width:4.5em"> ℃</label></div>
     <div class="row"><label>給湯器の効率 <input type="number" id="eff" inputmode="decimal" min="30" max="100" step="any" value="80" style="width:5em"> %</label></div>
@@ -20,7 +21,7 @@
   <div class="row" data-panel="bill"><label>使用量 <input type="number" id="m3" inputmode="decimal" min="0" step="any" value="42" style="width:6em"> m³</label></div>
   <div class="row" data-panel="bill"><label>何か月分 <select id="months"><option value="1">1か月</option><option value="2" selected>2か月</option></select></label></div>
   <div class="row" data-panel="bill"><label>基本料金（わかれば） <input type="number" id="base" inputmode="numeric" min="0" step="any" value="" placeholder="0" style="width:6em"> 円</label></div>
-  <div class="row" data-panel="bill"><label>人数 <input type="number" id="people" inputmode="numeric" min="1" step="1" value="2" style="width:4.5em"> 人</label></div>
+  <div class="row" data-panel="bill" id="peoplerow"><label>人数 <input type="number" id="people" inputmode="numeric" min="1" step="1" value="2" style="width:4.5em"> 人</label></div>
   <p class="small">はじめの数字は計算の例です。単価は地域や会社で大きく違うので、検針票を見て書き換えてください。</p>
   <div class="result" id="out" aria-live="polite"></div>
 </section>
@@ -73,9 +74,12 @@ const v = (s, name) => { if ($(s).value.trim() === '') throw new Error(`${name}�
 const y = (x) => yen(Math.round(x)), f = (x, d = 1) => x.toLocaleString('ja-JP', { maximumFractionDigits: d });
 function run() {
   const gas = $('#gas').value; $('#heat').hidden = mode === 'bill' || gas === 'none';
+  $('#lpnote').hidden = gas !== 'lp';
+  const isGasBill = $('#kind').value === 'ガス';
+  if (isGasBill) $('#peoplerow').hidden = true; else if (mode === 'bill') $('#peoplerow').hidden = false;
   try {
     if (mode === 'bill') {
-      const kind = $('#kind').value, r = bill({ yen: v('#yen', '請求の額'), m3: v('#m3', '使用量'), months: Number($('#months').value), people: v('#people', '人数'), base: $('#base').value.trim() === '' ? 0 : num($('#base').value) });
+      const kind = $('#kind').value, r = bill({ yen: v('#yen', '請求の額'), m3: v('#m3', '使用量'), months: Number($('#months').value), people: kind === '水道' ? v('#people', '人数') : 1, base: $('#base').value.trim() === '' ? 0 : num($('#base').value) });
       out.innerHTML = `平均の単価 1m³あたり <span class="big">${f(r.avg)}円</span><br>${r.unit !== r.avg ? `基本料金を除くと：1m³あたり ${f(r.unit)}円<br>` : ''}1か月：${y(r.month)}${kind === '水道' ? `<br>1人1日：約${f(r.liters, 0)}L` : ''}`;
       return;
     }
@@ -90,6 +94,13 @@ function run() {
     out.innerHTML = `湯船1回 <span class="big">${y(a.total)}</span><br>シャワー1回 <span class="big">${y(b.total)}</span><div class="table-wrap" style="margin-top:8px"><table><thead><tr><td></td><th>湯船</th><th>シャワー</th></tr></thead><tbody>${row('水の量', (r) => `${f(r.liters)}L`)}${row('水道', (r) => `${f(r.waterYen)}円`)}${gas === 'none' ? '' : row('ガス', (r) => `${f(r.gasYen)}円`)}${row('30回分', (r) => y(r.total * 30))}</tbody></table></div>${b.liters > 0 && flow > 0 ? `<p class="small">シャワー${f(a.liters / flow)}分で、湯船1回と同じ額になります。</p>` : ''}`;
   } catch (e) { showError(out, e.message); }
 }
+// 最初の単価180円は都市ガスの例。プロパンを選んだら、自分で入れていない限り空にする（そのままだと安く出すぎる）
+let priceTouched = false, monthsTouched = false;
+$('#price').addEventListener('input', () => { priceTouched = true; });
+$('#gas').addEventListener('input', () => { if (!priceTouched) $('#price').value = $('#gas').value === 'lp' ? '' : '180'; });
+// ガスの請求はふつう毎月、水道は2か月ごとが多い
+$('#months').addEventListener('input', () => { monthsTouched = true; });
+$('#kind').addEventListener('input', () => { if (!monthsTouched) $('#months').value = $('#kind').value === 'ガス' ? '1' : '2'; });
 root.addEventListener('input', run);
 root.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.tab; run(); }));
 run();
