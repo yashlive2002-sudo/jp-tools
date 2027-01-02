@@ -1,6 +1,6 @@
 // 相関係数・散布図・回帰直線。DOM に触らない純粋関数。
 // 分散と共分散は、学校（数学Ⅰ「データの分析」）の決まりに合わせて、個数 n で割る。
-import { parseNumbers } from './heikin.js';
+import { parseNumbers, dropMaru } from './heikin.js';
 import { niceStep, fmt } from './hakohige.js';
 
 const MAX = 2000;
@@ -20,7 +20,7 @@ export function fromColumns(x, y) {
 
 /** 表計算ソフトから貼り付けた「1行に x と y」。 */
 export function fromRows(text) {
-  const lines = String(text).normalize('NFKC').split('\n').map((l) => l.trim()).filter(Boolean);
+  const lines = dropMaru(text).normalize('NFKC').split('\n').map((l) => l.trim()).filter(Boolean);
   if (!lines.length) throw new Error('数字を入れてください');
   if (lines.length > MAX) throw new Error(`一度に計算できるのは${MAX.toLocaleString('ja-JP')}組までです`);
   // 表計算ソフトから列の見出し（「勉強時間 点数」「x,y」など）ごと貼ったときは、1行目を読み飛ばす

@@ -12,10 +12,17 @@ const man = (p) => {
   const v = readNumber(p); return v === null ? p : `${v}${/円$|¥/.test(p) ? '円' : (new RegExp(`${UNIT}$`).exec(p)?.[0] ?? '')}`;
 };
 
+/** 「①42 ②55」の丸数字は項目の番号。NFKC にすると「142」になってしまうので、先に外す。 */
+export const dropMaru = (text) => String(text).replace(/[①-⑳]\s*(?=[-−－¥￥]?[0-9０-９])/g, ' ');
+
 /** 表計算ソフトから「番号・値」の2列を貼ったとき、左の列が 1、2、3…と続いていれば番号とみなして外す。
  * 値の列が空の行（欠席など）は数えない。見出しの行は読み飛ばす。当てはまらなければ、そのまま返す。 */
 export function dropSerialColumn(text) {
-  const src = String(text), lines = src.normalize('NFKC').split(/\r\n?|\n/).filter((l) => l.trim());
+  const src = dropMaru(text);
+  // 「1. 42」「1) 42」「1番 42点」のように、行の頭に 1、2、3…と番号が続くときは、番号を外す
+  const rows = src.split(/\r\n?|\n/).filter((l) => l.trim()).map((l) => l.normalize('NFKC').trim().match(/^\(?(\d{1,4})(?:\)|番[:\s]*|\.(?=\s))\s*(\S.*)$/));
+  if (rows.length >= 3 && rows.every((m, i) => m && m[1] === String(i + 1))) return { text: rows.map((m) => m[2]).join('\n'), numbered: rows.length };
+  const lines = src.normalize('NFKC').split(/\r\n?|\n/).filter((l) => l.trim());
   if (lines.length > 1 && !/\d/.test(lines[0]) && lines[0].includes('\t')) lines.shift();
   const cells = lines.map((l) => l.split('\t').map((c) => c.trim()));
   if (cells.length < 3 || !cells.every((c, i) => c.length === 2 && c[0] === String(i + 1))) return { text: src, numbered: 0 };
@@ -24,7 +31,7 @@ export function dropSerialColumn(text) {
 /** 番号の列を外したときに、画面で知らせる一文。 */
 export function serialNote(text) {
   const n = dropSerialColumn(text).numbered;
-  return n ? `左の列は番号（1〜${n}）とみなして外しました。` : '';
+  return n ? `行の先頭の 1〜${n} は番号とみなして外しました。` : '';
 }
 
 /** 改行・空白・読点・カンマで区切る。「1,200」のような桁区切りも、3桁ごとなら1つの数として読む。
@@ -63,7 +70,7 @@ export function stats(xs) {
 
 /** 1行に「値 重み」。加重平均 ＝ Σ(値×重み) ÷ Σ重み。 */
 export function weighted(text) {
-  const rows = String(text).normalize('NFKC').split('\n').map((l) => l.trim()).filter(Boolean).map((l, i) => {
+  const rows = dropMaru(text).normalize('NFKC').split('\n').map((l) => l.trim()).filter(Boolean).map((l, i) => {
     // 「85点 2単位」のように単位を付けて貼り付けても読む
     const p = l.split(/[\s、×x*]+/).filter(Boolean).map((c) => toNum(c.replaceAll(',', '').replace(/^¥?([-+]?\d*\.?\d+)(?:単位|点|円|個|人|本|枚|kg|g|%)?$/, '$1')));
     if (p.length !== 2) throw new Error(`${i + 1}行目は「値 重み」の2つの数字にしてください`);
