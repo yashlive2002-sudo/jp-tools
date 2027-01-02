@@ -13,7 +13,7 @@
     <div class="row"><label>時給 <input type="number" id="hourly" inputmode="numeric" value="1200" min="0"> 円</label></div>
   </div>
   <p><strong>1か月の残業時間</strong>（30分は0.5）</p>
-  <div class="row"><label>時間外労働（1日8時間・週40時間を超えた分） <input type="number" id="over" inputmode="decimal" value="20" min="0" step="any" style="width:5em"> 時間</label></div>
+  <div class="row"><label>時間外労働（1日8時間・週40時間を超えた分） <input type="number" id="over" placeholder="0" inputmode="decimal" value="20" min="0" step="any" style="width:5em"> 時間</label></div>
   <div class="row"><label>法定休日の労働 <input type="number" id="holiday" inputmode="decimal" placeholder="0" min="0" step="any" style="width:5em"> 時間</label></div>
   <div class="row"><label>深夜（22時〜5時）の労働 <input type="number" id="night" inputmode="decimal" placeholder="0" min="0" step="any" style="width:5em"> 時間</label></div>
   <p class="small">深夜は、上の欄の時間と重なる分もそのまま入れてください（25%を上乗せします）。</p>
@@ -100,7 +100,9 @@
 
 <script type="module">
 import { zangyoPay, hourlyFromMonthly, monthlyHours, exceedsLegalHours } from '{{base}}assets/js/lib/zangyo.js';
-import { $, num, yen, esc, showError, tabs } from '{{base}}assets/js/ui.js';
+import { $, num, yen, esc, showError, tabs, clearExamples } from '{{base}}assets/js/ui.js';
+// 最初に入っている数字は例。ほかの欄に自分の数字を入れた人の答えに足されないように、さわっていない欄は空にする
+clearExamples(['#over'], ['#holiday', '#night', '#inlaw']);
 const out = $('#out');
 let mode = 'monthly';
 const v = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));

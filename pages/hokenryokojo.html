@@ -1,7 +1,7 @@
 <section class="tool" id="tool">
   <p class="small">控除証明書の「1年分（申告額）」を入れます。ない所は0のままで大丈夫です。</p>
-  <div class="row"><label>一般の生命保険料（新制度） <input type="number" id="general" inputmode="numeric" value="80000" min="0" style="width:7em"> 円</label></div>
-  <div class="row"><label>介護医療保険料 <input type="number" id="care" inputmode="numeric" value="40000" min="0" style="width:7em"> 円</label></div>
+  <div class="row"><label>一般の生命保険料（新制度） <input type="number" id="general" placeholder="0" inputmode="numeric" value="80000" min="0" style="width:7em"> 円</label></div>
+  <div class="row"><label>介護医療保険料 <input type="number" id="care" placeholder="0" inputmode="numeric" value="40000" min="0" style="width:7em"> 円</label></div>
   <div class="row"><label>個人年金保険料（新制度） <input type="number" id="pension" inputmode="numeric" value="0" min="0" style="width:7em"> 円</label></div>
   <div class="row"><label>一般の生命保険料（旧制度） <input type="number" id="oldGeneral" inputmode="numeric" value="0" min="0" style="width:7em"> 円</label></div>
   <div class="row"><label>個人年金保険料（旧制度） <input type="number" id="oldPension" inputmode="numeric" value="0" min="0" style="width:7em"> 円</label></div>
@@ -68,7 +68,9 @@
 
 <script type="module">
 import { hokenryoKojo, RATES } from '{{base}}assets/js/lib/hokenryokojo.js';
-import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+import { $, num, yen, showError, clearExamples } from '{{base}}assets/js/ui.js';
+// 最初に入っている数字は例。ほかの欄に自分の数字を入れた人の答えに足されないように、さわっていない欄は空にする
+clearExamples(['#general', '#care'], ['#general', '#care', '#pension', '#oldGeneral', '#oldPension', '#jishin', '#choki']);
 const out = $('#out'), v = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
 $('#rate').innerHTML = RATES.map(([r, t]) => `<option value="${r}"${r === 10 ? ' selected' : ''}>${r}%（${t}）</option>`).join('');
 const row = (k, x) => `<tr><th>${k}</th><td>${yen(x[0])}</td><td>${yen(x[1])}</td></tr>`;

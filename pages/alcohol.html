@@ -1,5 +1,5 @@
 <section class="tool" id="tool">
-  <div class="row"><label>お酒 <select id="d1"></select></label> <label><input type="number" id="n1" inputmode="decimal" value="2" min="0" step="any" style="width:4em" aria-label="1つ目の杯数"> 杯・本</label></div>
+  <div class="row"><label>お酒 <select id="d1"></select></label> <label><input type="number" id="n1" placeholder="0" inputmode="decimal" value="2" min="0" step="any" style="width:4em" aria-label="1つ目の杯数"> 杯・本</label></div>
   <div class="row"><label>お酒 <select id="d2"></select></label> <label><input type="number" id="n2" inputmode="decimal" value="0" min="0" step="any" style="width:4em" aria-label="2つ目の杯数"> 杯・本</label></div>
   <details><summary>量と度数を自分で入れる</summary>
     <div class="row"><label><input type="number" id="ml" inputmode="decimal" placeholder="0" min="0" step="any" style="width:6em"> ml</label> <label>度数 <input type="number" id="pc" inputmode="decimal" placeholder="5" min="0" max="100" step="any" style="width:5em"> %</label></div>
@@ -43,7 +43,9 @@
 
 <script type="module">
 import { DRINKS, RISK, total } from '{{base}}assets/js/lib/alcohol.js';
-import { $, num, showError } from '{{base}}assets/js/ui.js';
+import { $, num, showError, clearExamples } from '{{base}}assets/js/ui.js';
+// 最初に入っている数字は例。ほかの欄に自分の数字を入れた人の答えに足されないように、さわっていない欄は空にする
+clearExamples(['#n1'], ['#n2', '#ml']);
 const out = $('#out');
 for (const [id, sel] of [['#d1', 1], ['#d2', 5]]) $(id).innerHTML = DRINKS.map(([name, , p], i) => `<option value="${i}"${i === sel ? ' selected' : ''}>${name.includes('%') || name.includes('度') ? name : `${name}（${p}%）`}</option>`).join('');
 const v = (s, d = 0) => ($(s).value.trim() === '' ? d : num($(s).value));

@@ -2,8 +2,8 @@
   <div class="row"><label>損害の原因 <select id="cause" style="max-width:100%"><option value="saigai">災害（地震・台風・水害・雪・火事・害虫など）</option><option value="tonan">盗難・横領</option></select></label></div>
   <div class="row"><label>壊れた・なくなった物の損害額 <input type="number" id="loss" inputmode="numeric" min="0" step="any" value="2000000" style="width:8em"> 円</label></div>
   <p class="small">損害を受ける直前の時価で計算した額です。</p>
-  <div class="row"><label><span id="elabel">取り壊し・片付けの費用</span> <input type="number" id="expense" inputmode="numeric" min="0" step="any" value="300000" style="width:8em"> 円</label></div>
-  <div class="row"><label>受け取った保険金・賠償金 <input type="number" id="insurance" inputmode="numeric" min="0" step="any" value="500000" style="width:8em"> 円</label></div>
+  <div class="row"><label><span id="elabel">取り壊し・片付けの費用</span> <input type="number" id="expense" placeholder="0" inputmode="numeric" min="0" step="any" value="300000" style="width:8em"> 円</label></div>
+  <div class="row"><label>受け取った保険金・賠償金 <input type="number" id="insurance" placeholder="0" inputmode="numeric" min="0" step="any" value="500000" style="width:8em"> 円</label></div>
   <div class="row"><label>あなたの所得金額 <input type="number" id="income" inputmode="numeric" min="0" step="any" value="3560000" style="width:8em"> 円</label></div>
   <p class="small">会社員は、源泉徴収票の「給与所得控除後の金額」です（年収ではありません）。</p>
   <div class="row"><label>ほかの所得控除の合計 <input type="number" id="other" inputmode="numeric" min="0" step="any" value="1500000" style="width:8em"> 円</label></div>
@@ -61,7 +61,9 @@
 
 <script type="module">
 import { zasson } from '{{base}}assets/js/lib/zasson.js';
-import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+import { $, num, yen, showError, clearExamples } from '{{base}}assets/js/ui.js';
+// 最初に入っている数字は例。ほかの欄に自分の数字を入れた人の答えに足されないように、さわっていない欄は空にする
+clearExamples(['#expense', '#insurance'], ['#loss', '#expense', '#insurance']);
 const out = $('#out'), z = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
 function run() {
   const cause = $('#cause').value; $('#hrow').hidden = cause !== 'saigai';
