@@ -42,4 +42,9 @@ export function figure(deg, base = 0) {
   const b = f(R * base), circle = base ? `<circle cx="225" cy="${y}" r="${b}" fill="#fff" stroke="#1f6f5c" stroke-width="1.5"/><text x="85" y="164" text-anchor="middle">側面</text><text x="225" y="164" text-anchor="middle">底面</text>` : '';
   return `<svg viewBox="0 0 300 ${base ? 172 : 160}" role="img" aria-label="${base ? '円すいの展開図' : 'おうぎ形の図'}" style="display:block;width:100%;max-width:340px;margin:8px auto;background:#fff" font-size="13" fill="#333">${path}${label}${circle}</svg>`;
 }
+/** 入力の後ろに付けた単位（cm・度・°・㎠ など）を外す。hasPi の欄では「4π cm」の π も外す。mm や m は、単位の取り違えになるので外さない。 */
+export function clean(s, hasPi = false) {
+  const t = String(s).normalize('NFKC').trim().replace(/\s*(?:cm2|cm\^2|cm|度|°)$/i, '');
+  return hasPi ? t.replace(/\s*π$/, '').replace(/^$/, /π/.test(s) ? '1' : '') : t;
+}
 export { num };

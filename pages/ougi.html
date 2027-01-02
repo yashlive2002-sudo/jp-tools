@@ -66,10 +66,10 @@
 
 <script type="module">
 import { parse } from '{{base}}assets/js/lib/renritsu.js';
-import { sector, angleOf, cone, figure, withPi, plain, dot, num, P314 } from '{{base}}assets/js/lib/ougi.js';
+import { sector, angleOf, cone, figure, withPi, plain, dot, num, clean, P314 } from '{{base}}assets/js/lib/ougi.js';
 import { $, showError, tabs } from '{{base}}assets/js/ui.js';
 const root = $('#tool'), out = $('#out'); let mode = 'angle'; tabs(root);
-const p = (id) => parse($(`#${id}`).value), row = (k, v) => `<tr><th>${k}</th><td>${v}</td></tr>`, table = (r) => `<div class="table-wrap text"><table><tbody>${r.join('')}</tbody></table></div>`;
+const p = (id) => parse(clean($(`#${id}`).value, $(`#${id}u`)?.value === 'pi')), row = (k, v) => `<tr><th>${k}</th><td>${v}</td></tr>`, table = (r) => `<div class="table-wrap text"><table><tbody>${r.join('')}</tbody></table></div>`;
 const steps = (s) => `<ol style="padding-left:1.4em;margin:10px 0">${s.map((t) => `<li>${t}</li>`).join('')}</ol>`;
 function run() {
   try {
