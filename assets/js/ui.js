@@ -74,3 +74,13 @@ export function examplesLeft(examples, active = () => true, root = document) {
   const used = examples.filter((s) => active(s)), left = used.filter((s) => $(s, root).value === $(s, root).defaultValue);
   return { left, all: left.length === used.length };
 }
+
+/** 例の数字のままの欄があれば、結果のすぐ下に書く1行を返す（なければ空文字）。
+ *  fields は [欄, 名前, 単位] の並び。例がいくつもあると、入れ忘れた欄の例が自分の答えに混じるため。 */
+export function exampleNote(fields, active = () => true, root = document) {
+  const { left, all } = examplesLeft(fields.map((f) => f[0]), active, root);
+  if (!left.length) return '';
+  const names = fields.filter((f) => left.includes(f[0])).map(([s, name, unit = '']) => `${name}（${$(s, root).defaultValue}${unit}）`);
+  const text = all ? 'いまは例の数字で計算しています。自分の数字に書き換えてください。' : `${names.join('、')}は、例の数字のままです。合っていれば、そのままで大丈夫です。`;
+  return `<p class="small" style="margin:8px 0 0"><strong>${text}</strong></p>`;
+}

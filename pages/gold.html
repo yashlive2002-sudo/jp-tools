@@ -69,19 +69,20 @@
 
 <script type="module">
 import { gain, extraTax } from '{{base}}assets/js/lib/gold.js';
-import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+import { $, num, yen, showError, exampleNote } from '{{base}}assets/js/ui.js';
 const out = $('#out'), blank = (s) => $(s).value.trim() === '', v = (s) => (blank(s) ? 0 : Math.round(num($(s).value) * 10000));
 const lot = (n) => ({ sell: v(`#s${n}`), buy: blank(`#b${n}`) ? null : v(`#b${n}`), cost: v(`#c${n}`), long: $(`#p${n}`).value === 'long' });
 const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
 function run() {
   try {
     $('#two').hidden = !$('#more').checked;
+    const note = exampleNote([['#s1', '売った金額', '万円'], ['#b1', '買った金額', '万円'], ['#s2', '2つ目の売った金額', '万円'], ['#b2', '2つ目の買った金額', '万円'], ['#pay', '給与の年収', '万円']], (s) => $('#more').checked || (s !== '#s2' && s !== '#b2'));
     const g = gain([lot(1), ...($('#more').checked ? [lot(2)] : [])]), t = extraTax({ pay: v('#pay'), other: v('#other'), kojo: blank('#kojo') ? null : v('#kojo'), taxable: g.taxable });
     if (g.taxable <= 0) {
-      out.innerHTML = `<span class="big">税金はかかりません</span><p>${g.profit < 0 ? `${yen(-g.profit)}の損です。` : `利益${yen(g.profit)}は、特別控除の50万円以下です。`}</p><p class="small">同じ年に、ほかの貴金属などを売った利益があれば、合計で50万円を超えないか確かめてください。</p>`;
+      out.innerHTML = `<span class="big">税金はかかりません</span><p>${g.profit < 0 ? `${yen(-g.profit)}の損です。` : `利益${yen(g.profit)}は、特別控除の50万円以下です。`}</p><p class="small">同じ年に、ほかの貴金属などを売った利益があれば、合計で50万円を超えないか確かめてください。</p>${note}`;
       return;
     }
-    out.innerHTML = `増える税金 <span class="big">約${yen(t.total)}</span><div class="table-wrap"><table><tbody>${row('利益', yen(g.profit))}${row('特別控除', `−${yen(g.kojo)}`)}${g.long ? row('5年超の分', `${yen(g.long)} ÷ 2`) : ''}${row('所得に足す額', yen(g.taxable))}${row('増える所得税', yen(t.shotoku))}${row('増える住民税', `約${yen(t.jumin)}（翌年度）`)}${row('税金を引いた利益', `約${yen(g.profit - t.total)}`)}</tbody></table></div><p class="small">所得税の率は、足したあとで${t.rate}%の段です。${blank('#kojo') ? `控除は社会保険料の目安${yen(t.kojo)}で計算しました。` : ''}</p>`;
+    out.innerHTML = `増える税金 <span class="big">約${yen(t.total)}</span>${note}<div class="table-wrap"><table><tbody>${row('利益', yen(g.profit))}${row('特別控除', `−${yen(g.kojo)}`)}${g.long ? row('5年超の分', `${yen(g.long)} ÷ 2`) : ''}${row('所得に足す額', yen(g.taxable))}${row('増える所得税', yen(t.shotoku))}${row('増える住民税', `約${yen(t.jumin)}（翌年度）`)}${row('税金を引いた利益', `約${yen(g.profit - t.total)}`)}</tbody></table></div><p class="small">所得税の率は、足したあとで${t.rate}%の段です。${blank('#kojo') ? `控除は社会保険料の目安${yen(t.kojo)}で計算しました。` : ''}</p>`;
   } catch (e) { showError(out, e.message); }
 }
 $('#tool').addEventListener('input', run);

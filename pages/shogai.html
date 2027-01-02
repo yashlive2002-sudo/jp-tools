@@ -59,7 +59,7 @@
 
 <script type="module">
 import { shogai } from '{{base}}assets/js/lib/nenkin3.js';
-import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+import { $, num, yen, showError, exampleNote } from '{{base}}assets/js/ui.js';
 const out = $('#out');
 const v = (s) => ($(s).value.trim() === '' ? 0 : num($(s).value));
 const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
@@ -71,6 +71,7 @@ function run() {
     out.innerHTML = r.total ? `<span class="big">1か月 約${yen(r.monthly)}</span><div>1年で 約${yen(r.total)}</div>
       <div class="table-wrap" style="margin-top:8px"><table><thead><tr><th>内訳</th><th>1年の額</th></tr></thead><tbody>${grade < 3 ? row('障害基礎年金（子の加算を含む）', yen(r.kiso)) : ''}${type === 'kosei' ? row(`障害厚生年金（${r.floor ? '最低保障額' : '目安'}）`, yen(r.kosei)) : ''}${r.kakyu ? row('配偶者の加算', yen(r.kakyu)) : ''}</tbody></table></div>`
       : '<span class="big">受け取れる年金はありません</span><div>国民年金だけの場合、対象になるのは1級と2級です。</div>';
+    if (r.total && type === 'kosei') out.innerHTML += exampleNote([['#years', '会社員の年数', '年'], ['#pay', '平均の月給', '万円'], ['#bonus', '平均のボーナス', '万円']]);
   } catch (e) { showError(out, e.message); }
 }
 $('#tool').addEventListener('input', run);

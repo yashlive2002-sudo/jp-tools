@@ -47,14 +47,14 @@
 
 <script type="module">
 import { zaishoku } from '{{base}}assets/js/lib/nenkin3.js';
-import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+import { $, num, yen, showError, exampleNote } from '{{base}}assets/js/ui.js';
 const out = $('#out');
 const man = (s) => ($(s).value.trim() === '' ? 0 : Math.round(num($(s).value) * 10000));
 const row = (k, x) => `<tr><th>${k}</th><td>${x}</td></tr>`;
 function run() {
   try {
     const kosei = man('#kosei'), r = zaishoku({ kosei, pay: man('#pay'), bonus: man('#bonus') });
-    out.innerHTML = `<span class="big">${r.stop ? `厚生年金は月 ${yen(r.pay)}` : '年金は止まりません'}</span><div>${r.stop ? (r.pay ? `月${yen(r.stop)}が止まります` : '厚生年金は全額止まります') : `厚生年金 月${yen(kosei)}を全額受け取れます`}</div>
+    out.innerHTML = `<span class="big">${r.stop ? `厚生年金は月 ${yen(r.pay)}` : '年金は止まりません'}</span><div>${r.stop ? (r.pay ? `月${yen(r.stop)}が止まります` : '厚生年金は全額止まります') : `厚生年金 月${yen(kosei)}を全額受け取れます`}</div>${exampleNote([['#kosei', '厚生年金の月額', '万円'], ['#pay', '月給', '万円'], ['#bonus', '直近1年のボーナス', '万円']])}
       <div class="table-wrap" style="margin-top:8px"><table><tbody>${row('厚生年金（月）', yen(kosei))}${row('給料（ボーナス込みの月割り）', yen(r.total))}${row('合計', yen(r.sum))}${row('止まる額（月）', yen(r.stop))}</tbody></table></div>
       <div class="small">今のボーナスなら、月給${yen(r.free)}までは止まりません。</div>`;
   } catch (e) { showError(out, e.message); }

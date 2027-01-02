@@ -527,7 +527,18 @@ const jido2027 = () => {
   return `<div class="table-wrap text"><table><thead><tr><th>振込の月</th><th>10日の市区町村</th><th>12日の市区町村</th><th>15日の市区町村</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
 };
 
+// 児童扶養手当（奇数月）と特別児童扶養手当（4・8・11月）の2027年の振込日。休みの日は直前の営業日。
+const teate2027 = (months, days) => () => {
+  const md = (t) => `${new Date(t).getUTCMonth() + 1}月${new Date(t).getUTCDate()}日（${weekday(t)}）`;
+  const rows = months.map(([m, span]) => `<tr><th>${m}月<br><span class="small">${span}分</span></th>${days.map(([d]) => `<td>${md(payday(2027, m, d).date)}</td>`).join('')}</tr>`);
+  return `<div class="table-wrap text"><table><thead><tr><th>振込の月</th>${days.map(([, name]) => `<th>${name}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+};
+const jifu2027 = teate2027([[1, '11・12月'], [3, '1・2月'], [5, '3・4月'], [7, '5・6月'], [9, '7・8月'], [11, '9・10月']], [[11, '11日（西宮市など）'], [10, '10日（中野区）']]);
+const tokuji2027 = teate2027([[4, '12〜3月'], [8, '4〜7月'], [11, '8〜11月']], [[11, '振込日']]);
+
 export const generators = {
+  'jifu-2027': jifu2027,
+  'tokuji-2027': tokuji2027,
   'jido-2027': jido2027,
   'days-yearday': daysYearday,
   'hinode-kisetsu': hinodeKisetsu,

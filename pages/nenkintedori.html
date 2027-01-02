@@ -50,7 +50,7 @@
 
 <script type="module">
 import { nenkinTedori } from '{{base}}assets/js/lib/nenkintedori.js';
-import { $, num, yen, showError } from '{{base}}assets/js/ui.js';
+import { $, num, yen, showError, exampleNote } from '{{base}}assets/js/ui.js';
 const out = $('#out'), man = (s) => ($(s).value.trim() === '' ? 0 : Math.round(num($(s).value) * 10000));
 function run() {
   const two = $('#who').value === '2', age = $('#age').value; $('#sp').hidden = !two; $('#r70').hidden = age === 'old';
@@ -59,7 +59,7 @@ function run() {
     if (!r.pension) { out.textContent = '年金の額を入れると、ここに手取りが出ます。'; return; }
     if (r.net <= 0) { out.textContent = '年金より保険料のほうが多くなります。1年分の額を、万円で入れたか確かめてください。'; return; }
     const row = (k, key) => `<tr><th>${k}</th>${two ? r.people.map((p) => `<td>${yen(p[key])}</td>`).join('') : `<td>${yen(r[key])}</td>`}</tr>`;
-    out.innerHTML = `1か月の手取り <span class="big">約${yen(Math.round(r.net / 12))}</span><br>1年で <strong>約${yen(r.net)}</strong>（年金の${Math.round((r.net / r.pension) * 100)}%）<br>1回の振込（2か月分） 約${yen(Math.round(r.net / 6))}` +
+    out.innerHTML = `1か月の手取り <span class="big">約${yen(Math.round(r.net / 12))}</span><br>1年で <strong>約${yen(r.net)}</strong>（年金の${Math.round((r.net / r.pension) * 100)}%）<br>1回の振込（2か月分） 約${yen(Math.round(r.net / 6))}` + exampleNote([['#nen', '年金の額', '万円'], ['#nen2', '配偶者の年金', '万円']], (s) => two || s !== '#nen2') +
       `<div class="table-wrap" style="margin-top:8px"><table>${two ? '<thead><tr><th>1年分</th><th>本人</th><th>配偶者</th></tr></thead>' : ''}<tbody>${row('年金', 'pension')}${row('介護保険料', 'kaigo')}${row('健康保険', 'iryo')}${row('所得税', 'tax')}${row('住民税', 'jumin')}${row('手取り', 'net')}</tbody></table></div>${two && age === 'young' ? '<p class="small" style="margin:6px 0 0">国民健康保険は、2人分を世帯主（本人）が払う計算です。</p>' : ''}`;
   } catch (e) { showError(out, e.message); }
 }
