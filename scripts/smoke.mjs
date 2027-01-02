@@ -658,6 +658,7 @@ const scenarios = {
   'gassan#err': async (pg) => { await pg.fill('#iryo', ''); return '医療費の自己負担を入れてください'; },
   kekkin: async (pg) => { await pg.fill('#month', '2027-01'); return '引かれる額は 約12,244円'; },
   'kekkin#late': async (pg) => { await pg.fill('#month', '2027-01'); await pg.fill('#absent', ''); await pg.fill('#lm', '10'); return '引かれる額は 約255円'; },
+  'kekkin#lateonly': async (pg) => { await pg.fill('#month', '2027-01'); await pg.fill('#lm', '10'); return '引かれる額は 約255円'; },
   'kekkin#part': async (pg) => { await pg.click('[data-tab=part]'); await pg.fill('#date', '2027-01-18'); return '1月18日〜1月31日の働く日 10日'; },
   'kekkin#close': async (pg) => { await pg.click('[data-tab=part]'); await pg.click('summary'); await pg.selectOption('#close', '20'); await pg.check('[value=out]'); await pg.fill('#date', '2027-02-05'); return '1月21日〜2月20日の計算期間'; },
   'kekkin#err': async (pg) => { await pg.fill('#month', '2031-01'); return '働く日数を入れてください'; },
